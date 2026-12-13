@@ -3,7 +3,7 @@
 use serde::Deserialize;
 
 /// The brief: Claude's appended system prompt, Codex's developer
-/// instructions, opencode's `oculus-translator` agent, ahead of agy's message.
+/// instructions, opencode's `morfius-translator` agent, ahead of agy's message.
 /// The mode, languages and kind of text are in each turn's message.
 pub const INSTRUCTIONS: &str = "You translate and explain text a university student selected \
 in their notes app, lectures, chats and files.\n\n\

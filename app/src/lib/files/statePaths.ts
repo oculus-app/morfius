@@ -1,13 +1,13 @@
-/** The app's own folder at the top of the data dir, `.oculus/`: the agents'
+/** The app's own folder at the top of the data dir, `.morfius/`: the agents'
  *  workspace, Studio, notebook page pictures and the database. Mirrors
  *  `app/src-tauri/src/library/paths/state.rs`.
  *
  *  Stored chats are never rewritten, so each folder is read in two
- *  spellings: under `.oculus/`, where it is, and at the top of the data dir,
+ *  spellings: under `.morfius/`, where it is, and at the top of the data dir,
  *  as older rows name it. This file is the one mapping between them. */
 
 /** `STATE_DIR` in Rust. */
-export const STATE_DIR = ".oculus";
+export const STATE_DIR = ".morfius";
 
 const AGENTS = "agents";
 const STUDIO = "studio";
@@ -16,7 +16,7 @@ const NOTEBOOK_PAGES = "whiteboard-pages";
 const CANVAS_PAGES = "canvas-pages";
 
 /** The database file; SQLite keeps its `-wal` and `-shm` beside it. */
-export const DB_PATH = `${STATE_DIR}/oculus.db`;
+export const DB_PATH = `${STATE_DIR}/morfius.db`;
 
 /** Every chat agent's working directory, data-dir-relative. */
 export const AGENTS_DIR = `${STATE_DIR}/${AGENTS}`;
@@ -41,7 +41,7 @@ const TOP_LEVEL = new Map([
 ]);
 
 /** A data-dir-relative path as the disk has it: `agents/x` is
- *  `.oculus/agents/x`. A path under `.oculus/`, a course or anything else is
+ *  `.morfius/agents/x`. A path under `.morfius/`, a course or anything else is
  *  returned as it is. */
 export function stateRel(rel: string): string {
   const cut = rel.indexOf("/");
@@ -71,9 +71,9 @@ export function namesOldStateFolder(rel: string): boolean {
 /** Regex source for a state folder in either spelling, data-dir-relative. */
 const either = (name: string) => `(?:${STATE_DIR.replace(".", "\\.")}\\/)?${name}`;
 
-/** `agents` or `.oculus/agents`, as regex source. */
+/** `agents` or `.morfius/agents`, as regex source. */
 export const AGENTS_PATTERN = either(AGENTS);
-/** `studio` or `.oculus/studio`, as regex source. */
+/** `studio` or `.morfius/studio`, as regex source. */
 export const STUDIO_PATTERN = either(STUDIO);
 
 /** True for a canonical path inside the agents' workspace. */

@@ -7,8 +7,8 @@ export interface CanvasCourseRaw {
   name: string;
   workflow_state: string;
   term?: { name: string };
-  _oculus_term_sort?: string | null;
-  _oculus_is_current: boolean;
+  _morfius_term_sort?: string | null;
+  _morfius_is_current: boolean;
 }
 
 export async function upsertSubjects(courses: CanvasCourseRaw[]): Promise<void> {
@@ -28,11 +28,11 @@ export async function upsertSubjects(courses: CanvasCourseRaw[]): Promise<void> 
         c.course_code,
         c.name,
         c.term?.name ?? null,
-        c._oculus_is_current ? 1 : 0,
+        c._morfius_is_current ? 1 : 0,
         c.workflow_state,
         // New subjects start selected only if current; ON CONFLICT keeps the user's choice.
-        c._oculus_is_current ? 1 : 0,
-        c._oculus_term_sort ?? null,
+        c._morfius_is_current ? 1 : 0,
+        c._morfius_term_sort ?? null,
       ]
     );
   }

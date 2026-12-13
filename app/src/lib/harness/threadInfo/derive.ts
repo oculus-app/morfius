@@ -1,7 +1,7 @@
 import { splitLibraryPaths } from "@/lib/files/libraryPaths";
 import { AGENTS_PATTERN } from "@/lib/files/statePaths";
 import { messageAt, parseToolMeta } from "@/lib/harness/meta";
-import { shellCommands } from "@/lib/harness/oculusCli";
+import { shellCommands } from "@/lib/harness/morfiusCli";
 import type { HarnessItem } from "@/lib/harness/types";
 import { mergePages, parsePages, type PageRange } from "./ranges";
 import {
@@ -15,10 +15,10 @@ import {
 
 /**
  * Thread info's Read and Made groups, projected from a thread's rows with no
- * query: what the agent read (Read tool rows, `oculus read`, a shell reader
+ * query: what the agent read (Read tool rows, `morfius read`, a shell reader
  * such as `cat`), what the student @-mentioned or attached, a lecture
  * thread's lecture and the moments asked at, and what the agent wrote
- * (Write and Edit rows, files it sent to `outputs/`, `oculus` commands that
+ * (Write and Edit rows, files it sent to `outputs/`, `morfius` commands that
  * write something a row can open). One row per file, most recent first.
  */
 
@@ -129,7 +129,7 @@ class Lists {
   }
 }
 
-/** One shell line's reads, outputs and `oculus` writes. */
+/** One shell line's reads, outputs and `morfius` writes. */
 function scanCommand(line: string, at: number, lists: Lists) {
   const commands = shellCommands(line);
   const readArgs = new Set<string>();
@@ -143,8 +143,8 @@ function scanCommand(line: string, at: number, lists: Lists) {
       }
       continue;
     }
-    const oculus = words.findIndex((w, i) => i < 3 && /^oculus(\.exe)?$/i.test(w.split(/[/\\]/).pop() ?? ""));
-    if (oculus >= 0) scanOculus(words.slice(oculus + 1), at, lists);
+    const morfius = words.findIndex((w, i) => i < 3 && /^morfius(\.exe)?$/i.test(w.split(/[/\\]/).pop() ?? ""));
+    if (morfius >= 0) scanMorfius(words.slice(morfius + 1), at, lists);
   }
   for (const m of line.matchAll(OUTPUT_PATH)) {
     if (!readArgs.has(m[1])) lists.addMade(m[1], at, "new");
@@ -160,10 +160,10 @@ const flagValue = (words: string[], ...names: string[]) => {
   return undefined;
 };
 
-/** `oculus read`, and the writes whose result a row can open: a Studio
+/** `morfius read`, and the writes whose result a row can open: a Studio
  *  video's narration, frames and render. A memory is the agent's own, not
  *  something it made for the student. */
-function scanOculus(rest: string[], at: number, lists: Lists) {
+function scanMorfius(rest: string[], at: number, lists: Lists) {
   const [cmd, action, ...more] = rest;
   if (cmd === "read") {
     const file = rest.slice(1).find((w, i, all) => !w.startsWith("-") && !["-p", "--pages", "-s", "--subject"].includes(all[i - 1]));
@@ -221,7 +221,7 @@ export function deriveThreadInfo(
         for (const raw of toolPaths(input)) lists.addMade(raw, at, meta.kind === "write" ? "new" : "edited");
         return;
       case "bash":
-      case "oculus_cli": {
+      case "morfius_cli": {
         const line = str(input.command) ?? str(input.CommandLine) ?? item.content ?? "";
         scanCommand(line, at, lists);
         return;

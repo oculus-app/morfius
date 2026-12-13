@@ -1,7 +1,7 @@
 //! A PDF's on-disk vector record and the encoding of its vectors.
 //!
 //! One file named off the PDF's stem, kept with its parse record in the
-//! subject's `.oculus/derived/` (`library::layout::derived`). Voyage has no f16
+//! subject's `.morfius/derived/` (`library::layout::derived`). Voyage has no f16
 //! `output_dtype` (its base64 `output_encoding` is f32), so every backend hands
 //! over `&[f32]` and the narrowing to f16 happens here, once.
 

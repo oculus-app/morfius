@@ -10,7 +10,7 @@ Left out of the copy: `CHANGELOG.md`, `Cargo.lock`, `Cargo.toml.orig`,
 
 ## Changes from upstream
 
-1. **HTTP attachments download on WebKit (upstream: yes).** Oculus needs
+1. **HTTP attachments download on WebKit (upstream: yes).** Morfius needs
    attachment responses, including PDFs and responses in subframes, to reach
    its download handler instead of displaying in the tab. In
    `src/wkwebview/navigation.rs`, `navigation_policy_response` requests
@@ -22,7 +22,7 @@ Left out of the copy: `CHANGELOG.md`, `Cargo.lock`, `Cargo.toml.orig`,
    on `objc2-foundation` explicitly.
 
 2. **WebKit context-menu downloads use the download delegate (upstream: no,
-   private API).** Oculus needs WebKit's Download Image, Download Linked File
+   private API).** Morfius needs WebKit's Download Image, Download Linked File
    and Download Video actions to reach its ordinary handlers with WebKit's
    request, cookies and filename. In
    `src/wkwebview/class/wry_navigation_delegate.rs`,
@@ -33,7 +33,7 @@ Left out of the copy: `CHANGELOG.md`, `Cargo.lock`, `Cargo.toml.orig`,
    `WKDownload` if present and does nothing otherwise.
 
 3. **WebKit completion carries the accepted destination (upstream: yes).**
-   Oculus matches completed downloads by path because simultaneous downloads
+   Morfius matches completed downloads by path because simultaneous downloads
    can share a URL and finish in either order. In
    `src/wkwebview/class/wry_download_delegate.rs`,
    `WryDownloadDelegateIvars::destinations` is a
@@ -45,7 +45,7 @@ Left out of the copy: `CHANGELOG.md`, `Cargo.lock`, `Cargo.toml.orig`,
    A download with no accepted destination reports `None`.
 
 4. **The started handler sees WebKit's suggested filename (upstream:
-   maybe).** Oculus needs the server's filename without collision numbering
+   maybe).** Morfius needs the server's filename without collision numbering
    from the user's Downloads folder when it chooses its own staging path.
    In `src/wkwebview/download.rs`, `download_policy` passes the unnumbered
    Downloads-directory destination to the started handler, then checks for
@@ -54,7 +54,7 @@ Left out of the copy: `CHANGELOG.md`, `Cargo.lock`, `Cargo.toml.orig`,
    there. The existing numbering splits at the first dot and inserts
    ` (1)`, ` (2)`, etc. before the remaining extension.
 
-5. **No started handler by default (upstream: no, local policy).** Oculus
+5. **No started handler by default (upstream: no, local policy).** Morfius
    opts browser tabs into downloads explicitly and needs its other macOS
    webviews to avoid silent writes into the user's Downloads folder. In
    `src/lib.rs`, `WebViewAttributes::default` sets

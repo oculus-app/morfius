@@ -14,7 +14,7 @@ import {
 } from "@/lib/planning/calendar";
 
 /**
- * One of Oculus's calendars' ⋯: a checkbox per layer its slot carries when
+ * One of Morfius's calendars' ⋯: a checkbox per layer its slot carries when
  * it carries more than one (ticking one never closes it), then Refresh now.
  * The row's switch turns it off. With no `calendar` (the slot is off) the ⋯
  * is there but disabled.

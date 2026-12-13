@@ -6,7 +6,7 @@
 //!   `requests/policy.rs`) or the database is refused, unseen.
 //! - A write whose every path is under the chat's write root (`agents/`,
 //!   `studio/`) or in the student's own files (`policy::agent_writes`) is
-//!   allowed, unseen, and so is a plain `oculus …` or `ls …`.
+//!   allowed, unseen, and so is a plain `morfius …` or `ls …`.
 //! - Anything else is put to the student (a request), or refused where
 //!   nobody can be asked.
 
@@ -56,9 +56,9 @@ const PATH_KEYS: [&str; 8] = [
 ];
 
 /// The commands Rust allows unasked, as the first and only command of a
-/// line: `oculus` refuses its own risky verbs to an agent (`OCULUS_AGENT`),
+/// line: `morfius` refuses its own risky verbs to an agent (`MORFIUS_AGENT`),
 /// and `ls` reads.
-const ALLOWED_COMMANDS: [&str; 2] = ["oculus", "ls"];
+const ALLOWED_COMMANDS: [&str; 2] = ["morfius", "ls"];
 
 /// Characters that make a line more than one plain command: separators,
 /// pipes, redirects, substitutions and escapes.
@@ -161,7 +161,7 @@ pub(super) fn absolute_paths(paths: &[String], library: &Path, cwd: &Path) -> Ve
     out
 }
 
-/// Whether `line` is one plain `oculus …` or `ls …`.
+/// Whether `line` is one plain `morfius …` or `ls …`.
 pub(super) fn allowed_command(line: &str) -> bool {
     let line = line.trim();
     if line.contains(SHELL_SYNTAX) {
@@ -172,8 +172,8 @@ pub(super) fn allowed_command(line: &str) -> bool {
         .is_some_and(|first| ALLOWED_COMMANDS.contains(&first))
 }
 
-/// The database and its sidecars (`oculus.db-wal`, `-shm`, a journal): an
-/// agent writes them only through `oculus`.
+/// The database and its sidecars (`morfius.db-wal`, `-shm`, a journal): an
+/// agent writes them only through `morfius`.
 fn database(library: &Path, cwd: &Path, paths: &[String]) -> Option<String> {
     let state = policy::resolve(&crate::library::paths::state_dir(library));
     paths
@@ -184,7 +184,7 @@ fn database(library: &Path, cwd: &Path, paths: &[String]) -> Option<String> {
             full.parent() == Some(state.as_path())
                 && full
                     .file_name()
-                    .is_some_and(|n| n.to_string_lossy().to_lowercase().starts_with("oculus.db"))
+                    .is_some_and(|n| n.to_string_lossy().to_lowercase().starts_with("morfius.db"))
         })
         .cloned()
 }
@@ -254,9 +254,9 @@ pub(super) fn judge(params: &Value, library: &Path, cwd: &Path) -> Verdict {
                 .to_string();
             let bypass = input["BypassSandbox"] == true;
             // agy's sandbox refuses database writes even through our CLI.
-            // OCULUS_AGENT guards oculus itself, including a bypassed retry.
-            let oculus = line.split_whitespace().next() == Some("oculus");
-            if allowed_command(&line) && (!bypass || oculus) {
+            // MORFIUS_AGENT guards morfius itself, including a bypassed retry.
+            let morfius = line.split_whitespace().next() == Some("morfius");
+            if allowed_command(&line) && (!bypass || morfius) {
                 return Verdict::Allow;
             }
             let payload = json!({

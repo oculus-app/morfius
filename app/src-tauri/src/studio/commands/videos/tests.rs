@@ -40,7 +40,7 @@ fn narrated(videos: &Path) -> PathBuf {
     dir
 }
 
-/// A scaffold as `oculus studio new` makes it.
+/// A scaffold as `morfius studio new` makes it.
 fn scaffold(videos: &Path, slug: &str, title: &str) -> PathBuf {
     crate::studio::videos::create_in(
         videos,

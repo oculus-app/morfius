@@ -11,7 +11,7 @@ export interface ParseSettings {
   /** The version *this app* writes, for the handshake below. */
   parser_version: number;
   credentials_ready: boolean;
-  /** The keychain or oculus-keyd refused to say whether a token is saved. */
+  /** The keychain or morfius-keyd refused to say whether a token is saved. */
   credentials_error: string | null;
   /** Download results through MinerU's expired CDN certificate. */
   accept_expired_result_cert: boolean;

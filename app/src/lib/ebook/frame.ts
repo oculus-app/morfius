@@ -28,7 +28,7 @@ export const CHAPTER_POLICY =
   "default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline' data:; font-src 'self' data:";
 
 /** The attribute on the frame's `<html>` that turns the white page on. */
-export const WHITE_PAGE = "data-oculus-page";
+export const WHITE_PAGE = "data-morfius-page";
 
 const SANS = `"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif`;
 const DISPLAY = `"Manrope Variable", "Manrope", ${SANS}`;

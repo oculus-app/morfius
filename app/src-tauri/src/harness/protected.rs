@@ -1,4 +1,4 @@
-//! The library paths Oculus protects. Each bridge renders these
+//! The library paths Morfius protects. Each bridge renders these
 //! in its own mechanism: Claude (`providers/claude/settings.rs`) as `Edit`
 //! denies its sandbox also takes; Codex (`providers/codex/mod.rs`) as the
 //! writable roots it is given; opencode's copy is static in
@@ -6,13 +6,13 @@
 //! refuses a request naming them (`requests/policy.rs`). Antigravity's macOS
 //! folder guard denies writes to these paths even when native Auto approves them.
 //!
-//! The app's own state folder (`.oculus/` at the data dir's top) is never
+//! The app's own state folder (`.morfius/` at the data dir's top) is never
 //! protected whole: it holds what a thread must write (the database, its
 //! `agents/` cwd, `studio/`) beside what it must not, so the rules inside it
 //! name folders and single-segment file patterns.
 //!
 //! The library's own zone (`layout::Zone::Own`) is writable without a
-//! request: everything in a subject beside `Course/` and `.oculus/`, and the
+//! request: everything in a subject beside `Course/` and `.morfius/`, and the
 //! student's own folders and files at the data dir's top, including one made
 //! after the thread started. Every other dot-name at the top and the old
 //! state folders' names (`layout::OLD_STATE_NAMES`) are not. Nor are
@@ -46,7 +46,7 @@ pub fn library_dirs() -> Vec<String> {
 /// Folders of the state folder (`library::paths::state_dir`) no agent
 /// writes: the sign-in's attempt record and flags, keyd's installed helper,
 /// which launchd runs, and the top level's parse records (`derived`, as
-/// each subject's `.oculus/` holds its own). The state folder is not protected whole,
+/// each subject's `.morfius/` holds its own). The state folder is not protected whole,
 /// because the database, the agents' workspace and Studio are in it and
 /// writable (see `providers/claude/settings.rs`).
 pub const STATE_DIRS: [&str; 3] = ["canvas-session", "bin", "derived"];
@@ -59,7 +59,7 @@ pub fn subjects_dir(library: &Path) -> PathBuf {
 }
 
 /// Inside every subject, the folders no agent writes: `Course/` (what the
-/// sync owns) and `.oculus/` (app state).
+/// sync owns) and `.morfius/` (app state).
 pub fn subject_dirs() -> Vec<&'static str> {
     layout::reserved_names()
 }
@@ -112,14 +112,14 @@ pub const AGENT_DIRS: [&str; 2] = [crate::agents::MEMORIES_DIR, crate::agents::T
 pub const WORKSPACE_FILES: [&str; 7] = [
     crate::agents::AGENTS_DOC_NAME,
     crate::agents::CLI_DOC_NAME,
-    crate::agents::OCULUS_DOC_NAME,
+    crate::agents::MORFIUS_DOC_NAME,
     crate::agents::TASTE_DOC_NAME,
     crate::agents::OPENCODE_CONFIG_NAME,
     "CLAUDE.md",
     "GEMINI.md",
 ];
 
-/// `WORKSPACE_DIRS` as data-dir-relative paths: `.oculus/agents/skills`.
+/// `WORKSPACE_DIRS` as data-dir-relative paths: `.morfius/agents/skills`.
 pub fn workspace_dir_rels() -> Vec<String> {
     WORKSPACE_DIRS
         .iter()
@@ -127,7 +127,7 @@ pub fn workspace_dir_rels() -> Vec<String> {
         .collect()
 }
 
-/// Files directly in the state folder, by pattern. Never `oculus.db*`: see
+/// Files directly in the state folder, by pattern. Never `morfius.db*`: see
 /// `providers/claude/settings.rs`.
 ///
 /// The sessions live in keyd's sealed vault, so the first two cover only the
@@ -144,7 +144,7 @@ pub const STATE_FILE_GLOBS: [&str; 6] = [
     ".vault.bin.*",
 ];
 
-/// `STATE_FILE_GLOBS` as data-dir-relative patterns: `.oculus/*.cookie`.
+/// `STATE_FILE_GLOBS` as data-dir-relative patterns: `.morfius/*.cookie`.
 /// One segment each, so none reaches the database or a writable folder.
 pub fn state_file_globs() -> Vec<String> {
     STATE_FILE_GLOBS.iter().map(|g| state_rel(g)).collect()
@@ -190,7 +190,7 @@ mod tests {
             assert!(covered(&path), "no state glob covers {path}");
         }
         // The temp file a vault write goes through (`vault/store.rs`).
-        assert!(covered("/l/.oculus/.vault.bin.4242.a1b2c3d4e5f6.tmp"));
+        assert!(covered("/l/.morfius/.vault.bin.4242.a1b2c3d4e5f6.tmp"));
         for file in [
             paths::cookie(lib),
             paths::ed_token(lib),
@@ -228,7 +228,7 @@ mod tests {
         assert!(
             !rules
                 .iter()
-                .any(|r| r == "/l/.oculus" || r == "/l/.oculus/**"),
+                .any(|r| r == "/l/.morfius" || r == "/l/.morfius/**"),
             "the state folder is never denied whole"
         );
     }
@@ -238,10 +238,13 @@ mod tests {
         assert!(glob_covers("/l/*.json", "/l/a.json"));
         assert!(!glob_covers("/l/*.json", "/l/sub/a.json"));
         assert!(glob_covers("/l/courses/**", "/l/courses/x/y"));
-        assert!(!glob_covers("/l/.oculus/*.cookie", "/l/.oculus/keyd.sock"));
         assert!(!glob_covers(
-            "/l/.oculus/*.json",
-            "/l/.oculus/agents/a.json"
+            "/l/.morfius/*.cookie",
+            "/l/.morfius/keyd.sock"
+        ));
+        assert!(!glob_covers(
+            "/l/.morfius/*.json",
+            "/l/.morfius/agents/a.json"
         ));
     }
 
@@ -295,7 +298,7 @@ mod tests {
             );
         }
         // opencode has no OS sandbox, so it alone may deny the database.
-        let database = format!("{{{{LIBRARY}}}}/{}*", state_rel("oculus.db"));
+        let database = format!("{{{{LIBRARY}}}}/{}*", state_rel("morfius.db"));
         assert!(denied.contains(&database.as_str()), "{database}");
         for k in denied.iter().filter(|k| k.starts_with("{{LIBRARY}}/")) {
             assert!(
@@ -344,15 +347,15 @@ mod tests {
             "/l/.assets/p.png",
             "/l/Receipts/agents/a.md",
             "/l/courses/X/notes.md",
-            "/l/.oculus/studio/videos/a/video.json",
+            "/l/.morfius/studio/videos/a/video.json",
         ] {
             assert_eq!(verdict(path), "allow", "{path}");
         }
         for path in [
             "/l/.hidden/x.md",
             "/l/.DS_Store",
-            "/l/.oculus/notes.md",
-            "/l/.oculus/vault.bin",
+            "/l/.morfius/notes.md",
+            "/l/.morfius/vault.bin",
             "/l/.library-move/done",
             "/l/agents",
             "/l/agents/notes.md",
@@ -365,7 +368,7 @@ mod tests {
     }
 
     #[test]
-    fn the_own_zone_is_a_subjects_files_but_course_and_oculus_and_the_top_but_dot_names() {
+    fn the_own_zone_is_a_subjects_files_but_course_and_morfius_and_the_top_but_dot_names() {
         for rel in [
             "courses/X/notes.md",
             "courses/X/Exam prep/deep/scan.pdf",
@@ -385,39 +388,39 @@ mod tests {
             "courses/loose.pdf",
             "courses/X/Course/Files/a.pdf",
             "courses/X/course/home.md",
-            "courses/X/.oculus/agents/INSTRUCTIONS.md",
-            ".oculus/agents/notes.md",
-            ".oculus/oculus.db",
+            "courses/X/.morfius/agents/INSTRUCTIONS.md",
+            ".morfius/agents/notes.md",
+            ".morfius/morfius.db",
             ".library-move/done",
             ".DS_Store",
-            "courses/X/../../.oculus/oculus.db",
+            "courses/X/../../.morfius/morfius.db",
             "",
             "agents/notes.md",
             "Lectures",
-            "\u{FF0E}oculus/x",
+            "\u{FF0E}morfius/x",
         ] {
             assert!(!own_zone(rel), "{rel}");
         }
         assert_eq!(
             subject_dir_globs(),
-            ["courses/*/Course", "courses/*/.oculus"]
+            ["courses/*/Course", "courses/*/.morfius"]
         );
         assert_eq!(
             library_dirs(),
             [
                 ".library-move",
-                ".oculus/canvas-session",
-                ".oculus/bin",
-                ".oculus/derived"
+                ".morfius/canvas-session",
+                ".morfius/bin",
+                ".morfius/derived"
             ]
         );
         assert_eq!(
             workspace_dir_rels(),
             [
-                ".oculus/agents/skills",
-                ".oculus/agents/skills-installed",
-                ".oculus/agents/.claude",
-                ".oculus/agents/.agents"
+                ".morfius/agents/skills",
+                ".morfius/agents/skills-installed",
+                ".morfius/agents/.claude",
+                ".morfius/agents/.agents"
             ]
         );
     }

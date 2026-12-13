@@ -4,7 +4,7 @@
 //! `oracle/changes.ts` computes the same with `@codemirror/state`. The JSON
 //! helpers here are shared with `history`.
 
-use oculus_editor_core::text::{
+use morfius_editor_core::text::{
     ChangeDesc, ChangeError, ChangeSet, ChangeSpec, MapMode, Part, RangeChange, Selection,
     SelectionRange, State, Text, Touch,
 };

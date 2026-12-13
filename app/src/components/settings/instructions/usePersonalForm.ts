@@ -11,7 +11,7 @@ interface Saved {
 const SAVED_MS = 2500;
 
 /**
- * Settings → Instructions' state: the name Oculus calls the student by and
+ * Settings → Instructions' state: the name Morfius calls the student by and
  * their instructions for agents, read together and saved together.
  */
 export function usePersonalForm() {

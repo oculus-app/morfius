@@ -94,7 +94,7 @@ impl Ed {
         }
         let target = launched_path(&self.data_dir);
         if let Err(e) = crate::runtime::atomic_write::json(&target, &launched) {
-            elog!("[oculus] could not save {}: {e}", target.display());
+            elog!("[morfius] could not save {}: {e}", target.display());
         }
     }
 }

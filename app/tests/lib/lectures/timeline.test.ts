@@ -51,7 +51,7 @@ describe("lecture time and file time", () => {
 
   test("the lecture-time marker is not a cue", () => {
     const vtt =
-      "WEBVTT\n\nNOTE oculus: lecture time\n\n00:00:17.860 --> 00:00:20.570\n" +
+      "WEBVTT\n\nNOTE morfius: lecture time\n\n00:00:17.860 --> 00:00:20.570\n" +
       "<v Speaker 1>Testing, testing.\n\nNOTE CONF {\"raw\":[99,99]}\n";
     expect(parseVtt(vtt)).toEqual([{ start: 17.86, end: 20.57, text: "Testing, testing." }]);
   });

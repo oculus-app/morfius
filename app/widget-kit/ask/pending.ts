@@ -1,5 +1,5 @@
 /**
- * The frame's half of `oculus/ask`'s requests: each gets an id made here,
+ * The frame's half of `morfius/ask`'s requests: each gets an id made here,
  * is posted to the parent, and waits in `waiting` until a `reply` with that
  * id comes back (the runtime hands replies to `settle`). A reply for an id
  * not waiting is ignored. Shared by the `ask` entry and the runtime through

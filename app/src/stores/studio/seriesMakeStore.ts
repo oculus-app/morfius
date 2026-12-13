@@ -5,7 +5,7 @@ import { useHarnessStore } from "@/stores/chat/harnessStore";
 import { useVideosStore } from "./videosStore";
 import { createSeriesMakeStore, readPartChats, type PartChats } from "./seriesMakeState";
 
-const KEY = "oculus.studioPartChats";
+const KEY = "morfius.studioPartChats";
 
 /** Reads a part's chat by id when it is older than Chat's newest page; a
  *  chat that was deleted is forgotten. */

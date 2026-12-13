@@ -14,7 +14,7 @@ impl Scratch {
     pub fn new(name: &str) -> Self {
         static SEQUENCE: AtomicU64 = AtomicU64::new(0);
         let root = std::env::temp_dir().join(format!(
-            "oculus-{name}-{}-{}",
+            "morfius-{name}-{}-{}",
             std::process::id(),
             SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));

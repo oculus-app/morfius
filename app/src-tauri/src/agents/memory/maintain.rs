@@ -136,7 +136,7 @@ fn preamble(old: &str, code: Option<&str>) -> String {
     };
     format!(
         "{scope}\nIt keeps twelve memories at most: pages edited in place, not a log. The list\n\
-         below is written by `oculus memory` from the files beside it, so it cannot\n\
+         below is written by `morfius memory` from the files beside it, so it cannot\n\
          fall behind them. Everything above the marker is yours.\n"
     )
 }

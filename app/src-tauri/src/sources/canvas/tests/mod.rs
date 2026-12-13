@@ -1,4 +1,4 @@
-//! `Canvas` against a stand-in oculus-keyd that speaks the wire, and a fake
+//! `Canvas` against a stand-in morfius-keyd that speaks the wire, and a fake
 //! HTTP server for the hosts a redirect leaves Canvas for.
 
 mod calendar;
@@ -43,7 +43,7 @@ impl Rig {
     }
 }
 
-/// A Canvas whose oculus-keyd answers every request with `handler`.
+/// A Canvas whose morfius-keyd answers every request with `handler`.
 pub(super) fn rig<H>(handler: H) -> Rig
 where
     H: Fn(&Value, &[u8]) -> (Value, Vec<u8>) + Send + 'static,

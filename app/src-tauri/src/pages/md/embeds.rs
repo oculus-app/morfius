@@ -18,7 +18,7 @@ const JUNK_TITLES: &[&str] = &[
     "embedded content",
 ];
 
-/// An iframe as markdown, or `None` when it has no http(s) src. A video Oculus
+/// An iframe as markdown, or `None` when it has no http(s) src. A video Morfius
 /// can play becomes a tag; anything else a named link. In a table cell
 /// everything stays on one line.
 pub(super) fn iframe_md(n: Ref<'_>, ctx: &Ctx) -> Option<String> {

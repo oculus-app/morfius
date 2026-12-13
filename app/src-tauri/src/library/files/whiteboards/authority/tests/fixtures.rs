@@ -95,7 +95,7 @@ fn effective_transaction_leaves_out_what_was_already_applied() {
         serde_json::json!({"id": id, "type": "rectangle", "x": x, "y": 0, "width": 1, "height": 1,
             "stroke": "#000", "fill": "#fff", "strokeWidth": 1, "style": "clean", "seed": 1})
     };
-    let document = serde_json::json!({"type": "oculus-whiteboard", "version": 1,
+    let document = serde_json::json!({"type": "morfius-whiteboard", "version": 1,
         "elements": [shape("a", 5), shape("b", 0)], "viewport": {"x": 0, "y": 0, "zoom": 1},
         "background": "dots"});
     let tx = serde_json::json!({"edits": [
@@ -128,7 +128,7 @@ fn additions_carry_their_placement_through_diff_and_the_ack() {
             "stroke": "#000", "fill": "#fff", "strokeWidth": 1, "style": "clean", "seed": 1})
     };
     let doc = |ids: &[&str]| {
-        serde_json::json!({"type": "oculus-whiteboard", "version": 1,
+        serde_json::json!({"type": "morfius-whiteboard", "version": 1,
             "elements": ids.iter().map(|id| shape(id)).collect::<Vec<_>>(),
             "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#fff"})
     };
@@ -165,7 +165,7 @@ fn additions_carry_their_placement_through_diff_and_the_ack() {
 fn a_paper_edit_travels_through_diff_and_leaves_out_what_was_already_applied() {
     let page = |id: &str| serde_json::json!({"id": id, "width": 595, "height": 842});
     let doc = |pages: &[&str]| {
-        serde_json::json!({"type": "oculus-whiteboard", "version": 1, "elements": [],
+        serde_json::json!({"type": "morfius-whiteboard", "version": 1, "elements": [],
             "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#fff",
             "paper": {"pages": pages.iter().map(|id| page(id)).collect::<Vec<_>>()}})
     };
@@ -182,7 +182,7 @@ fn a_paper_edit_travels_through_diff_and_leaves_out_what_was_already_applied() {
     assert!(!transaction::has_changes(&replayed));
 
     // Documents with no paper at either end produce no paper edit.
-    let whiteboard = serde_json::json!({"type": "oculus-whiteboard", "version": 1, "elements": [],
+    let whiteboard = serde_json::json!({"type": "morfius-whiteboard", "version": 1, "elements": [],
         "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#fff"});
     assert!(transaction::diff(&whiteboard, &whiteboard)
         .get("paper")

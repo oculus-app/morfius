@@ -40,7 +40,7 @@ export function DictationFeedback({ dictation: d }: { dictation: Dictation }) {
     </div>}
     <Dialog open={d.setup} onOpenChange={d.setSetup}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader><DialogTitle>Set up dictation</DialogTitle><DialogDescription>Choose how Oculus turns your voice into text. Then a model tidies the transcript before adding it to your draft.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Set up dictation</DialogTitle><DialogDescription>Choose how Morfius turns your voice into text. Then a model tidies the transcript before adding it to your draft.</DialogDescription></DialogHeader>
         {d.setupError && <p className="text-xs text-muted-foreground" data-selectable>{d.setupError}</p>}
         <TranscriptionSection />
         <div className="flex justify-end">{d.raw

@@ -21,7 +21,7 @@ pub struct Status {
     pub libre_office: LibreOffice,
     /// The managed copy's download, while one runs.
     pub downloading: Option<Progress>,
-    /// The download's size, for its button; `None` where Oculus does not
+    /// The download's size, for its button; `None` where Morfius does not
     /// download LibreOffice (Windows, Linux).
     pub download_bytes: Option<u64>,
 }
@@ -57,7 +57,7 @@ pub async fn libreoffice_status() -> Result<Status, String> {
 #[tauri::command]
 pub async fn libreoffice_download(app: AppHandle) -> Result<Status, String> {
     crate::runtime::blocking::run(move || {
-        let release = RELEASE.ok_or("Oculus downloads LibreOffice on macOS only")?;
+        let release = RELEASE.ok_or("Morfius downloads LibreOffice on macOS only")?;
         let data_dir = paths::data_dir();
         let emit = |phase, received, total, error: Option<&str>| {
             let event = Event {

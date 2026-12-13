@@ -25,6 +25,6 @@ if (internals && typeof internals.unregisterListener === "function") {
     }
   };
   if (internals.unregisterListener === original) {
-    console.warn("[oculus] could not patch Tauri unregisterListener; unlisten may throw");
+    console.warn("[morfius] could not patch Tauri unregisterListener; unlisten may throw");
   }
 }

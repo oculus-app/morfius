@@ -11,7 +11,7 @@ import type { ChapterEntry } from "./commands";
  */
 
 /** The address a rewritten link navigates the frame to, before its index. */
-export const LINK_URL = "about:blank#oculus-link-";
+export const LINK_URL = "about:blank#morfius-link-";
 
 export type LinkTarget =
   /** Another chapter of the book, and the place in it. */

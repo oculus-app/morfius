@@ -50,13 +50,13 @@ describe("kit entries", () => {
     expect(Object.keys(KitJsx).sort()).toEqual(["Fragment", "jsx", "jsxs"]);
   });
 
-  test("widget.d.ts is the contract for every oculus module", () => {
-    expect(declared("oculus/ui")).toEqual(Object.keys(UI).sort());
-    expect(declared("oculus/state")).toEqual(Object.keys(State).sort());
-    expect(declared("oculus/2d")).toEqual(Object.keys(Plane2d).sort());
-    expect(declared("oculus/math")).toEqual(Object.keys(Maths).sort());
-    expect(declared("oculus/3d")).toEqual(Object.keys(Space).sort());
-    expect(declared("oculus/ask")).toEqual(Object.keys(Ask).sort());
+  test("widget.d.ts is the contract for every morfius module", () => {
+    expect(declared("morfius/ui")).toEqual(Object.keys(UI).sort());
+    expect(declared("morfius/state")).toEqual(Object.keys(State).sort());
+    expect(declared("morfius/2d")).toEqual(Object.keys(Plane2d).sort());
+    expect(declared("morfius/math")).toEqual(Object.keys(Maths).sort());
+    expect(declared("morfius/3d")).toEqual(Object.keys(Space).sort());
+    expect(declared("morfius/ask")).toEqual(Object.keys(Ask).sort());
   });
 
   test("the import map names each module the d.ts declares, plus react, three and r3f", () => {
@@ -156,7 +156,7 @@ const plane = (children: React.ReactNode, props: Record<string, unknown> = {}) =
     </PlaneView>,
   );
 
-describe("oculus/2d", () => {
+describe("morfius/2d", () => {
   test("a plane is an SVG with axes, a grid and number ticks, at its height", () => {
     const html = plane(null);
     expect(html).toContain('<div class="MafsView" style="width:400px;height:300px" tabindex="-1">');
@@ -281,7 +281,7 @@ describe("the katex shim", () => {
   });
 });
 
-describe("oculus/math", () => {
+describe("morfius/math", () => {
   test("a formula is a function of its variables, with its TeX", () => {
     const f = Maths.formula("a x^2 + sin(pi x)", ["x", "a"]);
     if (!f.ok) throw new Error(f.error);

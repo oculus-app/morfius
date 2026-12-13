@@ -4,5 +4,5 @@ export const TASKS_NAV_PANEL = {
   minWidth: 168,
   maxWidth: 360,
   collapsedWidth: 0,
-  storageKey: "oculus-tasks-nav-width",
+  storageKey: "morfius-tasks-nav-width",
 };

@@ -1,5 +1,5 @@
 //! Requests the app sends a university's services itself rather than
-//! through oculus-keyd (Echo360, Ed's LTI hosts and token calls, an identity
+//! through morfius-keyd (Echo360, Ed's LTI hosts and token calls, an identity
 //! provider, a Canvas file host): each carries the User-Agent keyd's
 //! `forward` sends, `keyd_core::user_agent::BROWSER`, so every request in one
 //! flow names the same client (docs/sync.md).

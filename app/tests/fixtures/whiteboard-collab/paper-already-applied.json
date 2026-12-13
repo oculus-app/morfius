@@ -1,7 +1,7 @@
 {
   "name": "paper already applied",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [],
     "viewport": {
@@ -60,7 +60,7 @@
   },
   "expect": {
     "ok": {
-      "type": "oculus-whiteboard",
+      "type": "morfius-whiteboard",
       "version": 1,
       "elements": [],
       "viewport": {

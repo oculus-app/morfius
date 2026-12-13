@@ -1,8 +1,8 @@
 // title: A qubit's phase on the Bloch sphere
 import { useEffect, useState } from "react";
-import { Pill, Row, Slider, Tex, Value, Widget } from "oculus/ui";
-import { useWidgetState } from "oculus/state";
-import { Arc3D, Arrow3D, Axes3D, Curve3D, Label3D, Scene3D, Sphere } from "oculus/3d";
+import { Pill, Row, Slider, Tex, Value, Widget } from "morfius/ui";
+import { useWidgetState } from "morfius/state";
+import { Arc3D, Arrow3D, Axes3D, Curve3D, Label3D, Scene3D, Sphere } from "morfius/3d";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // The mechanism: under H = (ω/2)σz the state turns about z at its latitude,
 // so θ (the measurement odds) never changes and only the phase φ moves. At
@@ -128,4 +128,4 @@ function BlochPhase() {
 	] });
 }
 
-const __oculusWidget = BlochPhase;
+const __morfiusWidget = BlochPhase;

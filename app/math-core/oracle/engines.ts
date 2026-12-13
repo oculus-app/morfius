@@ -51,12 +51,12 @@ export interface WasmChecks {
 }
 
 export async function renderWasm(steps: Step[], pkg: string): Promise<{ answers: Answer[]; checks: WasmChecks }> {
-  const bytes = readFileSync(join(pkg, "oculus_math_bg.wasm"));
+  const bytes = readFileSync(join(pkg, "morfius_math_bg.wasm"));
   let instance = 0;
   // A trap leaves the instance's memory mid-call; the query string gives a
   // new copy of the glue, so a fresh instance, rather than the cached one.
   const load = async () => {
-    const m = (await import(`${join(pkg, "oculus_math.js")}?instance=${instance++}`)) as WasmModule;
+    const m = (await import(`${join(pkg, "morfius_math.js")}?instance=${instance++}`)) as WasmModule;
     m.initSync({ module: bytes });
     return m;
   };
@@ -131,7 +131,7 @@ export type StopsAnswer =
   | { panic: string };
 
 /** The native bin's edit-field check: each formula's stops and their
- *  invariants (oculus_math_edit::check), with a parse timing. */
+ *  invariants (morfius_math_edit::check), with a parse timing. */
 export async function checkStops(formulas: { tex: string; display: boolean }[], bin: string): Promise<StopsAnswer[]> {
   const input = formulas.map((f, id) => JSON.stringify({ id, tex: f.tex, display: f.display })).join("\n") + "\n";
   const proc = Bun.spawn([bin, "--stops"], { stdin: new Blob([input]), stdout: "pipe", stderr: "ignore" });
@@ -153,7 +153,7 @@ export type CommandsAnswer =
   | { panic: string };
 
 /** The native bin's edit-command run: a fixed pseudo-random command
- *  sequence on each formula, checked (oculus_math_edit::check::commands). */
+ *  sequence on each formula, checked (morfius_math_edit::check::commands). */
 export async function runCommands(formulas: { tex: string; display: boolean }[], bin: string): Promise<CommandsAnswer[]> {
   const input = formulas.map((f, id) => JSON.stringify({ id, tex: f.tex, display: f.display })).join("\n") + "\n";
   const proc = Bun.spawn([bin, "--commands"], { stdin: new Blob([input]), stdout: "pipe", stderr: "ignore" });

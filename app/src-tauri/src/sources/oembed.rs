@@ -114,7 +114,7 @@ pub async fn web_video_info(
 ) -> Result<WebVideoInfo, String> {
     let url = oembed_url(&provider, &video_id, hash.as_deref())?;
     crate::runtime::blocking::run(move || {
-        fetch(&url).inspect_err(|e| elog!("[oculus] oembed: {e}"))
+        fetch(&url).inspect_err(|e| elog!("[morfius] oembed: {e}"))
     })
     .await
 }

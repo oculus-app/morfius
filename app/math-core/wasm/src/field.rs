@@ -1,4 +1,4 @@
-//! `MathField`: one formula in the visual maths field, `oculus-math-edit`'s
+//! `MathField`: one formula in the visual maths field, `morfius-math-edit`'s
 //! `Field` for JS. Every step returns a new `MathField` and leaves the
 //! receiver as it was; the field after a command carries that command's
 //! `step`. Offsets are UTF-16 units, converted in `crate::boundary`.
@@ -8,7 +8,7 @@
 #![allow(clippy::must_use_candidate, clippy::missing_const_for_fn)]
 
 use js_sys::{JSON, TypeError};
-use oculus_math_edit::{Field, Selection, StopId};
+use morfius_math_edit::{Field, Selection, StopId};
 use wasm_bindgen::prelude::*;
 
 use crate::{boundary, render::parse_error};

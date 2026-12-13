@@ -43,7 +43,7 @@ impl Lib {
     /// A video folder under the state folder, with `subject`, whose last
     /// render wrote `bytes` (and captions when `captions`).
     fn video(&self, subject: Option<&str>, bytes: &str, captions: bool) -> (PathBuf, Report) {
-        let dir = self.dir.join(".oculus/studio/videos").join(SLUG);
+        let dir = self.dir.join(".morfius/studio/videos").join(SLUG);
         std::fs::create_dir_all(dir.join("renders")).unwrap();
         let mut json = serde_json::json!({
             "title": TITLE, "size": { "width": 2, "height": 2 }, "theme": "default",
@@ -136,7 +136,7 @@ async fn the_suggestion_is_videos_in_the_subject_or_at_the_top_level() {
             .target_dir,
         "Videos"
     );
-    // A subject Oculus has no row for is no home: the top level.
+    // A subject Morfius has no row for is no home: the top level.
     let (dir, _) = lib.video(Some("UNKNOWN_2026"), "x", false);
     assert_eq!(
         suggestion(&lib.pool, &dir, Preset::Final)
@@ -430,7 +430,7 @@ async fn a_destination_outside_the_students_folders_is_refused_and_nothing_is_wr
     let (dir, report) = lib.video(Some(CODE), "v1", false);
     let course = format!("{}/Course", layout::course_rel(CODE));
     std::fs::create_dir_all(lib.dir.join(&course)).unwrap();
-    for target in [course.as_str(), ".oculus", "courses"] {
+    for target in [course.as_str(), ".morfius", "courses"] {
         let to = Destination {
             target_dir: target.into(),
             name: "x.mp4".into(),
@@ -450,7 +450,7 @@ fn make_folder_makes_each_missing_level_and_refuses_the_apps_and_synced_names() 
     assert!(dir.join("Videos/Shorts/Week 1").is_dir());
     make_folder(&dir, "Videos/Shorts").unwrap();
     let synced = format!("{}/Course/Mine", layout::course_rel(CODE));
-    for refused in [".oculus/x", "courses", synced.as_str(), "a/../b"] {
+    for refused in [".morfius/x", "courses", synced.as_str(), "a/../b"] {
         assert!(make_folder(&dir, refused).is_err(), "{refused}");
     }
 }
@@ -536,7 +536,7 @@ fn scratch_bin(lib: &Lib) -> std::sync::Arc<ScratchBin> {
 }
 
 fn videos(lib: &Lib) -> PathBuf {
-    lib.dir.join(".oculus/studio/videos")
+    lib.dir.join(".morfius/studio/videos")
 }
 
 /// The render's cache record and the one segment only it uses.

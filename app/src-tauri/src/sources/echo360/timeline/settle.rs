@@ -51,7 +51,7 @@ pub async fn record_transcript(
     store::set_lecture_path(pool, lecture_id, "transcript_path", &path.to_string_lossy()).await?;
     // The file is on record either way; an undecided one reads as lecture time.
     if let Err(e) = settle_transcripts(pool, data_dir).await {
-        elog!("[oculus] warn: transcripts not brought to lecture time: {e}");
+        elog!("[morfius] warn: transcripts not brought to lecture time: {e}");
     }
     Ok(())
 }
@@ -91,7 +91,7 @@ fn settle(data_dir: &Path, rows: Vec<TranscriptOnRecord>) {
         if institution::learn(data_dir, |i| {
             i.echo360_intro_words = words.into_iter().collect()
         }) {
-            elog!("[oculus] echo360: learned the intro's voice-over ({count} words)");
+            elog!("[morfius] echo360: learned the intro's voice-over ({count} words)");
         }
     }
 
@@ -105,13 +105,13 @@ fn settle(data_dir: &Path, rows: Vec<TranscriptOnRecord>) {
             Ok(()) if secs > 0.0 => moved += 1,
             Ok(()) => marked += 1,
             Err(e) => elog!(
-                "[oculus] warn: {} not brought to lecture time: {e}",
+                "[morfius] warn: {} not brought to lecture time: {e}",
                 path.display()
             ),
         }
     }
     elog!(
-        "[oculus] transcripts: {moved} moved to lecture time, {marked} already in it, \
+        "[morfius] transcripts: {moved} moved to lecture time, {marked} already in it, \
          {waiting} not decidable yet"
     );
 }

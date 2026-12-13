@@ -6,12 +6,12 @@ import { fileKindOf } from "@/lib/files/kinds";
 /** The most names kept; the oldest go first. */
 export const MAX_NAMES = 500;
 
-const KEY = "oculus.chatAttachmentNames";
+const KEY = "morfius.chatAttachmentNames";
 
 type Names = Record<string, string>;
 
 /** `names` keyed by where each file is: one stored under the older
- *  `agents/attachments/…` spelling is read under `.oculus/agents/attachments/…`. */
+ *  `agents/attachments/…` spelling is read under `.morfius/agents/attachments/…`. */
 export function currentNames(names: Names): Names {
   return Object.fromEntries(Object.entries(names).map(([path, name]) => [attachmentPath(path) ?? path, name]));
 }

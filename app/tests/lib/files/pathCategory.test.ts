@@ -9,12 +9,12 @@ describe('pathFile', () => {
   });
 
   test("an agents' file takes its category from its extension too, not from the state folder it is in", () => {
-    expect(pathFile('.oculus/agents/outputs/summary.md')).toEqual({ category: 'document', filename: 'summary.md' });
-    expect(pathFile('.oculus/agents/outputs/plot.png')).toEqual({ category: 'upload', filename: 'plot.png' });
-    expect(pathFile('.oculus/agents/attachments/20261120-063301-0a1b2c3d.pdf')).toEqual({
+    expect(pathFile('.morfius/agents/outputs/summary.md')).toEqual({ category: 'document', filename: 'summary.md' });
+    expect(pathFile('.morfius/agents/outputs/plot.png')).toEqual({ category: 'upload', filename: 'plot.png' });
+    expect(pathFile('.morfius/agents/attachments/20261120-063301-0a1b2c3d.pdf')).toEqual({
       category: 'upload',
       filename: '20261120-063301-0a1b2c3d.pdf',
     });
-    expect(pathFile('courses/X/.oculus/derived/a.pages.json').category).toBe('other');
+    expect(pathFile('courses/X/.morfius/derived/a.pages.json').category).toBe('other');
   });
 });

@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import { useSkillStore } from "@/stores/chat/skillStore";
 
-const PILLS = [{ label: "Make a video", icon: FilmSlate, skill: "oculus-studio" }];
+const PILLS = [{ label: "Make a video", icon: FilmSlate, skill: "morfius-studio" }];
 
 export const SkillPills = memo(function SkillPills({
   active = [],

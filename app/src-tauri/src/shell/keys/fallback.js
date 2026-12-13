@@ -10,7 +10,7 @@
       setTimeout(function () {
         if (e.defaultPrevented) return;
         var handlers = window.webkit && window.webkit.messageHandlers;
-        var handler = handlers && handlers.oculusKeys;
+        var handler = handlers && handlers.morfiusKeys;
         if (handler) handler.postMessage('unhandled');
       }, 0);
     },

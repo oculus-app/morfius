@@ -1,7 +1,7 @@
 /** The export commands' shapes; each mirrors its struct in
  *  `app/src-tauri/src/sources/mac_calendar/export/mod.rs`. */
 
-/** One event read from one of Oculus's calendars. */
+/** One event read from one of Morfius's calendars. */
 export interface MacExportEvent {
   calendarIdentifier: string;
   /** `calendarItemIdentifier`, which a CalDAV sync can change. */
@@ -29,7 +29,7 @@ export interface MacExportKnownRef {
 }
 
 export interface MacExportWriteEvent {
-  oculusId: string;
+  morfiusId: string;
   title: string;
   startAt: string;
   endAt: string | null;
@@ -47,7 +47,7 @@ export interface MacExportUpdateOp {
 }
 
 export interface MacExportDeleteOp {
-  oculusId: string;
+  morfiusId: string;
   target: MacExportKnownRef;
 }
 
@@ -58,7 +58,7 @@ export interface MacExportBatch {
 }
 
 export interface MacExportSaved {
-  oculusId: string;
+  morfiusId: string;
   itemId: string;
   externalId: string | null;
   lastModifiedAt: string | null;

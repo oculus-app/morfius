@@ -1,6 +1,6 @@
 //! The data dir's top level: the student's folders and files beside
 //! `courses/`, their rows on the reserved row, and moves to and from a
-//! subject. The scratch library has the app's state under `.oculus/`.
+//! subject. The scratch library has the app's state under `.morfius/`.
 
 use super::*;
 use crate::library::drive::ops::copy::copy_to_own_at;
@@ -50,7 +50,7 @@ async fn a_target_resolves_to_its_subject_or_none() {
         Kind::ReadOnly
     );
     assert_eq!(
-        drive_target(&lib.dir, ".oculus").unwrap_err().kind,
+        drive_target(&lib.dir, ".morfius").unwrap_err().kind,
         Kind::ReadOnly
     );
     assert_eq!(
@@ -105,7 +105,9 @@ async fn folders_are_made_at_the_top_level_but_never_as_subjects() {
         "no command makes a subject folder"
     );
     assert_eq!(
-        create_folder_at(&lib.dir, ".oculus/mine").unwrap_err().kind,
+        create_folder_at(&lib.dir, ".morfius/mine")
+            .unwrap_err()
+            .kind,
         Kind::ReadOnly
     );
 }
@@ -113,9 +115,9 @@ async fn folders_are_made_at_the_top_level_but_never_as_subjects() {
 #[tokio::test]
 async fn the_folder_of_subjects_and_app_state_cannot_be_renamed_moved_or_deleted() {
     let lib = Lib::new("drive-top-fixed").await;
-    lib.put(".oculus/oculus.db", b"db");
+    lib.put(".morfius/morfius.db", b"db");
     lib.mkdir("Videos");
-    for rel in ["courses", &root(CODE), ".oculus", ".oculus/oculus.db"] {
+    for rel in ["courses", &root(CODE), ".morfius", ".morfius/morfius.db"] {
         assert_eq!(
             own_entry(&lib.dir, rel).unwrap_err().kind,
             Kind::ReadOnly,
@@ -188,7 +190,7 @@ async fn a_parsed_pdf_goes_subject_to_top_level_and_back_as_one_row() {
     assert_eq!(lib.pages_of(id).await.len(), 1, "pages keep their file id");
     assert_eq!(
         derived_rel(top, DerivedKind::Pages),
-        ".oculus/derived/Videos/slides.pages.json"
+        ".morfius/derived/Videos/slides.pages.json"
     );
     for kind in DerivedKind::ALL {
         assert!(lib.exists(&derived_rel(top, kind)), "{kind:?} came along");
@@ -205,7 +207,7 @@ async fn a_parsed_pdf_goes_subject_to_top_level_and_back_as_one_row() {
     assert_eq!(lib.row_of(id).await.unwrap().1, loose);
     assert_eq!(
         derived_rel(loose, DerivedKind::Embeddings),
-        ".oculus/derived/slides.emb.json"
+        ".morfius/derived/slides.emb.json"
     );
     assert!(lib.exists(&derived_rel(loose, DerivedKind::Embeddings)));
 
@@ -247,7 +249,7 @@ async fn a_folder_moves_between_a_subject_and_the_top_level_with_every_row() {
     assert_eq!(lib.row_of(note).await.unwrap().1, "Exam/notes.md");
     assert_eq!(lib.row_of(pdf).await.unwrap().1, "Exam/Past/2024.pdf");
     assert!(
-        lib.exists(".oculus/derived/Exam/Past/2024.pages.json"),
+        lib.exists(".morfius/derived/Exam/Past/2024.pages.json"),
         "the mirror moved"
     );
     assert!(!lib.exists(&derived_rel(
@@ -264,7 +266,7 @@ async fn a_folder_moves_between_a_subject_and_the_top_level_with_every_row() {
         TOP,
         "a rename stays in its home"
     );
-    assert!(lib.exists(".oculus/derived/Old exams/Past/2024.pages.json"));
+    assert!(lib.exists(".morfius/derived/Old exams/Past/2024.pages.json"));
 
     move_entries_at(&lib.dir, &lib.pool, &rels(&["Old exams"]), &root(CODE))
         .await
@@ -275,7 +277,7 @@ async fn a_folder_moves_between_a_subject_and_the_top_level_with_every_row() {
         own(CODE, "Old exams/Past/2024.pdf")
     );
     assert_eq!(lib.pages_of(pdf).await.len(), 1);
-    assert!(!lib.exists(".oculus/derived/Old exams"));
+    assert!(!lib.exists(".morfius/derived/Old exams"));
 }
 
 #[tokio::test]
@@ -412,7 +414,7 @@ async fn reconcile_gives_top_level_files_rows_and_leaves_the_rest() {
     lib.put("Videos/deep/er/board.whiteboard", b"{}");
     lib.put("timetable.png", b"png");
     lib.put("Receipts/.DS_Store", b"x");
-    lib.put(".oculus/agents/outputs/draft.pdf", b"%PDF");
+    lib.put(".morfius/agents/outputs/draft.pdf", b"%PDF");
     lib.put(".library-move/done", b"done");
     lib.put(&own(CODE, "brief.pdf"), b"%PDF");
     lib.put("courses/cheatsheet.pdf", b"%PDF");
@@ -459,7 +461,7 @@ async fn a_final_delete_of_a_top_level_file_takes_its_rows_and_records() {
     let lib = Lib::new("drive-top-delete").await;
     let id = lib.parsed_pdf("Videos/slides.pdf").await;
     let other = lib.parsed_pdf("Receipts/a.pdf").await;
-    lib.put(".oculus/oculus.db", b"db");
+    lib.put(".morfius/morfius.db", b"db");
 
     let sent = send_at(
         &lib.dir,
@@ -479,8 +481,8 @@ async fn a_final_delete_of_a_top_level_file_takes_its_rows_and_records() {
         );
     }
     assert!(
-        !lib.exists(".oculus/derived/Receipts"),
+        !lib.exists(".morfius/derived/Receipts"),
         "the folder's mirror went with it"
     );
-    assert!(lib.exists("Videos") && lib.exists(".oculus/oculus.db"));
+    assert!(lib.exists("Videos") && lib.exists(".morfius/morfius.db"));
 }

@@ -1,7 +1,7 @@
 {
   "name": "placement must not be empty",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [
       {

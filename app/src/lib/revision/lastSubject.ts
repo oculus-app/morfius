@@ -1,4 +1,4 @@
-const LAST_SUBJECT_KEY = "oculus-revision-subject";
+const LAST_SUBJECT_KEY = "morfius-revision-subject";
 
 /** The subject Revision last showed, so returning to it keeps the scope. */
 export function lastRevisionSubject(): number | null {

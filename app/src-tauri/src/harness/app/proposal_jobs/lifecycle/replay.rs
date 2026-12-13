@@ -25,7 +25,7 @@ async fn locked_card(
     use sqlx::Connection;
     let scratch = crate::test_support::Scratch::new(name);
     let options = sqlx::sqlite::SqliteConnectOptions::new()
-        .filename(scratch.join("oculus.db"))
+        .filename(scratch.join("morfius.db"))
         .create_if_missing(true)
         .busy_timeout(std::time::Duration::ZERO);
     let pool = sqlx::sqlite::SqlitePoolOptions::new()

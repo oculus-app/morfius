@@ -1,5 +1,5 @@
 //! A page with each block's box and index drawn on it, for an agent to look
-//! at before it picks one (`oculus studio blocks --png`). The digits are a
+//! at before it picks one (`morfius studio blocks --png`). The digits are a
 //! 3x5 bitmap font, so no font is loaded.
 
 use super::blocks::{is_figure, PageBlock};

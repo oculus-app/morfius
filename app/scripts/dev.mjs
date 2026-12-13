@@ -2,7 +2,7 @@
 import { spawn } from "node:child_process";
 const child = spawn("bun", ["run", "dev"], {
   stdio: "inherit",
-  env: { ...process.env, OCULUS_CLI_WATCH: "1" },
+  env: { ...process.env, MORFIUS_CLI_WATCH: "1" },
   windowsHide: true,
 });
 child.on("error", (error) => { console.error(error.message); process.exit(1); });

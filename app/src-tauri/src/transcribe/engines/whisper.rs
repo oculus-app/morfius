@@ -337,13 +337,14 @@ mod tests {
     }
 
     /// End to end on real files, outside the library and the database:
-    /// `OCULUS_WHISPER_E2E=<video>` downloads `tiny` into a temp dir, extracts
+    /// `MORFIUS_WHISPER_E2E=<video>` downloads `tiny` into a temp dir, extracts
     /// the video's audio and transcribes it with the dev whisper-cli.
     #[test]
     #[ignore]
     fn end_to_end_on_a_real_video() {
-        let video =
-            PathBuf::from(std::env::var("OCULUS_WHISPER_E2E").expect("OCULUS_WHISPER_E2E=<video>"));
+        let video = PathBuf::from(
+            std::env::var("MORFIUS_WHISPER_E2E").expect("MORFIUS_WHISPER_E2E=<video>"),
+        );
         let models = crate::test_support::Scratch::new("whisper-e2e-models");
         let work = crate::test_support::Scratch::new("whisper-e2e-work");
         let tiny = whisper_models::find("tiny").unwrap();

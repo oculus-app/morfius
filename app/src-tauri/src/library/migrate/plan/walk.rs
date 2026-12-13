@@ -1,6 +1,6 @@
 //! Walks over the old tree: the debris to delete first, and in each subject
 //! the markdown to re-point and the parse records to file under
-//! `.oculus/derived/`.
+//! `.morfius/derived/`.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ const AGENT_SCRATCH: &str = ".claude";
 const STAGING_MARKS: [&str; 2] = ["-staging-", "-quality-"];
 
 /// The suffixes of the two parse records the move files under
-/// `.oculus/derived/`, each with what replaces it to name the PDF.
+/// `.morfius/derived/`, each with what replaces it to name the PDF.
 pub(super) const RECORD_SUFFIXES: [&str; 2] = [".pages.json", ".emb.json"];
 
 fn is_debris_name(name: &str) -> bool {

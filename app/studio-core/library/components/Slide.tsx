@@ -1,4 +1,4 @@
-// Slide: a real region of a lecture PDF page, made by `oculus studio slide`
+// Slide: a real region of a lecture PDF page, made by `morfius studio slide`
 // (which prints these props and writes them to assets/slides/<name>.json),
 // on a paper card as large as the frame allows. Given the whole page
 // (`page`, `pageAspect`, `bbox`), it opens on the page and zooms into the

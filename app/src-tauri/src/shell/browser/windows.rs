@@ -163,7 +163,7 @@ pub(super) fn seed_sessions(app: &AppHandle, then: impl FnOnce() + Send + 'stati
             *super::seed::SSO_SEEDED
                 .lock()
                 .unwrap_or_else(|e| e.into_inner()) = None;
-            elog!("[oculus] browser: could not seed WebView2 sessions: {e}");
+            elog!("[morfius] browser: could not seed WebView2 sessions: {e}");
             return;
         }
         // The continuation may create a WebView2 child, which must stay
@@ -182,7 +182,7 @@ pub(super) fn clear_sessions(app: &AppHandle, then: impl FnOnce() + Send + 'stat
         let cleared =
             shared_jar(&app).and_then(|mut jar| clear_jar(&mut jar, &hosts, university.as_deref()));
         if let Err(e) = cleared {
-            elog!("[oculus] browser: could not clear WebView2 sessions: {e}");
+            elog!("[morfius] browser: could not clear WebView2 sessions: {e}");
             return;
         }
         *super::seed::SSO_SEEDED

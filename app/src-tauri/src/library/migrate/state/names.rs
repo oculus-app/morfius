@@ -7,9 +7,9 @@
 /// In the order they move. The database and the vault lead: they cannot be
 /// rebuilt, so a later failure finds them already in place.
 pub const MOVED: [&str; 26] = [
-    "oculus.db",
-    "oculus.db-wal",
-    "oculus.db-shm",
+    "morfius.db",
+    "morfius.db-wal",
+    "morfius.db-shm",
     "vault.bin",
     "vault.bin.lock",
     // Windows' DPAPI-sealed master key, which opens the vault.
@@ -40,16 +40,16 @@ pub const MOVED: [&str; 26] = [
 ];
 
 /// The database's name at the top: the one step checked for other openers.
-pub const DATABASE: &str = "oculus.db";
+pub const DATABASE: &str = "morfius.db";
 
 /// keyd's install folder at the top. Not moved: the OS registration names
 /// the program inside it, so the new install writes its own under the state
 /// folder and this one is removed after, by these names only.
 pub const OLD_BIN: &str = "bin";
 pub const OLD_BIN_ENTRIES: [&str; 5] = [
-    "Oculus Helper.app",
-    "oculus-keyd",
-    "oculus-keyd.stamp",
+    "Morfius Helper.app",
+    "morfius-keyd",
+    "morfius-keyd.stamp",
     "keyd-program",
     "keyd-lifecycle.lock",
 ];

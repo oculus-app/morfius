@@ -14,7 +14,7 @@ pub struct QueryString {
     pub query_string: String,
 }
 
-/// What Oculus uses of one link's player properties. URLs are unsigned.
+/// What Morfius uses of one link's player properties. URLs are unsigned.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EmbedInfo {
     pub name: String,

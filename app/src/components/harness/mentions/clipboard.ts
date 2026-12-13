@@ -4,7 +4,7 @@ import { chunksText, type Chunk } from "./chunks";
 /** The flavour a copy from a composer carries beside its plain text: the
  *  selection's chunks, so a paste into a composer keeps its mentions,
  *  attachments and skills as chips. */
-const CHUNKS_TYPE = "application/x-oculus-composer";
+const CHUNKS_TYPE = "application/x-morfius-composer";
 
 /**
  * Writes a selection to `data` as the message spells it (a skill is `/name`,

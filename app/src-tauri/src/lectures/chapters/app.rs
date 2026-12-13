@@ -105,7 +105,7 @@ pub async fn lecture_find_chapters(
                         Step::Detected {
                             title, candidates, ..
                         } => {
-                            elog!("[oculus] chapters: {title} — {candidates} candidate(s)");
+                            elog!("[morfius] chapters: {title} — {candidates} candidate(s)");
                             Progress {
                                 done: Some(0),
                                 total: Some(candidates as u32 + 1),
@@ -170,7 +170,7 @@ pub async fn lecture_find_chapters(
                     error: None,
                 },
                 Err(e) => {
-                    elog!("[oculus] chapters: {e}");
+                    elog!("[morfius] chapters: {e}");
                     Finished {
                         lecture_id: lecture_id.clone(),
                         status: "error",
@@ -387,7 +387,7 @@ pub async fn lecture_grab_frames(
     } = downloaded_streams(&lecture_id).await?;
     if sources.is_empty() {
         return Err(format!(
-            "{title} is not downloaded — `oculus run -l --videos` fetches it"
+            "{title} is not downloaded — `morfius run -l --videos` fetches it"
         ));
     }
     let ffmpeg = crate::sources::echo360::find_ffmpeg(None)
@@ -403,7 +403,7 @@ pub async fn lecture_grab_frames(
                 match grab_frame(&ffmpeg, &video, seconds, LIVE_GRAB_WIDTH, &out) {
                     Ok(()) => Some(n),
                     Err(e) => {
-                        elog!("[oculus] frame: source {n} at {seconds}s: {e}");
+                        elog!("[morfius] frame: source {n} at {seconds}s: {e}");
                         None
                     }
                 }

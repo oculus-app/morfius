@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 /// The block that marks a saved transcript as converted to lecture time. A
 /// NOTE block has no `-->` line, so every cue parser skips it (`parseVtt`,
 /// `chapters::parse_transcript`, `cue_gaps`).
-pub const MARKER: &str = "NOTE oculus: lecture time";
+pub const MARKER: &str = "NOTE morfius: lecture time";
 
 /// The file's blocks, line endings normalised, blank runs collapsed.
 fn blocks(vtt: &str) -> Vec<String> {

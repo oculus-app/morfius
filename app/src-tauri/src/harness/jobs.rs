@@ -21,14 +21,14 @@ pub const SETTINGS_KEY: &str = "job_models";
 /// default, and a row in the frontend's `JOBS` list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Job {
-    /// `oculus lecture chapters` / `lecture_find_chapters`.
+    /// `morfius lecture chapters` / `lecture_find_chapters`.
     LectureChapters,
-    /// `oculus lecture end` / `lecture_find_end`: one tool-less turn.
+    /// `morfius lecture end` / `lecture_find_end`: one tool-less turn.
     LectureEnd,
     /// The one-line naming turn after a thread's first exchange.
     ThreadNaming,
     RevisionMarking,
-    /// A chat widget's `ask` from `oculus/ask` (`widgets::ask`).
+    /// A chat widget's `ask` from `morfius/ask` (`widgets::ask`).
     WidgetAsk,
     /// A selection's translation or code explanation (`translate`).
     Translation,
@@ -189,7 +189,7 @@ pub fn try_each<T>(
             Err(e) => {
                 if i + 1 < chain.len() {
                     elog!(
-                        "[oculus] {}: {} failed, trying the next model: {e}",
+                        "[morfius] {}: {} failed, trying the next model: {e}",
                         job.label(),
                         sel.model
                     );

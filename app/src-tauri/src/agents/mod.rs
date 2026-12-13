@@ -3,11 +3,11 @@
 //! `agents/` in the data directory holds one `AGENTS.md` for every subject,
 //! symlinked into each course folder, the stubs a human authors, and the memory
 //! layer an agent writes back into (`TASTE.md`, `memories/`, `memories/<CODE>/`).
-//! It is written from `oculus docs` and from every sync, so the rules about what
+//! It is written from `morfius docs` and from every sync, so the rules about what
 //! may be overwritten live here.
 //!
 //! Both memory buckets live under `agents/` because an in-app thread may write
-//! it and not a subject's `.oculus/`; [`link_dir`] leaves a symlink in each
+//! it and not a subject's `.morfius/`; [`link_dir`] leaves a symlink in each
 //! course folder so the per-course path lands in the same store. Nothing here reads the
 //! memory layer back or writes a memory — [`crate::agents::memory`] owns the contents.
 //!
@@ -40,12 +40,12 @@ pub use taste::{refresh_taste, Refresh};
 use std::path::{Path, PathBuf};
 
 pub const AGENTS_DOC_NAME: &str = "AGENTS.md";
-pub const CLI_DOC_NAME: &str = "OCULUS-CLI.md";
+pub const CLI_DOC_NAME: &str = "MORFIUS-CLI.md";
 const SKILLS_DIR: &str = "skills";
 const SKILL_DOC_NAME: &str = "SKILL.md";
 pub const TASTE_DOC_NAME: &str = "TASTE.md";
 /// The stub the student's own notes to every agent live in.
-pub const OCULUS_DOC_NAME: &str = "OCULUS.md";
+pub const MORFIUS_DOC_NAME: &str = "MORFIUS.md";
 /// Every chat's raw provider lines (`harness::manager::raw_log`).
 pub const THREADS_DIR: &str = "threads";
 /// The index beside the memories, in both buckets.
@@ -69,13 +69,13 @@ pub fn agents_dir(data_dir: &Path) -> PathBuf {
     crate::library::paths::state_dir(data_dir).join(AGENTS_DIR)
 }
 
-/// `.oculus/agents`, the workspace as a data-dir-relative path spells it.
+/// `.morfius/agents`, the workspace as a data-dir-relative path spells it.
 pub fn agents_rel() -> String {
     crate::library::paths::state_rel(AGENTS_DIR)
 }
 
 /// A data-dir-relative path as a thread spells it from its cwd, the
-/// workspace: `courses/X` is `../../courses/X` from `.oculus/agents`.
+/// workspace: `courses/X` is `../../courses/X` from `.morfius/agents`.
 pub fn from_workspace(rel: &str) -> String {
     let up = agents_rel().split('/').count();
     format!("{}{rel}", "../".repeat(up))

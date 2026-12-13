@@ -45,9 +45,9 @@ impl Startup {
                 Ok(())
             }
             Err(e) => {
-                elog!("[oculus] harness startup: {e}");
+                elog!("[morfius] harness startup: {e}");
                 Err(format!(
-                    "Oculus could not finish checking the chats its last session left open, \
+                    "Morfius could not finish checking the chats its last session left open, \
                      so nothing was started: {e}"
                 ))
             }
@@ -64,7 +64,7 @@ async fn repair(pool: &SqlitePool) -> Result<(), String> {
     let rows = store::reconcile(pool).await.map(|r| {
         if r.threads > 0 || r.tools > 0 {
             elog!(
-                "[oculus] harness: marked {} interrupted thread(s) idle, closed {} open tool row(s)",
+                "[morfius] harness: marked {} interrupted thread(s) idle, closed {} open tool row(s)",
                 r.threads,
                 r.tools
             );
@@ -86,7 +86,7 @@ mod tests {
             .max_connections(1)
             .connect_with(
                 sqlx::sqlite::SqliteConnectOptions::new()
-                    .filename(dir.join("oculus.db"))
+                    .filename(dir.join("morfius.db"))
                     .create_if_missing(true),
             )
             .await

@@ -59,7 +59,7 @@ const options = {
   minWidth: 168,
   maxWidth: 360,
   collapsedWidth: 0,
-  storageKey: "oculus-revision-nav-width",
+  storageKey: "morfius-revision-nav-width",
 };
 type Panel = ReturnType<typeof useSideNavPanel>;
 type RevisionData = Pick<

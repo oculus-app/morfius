@@ -3,7 +3,7 @@ import { isProjectGroupBy, type ProjectGroupBy } from "./projectGroups";
 
 /** How the Projects list is drawn, kept as JSON under its own key and read
  *  back field by field, as the Tasks page's Display is (`../display/settings.ts`). */
-export const PROJECTS_DISPLAY_KEY = "oculus-projects-display";
+export const PROJECTS_DISPLAY_KEY = "morfius-projects-display";
 
 export interface ProjectsDisplay {
   group: ProjectGroupBy;

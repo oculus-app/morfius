@@ -64,7 +64,7 @@ fn ordinary_failures_are_not_auth_failures() {
         "error[E0308]: mismatched types",
         "No such file or directory (os error 2)",
         "rate limit reached, retry after 30s",
-        "wrote 401 bytes to /tmp/oculus/out.log",
+        "wrote 401 bytes to /tmp/morfius/out.log",
         "/var/log/401/report.txt: not found",
         "claude exited (code Some(1)) mid-turn",
         "turn failed: the model returned no content",

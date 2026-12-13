@@ -97,7 +97,7 @@ pub(super) struct Scratch(PathBuf);
 impl Scratch {
     pub(super) fn new() -> Result<Self, String> {
         let dir = std::env::temp_dir().join(format!(
-            "oculus-transcribe-{}-{}",
+            "morfius-transcribe-{}-{}",
             std::process::id(),
             crate::runtime::clock::now_nanos()
         ));

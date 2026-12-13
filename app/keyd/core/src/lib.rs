@@ -1,4 +1,4 @@
-//! `oculus-keyd`'s logic, apart from any OS: the vault, the wire format, the
+//! `morfius-keyd`'s logic, apart from any OS: the vault, the wire format, the
 //! ops, `forward`, the server loop and the client. Every OS call sits behind
 //! `platform`, whose adapter is picked by target (docs/architecture.md).
 //!

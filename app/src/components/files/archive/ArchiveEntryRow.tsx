@@ -1,6 +1,6 @@
 import { CaretDown, CaretRight, CircleNotch, FolderSimple } from "@phosphor-icons/react";
 import { fileKindTone } from "@/components/drive/content/ItemIcon";
-import { LeavesOculus } from "@/components/files/LeavesOculus";
+import { LeavesMorfius } from "@/components/files/LeavesMorfius";
 import type { ArchiveNode, ArchiveRow } from "@/lib/archive/tree";
 import { fileIconFor } from "@/lib/files/fileTypes";
 import { fileKindOf } from "@/lib/files/kinds";
@@ -18,7 +18,7 @@ const INDENT = 18;
 /**
  * An entry as a Drive row: a folder's caret (two glyphs, never rotating)
  * and filled folder, or a file's kind glyph in its colour with ↗ when no
- * viewer of Oculus's opens it; the day it changed and its size, muted and
+ * viewer of Morfius's opens it; the day it changed and its size, muted and
  * in tabular figures. A spinner while the entry is being written out.
  */
 export function ArchiveEntryRow({
@@ -61,7 +61,7 @@ export function ArchiveEntryRow({
           <span className="min-w-0 truncate" title={node.name}>
             {node.name}
           </span>
-          {!node.dir && <LeavesOculus name={node.name} />}
+          {!node.dir && <LeavesMorfius name={node.name} />}
         </span>
         {busy && <CircleNotch size={13} className="shrink-0 animate-spin text-muted-foreground" aria-label="Opening" />}
       </span>

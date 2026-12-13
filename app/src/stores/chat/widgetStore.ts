@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
-const KEY = "oculus.chatWidgets";
+const KEY = "morfius.chatWidgets";
 
-/** The student's answer to a widget's `oculus/ask` (docs/widgets.md): whether
+/** The student's answer to a widget's `morfius/ask` (docs/widgets.md): whether
  *  it may use a model, and how many requests this allowance has spent. */
 export type AskGrant = { allowed: boolean; used: number };
 export type Entry = { source: string; state: Record<string, unknown>; ask?: AskGrant };

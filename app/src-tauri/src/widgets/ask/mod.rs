@@ -1,4 +1,4 @@
-//! A widget's `ask` from `oculus/ask` (docs/widgets.md): one
+//! A widget's `ask` from `morfius/ask` (docs/widgets.md): one
 //! tool-less turn on the "Widget questions" job's models, answering a JSON
 //! value that matches the widget's schema. The schema is a subset of JSON
 //! Schema ([`schema`]); a reply that doesn't match is asked again once. The

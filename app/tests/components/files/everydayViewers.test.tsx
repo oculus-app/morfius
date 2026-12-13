@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, mock, spyOn, test } from "bun:te
 import { parseHTML } from "linkedom";
 import { act } from "react";
 import { isMac } from "@/lib/platform";
-import { fileKindOf, leavesOculus } from "@/lib/files/kinds";
+import { fileKindOf, leavesMorfius } from "@/lib/files/kinds";
 import { previewViewer } from "@/lib/files/preview";
 
 // Pictures, sound and web pages: which viewer each extension gets, and the
@@ -73,17 +73,17 @@ describe("each extension resolves to its viewer", () => {
     for (const [name, viewer] of cases) expect([name, previewViewer(name)]).toEqual([name, viewer]);
   });
 
-  test("HEIC and TIFF draw where WebKit decodes them, macOS, and leave Oculus elsewhere", () => {
+  test("HEIC and TIFF draw where WebKit decodes them, macOS, and leave Morfius elsewhere", () => {
     for (const name of ["scan.heic", "scan.HEIF", "scan.tif", "scan.tiff"]) {
       expect([name, previewViewer(name)]).toEqual([name, isMac ? "picture" : "none"]);
-      expect([name, leavesOculus(name)]).toEqual([name, !isMac]);
+      expect([name, leavesMorfius(name)]).toEqual([name, !isMac]);
     }
   });
 
-  test("a sound's Drive card shows its length; no sound leaves Oculus", () => {
+  test("a sound's Drive card shows its length; no sound leaves Morfius", () => {
     for (const ext of fileKindOf("a.mp3").extensions) {
       expect([ext, fileKindOf(`a.${ext}`).card]).toEqual([ext, "audio"]);
-      expect([ext, leavesOculus(`a.${ext}`)]).toEqual([ext, false]);
+      expect([ext, leavesMorfius(`a.${ext}`)]).toEqual([ext, false]);
     }
   });
 });
@@ -100,7 +100,7 @@ describe("a web page's frame", () => {
     const root = createRoot(el);
     const html = "<!doctype html><html><head><title>t</title></head><body><script>parent.postMessage(1,'*')</script></body></html>";
     await act(async () => {
-      root.render(<Page path=".oculus/agents/outputs/sorting.html" html={html} name="sorting.html" />);
+      root.render(<Page path=".morfius/agents/outputs/sorting.html" html={html} name="sorting.html" />);
     });
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -131,8 +131,8 @@ describe("a web page's frame", () => {
     const doc = message.doc;
     expect(doc).toContain("Content-Security-Policy");
     // The base is the file's folder; the page reports its height and does not scroll itself.
-    expect(doc).toContain('<base href="asset://localhost/%2Fdata/.oculus/agents/outputs/">');
-    expect(doc).toContain("oculus-embed-height");
+    expect(doc).toContain('<base href="asset://localhost/%2Fdata/.morfius/agents/outputs/">');
+    expect(doc).toContain("morfius-embed-height");
     expect(doc).toContain("html,body{overflow:hidden!important}");
     // Nothing of the app's reaches the page: no IPC global, no app script.
     expect(doc).not.toContain("__TAURI");

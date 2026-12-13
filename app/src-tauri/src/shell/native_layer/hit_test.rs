@@ -19,7 +19,7 @@ static APP_VIEW: AtomicPtr<AnyObject> = AtomicPtr::new(std::ptr::null_mut());
 /// The content view's original class, which `super` calls go to.
 static BASE: OnceLock<&'static AnyClass> = OnceLock::new();
 
-const SUBCLASS_PREFIX: &str = "OculusPageHitTest_";
+const SUBCLASS_PREFIX: &str = "MorfiusPageHitTest_";
 
 /// Turns off the app webview's background and overrides its superview's
 /// `hitTest:`. Main thread, from `with_webview`.
@@ -34,7 +34,7 @@ pub(super) unsafe fn install(app_view: *mut AnyObject) {
 
     let content: *mut AnyObject = msg_send![app_view, superview];
     let Some(content) = content.as_ref() else {
-        elog!("[oculus] native layer: the app's webview has no superview; clicks stay with it");
+        elog!("[morfius] native layer: the app's webview has no superview; clicks stay with it");
         return;
     };
     let class = content.class();
@@ -44,19 +44,19 @@ pub(super) unsafe fn install(app_view: *mut AnyObject) {
     }
     // A KVO class would swap itself back when its last observer goes.
     if name.starts_with("NSKVONotifying_") {
-        elog!("[oculus] native layer: content view is {name}; clicks stay with the app's webview");
+        elog!("[morfius] native layer: content view is {name}; clicks stay with the app's webview");
         return;
     }
     let Some(subclass) = subclass_of(class) else {
         elog!(
-            "[oculus] native layer: could not subclass {name}; clicks stay with the app's webview"
+            "[morfius] native layer: could not subclass {name}; clicks stay with the app's webview"
         );
         return;
     };
     AnyObject::set_class(content, subclass);
 }
 
-/// `OculusPageHitTest_<base>`, made once. Adds no ivars, so the instance size
+/// `MorfiusPageHitTest_<base>`, made once. Adds no ivars, so the instance size
 /// matches and the swizzle is sound.
 fn subclass_of(base: &'static AnyClass) -> Option<&'static AnyClass> {
     if !std::ptr::eq(*BASE.get_or_init(|| base), base) {

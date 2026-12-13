@@ -1,5 +1,5 @@
-//! Sync tracer and body recorder, enabled by `OCULUS_SYNC_TRACE=<dir>` (and
-//! `OCULUS_SYNC_RECORD=1` to persist response/request bodies under `<dir>/bodies/`).
+//! Sync tracer and body recorder, enabled by `MORFIUS_SYNC_TRACE=<dir>` (and
+//! `MORFIUS_SYNC_RECORD=1` to persist response/request bodies under `<dir>/bodies/`).
 //!
 //! When unset, every entry point reads a `OnceLock<Option<Arc<Trace>>>` and returns
 //! immediately with no allocations or syscalls.
@@ -35,8 +35,8 @@ std::thread_local! {
 }
 
 fn init_from_env() -> Option<Arc<Trace>> {
-    let dir = std::env::var_os("OCULUS_SYNC_TRACE").filter(|v| !v.is_empty())?;
-    let record = std::env::var("OCULUS_SYNC_RECORD").as_deref() == Ok("1");
+    let dir = std::env::var_os("MORFIUS_SYNC_TRACE").filter(|v| !v.is_empty())?;
+    let record = std::env::var("MORFIUS_SYNC_RECORD").as_deref() == Ok("1");
     Trace::open(Path::new(&dir), record).ok()
 }
 

@@ -24,7 +24,7 @@ export interface CalendarSourceSpec {
   icon: Icon;
   iconWeight?: IconWeight;
   /** Re-read these calendars and write their events (`replaceExternalEvents`);
-   *  for Oculus's own calendars, run the export. A failure lands on the row. */
+   *  for Morfius's own calendars, run the export. A failure lands on the row. */
   refresh?: (calendars: DbExternalCalendar[]) => Promise<void>;
   /** Clean up what the source keeps outside the table before a row goes. */
   onRemove?: (calendar: DbExternalCalendar) => Promise<void>;
@@ -55,7 +55,7 @@ export const CALENDAR_SOURCES: Record<ExternalSource, CalendarSourceSpec> = {
         : fetchMacCalendarRows(calendars).then(() => {}),
     onDisconnect: disconnectMacCalendars,
     disconnectNote:
-      "Removes Mac calendars and their events from Oculus. macOS access stays granted — revoke it in System Settings → Privacy & Security → Calendars.",
+      "Removes Mac calendars and their events from Morfius. macOS access stays granted — revoke it in System Settings → Privacy & Security → Calendars.",
     removableRows: false,
   },
 };

@@ -43,7 +43,7 @@ pub fn shape(id: &str, x: f64) -> Value {
 }
 
 pub fn document(elements: Vec<Value>) -> Value {
-    json!({"type": "oculus-whiteboard", "version": 1, "elements": elements,
+    json!({"type": "morfius-whiteboard", "version": 1, "elements": elements,
         "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#ffffff"})
 }
 

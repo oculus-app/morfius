@@ -54,13 +54,13 @@ pub(super) fn unlink(link: &Path, name: &str) -> Result<(), String> {
         Ok(meta)
             if meta.is_dir()
                 && link
-                    .join(format!("{SKILL_DOC_NAME}.oculus-managed"))
+                    .join(format!("{SKILL_DOC_NAME}.morfius-managed"))
                     .is_file() =>
         {
             std::fs::remove_dir_all(link).map_err(|e| format!("cannot unlink {name}: {e}"))
         }
         Ok(_) => {
-            elog!("[oculus] {} is not ours — left alone", link.display());
+            elog!("[morfius] {} is not ours — left alone", link.display());
             Ok(())
         }
         Err(_) => Ok(()),
@@ -79,7 +79,7 @@ fn link_skill(link: &Path, target: &str, skill: &Skill) -> Result<Link, String> 
         #[cfg(windows)]
         Ok(meta) if meta.is_dir() => return refresh_skill_copy(link, skill),
         Ok(_) => {
-            elog!("[oculus] {} is not ours — left alone", link.display());
+            elog!("[morfius] {} is not ours — left alone", link.display());
             return Ok(Link::Skipped);
         }
         Err(_) => {}
@@ -115,7 +115,7 @@ pub fn link_course(data_dir: &Path, code: &str) -> Result<Link, String> {
 /// Link every existing course folder's memories into the library's store,
 /// and drop the `AGENTS.md` link an earlier layout left at its root.
 ///
-/// The sweep behind `oculus docs`.
+/// The sweep behind `morfius docs`.
 pub fn link_all(data_dir: &Path) -> Result<LinkReport, String> {
     let courses = layout::courses_dir(data_dir);
     let mut report = LinkReport::default();
@@ -246,7 +246,7 @@ fn link_dir(data_dir: &Path, dir: &Path) -> Result<Link, String> {
              Facts about this subject alone — including ones that came up while\n\
              working on something else. Anything true across subjects, or about the\n\
              student themselves, goes in the library's own `agents/memories/`.\n\n\
-             The list below is written by `oculus memory` from the files beside it,\n\
+             The list below is written by `morfius memory` from the files beside it,\n\
              so it cannot fall behind them. Everything above the marker is yours.\n"
         );
         std::fs::write(&index, body)
@@ -262,7 +262,7 @@ fn link_dir(data_dir: &Path, dir: &Path) -> Result<Link, String> {
 /// whose marker still matches it. Anything else there is the student's.
 fn retire_root_doc(dir: &Path) -> std::io::Result<Link> {
     let link = dir.join(AGENTS_DOC_NAME);
-    let marker = dir.join(format!("{AGENTS_DOC_NAME}.oculus-managed"));
+    let marker = dir.join(format!("{AGENTS_DOC_NAME}.morfius-managed"));
     let Ok(meta) = std::fs::symlink_metadata(&link) else {
         return Ok(Link::Current);
     };
@@ -349,7 +349,7 @@ fn refresh_skill_copy(link: &Path, skill: &Skill) -> Result<Link, String> {
 #[cfg(any(windows, test))]
 fn managed_copy(path: &Path, body: &str) -> std::io::Result<Link> {
     let marker = path.with_file_name(format!(
-        "{}.oculus-managed",
+        "{}.morfius-managed",
         path.file_name().unwrap_or_default().to_string_lossy()
     ));
     let hash = sha256_hex;

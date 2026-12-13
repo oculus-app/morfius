@@ -134,7 +134,7 @@ export function createDocumentSessions<F extends NoteRef>(
   function snapshot(s: Session<F>, text: string, reason: SnapshotReason) {
     if (!io.snapshot) return;
     s.snapshotAt = now();
-    const failed = (e: unknown) => console.error(`[oculus] ${reason} snapshot failed`, e);
+    const failed = (e: unknown) => console.error(`[morfius] ${reason} snapshot failed`, e);
     try {
       void Promise.resolve(io.snapshot(s.file, text, reason)).catch(failed);
     } catch (e) {

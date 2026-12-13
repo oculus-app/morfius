@@ -15,7 +15,7 @@ export interface ComposerCommand {
 /** What the open thread's bridge can do, for commands only some bridges have. */
 export type CommandCaps = Record<string, never>;
 
-/** The commands Oculus implements, each with the bridge capability it needs.
+/** The commands Morfius implements, each with the bridge capability it needs.
  *  `/compact` joins as one entry gated on the bridge's `compact` flag. */
 const COMMANDS: { command: ComposerCommand; available: (caps: CommandCaps) => boolean }[] = [
   {

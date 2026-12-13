@@ -1,12 +1,12 @@
-//! Oculus's own calendars in the Mac's Calendar (Oculus, Oculus Classes,
-//! Oculus Deadlines): create one, read it, and write a batch of creates,
+//! Morfius's own calendars in the Mac's Calendar (Morfius, Morfius Classes,
+//! Morfius Deadlines): create one, read it, and write a batch of creates,
 //! updates and deletes to it.
 //!
 //! The merge (what to pull, what to push) is TypeScript over plain objects
 //! (`lib/planning/calendar/export/`); this side only carries it out. Every
 //! lookup and write is confined to the one calendar identifier it is given
 //! (`pick_owned_item`), so no other calendar's events are ever touched, the
-//! other Oculus calendars' included. Nothing here requests access: every
+//! other Morfius calendars' included. Nothing here requests access: every
 //! command checks the status first.
 
 pub mod command;
@@ -24,7 +24,7 @@ pub const EXPORT_DAYS_AHEAD: i64 = 400;
 /// What a timed instant (deadline, note, task) lasts in Calendar.
 pub const INSTANT_DURATION_SECS: i64 = 15 * 60;
 
-/// Which of Oculus's calendars a command means: `external_calendars.export_slot`.
+/// Which of Morfius's calendars a command means: `external_calendars.export_slot`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportSlot {
@@ -38,9 +38,9 @@ impl ExportSlot {
     /// The calendar's title, which adoption matches exactly (`pick_adoptable`).
     pub fn title(self) -> &'static str {
         match self {
-            Self::Own => "Oculus",
-            Self::Classes => "Oculus Classes",
-            Self::Deadlines => "Oculus Deadlines",
+            Self::Own => "Morfius",
+            Self::Classes => "Morfius Classes",
+            Self::Deadlines => "Morfius Deadlines",
         }
     }
 
@@ -89,13 +89,13 @@ pub struct MacExportReadResult {
 pub enum TurnOffOutcome {
     /// The calendar left Calendar.
     Removed,
-    /// Oculus's events left it; it stays with events Oculus did not write.
+    /// Morfius's events left it; it stays with events Morfius did not write.
     Kept,
     /// No calendar has that identifier.
     Gone,
 }
 
-/// How far either side of now a turn-off looks for events Oculus did not
+/// How far either side of now a turn-off looks for events Morfius did not
 /// write, and the span of each EventKit predicate it reads them with (its cap
 /// is four years per predicate).
 pub const TURN_OFF_YEARS: i64 = 50;
@@ -109,11 +109,11 @@ pub struct MacExportKnownRef {
     pub external_id: Option<String>,
 }
 
-/// An event's fields as Oculus writes them.
+/// An event's fields as Morfius writes them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MacExportWriteEvent {
-    pub oculus_id: String,
+    pub morfius_id: String,
     pub title: String,
     pub start_at: String,
     pub end_at: Option<String>,
@@ -137,7 +137,7 @@ pub struct MacExportUpdateOp {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MacExportDeleteOp {
-    pub oculus_id: String,
+    pub morfius_id: String,
     pub target: MacExportKnownRef,
 }
 
@@ -153,7 +153,7 @@ pub struct MacExportBatch {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MacExportSaved {
-    pub oculus_id: String,
+    pub morfius_id: String,
     pub item_id: String,
     pub external_id: Option<String>,
     pub last_modified_at: Option<String>,

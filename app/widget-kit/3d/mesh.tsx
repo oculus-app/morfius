@@ -24,7 +24,7 @@ function toGeometry(mesh: Mesh | null): BufferGeometry | null {
   return geometry;
 }
 
-/** Lines and arrows: the token's colour exactly, unlit, as `oculus/2d` draws them. */
+/** Lines and arrows: the token's colour exactly, unlit, as `morfius/2d` draws them. */
 export function FlatMaterial({ color, opacity = 1 }: { color: Color; opacity?: number }) {
   const transparent = opacity < 1;
   return <meshBasicMaterial color={color} transparent={transparent} opacity={opacity} depthWrite={!transparent} toneMapped={false} />;

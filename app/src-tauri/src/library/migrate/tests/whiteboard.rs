@@ -12,7 +12,7 @@ use crate::library::migrate::whiteboard::{dry_run, run, Outcome};
 use crate::library::migrate::{at_startup, resolve_moved, Hooks};
 use crate::test_support::Scratch;
 
-const DRAWING: &str = r##"{"type":"oculus-canvas","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"#ffffff"}"##;
+const DRAWING: &str = r##"{"type":"morfius-canvas","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"#ffffff"}"##;
 const OBSIDIAN: &str = r#"{"nodes":[],"edges":[]}"#;
 
 fn s(rel: &str) -> String {
@@ -37,11 +37,11 @@ fn drive_library(name: &str) -> Scratch {
     file(&d, &s("nb.notebook"), DRAWING);
     file(
         &d,
-        ".oculus/canvas-pages/7/pages.json",
+        ".morfius/canvas-pages/7/pages.json",
         &format!(r#"{{"canvas":"{S}/nb.notebook","pageCount":1,"pages":[]}}"#),
     );
-    file(&d, ".oculus/canvas-pages/7/page-001.png", "png");
-    file(&d, ".oculus/recovery/canvases/1.json", "draft");
+    file(&d, ".morfius/canvas-pages/7/page-001.png", "png");
+    file(&d, ".morfius/recovery/canvases/1.json", "draft");
     block(database(&d));
     d
 }
@@ -117,7 +117,7 @@ fn canvases_become_whiteboards_with_their_rows_and_old_paths() {
         read(&d, &s("Exam prep/plan.whiteboard")),
         "the student's own"
     );
-    // Not an Oculus drawing, or not the student's: kept.
+    // Not a Morfius drawing, or not the student's: kept.
     assert_eq!(read(&d, &s("obsidian.canvas")), OBSIDIAN);
     assert!(exists(&d, &s("Course/Files/synced.canvas")));
     assert!(summary.left.iter().any(|l| l.contains("obsidian.canvas")));
@@ -180,18 +180,18 @@ fn canvases_become_whiteboards_with_their_rows_and_old_paths() {
     );
     assert_eq!(moved(&d, &s("canvases/other.pdf")), Some(s("other.pdf")));
 
-    assert!(!exists(&d, ".oculus/canvas-pages"));
-    assert_eq!(read(&d, ".oculus/whiteboard-pages/7/page-001.png"), "png");
+    assert!(!exists(&d, ".morfius/canvas-pages"));
+    assert_eq!(read(&d, ".morfius/whiteboard-pages/7/page-001.png"), "png");
     let manifest: serde_json::Value =
-        serde_json::from_str(&read(&d, ".oculus/whiteboard-pages/7/pages.json")).unwrap();
+        serde_json::from_str(&read(&d, ".morfius/whiteboard-pages/7/pages.json")).unwrap();
     assert_eq!(manifest["whiteboard"], s("nb.notebook"));
     assert!(manifest.get("canvas").is_none());
     assert!(
         crate::library::paths::read_notebook_pages(&d, 7).is_some(),
         "the app reads the manifest"
     );
-    assert!(!exists(&d, ".oculus/recovery/canvases"));
-    assert_eq!(read(&d, ".oculus/recovery/whiteboards/1.json"), "draft");
+    assert!(!exists(&d, ".morfius/recovery/canvases"));
+    assert_eq!(read(&d, ".morfius/recovery/whiteboards/1.json"), "draft");
 
     assert!(exists(&d, ".library-move/whiteboard"));
     assert_eq!(read(&d, ".library-move/done"), "drive");
@@ -250,23 +250,23 @@ fn a_crash_after_the_database_commit_finishes_without_changing_it() {
 #[test]
 fn records_already_under_the_new_name_are_never_overwritten() {
     let d = drive_library("whiteboard-records");
-    file(&d, ".oculus/whiteboard-pages/7/pages.json", "newer");
-    file(&d, ".oculus/recovery/canvases/2.json", "other draft");
-    file(&d, ".oculus/recovery/whiteboards/1.json", "newer draft");
+    file(&d, ".morfius/whiteboard-pages/7/pages.json", "newer");
+    file(&d, ".morfius/recovery/canvases/2.json", "other draft");
+    file(&d, ".morfius/recovery/whiteboards/1.json", "newer draft");
     let Outcome::Renamed(summary) = run(&d, &Hooks::default()).unwrap() else {
         panic!("expected the rename to run");
     };
-    assert_eq!(read(&d, ".oculus/whiteboard-pages/7/pages.json"), "newer");
-    assert_eq!(read(&d, ".oculus/canvas-pages/7/page-001.png"), "png");
+    assert_eq!(read(&d, ".morfius/whiteboard-pages/7/pages.json"), "newer");
+    assert_eq!(read(&d, ".morfius/canvas-pages/7/page-001.png"), "png");
     assert_eq!(
-        read(&d, ".oculus/recovery/whiteboards/1.json"),
+        read(&d, ".morfius/recovery/whiteboards/1.json"),
         "newer draft"
     );
     assert_eq!(
-        read(&d, ".oculus/recovery/whiteboards/2.json"),
+        read(&d, ".morfius/recovery/whiteboards/2.json"),
         "other draft"
     );
-    assert_eq!(read(&d, ".oculus/recovery/canvases/1.json"), "draft");
+    assert_eq!(read(&d, ".morfius/recovery/canvases/1.json"), "draft");
     assert_eq!(
         summary
             .left
@@ -321,7 +321,7 @@ fn an_old_library_moves_then_renames_at_launch() {
         Some(s("board.whiteboard"))
     );
     let manifest: serde_json::Value =
-        serde_json::from_str(&read(&d, ".oculus/whiteboard-pages/14/pages.json")).unwrap();
+        serde_json::from_str(&read(&d, ".morfius/whiteboard-pages/14/pages.json")).unwrap();
     assert_eq!(manifest["whiteboard"], s("nb.notebook"));
 }
 

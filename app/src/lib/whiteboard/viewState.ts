@@ -6,8 +6,8 @@ import type { WhiteboardTool, WhiteboardViewport } from './model';
 import { DEFAULT_DRAWING_STYLE, type DrawingStyle } from './style';
 import { adoptLegacyKey } from './storageKeys';
 
-const TOOL_KEY = 'oculus-whiteboard-tool-state-v1';
-const CAMERA_KEY = 'oculus-whiteboard-cameras-v1';
+const TOOL_KEY = 'morfius-whiteboard-tool-state-v1';
+const CAMERA_KEY = 'morfius-whiteboard-cameras-v1';
 /** The most recently viewed drawings whose camera is kept; older ones are forgotten. */
 const CAMERA_LIMIT = 60;
 

@@ -12,12 +12,12 @@ if (internalBundle()) {
 const out = join(dirname(app), "docs", "cli-reference.md");
 // Rebuilt from the current sources, never read from `target/` as found: a
 // `cargo test` or `cargo check` reruns the app's build script, and tauri-build
-// then copies the staged sidecar (possibly older) over `target/<profile>/oculus`.
+// then copies the staged sidecar (possibly older) over `target/<profile>/morfius`.
 // `buildCli` deletes that file first. This writes nothing under `binaries/`.
 // `--staged` reads the sidecar instead, for beforeBuildCommand, where
 // `stage-cli` has just built it: rebuilding after the new sidecar reruns
 // tauri-build and recompiles the app.
-const binary = process.argv.includes("--staged") ? stagedCli() : process.env.OCULUS_BIN ?? buildCli();
+const binary = process.argv.includes("--staged") ? stagedCli() : process.env.MORFIUS_BIN ?? buildCli();
 
 function stagedCli() {
   const sidecar = cliSidecar();
@@ -35,7 +35,7 @@ const rendered = execFileSync(binary, ["docs", "--stdout"], {
   maxBuffer: 32 * 1024 * 1024,
 });
 
-// The binary's own banner names `oculus docs`, which is how the copy in the
+// The binary's own banner names `morfius docs`, which is how the copy in the
 // data directory is written but not this one. Swap it for a banner that names
 // the command a reader of *this* file would actually run.
 const banner =

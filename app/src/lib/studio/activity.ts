@@ -1,8 +1,8 @@
 import { parseToolMeta, type HarnessItem } from "@/lib/harness";
-import { shellCommands } from "@/lib/harness/oculusCli";
+import { shellCommands } from "@/lib/harness/morfiusCli";
 import type { RenderPreset } from "./render";
 
-/** One `oculus studio …` call in a thread's tool rows. */
+/** One `morfius studio …` call in a thread's tool rows. */
 export interface StudioAction {
   /** The row it came from. */
   itemId: number;
@@ -35,7 +35,7 @@ function commands(line: string, depth = 0): string[][] {
     if (SHELLS.has(exe) && (words[1] === "-lc" || words[1] === "-c")) return commands(words[2] ?? "", depth + 1);
     if (WINDOWS_SHELLS.has(exe)) {
       const at = words.findIndex((w, i) => i > 0 && ["-command", "-c", "/c"].includes(w.toLowerCase()));
-      // `& 'C:/…/oculus.exe' studio …` is PowerShell's call operator.
+      // `& 'C:/…/morfius.exe' studio …` is PowerShell's call operator.
       const inner = at > 0 ? words.slice(at + 1).join(" ").replace(/\\/g, "/").replace(/^\s*&\s+/, "") : "";
       return inner ? commands(inner, depth + 1) : [];
     }
@@ -71,16 +71,16 @@ function presetOf(args: string[]): RenderPreset {
   return named === "small" ? "small" : "draft";
 }
 
-/** The `oculus studio` call a tool row made, or null. A line with several
+/** The `morfius studio` call a tool row made, or null. A line with several
  *  takes its first. */
 export function studioAction(item: HarnessItem): StudioAction | null {
   if (item.kind !== "tool") return null;
   const meta = parseToolMeta(item);
-  if (meta.kind !== "bash" && meta.kind !== "oculus_cli") return null;
+  if (meta.kind !== "bash" && meta.kind !== "morfius_cli") return null;
   for (const words of commands(commandLine(item))) {
     let at = 0;
     while (at < words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[at]) || ["time", "env", "command"].includes(words[at]))) at++;
-    if (!/^oculus(?:\.exe)?$/i.test(words[at]?.split(/[/\\]/).pop() ?? "")) continue;
+    if (!/^morfius(?:\.exe)?$/i.test(words[at]?.split(/[/\\]/).pop() ?? "")) continue;
     at++;
     while (words[at] === "--json" || words[at] === "--no-color") at++;
     if (words[at] !== "studio" || !words[at + 1]) continue;
@@ -140,7 +140,7 @@ export function failedStep(items: readonly HarnessItem[], slug: string): StudioA
 
 /** Whether the thread's latest run has touched the video: a Studio call on
  *  it, or any tool row naming its folder (a write to its script, the
- *  folder `oculus studio new` printed). */
+ *  folder `morfius studio new` printed). */
 export function touchesVideo(items: readonly HarnessItem[], slug: string): boolean {
   const run = items[items.length - 1]?.run_id;
   if (run == null) return false;

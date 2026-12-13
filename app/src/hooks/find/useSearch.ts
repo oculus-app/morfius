@@ -32,7 +32,7 @@ export function useSearchFor(
         .then((s) => {
           if (latest.current === token) setFound({ sections: s, query });
         })
-        .catch((e) => console.error("[oculus] search", e));
+        .catch((e) => console.error("[morfius] search", e));
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [query, subjects, current, noWeb, filters]);

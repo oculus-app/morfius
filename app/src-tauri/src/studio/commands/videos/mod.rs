@@ -171,7 +171,7 @@ pub async fn delete_render_at(
     let (dir, video, name) = (videos.to_path_buf(), slug.to_string(), preset.to_string());
     let forget: trash::Finally = Box::new(move || {
         if let Err(e) = delete::forget_render(&dir, &video, &name) {
-            elog!("[oculus] studio: forgetting the {name} render of {video}: {e}");
+            elog!("[morfius] studio: forgetting the {name} render of {video}: {e}");
         }
     });
     let extras = trash::Extras {

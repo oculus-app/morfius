@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { showGestureOverlay } from './gestureOverlay';
 
-const STORAGE_KEY = 'oculus-companion-gesture-overlay';
+const STORAGE_KEY = 'morfius-companion-gesture-overlay';
 const load = () => { try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch { return false; } };
 const save = (on: boolean) => { try { localStorage.setItem(STORAGE_KEY, on ? '1' : '0'); } catch { /* storage unavailable */ } };
 

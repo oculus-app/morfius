@@ -26,12 +26,12 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 
-import { OculusIcon } from "@/components/icons/OculusIcon";
+import { MorfiusIcon } from "@/components/icons/MorfiusIcon";
 import type { ExtraServer, ExtraServerGroup, SkillSectionId } from "@/lib/harness/extras";
 
-/** Each group's glyph, on its band; Oculus's own group wears the app's owl. */
+/** Each group's glyph, on its band; Morfius's own group wears the app's owl. */
 export const SKILL_GROUP_ICON: Record<SkillSectionId, Icon> = {
-  oculus: OculusIcon,
+  morfius: MorfiusIcon,
   installed: DownloadSimple,
   personal: FolderUser,
 };
@@ -60,16 +60,16 @@ export const TRANSPORT_LABEL: Record<ExtraServer["transport"], string> = {
   remote: "Remote",
 };
 
-/** Oculus's own skills take the glyph of the part of the app they serve. */
+/** Morfius's own skills take the glyph of the part of the app they serve. */
 const BUILT_IN: Record<string, Icon> = {
-  "oculus-lectures": Video,
-  "oculus-library": Books,
-  "oculus-plan": ListChecks,
-  "oculus-revision": Lightbulb,
-  "oculus-studio": FilmSlate,
-  "oculus-tutor": GraduationCap,
-  "oculus-ui": Cards,
-  "oculus-widgets": SlidersHorizontal,
+  "morfius-lectures": Video,
+  "morfius-library": Books,
+  "morfius-plan": ListChecks,
+  "morfius-revision": Lightbulb,
+  "morfius-studio": FilmSlate,
+  "morfius-tutor": GraduationCap,
+  "morfius-ui": Cards,
+  "morfius-widgets": SlidersHorizontal,
 };
 
 /** A vendor's own mark, for a name that carries the vendor's. */

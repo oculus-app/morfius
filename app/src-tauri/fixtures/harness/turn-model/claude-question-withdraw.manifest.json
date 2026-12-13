@@ -10,7 +10,7 @@
   "scenario": "claude-question-withdraw",
   "evidence": "recorded",
   "frames": 45,
-  "sha256": "4a6461679f2ec8908da9418c24a341da61c3a5db8c099dd065ace1e2836055ff",
+  "sha256": "17ba3366bbaac2b083febf35e7f3bd6a1446eee216780ed75aa08df9307a4c93",
   "expected_outbound": [
     {
       "frame": {
@@ -27,7 +27,7 @@
     {
       "frame": {
         "type": "control_request",
-        "request_id": "oculus-1",
+        "request_id": "morfius-1",
         "request": {
           "subtype": "interrupt"
         }

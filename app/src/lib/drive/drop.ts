@@ -11,7 +11,7 @@ import { isWithin, parentRel } from "./paths";
  */
 
 /** The transfer type an entry drag carries: a JSON array of paths. */
-export const DRIVE_DRAG_TYPE = "application/x-oculus-drive";
+export const DRIVE_DRAG_TYPE = "application/x-morfius-drive";
 
 export interface DraggedEntry {
   rel: string;

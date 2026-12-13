@@ -1,8 +1,8 @@
 /**
  * The widget's state: one flat object of JSON values by key, seeded from the
- * `#oculus-state` block the parent writes into `srcdoc` and posted back whole
+ * `#morfius-state` block the parent writes into `srcdoc` and posted back whole
  * after each change, debounced, so the parent can keep it in `widgetStore`.
- * Shared by `oculus/state` and the runtime through one chunk.
+ * Shared by `morfius/state` and the runtime through one chunk.
  */
 export type State = Record<string, unknown>;
 

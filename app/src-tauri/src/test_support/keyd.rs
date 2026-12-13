@@ -1,4 +1,4 @@
-//! A fake oculus-keyd on an isolated OS endpoint.
+//! A fake morfius-keyd on an isolated OS endpoint.
 
 use std::io::Write;
 use std::path::Path;
@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use crate::providers::ratelimit::hold;
 
-/// A stand-in `oculus-keyd` on `dir`'s endpoint, speaking its framing: each
+/// A stand-in `morfius-keyd` on `dir`'s endpoint, speaking its framing: each
 /// request's header and body go to `handler`, whose header and body are the
 /// reply. Its thread ends with the test process.
 pub struct FakeKeyd {
@@ -35,7 +35,7 @@ impl FakeKeyd {
         let registration = keyd_core::platform::register_test_broker(&endpoint).unwrap();
         let requests: Requests = Arc::new(Mutex::new(Vec::new()));
         let log = requests.clone();
-        // One thread per connection, as oculus-keyd serves them: a client
+        // One thread per connection, as morfius-keyd serves them: a client
         // keeps its connection open between requests. The handler runs one
         // request at a time.
         let handler = Arc::new(Mutex::new(handler));
@@ -54,7 +54,7 @@ impl FakeKeyd {
                             answer
                         };
                         // A streamed reply is its header, then the body until
-                        // the connection closes, as oculus-keyd sends it.
+                        // the connection closes, as morfius-keyd sends it.
                         if header.get("stream") == Some(&Value::Bool(true)) {
                             framing::write_frame(stream.get_mut(), &reply, b"").ok();
                             stream.get_mut().write_all(&out).ok();

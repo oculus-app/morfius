@@ -49,7 +49,7 @@ fn moved(d: &Path) {
     assert_eq!(read(d, "cheatsheet (2).pdf"), "%PDF loose");
     assert_eq!(read(d, "cheatsheet (2).md"), "# parsed");
     assert_eq!(
-        read(d, ".oculus/derived/cheatsheet (2).pages.json"),
+        read(d, ".morfius/derived/cheatsheet (2).pages.json"),
         r#"{"pages":[]}"#
     );
     assert_eq!(read(d, "Exam Sheet.docx"), "docx");

@@ -228,7 +228,7 @@ fn board() -> Vec<Value> {
         .collect()
 }
 
-/// Ed behind a fake oculus-keyd: the board's listing (stripped of
+/// Ed behind a fake morfius-keyd: the board's listing (stripped of
 /// `reply_count` when `blind`) and each thread's detail. Thread `held`'s
 /// detail is answered only after three others, so it arrives out of order.
 fn serve_board(dir: &Path, blind: bool, held: Option<i64>, details: Arc<AtomicUsize>) -> FakeKeyd {

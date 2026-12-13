@@ -223,7 +223,7 @@ export async function openExternal(url: string, system = false): Promise<void> {
       return;
     } catch (e) {
       console.error(
-        `[oculus] in-app tab failed for ${url} — opening it in the real browser instead`,
+        `[morfius] in-app tab failed for ${url} — opening it in the real browser instead`,
         e,
       );
     }
@@ -231,6 +231,6 @@ export async function openExternal(url: string, system = false): Promise<void> {
   try {
     await browser.external(url);
   } catch (e) {
-    console.error(`[oculus] could not open ${url} anywhere`, e);
+    console.error(`[morfius] could not open ${url} anywhere`, e);
   }
 }

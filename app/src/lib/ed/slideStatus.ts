@@ -20,7 +20,7 @@ export const useSlideStatusStore = create<{ byId: StatusMap }>()(
   persist<{ byId: StatusMap }, [], [], { byId: [number, string][] }>(
     () => ({ byId: new Map<number, string>() }),
     {
-      name: "oculus-ed-slide-statuses",
+      name: "morfius-ed-slide-statuses",
       partialize: (s) => ({ byId: [...s.byId] }),
       merge: (saved, current) => ({
         ...current,

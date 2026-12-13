@@ -35,12 +35,12 @@ pub async fn ed_resync_workspace(
         let outcome = engine.resync_workspace(&subject, challenge_id, &slide_title, &slide_md);
         match &outcome {
             Ok(m) => elog!(
-                "[oculus] ed workspace {slide_title} resynced: {} new, {} updated, {} removed",
+                "[morfius] ed workspace {slide_title} resynced: {} new, {} updated, {} removed",
                 m.added,
                 m.updated,
                 m.removed
             ),
-            Err(e) => elog!("[oculus] ed workspace {slide_title} not resynced: {e}"),
+            Err(e) => elog!("[morfius] ed workspace {slide_title} not resynced: {e}"),
         }
         outcome
     })
@@ -52,11 +52,11 @@ struct FileEvents(AppHandle);
 
 impl Reporter for FileEvents {
     fn file(&self, f: &FileEvent) {
-        elog!("[oculus] {} {}", f.action, f.relative_path);
+        elog!("[morfius] {} {}", f.action, f.relative_path);
         self.0.emit("scrape-file", f).ok();
     }
 
     fn log(&self, level: &str, course: &str, message: &str) {
-        elog!("[oculus] {level} {course}: {message}");
+        elog!("[morfius] {level} {course}: {message}");
     }
 }

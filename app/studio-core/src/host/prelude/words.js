@@ -53,7 +53,7 @@ const nearest = (want, words) => {
 const narrated = (call) => {
   const c = cues();
   if (c === null) {
-    throw new Error(`${call}: this scene is not narrated, so it has no words to cue; give it an id and a \`## <id>\` section in script.md, then run \`oculus studio narrate\``);
+    throw new Error(`${call}: this scene is not narrated, so it has no words to cue; give it an id and a \`## <id>\` section in script.md, then run \`morfius studio narrate\``);
   }
   if (c.unavailable !== undefined) throw new Error(`${call}: ${c.unavailable}`);
   return c;

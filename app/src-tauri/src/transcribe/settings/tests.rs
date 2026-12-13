@@ -158,7 +158,7 @@ fn with_keyd_installed_groq_asks_keyd_and_never_the_keychain() {
         ),
         (
             json!({"error": "caller", "detail": "outside the bundle"}),
-            Some("oculus-keyd, which holds the Groq API key"),
+            Some("morfius-keyd, which holds the Groq API key"),
         ),
     ];
     for (reply, refused) in answers {

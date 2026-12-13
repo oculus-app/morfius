@@ -70,7 +70,7 @@ pub enum Finished {
 
 /// Render the video in `dir` to `options.preset`. `cancel` is checked
 /// before every frame; `progress` hears each step. No network: stale
-/// narration fails with studio-core's "run `oculus studio narrate`" error.
+/// narration fails with studio-core's "run `morfius studio narrate`" error.
 pub fn render(
     dir: &Path,
     options: &Options,

@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 const child = spawn("bun", ["run", "tauri", "dev", "--features", "internal-okta", ...process.argv.slice(2)], {
   stdio: "inherit",
-  env: { ...process.env, OCULUS_INTERNAL_OKTA: "1" },
+  env: { ...process.env, MORFIUS_INTERNAL_OKTA: "1" },
   windowsHide: true,
 });
 child.on("error", (error) => { console.error(error.message); process.exit(1); });

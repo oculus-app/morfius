@@ -1,5 +1,5 @@
 /**
- * The mathjs instance behind `oculus/math`: a `create()` subset, not the full
+ * The mathjs instance behind `morfius/math`: a `create()` subset, not the full
  * library (a third of its size). Each factory brings its own dependencies;
  * every function `derivative` can write into its result is here, so a
  * derivative evaluates. Nothing in mathjs evaluates a string as JavaScript,

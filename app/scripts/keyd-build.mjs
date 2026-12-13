@@ -1,4 +1,4 @@
-// Building, signing and installing oculus-keyd, shared by `build-keyd.mjs` (the
+// Building, signing and installing morfius-keyd, shared by `build-keyd.mjs` (the
 // dev build), `stage-keyd.mjs` (the bundle's) and the dev preflight. The build
 // step for this OS is the only OS-specific part (docs/development.md); an OS
 // without one builds nothing.
@@ -13,7 +13,7 @@ export const log = (msg) => console.log(`[keyd] ${msg}`);
 export const crate = realpathSync(join(app, "keyd"));
 
 /** keyd's signing identifier: the helper's bundle identifier and launchd's label. */
-export const KEYD_IDENTIFIER = "com.tchan.oculus.keyd";
+export const KEYD_IDENTIFIER = "com.tchan.morfius.keyd";
 
 // The helper app's Info.plist and icon. keyd's build.rs hashes both into its
 // source hash, since both are sealed into the signature.
@@ -98,12 +98,12 @@ function buildForMacos(variant, signedDir) {
     .map(([from, to]) => `--remap-path-prefix=${realpathSync(from)}=${to}`);
   const rustflags = `build.rustflags=[${remaps.map((f) => JSON.stringify(f)).join(", ")}]`;
 
-  const built = join(crate, "target", "release", "oculus-keyd");
+  const built = join(crate, "target", "release", "morfius-keyd");
   rmSync(built, { force: true });
   execFileSync("cargo", cargoArgs(variant, rustflags), { cwd: crate, stdio: "inherit" });
   if (!existsSync(built)) throw new Error(`cargo reported success but ${built} is not there`);
 
-  // keyd runs as a helper app so macOS names it "Oculus Helper", with the
+  // keyd runs as a helper app so macOS names it "Morfius Helper", with the
   // app's icon. Lay out and sign a fresh copy, then rename it into place:
   // re-signing a file that has already run leaves the kernel's cached
   // signature stale. Signing the bundle binds its Info.plist and seals the
@@ -134,14 +134,14 @@ function buildForMacos(variant, signedDir) {
 
 // Each adapter's build step, by `process.platform`.
 function buildForWindows(variant, signedDir) {
-  const built = join(crate, "target", "release", "oculus-keyd.exe");
+  const built = join(crate, "target", "release", "morfius-keyd.exe");
   rmSync(built, { force: true });
   const features = featuresOf(variant);
   const args = ["build", "--release", "--locked", ...(features.length ? ["--features", features.join(",")] : [])];
   execFileSync("cargo", args, { cwd: crate, stdio: "inherit", windowsHide: true });
   if (!existsSync(built)) throw new Error(`cargo reported success but ${built} is not there`);
   mkdirSync(signedDir, { recursive: true });
-  copyFileSync(built, join(signedDir, "oculus-keyd.exe"));
+  copyFileSync(built, join(signedDir, "morfius-keyd.exe"));
   return signedDir;
 }
 const buildSteps = { darwin: buildForMacos, win32: buildForWindows };
@@ -156,7 +156,7 @@ export const hasAdapter = () => process.platform in buildSteps;
 export function buildKeyd(variant, signedDir = variants[variant].signedDir) {
   const step = buildSteps[process.platform];
   if (!step) {
-    log(`oculus-keyd has no adapter for ${process.platform} — nothing built`);
+    log(`morfius-keyd has no adapter for ${process.platform} — nothing built`);
     return null;
   }
   const helper = step(variant, signedDir);
@@ -169,7 +169,7 @@ export function buildKeyd(variant, signedDir = variants[variant].signedDir) {
 /**
  * Whether this checkout is the main one, not a worktree. Every checkout
  * shares the one data folder, so what changes it for good (keyd's
- * registration, the move of the app's files into `.oculus/`) is the main
+ * registration, the move of the app's files into `.morfius/`) is the main
  * checkout's alone.
  */
 export function isMainCheckout() {
@@ -198,23 +198,23 @@ export function installFromMainCheckout(helper) {
     // debug sibling instead of asking the CLI to activate it.
     const debugDir = join(app, "src-tauri", "target", "debug");
     mkdirSync(debugDir, { recursive: true });
-    copyFileSync(helperProgram(helper), join(debugDir, "oculus-keyd.exe"));
-    log("staged dev keyd beside the app; Oculus starts it");
+    copyFileSync(helperProgram(helper), join(debugDir, "morfius-keyd.exe"));
+    log("staged dev keyd beside the app; Morfius starts it");
     return;
   }
   if (!isMainCheckout()) {
-    log(`not the main checkout — not installed (by hand: oculus keyd install --from "${helper}")`);
+    log(`not the main checkout — not installed (by hand: morfius keyd install --from "${helper}")`);
     return;
   }
 
   // The CLI compares the installed stamp and registration with this build, so
   // an unchanged source installs nothing.
-  const cli = process.env.OCULUS_BIN ?? cliPath("debug");
+  const cli = process.env.MORFIUS_BIN ?? cliPath("debug");
   if (!existsSync(cli)) buildCli("debug");
-  // Every command first moves a library's own files into `.oculus/`, which a
+  // Every command first moves a library's own files into `.morfius/`, which a
   // build from a checkout does only when told to (docs/library-move.md).
   execFileSync(cli, ["keyd", "install", "--if-changed", "--from", helper], {
     stdio: "inherit",
-    env: { ...process.env, OCULUS_STATE_MOVE: "1" },
+    env: { ...process.env, MORFIUS_STATE_MOVE: "1" },
   });
 }

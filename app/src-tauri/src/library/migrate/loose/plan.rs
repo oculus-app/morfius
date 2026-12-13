@@ -1,7 +1,7 @@
 //! Which files sit loose in `courses/` and where each goes at the top. A
 //! file goes with what parsing made of it (`paths::artifact_slots`): its
 //! converted PDF and text beside it, its records into the top level's
-//! `.oculus/derived/`, all under the one name it lands on.
+//! `.morfius/derived/`, all under the one name it lands on.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

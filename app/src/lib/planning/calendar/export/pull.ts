@@ -6,7 +6,7 @@ import type { MacExportEvent } from "./bridge";
 import { exportTimes, remoteFingerprint, stripExportTitle, toDesired, type DesiredEvent } from "./desired";
 import { mappingFor, matchMappings, needsRefresh, ownEvents } from "./match";
 
-export const NOTES_PAUSED_MESSAGE = "Oculus paused syncing notes: many disappeared from Calendar";
+export const NOTES_PAUSED_MESSAGE = "Morfius paused syncing notes: many disappeared from Calendar";
 
 /** A `local_events` row that syncs both ways: a note, as the calendar reads it. */
 export function isTwoWayRow(row: DbLocalEvent): boolean {
@@ -32,8 +32,8 @@ export interface PullPlan {
   paused: boolean;
   /** `seen` is the note as read, for a compare-and-set write. */
   updates: { localId: number; seen: DbLocalEvent; input: LocalEventInput; mapping: DbCalendarExport }[];
-  deletes: { localId: number; seen: DbLocalEvent; oculusId: string }[];
-  /** New notes; each mapping's `oculus_id` is set once the note exists. */
+  deletes: { localId: number; seen: DbLocalEvent; morfiusId: string }[];
+  /** New notes; each mapping's `morfius_id` is set once the note exists. */
   creates: { input: LocalEventInput; mapping: DbCalendarExport }[];
   /** Mappings whose identifiers or modified time moved, with nothing to apply. */
   refreshes: DbCalendarExport[];
@@ -56,7 +56,7 @@ function noteFields(r: MacExportEvent, code: string | null): Omit<LocalEventInpu
   };
 }
 
-/** Whether Calendar's edit is newer than Oculus's; a tie keeps Oculus's. */
+/** Whether Calendar's edit is newer than Morfius's; a tie keeps Morfius's. */
 function calendarIsNewer(r: MacExportEvent, row: DbLocalEvent): boolean {
   const remote = sqliteUtcToMs(r.lastModifiedAt);
   const local = sqliteUtcToMs(row.updated_at) ?? sqliteUtcToMs(row.created_at) ?? 0;
@@ -64,12 +64,12 @@ function calendarIsNewer(r: MacExportEvent, row: DbLocalEvent): boolean {
 }
 
 /**
- * Notes, Calendar to Oculus. For each mapped note: changed only in Calendar
+ * Notes, Calendar to Morfius. For each mapped note: changed only in Calendar
  * → the note takes it; changed on both sides → the later edit wins; gone
  * from Calendar → the note is deleted, unless more than half of the mapped
  * notes (and at least two) went at once. Only a note still going out, whose
  * event was saved (not just planned), counts as gone. An unmapped event
- * becomes a note, unless it reads exactly as a one-way Oculus event. A note
+ * becomes a note, unless it reads exactly as a one-way Morfius event. A note
  * with no mapping is never touched.
  */
 export function planPull(input: PullInput): PullPlan {
@@ -79,24 +79,24 @@ export function planPull(input: PullInput): PullPlan {
   const notes = new Map(
     input.localEvents.filter(isTwoWayRow).map((row): [string, DbLocalEvent] => [`local_${row.id}`, row]),
   );
-  const mappedNotes = input.mappings.filter((m) => notes.has(m.oculus_id));
-  const exported = new Set(input.desired.map((d) => d.oculusId));
-  const expected = mappedNotes.filter((m) => m.external_id !== "" && exported.has(m.oculus_id));
-  const missing = expected.filter((m) => !matched.has(m.oculus_id));
+  const mappedNotes = input.mappings.filter((m) => notes.has(m.morfius_id));
+  const exported = new Set(input.desired.map((d) => d.morfiusId));
+  const expected = mappedNotes.filter((m) => m.external_id !== "" && exported.has(m.morfius_id));
+  const missing = expected.filter((m) => !matched.has(m.morfius_id));
   const paused = missing.length >= 2 && missing.length * 2 > expected.length;
 
   const plan: PullPlan = { paused, updates: [], deletes: [], creates: [], refreshes: [] };
   if (!paused) {
     for (const m of missing) {
-      const seen = notes.get(m.oculus_id)!;
-      plan.deletes.push({ localId: seen.id, seen, oculusId: m.oculus_id });
+      const seen = notes.get(m.morfius_id)!;
+      plan.deletes.push({ localId: seen.id, seen, morfiusId: m.morfius_id });
     }
   }
 
   for (const m of mappedNotes) {
-    const r = matched.get(m.oculus_id);
+    const r = matched.get(m.morfius_id);
     if (!r) continue;
-    const row = notes.get(m.oculus_id)!;
+    const row = notes.get(m.morfius_id)!;
     const local = fromLocalRow(row);
     const localFp = local ? toDesired(local).fingerprint : null;
     const remoteFp = remoteFingerprint(r, true);
@@ -108,17 +108,17 @@ export function planPull(input: PullInput): PullPlan {
         localId: row.id,
         seen: row,
         input: { subjectId: row.subject_id, kind: row.kind, ...noteFields(r, code) },
-        mapping: mappingFor(input.calendarId, m.oculus_id, r, remoteFp),
+        mapping: mappingFor(input.calendarId, m.morfius_id, r, remoteFp),
       });
     } else if (!localChanged && needsRefresh(m, r)) {
-      plan.refreshes.push(mappingFor(input.calendarId, m.oculus_id, r, m.fingerprint));
+      plan.refreshes.push(mappingFor(input.calendarId, m.morfius_id, r, m.fingerprint));
     }
   }
 
   if (!paused) {
     for (const r of owned) {
       if (claimed.has(r) || Number.isNaN(new Date(r.startAt).getTime())) continue;
-      // A copy of a class or deadline whose mapping was lost is Oculus's own.
+      // A copy of a class or deadline whose mapping was lost is Morfius's own.
       if (input.oneWay.has(remoteFingerprint(r, false))) continue;
       plan.creates.push({
         input: { subjectId: null, kind: "note", source: "calendar", ...noteFields(r, null) },

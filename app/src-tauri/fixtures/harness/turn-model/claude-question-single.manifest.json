@@ -10,7 +10,7 @@
   "scenario": "claude-question-single",
   "evidence": "recorded",
   "frames": 52,
-  "sha256": "1820c2b2836674fdab637d10bcdb771b9213a53331730d6d53a2a98ae26dd650",
+  "sha256": "88ac687fe9960f613883f5279724a48cf3c6b3118e820a016cce1f7ecd70f249",
   "expected_outbound": [
     {
       "frame": {

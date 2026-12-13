@@ -17,7 +17,7 @@ function deniedCopy(status: MacCalendarStatus): string {
 }
 
 /**
- * Shown in place of "Oculus in your calendar" when macOS Calendar access is denied,
+ * Shown in place of "Morfius in your calendar" when macOS Calendar access is denied,
  * restricted or write-only. Opens System Settings → Privacy & Security → Calendars.
  */
 export function MacCalendarDenied({

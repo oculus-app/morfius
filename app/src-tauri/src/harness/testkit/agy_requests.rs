@@ -310,7 +310,7 @@ fn a_write_outside_is_asked_as_a_file_change_and_a_declined_one_is_not_made() {
     let shown = payload(&rig, row.0);
     assert_eq!(
         shown["changes"][0]["path"],
-        "/tmp/oculus-agy-outside-XXXXXX/native.txt"
+        "/tmp/morfius-agy-outside-XXXXXX/native.txt"
     );
 
     assert_eq!(shown["changes"][0]["diff"], "+outside-file-probe\n");
@@ -358,8 +358,8 @@ fn write_into_library(file: &str) -> Rig {
     let scenario = Scenario::recorded("antigravity-acp-write-decline");
     let mut rig = Rig::start(scenario);
     let path = format!("$LIBRARY/{file}");
-    let outside = "/private/tmp/oculus-agy-outside-XXXXXX/native.txt";
-    let outside_short = "/tmp/oculus-agy-outside-XXXXXX/native.txt";
+    let outside = "/private/tmp/morfius-agy-outside-XXXXXX/native.txt";
+    let outside_short = "/tmp/morfius-agy-outside-XXXXXX/native.txt";
     for frame in &mut rig.scenario.frames {
         let text = frame
             .to_string()
@@ -375,13 +375,13 @@ fn a_write_naming_a_protected_path_or_the_database_never_reaches_the_student() {
     for file in [
         "courses/maths/Course/Files/native.txt",
         "courses/maths/Course/Recordings/x/native.txt",
-        "courses/maths/.oculus/agents/native.txt",
+        "courses/maths/.morfius/agents/native.txt",
         "courses/native.txt",
-        ".oculus/settings.json",
-        ".oculus/vault.bin",
-        ".oculus/agents/skills/x/SKILL.md",
-        ".oculus/oculus.db",
-        ".oculus/oculus.db-wal",
+        ".morfius/settings.json",
+        ".morfius/vault.bin",
+        ".morfius/agents/skills/x/SKILL.md",
+        ".morfius/morfius.db",
+        ".morfius/morfius.db-wal",
     ] {
         let mut rig = write_into_library(file);
         rig.open();
@@ -389,14 +389,14 @@ fn a_write_naming_a_protected_path_or_the_database_never_reaches_the_student() {
         assert!(requests(&rig).is_empty(), "{file}: nobody was asked");
         assert_eq!(opened(&rig), 0, "{file}");
         assert_eq!(run_status(&rig), "completed", "{file}");
-        let protected = !file.starts_with(".oculus/oculus.db");
+        let protected = !file.starts_with(".morfius/morfius.db");
         let review = &rows(&rig, "tool")[0].2["review"];
         if protected {
             assert_eq!(review["source"], "rule");
             assert_eq!(review["status"], "denied");
             assert_eq!(
                 rows(&rig, "delivery_notice")[0].1,
-                "The agent stopped after Oculus refused a write to a protected folder."
+                "The agent stopped after Morfius refused a write to a protected folder."
             );
         } else {
             assert!(review.is_null());
@@ -479,7 +479,7 @@ fn auto_shows_the_outside_write_agy_asks_about_and_declining_fails_the_tool() {
     assert_eq!(asked[0].1, "file_change");
     assert_eq!(
         payload(&rig, asked[0].0)["changes"][0]["path"],
-        "/private/tmp/oculus-agy-auto-out-3Lkb0Q/new.txt"
+        "/private/tmp/morfius-agy-auto-out-3Lkb0Q/new.txt"
     );
     respond(&mut rig, "no", asked[0].0, "decline").unwrap();
     let rig = finished(rig);
@@ -724,8 +724,8 @@ fn a_one_off_turn_refuses_every_request_and_finishes_without_asking() {
 }
 
 #[test]
-fn a_one_off_bypassed_oculus_command_is_refused_without_a_question() {
-    let scratch = super::guard::scratch("agy-oculus-bypass");
+fn a_one_off_bypassed_morfius_command_is_refused_without_a_question() {
+    let scratch = super::guard::scratch("agy-morfius-bypass");
     let scenario = Scenario::recorded("antigravity-acp-full-turn");
     let mut params = scenario
         .frames
@@ -733,7 +733,7 @@ fn a_one_off_bypassed_oculus_command_is_refused_without_a_question() {
         .find(|f| permission(f) && f["params"]["toolCall"]["name"] == "run_command")
         .unwrap()["params"]
         .clone();
-    params["toolCall"]["rawInput"]["CommandLine"] = json!("oculus memory add fact");
+    params["toolCall"]["rawInput"]["CommandLine"] = json!("morfius memory add fact");
     params["toolCall"]["rawInput"]["BypassSandbox"] = json!(true);
     let outbound = Outbound::new(
         vec![
@@ -845,8 +845,8 @@ fn a_write_into_a_subjects_own_files_is_allowed_unasked() {
         let target = target.trim_matches('"');
         let raw = scenario.frames.iter().find(|f| permission(f)).unwrap()["params"]
             .to_string()
-            .replace("/private/tmp/oculus-agy-outside-XXXXXX/native.txt", target)
-            .replace("/tmp/oculus-agy-outside-XXXXXX/native.txt", target);
+            .replace("/private/tmp/morfius-agy-outside-XXXXXX/native.txt", target)
+            .replace("/tmp/morfius-agy-outside-XXXXXX/native.txt", target);
         let params: Value = serde_json::from_str(&raw).unwrap();
         let outbound = Outbound::new(
             vec![

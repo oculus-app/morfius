@@ -32,7 +32,7 @@ macOS, a Share icon that opens the system share sheet. The sheet's destination
 picker and dismissal are managed by AppKit; the share dialog remains open
 behind it.
 
-The shared page's **Expand whiteboard** (or **Expand notebook**) button hides the Oculus header, outer
+The shared page's **Expand whiteboard** (or **Expand notebook**) button hides the Morfius header, outer
 padding and rounded frame. On iPad and iPhone it uses a fixed viewport-sized
 focus view: [WebKit's native fullscreen dismissal gesture](https://bugs.webkit.org/show_bug.cgi?id=227387)
 competes with drawing and panning. The policy recognises iPadOS's desktop Mac
@@ -135,7 +135,7 @@ send to a server or in a Referer. The page sends it only as
 | Request | Answer |
 | --- | --- |
 | `GET /c/`, `GET /c/assets/**` | The browser bundle (public; Host check only) |
-| `GET /api/s/<id>/snapshot` | The drawing's file text with its exact `Content-Length`, `X-Oculus-Epoch`, `X-Oculus-Revision`, `X-Oculus-Phase`, and `X-Oculus-Kind` (`whiteboard` or `notebook`, from the file's path) |
+| `GET /api/s/<id>/snapshot` | The drawing's file text with its exact `Content-Length`, `X-Morfius-Epoch`, `X-Morfius-Revision`, `X-Morfius-Phase`, and `X-Morfius-Kind` (`whiteboard` or `notebook`, from the file's path) |
 | `POST /api/s/<id>/commit` | `{clientId, seq, opId, epoch, transaction}` → `{epoch, revision, seq, opId, replayed, transaction}` |
 | `GET /api/s/<id>/changes?from=<rev>[&epoch=<e>]` | `[{epoch, revision, clientId, transaction}]` after `from` |
 | `GET /api/s/<id>/ws` | The push socket |
@@ -216,7 +216,7 @@ cargo test --lib companion::tests::e2e -- --ignored --nocapture
 `companion/tests/e2e.rs` starts the loopback harness (real server and
 authority over a temporary whiteboard, pings every 200 ms), shares it and
 runs `app/tests/e2e/shareClientE2E.ts` with bun, passing the port and key in
-`OCULUS_E2E_PORT` and `OCULUS_E2E_KEY`. The script drives real `ShareClient`s
+`MORFIUS_E2E_PORT` and `MORFIUS_E2E_KEY`. The script drives real `ShareClient`s
 built by `browserShareEnv` over bun's fetch, WebSocket and timers, sending
 `Origin` as a browser does; one tab uses `127.0.0.1`, the other `localhost`.
 The test plays the desktop: a stdout line `@@ <command> <json>` is answered
@@ -286,7 +286,7 @@ operates independently of drawing recovery and the sharing server.
   vanished address cannot find the Mac again; the Mac shows the new link
   and the device rejoins under a new origin, whose drafts do not follow.
 - The device's page opens a notebook in notebook mode only when the snapshot's
-  `X-Oculus-Kind` says `notebook` (anything else is a whiteboard, whatever the
+  `X-Morfius-Kind` says `notebook` (anything else is a whiteboard, whatever the
   document holds), and a downloaded draft keeps that kind's extension. Its
   text names that kind too; before the first snapshot names it (a failed first
   load, the opening spinner, the tab title) it says "drawing". A page
@@ -338,7 +338,7 @@ runs. `app/src/lib/sharing/` is desktop-only (it calls Tauri), and
   the destination in macOS; opening or cancelling the sheet sends nothing.
   The action opens on mouse-down (or keyboard activation), as AppKit requires.
   One interaction stays active until it ends; further presses cannot stack
-  pickers over an AirDrop sheet. The retained delegate supplies the Oculus
+  pickers over an AirDrop sheet. The retained delegate supplies the Morfius
   source window. AirDrop reports its result while its sheet is still up, and
   the sheet's Done button needs the picker, service and delegate alive, so they
   stay retained until the window's sheet ends (`NSWindowDidEndSheetNotification`).

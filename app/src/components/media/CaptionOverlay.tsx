@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
-const POS_KEY = "oculus-lecture-caption-pos";
+const POS_KEY = "morfius-lecture-caption-pos";
 /** Default: centred, just above the bottom edge of the video. */
 const DEFAULT_POS = { x: 0.5, y: 0.94 };
 

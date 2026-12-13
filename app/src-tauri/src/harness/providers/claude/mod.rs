@@ -41,8 +41,8 @@ pub use usage::read_usage;
 
 pub struct ClaudeSpawn {
     pub base: ThreadSpawn,
-    /// The discovered `oculus` binary, allowed by absolute path as well as name.
-    pub oculus: Option<PathBuf>,
+    /// The discovered `morfius` binary, allowed by absolute path as well as name.
+    pub morfius: Option<PathBuf>,
     /// How the chat asks (`session::permission_args`); a one-off turn's is
     /// not read.
     pub mode: PermissionMode,

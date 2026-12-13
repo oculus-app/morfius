@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-/// The slugs a shell tool's command asked `oculus studio new` to make, in
+/// The slugs a shell tool's command asked `morfius studio new` to make, in
 /// order, scratch videos left out.
 pub fn new_slugs(name: &str, input: &Value) -> Vec<String> {
     let keys: &[&str] = match name {
@@ -65,7 +65,7 @@ fn collect(line: &str, windows: bool, depth: usize, out: &mut Vec<String>) {
             }
             continue;
         }
-        if base != "oculus" {
+        if base != "morfius" {
             continue;
         }
         at += 1;
@@ -135,7 +135,7 @@ fn commands(line: &str, windows: bool) -> Vec<Vec<String>> {
                 word.push(next);
             }
         } else if windows && c == '&' && chars.peek() != Some(&'&') {
-            // PowerShell's call operator: `& 'C:\…\oculus.exe' studio …`.
+            // PowerShell's call operator: `& 'C:\…\morfius.exe' studio …`.
             if !word.is_empty() && !drop {
                 words.push(std::mem::take(&mut word));
             }
@@ -185,46 +185,46 @@ mod tests {
         for (name, input) in [
             (
                 "Bash",
-                json!({"command":"oculus studio new minimax --theme chalk"}),
+                json!({"command":"morfius studio new minimax --theme chalk"}),
             ),
             (
                 "commandExecution",
-                json!({"command":"/bin/zsh -lc 'oculus studio new minimax'"}),
+                json!({"command":"/bin/zsh -lc 'morfius studio new minimax'"}),
             ),
             (
                 "bash",
-                json!({"command":"cd ../studio && OCULUS_AGENT=1 oculus --json studio new minimax"}),
+                json!({"command":"cd ../studio && MORFIUS_AGENT=1 morfius --json studio new minimax"}),
             ),
             (
                 "run_command",
-                json!({"CommandLine":"oculus studio new minimax"}),
+                json!({"CommandLine":"morfius studio new minimax"}),
             ),
         ] {
             assert!(!new_slugs(name, &input).is_empty(), "{name}: {input}");
         }
         for line in [
-            "echo 'oculus studio new minimax'",
+            "echo 'morfius studio new minimax'",
             "cat script.md",
-            "oculus studio render minimax",
-            "myoculus studio new minimax",
-            "echo x | oculus studio new minimax",
-            "oculus studio new scratch-card --scratch",
+            "morfius studio render minimax",
+            "mymorfius studio new minimax",
+            "echo x | morfius studio new minimax",
+            "morfius studio new scratch-card --scratch",
         ] {
             assert!(
                 new_slugs("Bash", &json!({"command":line})).is_empty(),
                 "{line}"
             );
         }
-        assert!(new_slugs("Read", &json!({"command":"oculus studio new x"})).is_empty());
+        assert!(new_slugs("Read", &json!({"command":"morfius studio new x"})).is_empty());
     }
 
     #[test]
     fn windows_shells_and_paths() {
         for line in [
-            r#"powershell.exe -NoProfile -Command "oculus studio new minimax""#,
-            r#"pwsh -c 'C:\Users\me\AppData\Local\Oculus\oculus.exe studio new minimax'"#,
-            r#"cmd /c oculus.exe studio new minimax"#,
-            r#"powershell -Command "& 'C:\Program Files\Oculus\OCULUS.EXE' studio new minimax""#,
+            r#"powershell.exe -NoProfile -Command "morfius studio new minimax""#,
+            r#"pwsh -c 'C:\Users\me\AppData\Local\Morfius\morfius.exe studio new minimax'"#,
+            r#"cmd /c morfius.exe studio new minimax"#,
+            r#"powershell -Command "& 'C:\Program Files\Morfius\MORFIUS.EXE' studio new minimax""#,
         ] {
             assert_eq!(
                 new_slugs("commandExecution", &json!({ "command": line })),
@@ -238,20 +238,20 @@ mod tests {
     fn the_slug_skips_valued_flags_and_scratch_lines() {
         let slugs = |line: &str| new_slugs("Bash", &json!({ "command": line }));
         assert_eq!(
-            slugs("(cd ../studio && oculus studio new minimax)"),
+            slugs("(cd ../studio && morfius studio new minimax)"),
             ["minimax"]
         );
-        assert_eq!(slugs("oculus studio new $SLUG"), [""]);
+        assert_eq!(slugs("morfius studio new $SLUG"), [""]);
         assert_eq!(
-            slugs("oculus studio new --series limits slopes"),
+            slugs("morfius studio new --series limits slopes"),
             ["slopes"]
         );
         assert_eq!(
-            slugs("oculus studio new --theme chalk --title 'Week 7' w7"),
+            slugs("morfius studio new --theme chalk --title 'Week 7' w7"),
             ["w7"]
         );
         assert_eq!(
-            slugs("oculus studio new tmp --scratch && oculus studio new real"),
+            slugs("morfius studio new tmp --scratch && morfius studio new real"),
             ["real"]
         );
     }

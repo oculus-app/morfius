@@ -313,7 +313,7 @@ impl State {
             return Err(OpError::new(
                 "site",
                 format!(
-                    "oculus-keyd moved off {} while this {} request was waiting",
+                    "morfius-keyd moved off {} while this {} request was waiting",
                     site.canvas, route.name
                 ),
             ));

@@ -2,7 +2,7 @@ import { arrowheadOf, type WhiteboardElement, type Point } from './model';
 import { arrowheadSize, arrowPath, boundsIntersect, elementBounds, elementFilled, elementHitTest, simplifyPolyline, type Bounds } from './geometry';
 import { linePath, pathEnd } from './arrow/path';
 
-type WasmModule = typeof import('../../../whiteboard-core/pkg/oculus_whiteboard_core');
+type WasmModule = typeof import('../../../whiteboard-core/pkg/morfius_whiteboard_core');
 type Scene = InstanceType<WasmModule['WhiteboardScene']>;
 let wasm: WasmModule | undefined;
 let loading: Promise<void> | undefined;
@@ -24,7 +24,7 @@ function record(el: WhiteboardElement, start: number, count: number): number[] {
 export function getWhiteboardEngineStatus() { return status; }
 
 export function loadWhiteboardEngine(): Promise<void> {
-  return loading ??= import('../../../whiteboard-core/pkg/oculus_whiteboard_core').then(async module => {
+  return loading ??= import('../../../whiteboard-core/pkg/morfius_whiteboard_core').then(async module => {
     await module.default();
     wasm = module;
     status = 'rust';

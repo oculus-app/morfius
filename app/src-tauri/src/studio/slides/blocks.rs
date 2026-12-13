@@ -122,7 +122,7 @@ pub fn find(record: &ParseOutput, page: Option<u32>, needle: &str) -> Result<Fou
     if hits.is_empty() {
         let place = page.map_or("any page".to_owned(), |p| format!("page {p}"));
         return Err(format!(
-            "no block on {place} contains \"{needle}\"; list them with `oculus studio blocks <FILE>{}` and pass --block or --bbox",
+            "no block on {place} contains \"{needle}\"; list them with `morfius studio blocks <FILE>{}` and pass --block or --bbox",
             page.map_or(String::new(), |p| format!(" --page {p}"))
         ));
     }

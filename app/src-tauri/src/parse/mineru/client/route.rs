@@ -1,4 +1,4 @@
-//! How an API call gets its token: through oculus-keyd, or with a token this
+//! How an API call gets its token: through morfius-keyd, or with a token this
 //! process holds.
 
 use std::sync::Arc;
@@ -42,7 +42,7 @@ impl Unanswered {
             KeydError::Upstream(detail) | KeydError::Broken(detail) => {
                 Unanswered::Transport(detail)
             }
-            KeydError::Absent => Unanswered::Transport("oculus-keyd stopped listening".into()),
+            KeydError::Absent => Unanswered::Transport("morfius-keyd stopped listening".into()),
             other @ (KeydError::Request(_)
             | KeydError::Caller(_)
             | KeydError::Vault(_)

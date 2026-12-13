@@ -31,7 +31,7 @@ export interface ImportOutcome {
 }
 
 /** Fired after uploads land, so open lists refresh. */
-export const UPLOADS_CHANGED_EVENT = "oculus:uploads-changed";
+export const UPLOADS_CHANGED_EVENT = "morfius:uploads-changed";
 
 const announce = () =>
   window.dispatchEvent(new CustomEvent(UPLOADS_CHANGED_EVENT));
@@ -67,7 +67,7 @@ export async function addUploads(
 }
 
 /** Writes the `files` row for each file that landed and kicks its parse:
- *  picked files and browser downloads saved in Oculus alike. The row must
+ *  picked files and browser downloads saved in Morfius alike. The row must
  *  exist before the parse is kicked: `useBackendEvents` resolves a finished
  *  parse to its file by `(subject_id, relative_path)` to embed it. */
 export async function recordUploads(

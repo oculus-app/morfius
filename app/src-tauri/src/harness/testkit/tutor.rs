@@ -71,7 +71,7 @@ fn a_mode_travels_with_each_run_and_its_end_is_said_once() {
         (&prompts[2], "Practice", "Drill me."),
     ] {
         assert!(
-            prompt.starts_with("Use the oculus-tutor skill."),
+            prompt.starts_with("Use the morfius-tutor skill."),
             "{prompt}"
         );
         assert!(prompt.contains(&format!("Tutor mode: {mode}.")), "{prompt}");

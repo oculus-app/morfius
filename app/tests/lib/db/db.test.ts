@@ -16,7 +16,7 @@ const fakeDb = {
 afterAll(() => sqlite.close());
 
 test("concurrent database users share initialization and recover from failed URL or load", async () => {
-  const windowsUrl = "sqlite:C:\\Users\\x\\Oculus\\.oculus\\oculus.db";
+  const windowsUrl = "sqlite:C:\\Users\\x\\Morfius\\.morfius\\morfius.db";
   let rejectLoad!: (error: Error) => void;
   let loadCalled!: () => void;
   const loadReady = new Promise<void>((resolve) => { loadCalled = resolve; });

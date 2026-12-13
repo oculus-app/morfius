@@ -175,7 +175,7 @@ fn a_failed_parse_leaves_the_previous_artifacts_alone() {
 #[test]
 fn version_mismatch_is_refused_and_names_both_sides() {
     let health = Health {
-        backend: "oculus-local".into(),
+        backend: "morfius-local".into(),
         parser_version: PARSER_VERSION + 1,
         ready: true,
     };
@@ -471,7 +471,7 @@ fn parse_config_cache_reuses_read_until_invalidated() {
     use std::sync::atomic::AtomicUsize;
 
     let dir = scratch("cfg-cache");
-    let db = dir.join("oculus.db");
+    let db = dir.join("morfius.db");
     fs::write(&db, b"").unwrap();
     let reads = AtomicUsize::new(0);
 

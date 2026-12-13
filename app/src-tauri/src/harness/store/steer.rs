@@ -48,7 +48,7 @@ pub mod delivery {
 pub fn client_id() -> String {
     use ring::rand::SecureRandom;
     let mut b = [0u8; 16];
-    // The system's random source does not fail on the platforms Oculus runs.
+    // The system's random source does not fail on the platforms Morfius runs.
     let _ = ring::rand::SystemRandom::new().fill(&mut b);
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;

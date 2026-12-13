@@ -22,7 +22,7 @@ pub(super) fn run(app: &AppHandle, effects: Vec<Effect>) {
             .name("browser-download".into())
             .spawn(move || apply(&app, effect));
         if let Err(e) = spawned {
-            elog!("[oculus] browser: could not start a download move: {e}");
+            elog!("[morfius] browser: could not start a download move: {e}");
         }
     }
 }
@@ -33,8 +33,8 @@ fn apply(app: &AppHandle, effect: Effect) {
         Effect::Deliver { id, staged, to } => {
             let result = deliver(&crate::library::paths::data_dir(), &staged, &to);
             match &result {
-                Ok(_) => elog!("[oculus] browser: download {id} saved"),
-                Err(e) => elog!("[oculus] browser: download {id} not saved: {e}"),
+                Ok(_) => elog!("[morfius] browser: download {id} saved"),
+                Err(e) => elog!("[morfius] browser: download {id} not saved: {e}"),
             }
             with_state(app, |s| s.downloads.delivered(id, result));
             broadcast(app);
@@ -105,7 +105,7 @@ pub(super) fn move_file(
 /// A copy beside `to`, renamed over it once whole, so a half-copied file
 /// never shows under the real name; then the original goes.
 fn copy_across(from: &Path, to: &Path, shown: &str) -> Result<(), String> {
-    let partial = to.with_file_name(format!(".{shown}.oculus-partial"));
+    let partial = to.with_file_name(format!(".{shown}.morfius-partial"));
     let copied = std::fs::copy(from, &partial).and_then(|_| std::fs::rename(&partial, to));
     if let Err(e) = copied {
         std::fs::remove_file(&partial).ok();
@@ -127,14 +127,14 @@ pub(super) fn remove_staged(staged: &Path) {
         .is_some_and(|n| n == ".incoming");
     if !under_incoming {
         elog!(
-            "[oculus] browser: not removing {}: outside the staging folder",
+            "[morfius] browser: not removing {}: outside the staging folder",
             folder.display()
         );
         return;
     }
     if let Err(e) = std::fs::remove_dir_all(folder) {
         if e.kind() != ErrorKind::NotFound {
-            elog!("[oculus] browser: could not remove a staged download: {e}");
+            elog!("[morfius] browser: could not remove a staged download: {e}");
         }
     }
 }

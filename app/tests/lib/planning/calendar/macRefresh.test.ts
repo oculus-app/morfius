@@ -17,6 +17,7 @@ const sqlite = new SQLite(":memory:");
 sqlite.exec("CREATE TABLE local_events (id INTEGER PRIMARY KEY)");
 sqlite.exec(migration(78));
 sqlite.exec(migration(79));
+sqlite.exec(migration(82));
 
 const previous = Object.getOwnPropertyDescriptors(globalThis);
 const calls: string[] = [];
@@ -84,12 +85,12 @@ describe("the Mac import", () => {
   });
 
   const threeExports = `INSERT INTO external_calendars (id, source, external_id, name, color, role, export_slot) VALUES
-    (5, 'mac', 'EK-oculus', 'Oculus', 'indigo', 'export', 'own'),
-    (7, 'mac', 'EK-classes', 'Oculus Classes', 'teal', 'export', 'classes'),
-    (8, 'mac', 'EK-deadlines', 'Oculus Deadlines', 'rose', 'export', 'deadlines')`;
-  const exported = [info("EK-oculus", "Oculus"), info("EK-classes", "Oculus Classes"), info("EK-deadlines", "Oculus Deadlines")];
+    (5, 'mac', 'EK-morfius', 'Morfius', 'indigo', 'export', 'own'),
+    (7, 'mac', 'EK-classes', 'Morfius Classes', 'teal', 'export', 'classes'),
+    (8, 'mac', 'EK-deadlines', 'Morfius Deadlines', 'rose', 'export', 'deadlines')`;
+  const exported = [info("EK-morfius", "Morfius"), info("EK-classes", "Morfius Classes"), info("EK-deadlines", "Morfius Deadlines")];
 
-  test("with only Oculus's calendars, a refresh lists nothing and Add still offers Mac Calendar", async () => {
+  test("with only Morfius's calendars, a refresh lists nothing and Add still offers Mac Calendar", async () => {
     sqlite.exec(threeExports);
     remote = [...exported, info("EK-home", "Home")];
     await mac.refreshMacCalendars();
@@ -99,30 +100,30 @@ describe("the Mac import", () => {
     expect(offered(await list())).toBe(true);
   });
 
-  test("once connected for import, a refresh lists calendars but none of Oculus's, and Add stops offering Mac Calendar", async () => {
+  test("once connected for import, a refresh lists calendars but none of Morfius's, and Add stops offering Mac Calendar", async () => {
     sqlite.exec(threeExports);
     sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, color, role) VALUES (6, 'mac', 'EK-home', 'Home', 'green', 'off')`);
     remote = [...exported, info("EK-home", "Home"), info("EK-work", "Work")];
     await mac.refreshMacCalendars();
     expect(calls).toContain("mac_calendar_list");
-    expect(rows().map((r) => (r as { external_id: string }).external_id)).toEqual(["EK-oculus", "EK-home", "EK-classes", "EK-deadlines", "EK-work"]);
+    expect(rows().map((r) => (r as { external_id: string }).external_id)).toEqual(["EK-morfius", "EK-home", "EK-classes", "EK-deadlines", "EK-work"]);
     expect(items.find((i) => i.id === "mac")!.offered!(await list())).toBe(false);
   });
 
-  test("disconnecting keeps all three of Oculus's calendars", async () => {
+  test("disconnecting keeps all three of Morfius's calendars", async () => {
     sqlite.exec(threeExports);
     sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, color, role) VALUES (6, 'mac', 'EK-home', 'Home', 'green', 'import')`);
     await mac.disconnectMacCalendars(await list());
     expect(rows().map((r) => (r as { id: number }).id)).toEqual([5, 7, 8]);
   });
 
-  test("a refresh never lists the Oculus calendar between its making and its row claiming it", async () => {
+  test("a refresh never lists the Morfius calendar between its making and its row claiming it", async () => {
     sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, color, role) VALUES
-      (5, 'mac', 'EK-gone', 'Oculus', 'indigo', 'export'), (6, 'mac', 'EK-home', 'Home', 'green', 'off')`);
+      (5, 'mac', 'EK-gone', 'Morfius', 'indigo', 'export'), (6, 'mac', 'EK-home', 'Home', 'green', 'off')`);
     remote = [info("EK-home", "Home")];
     const { updateExternalCalendar } = await import("@/lib/db");
     const made = mac.exclusiveMacRows(async () => {
-      remote = [...remote, info("EK-new", "Oculus")];
+      remote = [...remote, info("EK-new", "Morfius")];
       await new Promise((resolve) => setTimeout(resolve, 5));
       await updateExternalCalendar(5, { externalId: "EK-new" });
     });

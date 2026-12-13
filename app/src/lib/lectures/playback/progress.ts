@@ -3,7 +3,7 @@ import { isWatched } from "@/lib/lectures/end";
 import { leaderVideo, state } from "./source";
 
 /** Fired after a progress write so a mounted list can refresh its rows. */
-export const LECTURE_PROGRESS_EVENT = "oculus-lecture-progress";
+export const LECTURE_PROGRESS_EVENT = "morfius-lecture-progress";
 
 export function saveLectureProgress(): Promise<void> {
   const v = leaderVideo();

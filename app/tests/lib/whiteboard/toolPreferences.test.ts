@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { DEFAULT_TOOL_PREFERENCES, loadWhiteboardToolPreferences, saveWhiteboardToolPreferences } from '../../../src/lib/whiteboard/toolPreferences';
 
-const KEY = 'oculus-whiteboard-tool-preferences-v1';
+const KEY = 'morfius-whiteboard-tool-preferences-v1';
 let store: Map<string, string>;
 const previous = (globalThis as { localStorage?: Storage }).localStorage;
 beforeEach(() => {

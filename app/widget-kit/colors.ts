@@ -1,5 +1,5 @@
 /**
- * The colours `oculus/2d` and `oculus/3d` draw in: names of the app's tokens,
+ * The colours `morfius/2d` and `morfius/3d` draw in: names of the app's tokens,
  * which the parent writes into the frame for the current theme, so light and
  * dark both follow the app. Anything else (a hex, a CSS name) is an error the
  * widget shows, never a colour on screen.

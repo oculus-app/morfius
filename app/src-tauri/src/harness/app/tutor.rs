@@ -13,7 +13,7 @@ use crate::harness::{Provider, SendOptions};
 use super::{skills, HarnessState};
 
 /// The skill a Learn or Practice run names (`agents::docs::SKILLS`).
-const SKILL: &str = "oculus-tutor";
+const SKILL: &str = "morfius-tutor";
 
 const PAUSED: &str = "The student paused: they pressed Pause to ask. Teach nothing new and \
     pose no new question, check, prediction or problem until a message comes without this line. \
@@ -173,7 +173,7 @@ mod tests {
             (TutorMode::Practice, "Practice"),
         ] {
             let text = lines(Provider::Codex, mode, (None, false), false, false).unwrap();
-            assert!(text.starts_with("Use the oculus-tutor skill."), "{text}");
+            assert!(text.starts_with("Use the morfius-tutor skill."), "{text}");
             assert!(text.contains(&format!("\nTutor mode: {name}.")), "{text}");
         }
     }
@@ -189,7 +189,7 @@ mod tests {
         )
         .unwrap();
         assert!(text.starts_with("Tutor mode: Learn."), "{text}");
-        assert!(!text.contains("Use the oculus-tutor"), "{text}");
+        assert!(!text.contains("Use the morfius-tutor"), "{text}");
         assert!(text.contains("\nQuestion types: Suggested."), "{text}");
     }
 

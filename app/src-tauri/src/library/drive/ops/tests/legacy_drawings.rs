@@ -8,7 +8,7 @@ use crate::library::drive::ops::reconcile::reconcile_own_files_at;
 use crate::library::files::uploads::import_into;
 use crate::library::files::ImportedFile;
 
-const DRAWING: &str = r##"{"type":"oculus-canvas","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"#ffffff"}"##;
+const DRAWING: &str = r##"{"type":"morfius-canvas","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"#ffffff"}"##;
 const OBSIDIAN: &str = r#"{"nodes":[],"edges":[]}"#;
 
 /// A library the launch rename has finished with.
@@ -326,7 +326,7 @@ async fn a_pass_cut_short_after_the_rename_puts_the_row_back_on_its_drawing() {
     let id = lib.row(&gone).await;
     lib.file(
         &own(CODE, "Board.whiteboard"),
-        b"{\"type\":\"oculus-whiteboard\"}",
+        b"{\"type\":\"morfius-whiteboard\"}",
     )
     .await;
     let to = own(CODE, "Board (2).whiteboard");

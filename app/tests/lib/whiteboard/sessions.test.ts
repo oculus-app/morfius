@@ -66,14 +66,14 @@ describe("whiteboard sessions", () => {
 
   test("recovery checks base and validates before overwriting disk", async () => {
     const h = harness("external");
-    h.drafts.set("oculus:whiteboard-draft:1", JSON.stringify({ version: 1, base: "disk", text: "recovered" }));
+    h.drafts.set("morfius:whiteboard-draft:1", JSON.stringify({ version: 1, base: "disk", text: "recovered" }));
     const session = h.sessions.open(h.file); await session.load();
     expect(session.snapshot().text).toBe("external"); expect(session.snapshot().recovery?.valid).toBe(true);
     await expect(session.flush()).rejects.toThrow("Choose"); expect(h.writes.length).toBe(0);
     session.recoverDraft(); const flush = session.flush(); await tick(); h.writes[0].done.resolve(); await flush;
     expect(h.files.get(h.file.relative_path)).toBe("recovered");
 
-    const invalid = harness(); invalid.drafts.set("oculus:whiteboard-draft:1", JSON.stringify({ version: 1, base: "disk", text: "invalid drawing" }));
+    const invalid = harness(); invalid.drafts.set("morfius:whiteboard-draft:1", JSON.stringify({ version: 1, base: "disk", text: "invalid drawing" }));
     const bad = invalid.sessions.open(invalid.file); await bad.load(); bad.recoverDraft();
     expect(bad.snapshot().recovery?.valid).toBe(false); expect(bad.snapshot().text).toBe("disk");
     expect(invalid.writes.length).toBe(0); expect(invalid.drafts.size).toBe(1);
@@ -83,7 +83,7 @@ describe("whiteboard sessions", () => {
     const h = harness("external");
     const notebook: WhiteboardFileRef = { id: 2, relative_path: "courses/X/Week 3.notebook" };
     h.files.set(notebook.relative_path, "external");
-    for (const id of [1, 2]) h.drafts.set(`oculus:whiteboard-draft:${id}`, JSON.stringify({ version: 1, base: "disk", text: "recovered" }));
+    for (const id of [1, 2]) h.drafts.set(`morfius:whiteboard-draft:${id}`, JSON.stringify({ version: 1, base: "disk", text: "recovered" }));
     const board = h.sessions.open(h.file), pages = h.sessions.open(notebook);
     await board.load(); await pages.load();
     await expect(board.flush()).rejects.toThrow("Choose which whiteboard version to keep before saving.");
@@ -91,7 +91,7 @@ describe("whiteboard sessions", () => {
   });
 
   test("matching-base recovery autosaves; deletion never recreates the file", async () => {
-    const h = harness(); h.drafts.set("oculus:whiteboard-draft:1", JSON.stringify({ version: 1, base: "disk", text: "draft" }));
+    const h = harness(); h.drafts.set("morfius:whiteboard-draft:1", JSON.stringify({ version: 1, base: "disk", text: "draft" }));
     const session = h.sessions.open(h.file); await session.load(); await tick();
     expect(h.writes[0].text).toBe("draft"); h.writes[0].done.resolve(); await session.flush();
     session.update("pending"); await session.remove(); await session.flush();

@@ -16,7 +16,7 @@ export interface ChatSaveRow {
   subject_id: number;
 }
 
-/** The saves of `sources` (`.oculus/agents/…` paths) whose Drive copy still
+/** The saves of `sources` (`.morfius/agents/…` paths) whose Drive copy still
  *  has its row, in one query. A copy deleted from Drive has none: its row and
  *  the save go together (`deleteFileRow`), and the join drops a save left
  *  behind by a delete that missed it. */

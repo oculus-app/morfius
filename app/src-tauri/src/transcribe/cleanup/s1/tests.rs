@@ -185,11 +185,11 @@ fn output_that_hits_its_cap_is_a_failure() {
 #[test]
 fn a_stray_is_an_adopted_process_carrying_our_alias() {
     let listing = "\
-  4011     1   501 /Applications/Oculus.app/Contents/MacOS/llama-server -m /x/s1-mini-q4_k_m.gguf --port 5 --alias oculus-s1-mini
-  4012 54983   501 /Applications/Oculus.app/Contents/MacOS/llama-server -m /x/s1-mini-q4_k_m.gguf --port 6 --alias oculus-s1-mini
-  4013     1   501 /bin/sh -c exec 3<&0 /Users/some one/llama-server-aarch64-apple-darwin -m /x --alias oculus-s1-mini
+  4011     1   501 /Applications/Morfius.app/Contents/MacOS/llama-server -m /x/s1-mini-q4_k_m.gguf --port 5 --alias morfius-s1-mini
+  4012 54983   501 /Applications/Morfius.app/Contents/MacOS/llama-server -m /x/s1-mini-q4_k_m.gguf --port 6 --alias morfius-s1-mini
+  4013     1   501 /bin/sh -c exec 3<&0 /Users/some one/llama-server-aarch64-apple-darwin -m /x --alias morfius-s1-mini
   4014     1   501 /opt/homebrew/bin/llama-server -m /x/other.gguf --port 8080
-  4015     1     0 /Applications/Oculus.app/Contents/MacOS/llama-server --alias oculus-s1-mini
+  4015     1     0 /Applications/Morfius.app/Contents/MacOS/llama-server --alias morfius-s1-mini
 ";
     assert_eq!(super::strays::strays(listing, 501), vec![4011, 4013]);
 }

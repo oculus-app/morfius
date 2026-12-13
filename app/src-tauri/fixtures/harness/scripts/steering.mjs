@@ -1,14 +1,14 @@
 // Wrap the stage 4 steering probes; invoke with the probe asset directory.
 // Inbound frames are kept as recorded (home paths and scratch suffixes
 // redacted). The probe's own client ids stay in the echo frames; the replay
-// substitutes the id Oculus wrote under, which is random per steer.
+// substitutes the id Morfius wrote under, which is random per steer.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const out = fileURLToPath(new URL("../", import.meta.url));
 const source = process.argv[2];
 if (!source) throw new Error("Pass assets/probes-2026-11-15");
-const sanitize = (v) => JSON.parse(JSON.stringify(v).replaceAll("/Users/tanatchanwangsa", "/Users/student").replace(/(oculus-[^/"\\]*\.)[A-Za-z0-9]{6}/g, "$1XXXXXX"));
+const sanitize = (v) => JSON.parse(JSON.stringify(v).replaceAll("/Users/tanatchanwangsa", "/Users/student").replace(/(morfius-[^/"\\]*\.)[A-Za-z0-9]{6}/g, "$1XXXXXX"));
 const hash = (s) => createHash("sha256").update(s).digest("hex");
 const CLIENT = "Replay client";
 
@@ -21,7 +21,7 @@ function save(name, provider, file, range, frames, outbound, settings, scenario)
     model: provider === "codex" ? "gpt-6.1-sol" : "claude-haiku-5-5", capture_date: "2026-11-15",
     source: `${provider}/${file}.jsonl lines ${range}; inbound frames`,
     source_sha256: hash(readFileSync(`${source}/${provider}/${file}.jsonl`, "utf8")),
-    redaction: "Inbound frames as recorded. Home paths become /Users/student; scratch suffixes become XXXXXX. Expected outbound is the Oculus bridge's: its own send envelope, and each steer's write with the client id as \"Replay client\" (Oculus mints a random one); the replay puts that id into the recorded echo frames.",
+    redaction: "Inbound frames as recorded. Home paths become /Users/student; scratch suffixes become XXXXXX. Expected outbound is the Morfius bridge's: its own send envelope, and each steer's write with the client id as \"Replay client\" (Morfius mints a random one); the replay puts that id into the recorded echo frames.",
     scenario, evidence: "recorded",
     frames: frames.length, sha256: hash(raw), expected_outbound: sanitize(outbound), input: `../${name}.ndjson`,
     native_session: provider === "codex" ? frames[0].params.threadId : "", permission_mode: "ask",

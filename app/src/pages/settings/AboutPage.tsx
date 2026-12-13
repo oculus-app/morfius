@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAbout, type About } from "@/lib/about/about";
-import { ACADEMIC_INTEGRITY, NO_OCULUS_SERVER } from "@/lib/privacy/dataFlows";
+import { ACADEMIC_INTEGRITY, NO_MORFIUS_SERVER } from "@/lib/privacy/dataFlows";
 
-/** Settings → About & Licenses: the version, Oculus's license, where data
+/** Settings → About & Licenses: the version, Morfius's license, where data
  *  goes, and the third-party notices bundled beside the app. */
 export default function SettingsAboutPage() {
   const [about, setAbout] = useState<About | null>(null);
@@ -28,7 +28,7 @@ export default function SettingsAboutPage() {
   return (
     <>
       <Section title="Version">
-        <StatRow label="Oculus" value={about?.version ?? (error ? "—" : "…")} />
+        <StatRow label="Morfius" value={about?.version ?? (error ? "—" : "…")} />
       </Section>
 
       {error && (
@@ -47,22 +47,22 @@ export default function SettingsAboutPage() {
 
       <Separator className="my-7" />
 
-      <Section title="Where your data goes" description={NO_OCULUS_SERVER}>
+      <Section title="Where your data goes" description={NO_MORFIUS_SERVER}>
         <DataFlowList />
         <p className="mt-4 text-xs/relaxed text-muted-foreground">{ACADEMIC_INTEGRITY}</p>
       </Section>
 
       <Separator className="my-7" />
 
-      <Section title="License" description="Oculus is licensed under the Apache License 2.0.">
-        <LicenseText label="Oculus license" text={about?.license} failed={error !== null} />
+      <Section title="License" description="Morfius is licensed under the Apache License 2.0.">
+        <LicenseText label="Morfius license" text={about?.license} failed={error !== null} />
       </Section>
 
       <Separator className="my-7" />
 
       <Section
         title="Third-party notices"
-        description="The fonts, programs and libraries bundled with Oculus, and their licenses. The same text ships beside the app as THIRD-PARTY-NOTICES.txt."
+        description="The fonts, programs and libraries bundled with Morfius, and their licenses. The same text ships beside the app as THIRD-PARTY-NOTICES.txt."
       >
         <LicenseText label="Third-party notices" text={about?.notices} failed={error !== null} />
       </Section>

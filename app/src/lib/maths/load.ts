@@ -1,8 +1,8 @@
 import { installMaths, mathsReady, type Glue } from "./engine";
 
 // Vite emits both as same-origin files; bun resolves them as file URLs.
-const WASM = new URL("../../../math-core/pkg/oculus_math_bg.wasm", import.meta.url);
-const GLUE = new URL("../../../math-core/pkg/oculus_math.js", import.meta.url);
+const WASM = new URL("../../../math-core/pkg/morfius_math_bg.wasm", import.meta.url);
+const GLUE = new URL("../../../math-core/pkg/morfius_math.js", import.meta.url);
 
 let loading: Promise<void> | null = null;
 let copies = 0;

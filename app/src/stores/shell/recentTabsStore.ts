@@ -13,7 +13,7 @@ import type { FollowedRoute } from "@/lib/shell/pathFollow";
  * Only the path is kept; title and icon are derived on render (`tabInfo`).
  */
 
-const KEY = "oculus-recent-tabs";
+const KEY = "morfius-recent-tabs";
 /** Kept beyond what the Search tab shows. */
 const LIMIT = 20;
 const DWELL_MS = 2_500;

@@ -120,7 +120,7 @@ pub(in crate::harness) async fn read(
                 format!("\n\n{n} older cards are not listed here; they come with a later message.")
             }
         };
-        format!("\n\n---\n\n## Cards in this thread (from Oculus, not typed by the student)\n\n{}{waiting}\n\nTo change a pending card, write a new card with its id as its amends argument.", serde_json::to_string(&cards).map_err(|e| e.to_string())?)
+        format!("\n\n---\n\n## Cards in this thread (from Morfius, not typed by the student)\n\n{}{waiting}\n\nTo change a pending card, write a new card with its id as its amends argument.", serde_json::to_string(&cards).map_err(|e| e.to_string())?)
     };
     Ok(Cards { section, versions })
 }

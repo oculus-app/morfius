@@ -264,12 +264,12 @@ impl Harness {
         // Skills are this build's; sync alone would leave a thread reading the
         // copy an older build wrote.
         if let Err(e) = crate::agents::ensure_library_docs(&self.data_dir) {
-            elog!("[oculus] agent docs: {e}");
+            elog!("[morfius] agent docs: {e}");
         }
         if provider == Provider::Antigravity {
             if let Err(e) = crate::harness::app::extras::write_antigravity_manifest(&self.data_dir)
             {
-                elog!("[oculus] antigravity skills manifest: {e}");
+                elog!("[morfius] antigravity skills manifest: {e}");
             }
         }
         let raw_log = RawLog::open(&self.data_dir, thread_id);
@@ -289,7 +289,7 @@ impl Harness {
             Provider::Claude => Handle::Claude(ClaudeSession::spawn(
                 ClaudeSpawn {
                     base: self.claude_base(base(cwd)?)?,
-                    oculus: discover::oculus_cli(),
+                    morfius: discover::morfius_cli(),
                     mode,
                     system_append: instructions(
                         &self.data_dir,
@@ -503,7 +503,7 @@ fn unload_codex_thread(server: &crate::harness::codex::CodexServer, tid: &str) -
         return true;
     }
     if let Err(e) = server.unsubscribe(tid) {
-        elog!("[oculus] codex: unsubscribing a thread for new switches: {e}");
+        elog!("[morfius] codex: unsubscribing a thread for new switches: {e}");
     }
     false
 }

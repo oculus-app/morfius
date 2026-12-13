@@ -159,7 +159,7 @@ pub(in crate::transcribe) fn groq_auth(
             "The keychain refused to give out the Groq API key ({e})"
         )),
         Err(e) => Err(format!(
-            "oculus-keyd, which holds the Groq API key, could not check it: {e}"
+            "morfius-keyd, which holds the Groq API key, could not check it: {e}"
         )),
     }
 }

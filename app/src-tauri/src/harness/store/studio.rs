@@ -164,7 +164,7 @@ mod tests {
 
     fn scratch_root() -> PathBuf {
         let root =
-            std::env::temp_dir().join(format!("oculus-studio-link-{}", store::fresh_receipt()));
+            std::env::temp_dir().join(format!("morfius-studio-link-{}", store::fresh_receipt()));
         std::fs::create_dir_all(&root).unwrap();
         root
     }
@@ -276,8 +276,8 @@ mod tests {
             id: "call-1".into(),
             kind: ToolKind::Bash,
             name: "Bash".into(),
-            title: "oculus studio new minimax".into(),
-            input: json!({"command":"oculus studio new minimax"}),
+            title: "morfius studio new minimax".into(),
+            input: json!({"command":"morfius studio new minimax"}),
         };
         store::apply(&pool, thread, &started, Some(&owner))
             .await
@@ -319,7 +319,7 @@ mod tests {
                 &pool,
                 thread,
                 item,
-                &format!("oculus studio new {slug}"),
+                &format!("morfius studio new {slug}"),
                 &root.join(slug),
                 &root,
             )
@@ -334,7 +334,7 @@ mod tests {
             &pool,
             thread,
             item,
-            "oculus studio new second",
+            "morfius studio new second",
             &root.join("second"),
             &root,
         )
@@ -351,7 +351,7 @@ mod tests {
             &pool,
             other,
             item,
-            "oculus studio new gone",
+            "morfius studio new gone",
             &root.join("gone"),
             &root,
         )
@@ -409,7 +409,7 @@ mod tests {
                 &pool,
                 thread,
                 item,
-                &format!("oculus studio new {slug} --series motion"),
+                &format!("morfius studio new {slug} --series motion"),
                 &root.join(slug),
                 &root,
             )
@@ -440,7 +440,7 @@ mod tests {
             thread,
             item,
             "Bash",
-            &json!({"command":"oculus studio new tmp --scratch && oculus studio new real"}),
+            &json!({"command":"morfius studio new tmp --scratch && morfius studio new real"}),
             &format!(
                 "made {}\nmade {}",
                 root.join("tmp").display(),
@@ -469,7 +469,7 @@ mod tests {
             &pool,
             thread,
             item,
-            "oculus studio new scratch",
+            "morfius studio new scratch",
             &root.join("scratch"),
             &root,
         )
@@ -488,7 +488,7 @@ mod tests {
             &pool,
             thread,
             item,
-            "oculus studio new real",
+            "morfius studio new real",
             &root.join("real"),
             &root,
         )
@@ -505,7 +505,7 @@ mod tests {
             &pool,
             plain,
             item,
-            "oculus studio new card --scratch",
+            "morfius studio new card --scratch",
             &root.join("card"),
             &root,
         )

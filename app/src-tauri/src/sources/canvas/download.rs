@@ -6,7 +6,7 @@ use crate::runtime::stream::{copy_to_file, percent};
 
 impl Canvas {
     /// Stream a GET into `dest` without holding the body in memory, for files
-    /// too large to buffer. A Canvas URL goes through oculus-keyd, which
+    /// too large to buffer. A Canvas URL goes through morfius-keyd, which
     /// attaches the cookie; the signed file host a Canvas download redirects
     /// to is fetched directly and never sees it. Each read is bounded by a
     /// timeout, not the whole transfer. Progress is whole percents;

@@ -19,7 +19,7 @@ export const NO_SUBJECT_LABEL = "Personal";
 export const EXTERNAL_SUBJECT = -2;
 
 /** Fired after a sync refreshes the calendar rows. */
-export const CALENDAR_UPDATED_EVENT = "oculus:calendar-updated";
+export const CALENDAR_UPDATED_EVENT = "morfius:calendar-updated";
 
 /** Re-fetches one subject's Canvas calendar and replaces its stored rows, in
  *  one transaction in Rust (`calendar_sync_events`). */

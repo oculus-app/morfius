@@ -291,8 +291,8 @@ mod tests {
         for bad in [
             folder("courses/COMP1/Course"),
             file(10, "courses/COMP1/Course/"),
-            folder(".oculus/agents/"),
-            folder("courses/COMP1/.oculus/agents/"),
+            folder(".morfius/agents/"),
+            folder("courses/COMP1/.morfius/agents/"),
             folder("courses/"),
             folder("/"),
             folder("../Exam/"),

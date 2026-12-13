@@ -31,7 +31,7 @@ fn landed(saved: SavedTo) -> String {
 
 #[test]
 fn any_file_lands_in_the_subject_s_root_and_the_staged_copy_goes() {
-    let data = Scratch::new("download-oculus");
+    let data = Scratch::new("download-morfius");
     std::fs::create_dir_all(data.join("courses/COMP10001")).unwrap();
     let staged = stage(&data, "1-1", "data set.zip", b"PK zip");
     let saved = deliver(&data, &staged, &drive("courses/COMP10001")).unwrap();
@@ -54,7 +54,7 @@ fn any_file_lands_in_the_subject_s_root_and_the_staged_copy_goes() {
 
 #[test]
 fn uploads_rules_apply_a_taken_name_steps_aside_and_same_bytes_dedupe() {
-    let data = Scratch::new("download-oculus-names");
+    let data = Scratch::new("download-morfius-names");
     std::fs::create_dir_all(data.join("courses/MAST20004")).unwrap();
     let rel = landed;
     let first = stage(&data, "1-1", "notes.txt", b"one");
@@ -77,7 +77,7 @@ fn uploads_rules_apply_a_taken_name_steps_aside_and_same_bytes_dedupe() {
 
 #[test]
 fn a_chosen_folder_of_the_student_s_takes_the_download() {
-    let data = Scratch::new("download-oculus-folder");
+    let data = Scratch::new("download-morfius-folder");
     std::fs::create_dir_all(data.join("courses/COMP10001/Exam prep")).unwrap();
     let staged = stage(&data, "1-1", "past paper.pdf", b"%PDF");
     let to = drive("courses/COMP10001/Exam prep");
@@ -91,7 +91,7 @@ fn a_chosen_folder_of_the_student_s_takes_the_download() {
     for refused in [
         "courses/COMP10001/Course/Files",
         "courses",
-        ".oculus",
+        ".morfius",
         "courses/COMP10001/Gone",
     ] {
         assert!(

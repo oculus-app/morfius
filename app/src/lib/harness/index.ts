@@ -12,7 +12,7 @@ export * from "./route";
 export * from "./scope";
 export * from "./meta";
 export * from "./thought";
-export * from "./oculusCli";
+export * from "./morfiusCli";
 export * from "./types";
 export * from "./reads";
 export * from "./runs";

@@ -254,7 +254,7 @@ function Empty({
       </div>
       <p className="max-w-md text-[11px] text-muted-foreground/70">
         A subject only appears here if its staff publish events to the Canvas
-        calendar. Where they don't, Oculus falls back to the Echo360 lecture
+        calendar. Where they don't, Morfius falls back to the Echo360 lecture
         recordings it has already synced.
       </p>
     </div>

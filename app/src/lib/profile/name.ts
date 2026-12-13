@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getSetting, setSetting } from "@/lib/db/settings";
 
-// What Oculus calls the student: the name they set in Settings →
+// What Morfius calls the student: the name they set in Settings →
 // Instructions, else the first word of their Canvas display name, fetched
 // once and kept so Home never waits on Canvas.
 
@@ -9,7 +9,7 @@ const NAME_KEY = "profile.name";
 const CANVAS_NAME_KEY = "profile.canvasName";
 
 /** Fired on `window` when the name is saved. */
-export const PROFILE_UPDATED_EVENT = "oculus:profile-updated";
+export const PROFILE_UPDATED_EVENT = "morfius:profile-updated";
 
 /** The longest name Settings accepts. */
 export const NAME_MAX = 40;
@@ -46,7 +46,7 @@ export async function canvasName(): Promise<string | null> {
   return canvasAsked;
 }
 
-/** What Oculus calls the student, or null when there is no name to use. */
+/** What Morfius calls the student, or null when there is no name to use. */
 export async function loadName(): Promise<string | null> {
   return (await getSavedName()) || (await canvasName());
 }

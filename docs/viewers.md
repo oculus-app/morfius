@@ -26,7 +26,7 @@ transcript, and a web page.
 | The picture viewer and its zoom engine, shared with the lightbox | `app/src/components/files/preview/PictureViewer.tsx`, `app/src/components/ui/lightbox/useZoomPan.ts`, `app/src/components/ui/lightbox/zoomMath.ts`, `app/src/components/ui/lightbox/ZoomSteps.tsx` |
 | A sound file: its player and its Drive card's length | `app/src/components/files/AudioFileViewer.tsx`, `app/src/components/drive/thumbs/AudioLength.tsx` |
 | A web page's frame and its height | `app/src/components/files/preview/views.tsx` (`Page`), `app/src/components/markdown/embed/usePageHeight.ts`, `app/src/components/markdown/embed/pagePrepare.ts` |
-| A file with no viewer: its page's Open in *App* (`default_app`, `open_outside`) and the ↗ on its rows | `app/src/components/files/preview/NoViewer.tsx`, `app/src/components/files/preview/OpenOutside.tsx`, `app/src-tauri/src/library/open_outside/`, `app/src/components/files/LeavesOculus.tsx`, `leavesOculus` in `app/src/lib/files/kinds/index.ts` |
+| A file with no viewer: its page's Open in *App* (`default_app`, `open_outside`) and the ↗ on its rows | `app/src/components/files/preview/NoViewer.tsx`, `app/src/components/files/preview/OpenOutside.tsx`, `app/src-tauri/src/library/open_outside/`, `app/src/components/files/LeavesMorfius.tsx`, `leavesMorfius` in `app/src/lib/files/kinds/index.ts` |
 | The code editor and Ed workspace source view | `app/src/components/code/`, `app/src/components/files/CodeFileViewer.tsx`, `fileLanguage` in `app/src/components/documents/editor/syntax/codeLanguages.ts` |
 | Media player: clock, controls, keys, fullscreen, captions, dock frame, cue list | `app/src/components/media/`, `app/src/lib/lectures/media/`, `app/src/stores/lectures/playerPrefsStore.ts`, `app/src/hooks/lectures/useTranscriptDock.ts` |
 | A reply's lecture clip: its frame, poster and player | `app/src/components/markdown/course/` (`ClipFrame.tsx`, `ClipPlayer.tsx`) |
@@ -54,7 +54,7 @@ No file opens in another app unasked. One rule routes every data-dir path
 (`fileHref`, `openKnown`, `openPath` in `app/src/lib/files/openFile.ts`): a
 file with a `files` row opens on its file page (`/subjects/:id/file?path=`,
 or `/drive/.file?path=` for top-level Drive), whatever its kind; a file with
-no row (an agent's file under `.oculus/agents/outputs/` or `attachments/`,
+no row (an agent's file under `.morfius/agents/outputs/` or `attachments/`,
 or a library file before Drive reconciles) opens on `/preview?path=`
 (`FilePreviewPage`, `filePreviewPath`). A path in a lecture's recording
 folder opens the lecture page, and a parsed `.md` without a row of its own
@@ -85,7 +85,7 @@ Only a file with a row records file access (`markFileAccessed`).
     (`app/src/lib/files/fileView.ts`,
     [parsing.md](./parsing.md#file_view-opens-any-file-by-its-path)) for the
     converted PDF (the sibling `<name>.docx.pdf` in the library, or a cached
-    PDF in `.oculus/view-cache/` for workspace files) and renders it in
+    PDF in `.morfius/view-cache/` for workspace files) and renders it in
     `PDFViewer`.
   - `sheet` — `SheetText` renders the markdown tables `file_view` builds.
   - `video` — `VideoFileViewer` plays over Rust's media server (with a
@@ -141,11 +141,11 @@ Only a file with a row records file access (`markFileAccessed`).
   but `app/src/components/files/preview/OpenOutside.tsx`.
 - **Reads stay inside the guard.** Text reads go through `read_course_file`
   (`reachable` in `app/src-tauri/src/library/files/commands.rs`: the library,
-  the agents' workspace, a home's `.oculus/derived/` and the view cache, by
+  the agents' workspace, a home's `.morfius/derived/` and the view cache, by
   spelling and again once links resolve; anything else is `outside-library`),
   derived faces and text sniffing through `file_view`, videos and sounds
   through the media server, and pictures/pages through the asset protocol
-  (whose scope reaches `.oculus/agents/**` and `.oculus/view-cache/**`).
+  (whose scope reaches `.morfius/agents/**` and `.morfius/view-cache/**`).
   An archive's entry opens from the view cache under the same readers
   ([below](#archives-and-e-books-are-read-in-rust)).
 - **Settings → Skills and MCP uses `FilePreview` too**, reading through
@@ -158,7 +158,7 @@ Only a file with a row records file access (`markFileAccessed`).
 ## Pictures, sound and web pages
 
 Three viewers on what the WebView already decodes, with no decoder of
-Oculus's own.
+Morfius's own.
 
 - **A picture fits its pane, then zooms**
   (`app/src/components/files/preview/PictureViewer.tsx`). It reads the
@@ -260,7 +260,7 @@ an archive). Refusals are the guard's codes (`outside-library`,
   (`archive/walk.rs`), so neither shows the zip library's own words; these
   hold for the two commands below too.
 - **`archive_extract(relativePath, entry)`** (`archive/extract.rs`) writes
-  that one entry to `.oculus/view-cache/archives/<key>/<entry path>` and
+  that one entry to `.morfius/view-cache/archives/<key>/<entry path>` and
   answers `{ path }`, data-dir-relative, which the frontend opens through
   its one opener like any file: the entry keeps its name, so the kinds table
   knows it. The key is the archive's path hash and its size and modified
@@ -283,7 +283,7 @@ an archive). Refusals are the guard's codes (`outside-library`,
   the folder and the rows. It answers `{ path, files, skipped, stopped,
   added }`.
 - **The view cache's one rule** (`files::view::in_view_cache`,
-  `cache_file`): a regular file below `.oculus/view-cache/`, every segment a
+  `cache_file`): a regular file below `.morfius/view-cache/`, every segment a
   plain name (no dot-name: writes in progress are dot-named temporaries),
   with no link on the way. `file_view` reads it as `Place::Cache` (an
   Office entry converts to a cached PDF beside the agents' ones), `pdf_view`
@@ -343,7 +343,7 @@ an archive). Refusals are the guard's codes (`outside-library`,
   toolbar row, the previous and next chapters again at the chapter's end,
   the book's title and author as the header's meta, and `notes` and a
   chapter's `notice` in one muted line. A book with DRM is the no-viewer
-  page with "This book is protected by DRM, so Oculus can't read it." under
+  page with "This book is protected by DRM, so Morfius can't read it." under
   the name (`NoViewer`'s `reason`).
 - **The chapter's frame is the one that takes `allow-same-origin`**
   (`ChapterFrame`), and it never takes `allow-scripts`: nothing in it can
@@ -361,7 +361,7 @@ an archive). Refusals are the guard's codes (`outside-library`,
 - **Links are read back from the frame's address.** WebKit calls no
   listener the app adds to a document whose frame forbids scripts, so a
   click can't be caught inside it. Every `href` is rewritten to
-  `about:blank#oculus-link-<n>`; a click navigates the frame there, the
+  `about:blank#morfius-link-<n>`; a click navigates the frame there, the
   `<iframe>`'s own `load` reads `n`, the chapter is put back, and
   `linkTarget` (`app/src/lib/ebook/links.ts`) routes the original: a place
   in this chapter scrolls the pane, another chapter of the book opens there
@@ -370,7 +370,7 @@ an archive). Refusals are the guard's codes (`outside-library`,
   chapter's `path`), an `http(s)` link goes through `openLink`, and anything
   else does nothing.
 - **The reading place is remembered per file** (`lib/ebook/place.ts`,
-  localStorage `oculus-ebook-places-v1`): the chapter and how far down it,
+  localStorage `morfius-ebook-places-v1`): the chapter and how far down it,
   saved once scrolling settles, for the 40 most recent books; the book
   reopens there, and a damaged entry reads as none.
 
@@ -384,8 +384,8 @@ few parses by path and text, so a remount or a second pane never parses a
 
 - **nbformat 4 only.** An older one is a notice, "This is a version 3
   notebook; open it in Jupyter to upgrade it.", and anything else that
-  isn't a notebook "… isn't a Jupyter notebook Oculus can read.", the
-  words `oculus read` uses (`ViewerNotice`).
+  isn't a notebook "… isn't a Jupyter notebook Morfius can read.", the
+  words `morfius read` uses (`ViewerNotice`).
 - **Cells** sit in one column with `[n]` in a gutter beside each code cell:
   markdown through the note renderer (`MarkdownBody` in `FileMarkdown.tsx`,
   maths included; a pasted picture from the cell's `attachments` as a blob
@@ -407,7 +407,7 @@ few parses by path and text, so a remount or a second pane never parses a
 
 ## A file with no viewer has its own page
 
-Opening a file Oculus can't show ends on its page, beside the page or in a
+Opening a file Morfius can't show ends on its page, beside the page or in a
 tab like any other file, and nothing leaves the app until a button is
 pressed. `NoViewer` (`app/src/components/files/preview/NoViewer.tsx`) shows
 the kind's icon, the file's name, the kind's label and its size (`file_view`'s
@@ -421,7 +421,7 @@ app's name arrives:
   app Launch Services would use (`NSWorkspace`), or none when nothing is
   registered for the type — and always none on Windows and Linux. With a
   name the button reads "Open in Keynote" (truncated, whole in its title);
-  with none, or while the answer is pending, "Open outside Oculus", and it
+  with none, or while the answer is pending, "Open outside Morfius", and it
   opens either way. The click calls `open_outside`, which checks the path
   as `file_view` does (the library, and the agents' `outputs/` and
   `attachments/`, judged again once links resolve) and hands it to that
@@ -437,12 +437,12 @@ viewer but can't be shown (an e-book with DRM) gets the page with its reason
 under the name (`reason`).
 
 **Rows say so first.** A file whose kind has no viewer carries a muted ↗
-(`LeavesOculus`, `app/src/components/files/LeavesOculus.tsx`, titled "Opens
-outside Oculus") right after its name in Drive's list and grid
+(`LeavesMorfius`, `app/src/components/files/LeavesMorfius.tsx`, titled "Opens
+outside Morfius") right after its name in Drive's list and grid
 (`EntryName`), a thread's Made and Read rows (`InfoRow`'s `mark`), a file
 chip in chat (`components/markdown/FileChip.tsx`, when it opens), a task's
 file chip, and a browser download's row. It is decided from the kind alone
-(`leavesOculus` in `app/src/lib/files/kinds/index.ts`: `viewer: null`), so
+(`leavesMorfius` in `app/src/lib/files/kinds/index.ts`: `viewer: null`), so
 a row asks Rust nothing; an extension no kind claims gets none, since it
 may open as text, and neither does a drawing. A download saved outside the
 library carries ↗ on its row and on its menu's Open, which hands it to its
@@ -471,7 +471,7 @@ classes work even when there are no dollar delimiters.
   formula on any `$`; and a `|` in a formula in a table row becomes `\vert`,
   since GFM splits the row first. The dollar rules are `scanMaths`
   (`app/src/lib/markdown/mathScan.ts`), which `ui` blocks share.
-  `bun scripts/maths-lint.ts` (from `app/`) replays every reply in `oculus.db`
+  `bun scripts/maths-lint.ts` (from `app/`) replays every reply in `morfius.db`
   through this pipeline and KaTeX and lists the formulas that fail and the TeX
   left as prose; each rule above came from a run of it. An inline `<code>` holding only a citation (`app/src/lib/citations/`)
   renders as `FileChip`. `![alt](path)` naming a library picture or HTML
@@ -834,14 +834,14 @@ classes work even when there are no dollar delimiters.
   outline button. A code is never the headline: `not-found` reads "This
   file isn't on disk" (a synced file: the next sync downloads it again,
   since no single-file download exists; an own file: it may have moved
-  outside Oculus), `encrypted` and `invalid` offer Show in Finder,
+  outside Morfius), `encrypted` and `invalid` offer Show in Finder,
   `outside-library` offers nothing, and anything else keeps its sentence
   with Try again, which opens the document afresh (`pdfView` keeps no
   failed open).
 - **An Office file opens once its converted PDF is on disk** (`DocPdfGate`,
   `fileView` in `app/src/lib/files/fileView.ts`). `file_view` resolves at
   once when the PDF is there (the sibling `<name>.docx.pdf` in the library
-  via `sync::doc_pdf::ensure`, or a cached copy in `.oculus/view-cache/` for
+  via `sync::doc_pdf::ensure`, or a cached copy in `.morfius/view-cache/` for
   a workspace file); when missing (a file dropped in with Finder, written by
   a chat agent, carried by the library move) or older than the original (a
   file edited in Word since) it converts it, or waits on the parse already
@@ -861,7 +861,7 @@ classes work even when there are no dollar delimiters.
   `app/src/lib/office/libreOffice.ts`), and once LibreOffice is found each
   waiting gate asks `file_view` again by itself, so the document converts
   ("Converting to PDF…", queued one at a time in Rust) and draws with no
-  click. Where Oculus downloads no copy (Windows, Linux) the card says
+  click. Where Morfius downloads no copy (Windows, Linux) the card says
   "Install LibreOffice to show Office documents" with **Get LibreOffice**
   (its download page, through `openLink`) and Convert again
   ([parsing.md](./parsing.md#office-documents-and-libreoffice)).
@@ -914,7 +914,7 @@ whose list has slides (`useLessonIndex`), its body is `LessonView`
   Ed, else the lesson's.
 - **The sidebar folds to a 46px rail** of slide glyphs, its width easing as
   the app rail's does (width, min and max pinned together) and the fold
-  remembered (`useResizablePanel`, `oculus-ed-lesson-sidebar`). The column
+  remembered (`useResizablePanel`, `morfius-ed-lesson-sidebar`). The column
   stays laid out at its open width, so a fold clips it and nothing
   re-truncates, and the header keeps one height, so the glyphs never move
   up or down. Folded, each slide's button is a 30px square round its glyph,
@@ -969,7 +969,7 @@ whose list has slides (`useLessonIndex`), its body is `LessonView`
   `useSlideStatusStore` (`lib/ed/slideStatus.ts`). The sidebar, its count and
   the Lessons tab's rows read the index through it (`useLiveLessonIndex`),
   which only ever raises a status, so a tick shows at once rather than at
-  the next sync. The store is persisted (`oculus-ed-slide-statuses` in the
+  the next sync. The store is persisted (`morfius-ed-slide-statuses` in the
   webview's storage), so a restart keeps what it learned, and the Lessons
   tab fills it on open with Ed's own statuses for the subject's lessons
   (`refreshSlideStatuses`, [sync.md](./sync.md)). A challenge slide is
@@ -1134,7 +1134,7 @@ and the elements stay on **file time**.
   and a chat message's moment. Saved transcripts are already in lecture time,
   so cues meet the clock directly; a moment's frames are grabbed at
   `toFileTime` of its second. A chat agent reads lecture time too: the
-  thread brief's chapters and what `oculus lecture` prints
+  thread brief's chapters and what `morfius lecture` prints
   ([chapters.md](./chapters.md#what-is-stored)).
 - **Where it opens** is `openAt`: with no saved position, or one still
   inside the intro, at file 0, so the intro plays; past the intro, at the
@@ -1359,7 +1359,7 @@ fallback never touches keyd or the keychain, Groq never loads S1-mini unless
 it is the fallback and Groq did not answer, and Off reads neither.
 
 - **Groq** reads the transcription key the way transcription reads it
-  (`settings::groq_auth`): through `oculus-keyd` when it is installed, so the
+  (`settings::groq_auth`): through `morfius-keyd` when it is installed, so the
   key never enters the app, else from the keychain. It is one chat
   completion to `qwen/qwen3.8-27b` (`groq.rs`): temperature 0,
   `reasoning_effort: "none"`, `max_tokens` 900 (the free tier's output cap
@@ -1408,7 +1408,7 @@ that it is always named "S1-mini" by "Superwhisper", written exactly so).
   (`runtime::onnx::Pack`), licence first. Never bundled.
 - **The server** starts on first use on 127.0.0.1 at a port the OS picks,
   with `-m <model> -c 4096 -np 1 --temp 0 --jinja --reasoning off --alias
-  oculus-s1-mini`, its output in `llama-server.log` beside the model; it
+  morfius-s1-mini`, its output in `llama-server.log` beside the model; it
   loads in about 0.3 s and holds about 1 GB (RSS) with Metal, and a cleanup
   takes 0.05–0.3 s. `dictation_warm`, called when a recording starts, loads it
   early when S1-mini is the model, or Groq's fallback and Groq has no key; it
@@ -1445,7 +1445,7 @@ it as `<video>.vtt` (`Week 1.mp4` → `Week 1.mp4.vtt`), returning that path,
 timed to that file. It knows nothing of lectures or the database: a caller
 that tracks transcripts records the path itself, and a lecture's records it
 through `lecture_record_transcription`, which converts it to lecture time. `transcribe` in `app/src/lib/lectures/transcribe/engines.ts` is the
-frontend's call; `oculus transcribe` is the terminal's.
+frontend's call; `morfius transcribe` is the terminal's.
 
 1. The path is canonicalised and must land inside the data directory, so
    neither `..` nor a symlink reaches a file outside the library.
@@ -1506,7 +1506,7 @@ one up in Settings → Transcription.
   re-planned for that engine's cap, and what the first engine heard is
   dropped. `Failed` — a refused key, an unreadable file, a crash — always
   surfaces. When every engine declines, the error carries each one's reason.
-- **`oculus transcribe --engine groq|whisper|apple`** uses that engine alone,
+- **`morfius transcribe --engine groq|whisper|apple`** uses that engine alone,
   with no fallback, though still not while it is switched off. The app always
   runs the whole order.
 - **No timeout sits above any engine**, for the reason parsing has none
@@ -1565,14 +1565,14 @@ unless it is `auto` (`app/src-tauri/src/transcribe/engines/groq.rs`).
 - **Saving the key lists Groq's models, which is free** — Settings never
   transcribes ([harness.md](./harness.md#no-model-is-ever-probed)). The probe
   runs in the app with the key just typed; the key is then stored through
-  `oculus-keyd` when it is installed, else in the keychain
+  `morfius-keyd` when it is installed, else in the keychain
   (`app/src-tauri/src/providers/groq.rs`, shaped like `voyage.rs`).
 - **With keyd installed, the upload goes through it**
   (`app/src-tauri/src/transcribe/engines/groq.rs`): a `forward` of the multipart body
   to `/openai/v1/audio/transcriptions` with no timeout, keyd adding the key
-  ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
+  ([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key)).
   Both routes hand back the same status, headers and body, so the 429, 401
-  and 413 messages read one way; keyd's own refusals say oculus-keyd could
+  and 413 messages read one way; keyd's own refusals say morfius-keyd could
   not send the request.
 
 ### Groq's answers say how much allowance is left
@@ -1658,7 +1658,7 @@ recording on a large model takes minutes.
 - **Silero VAD skips silence**, where Whisper otherwise invents "Thank you."
   loops. Its model (under 1 MB) downloads before the first Whisper model; a run
   without it goes on without `--vad`.
-- **Models live in `~/Library/Application Support/com.tchan.oculus/models/whisper/`**
+- **Models live in `~/Library/Application Support/com.tchan.morfius/models/whisper/`**
   (`whisper_models::dir`), outside `courses/`, where folder
   scans and agents look. `MODELS` is a fixed catalogue of seven, worst to
   best; downloads come from Hugging Face without an account, stream to
@@ -1775,7 +1775,7 @@ without a dark theme retain their own colours.
 ### Downloads wait for a destination while their bytes arrive
 
 Every accepted browser download goes to
-`.oculus/downloads/.incoming/<pid>-<id>/<name>` in the data directory, never the user's
+`.morfius/downloads/.incoming/<pid>-<id>/<name>` in the data directory, never the user's
 Downloads folder (`app/src-tauri/src/shell/browser/downloads/stage.rs`). The
 hook must name its destination synchronously and WebKit starts writing at
 once, so the Save dialog asks while bytes arrive. Delivery waits for both the
@@ -1805,7 +1805,7 @@ last byte and a choice, whichever comes second (`Downloads`):
   The row's id goes to `useBrowserDownloadsStore`'s `files`, so the list
   acts on the file after a move or rename in Drive. An Office conversion
   failure still leaves the upload saved, with its warning. A folder in a
-  subject Oculus doesn't know has no home, so Save refuses it before choosing
+  subject Morfius doesn't know has no home, so Save refuses it before choosing
   (`landingProblem` in `destination.ts`); a saved download no home holds
   says so once on its row (`unrecorded` in the store) and is not retried,
   while any other failure to record is tried again on the next list.

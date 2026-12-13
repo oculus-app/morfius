@@ -62,15 +62,15 @@ const started = Date.now();
 try {
   execFileSync(
     "cargo",
-    ["build", "--locked", "-p", "oculus-editor-core-wasm", "--profile", PROFILE, "--target", TARGET],
+    ["build", "--locked", "-p", "morfius-editor-core-wasm", "--profile", PROFILE, "--target", TARGET],
     { cwd: crate, stdio: "inherit" },
   );
   const targetDir = process.env.CARGO_TARGET_DIR ?? join(crate, "target");
-  const wasm = join(targetDir, TARGET, PROFILE, "oculus_editor_core_wasm.wasm");
+  const wasm = join(targetDir, TARGET, PROFILE, "morfius_editor_core_wasm.wasm");
   if (!existsSync(wasm)) throw new Error(`cargo reported success but ${wasm} is not there`);
   // Cargo leaves the .wasm alone when nothing changed; the glue is then
   // current too, and rewriting it would only wake a running Vite.
-  const outputs = ["oculus_editor_core_wasm.js", "oculus_editor_core_wasm_bg.wasm"].map((f) => join(out, f));
+  const outputs = ["morfius_editor_core_wasm.js", "morfius_editor_core_wasm_bg.wasm"].map((f) => join(out, f));
   const newest = Math.max(mtime(wasm), mtime(fileURLToPath(import.meta.url)));
   if (outputs.every((f) => mtime(f) >= newest)) {
     log(`up to date (${out})`);
@@ -78,7 +78,7 @@ try {
   }
   rmSync(out, { recursive: true, force: true });
   execFileSync("wasm-bindgen", ["--target", "web", "--weak-refs", "--out-dir", out, wasm], { stdio: "inherit" });
-  const size = statSync(join(out, "oculus_editor_core_wasm_bg.wasm")).size;
+  const size = statSync(join(out, "morfius_editor_core_wasm_bg.wasm")).size;
   log(`built ${out} (${(size / 1024).toFixed(0)} KiB wasm) in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 } catch (e) {
   console.error(`[editor-wasm] build failed: ${e.message}`);

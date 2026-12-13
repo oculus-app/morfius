@@ -29,8 +29,8 @@ async fn a_final_delete_takes_rows_links_and_records_and_leaves_the_trash_alone(
         !lib.exists(&own(CODE, "slides.docx.pdf")),
         "the converted copy goes"
     );
-    assert!(!lib.exists(&own(CODE, ".oculus/derived/Exam")));
-    assert!(!lib.exists(".oculus/derived/Receipts"));
+    assert!(!lib.exists(&own(CODE, ".morfius/derived/Exam")));
+    assert!(!lib.exists(".morfius/derived/Receipts"));
     for kind in DerivedKind::ALL {
         assert!(!lib.exists(&derived_rel(&pdf, kind)), "{kind:?}");
     }

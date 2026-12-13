@@ -1,4 +1,4 @@
-//! The command invariants (`oculus_math_edit::check::commands`) over
+//! The command invariants (`morfius_math_edit::check::commands`) over
 //! random command sequences on the corpus formulas: every command keeps
 //! the source rendering, the stops valid, the selection on them and its
 //! change exact, Backspace undoes a typed character or template, and Esc
@@ -14,7 +14,7 @@ mod common;
 
 use std::{env, sync::LazyLock};
 
-use oculus_math_edit::check::commands::{Report, picks, run, seed};
+use morfius_math_edit::check::commands::{Report, picks, run, seed};
 use proptest::{collection::vec, prelude::*};
 
 static CORPUS: LazyLock<Vec<(String, bool)>> = LazyLock::new(common::corpus);

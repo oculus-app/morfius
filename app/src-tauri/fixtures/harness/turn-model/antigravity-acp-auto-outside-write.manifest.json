@@ -8,7 +8,7 @@
   "redaction": "Agent frames as recorded, with only the probe envelope removed. The expected prompt carries the replay request.",
   "scenario": "Auto asks about a write outside the workspace and the declined tool fails",
   "frames": 7,
-  "sha256": "498e72ea267649011d73366d0c772bb841aa8adecca340e94f60697413cb4b8a",
+  "sha256": "0af3faa883742ab03ea44e457eca1ea58d066fb0872f02f537aae7b7d04fa694",
   "expected_outbound": [
     {
       "frame": {

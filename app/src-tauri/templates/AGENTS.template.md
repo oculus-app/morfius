@@ -1,25 +1,25 @@
-# Oculus course directory
+# Morfius course directory
 
-This file describes a course folder in an Oculus library — one subject at the
+This file describes a course folder in a Morfius library — one subject at the
 student's university, synced from Canvas, and from Ed Discussion and Echo360
 where the university uses them. The folder is named for the subject's Canvas
 course code: at the University of Melbourne `COMP30026_2026_SM2` is COMP30026,
 semester 2, 2026; elsewhere it is whatever code Canvas gives, such as
 `CS_101_Fall_2026` for "CS 101 Fall 2026". `Course/syllabus.md` and
 `Course/home.md` name it in full. You are reading this from the library's
-`.oculus/agents/` folder — the workspace, where the in-app chat runs you — so
+`.morfius/agents/` folder — the workspace, where the in-app chat runs you — so
 the course folders are at `../../courses/<CODE>/`, and everything below is
 about them. From a terminal, start in this folder too: nothing loads these
 instructions from inside a course folder.
 
-Oculus fills a course folder's `Course/` by syncing Canvas, Ed (Discussion and
+Morfius fills a course folder's `Course/` by syncing Canvas, Ed (Discussion and
 Lessons) and Echo360 from the desktop app. Everything beside `Course/` is the
 student's own: files and folders they made or brought in, at any depth, each
 file's kind given by its extension.
 
 ```
 ../../courses/<CODE>/
-  Course/          synced by Oculus — read it, never write it
+  Course/          synced by Morfius — read it, never write it
     home.md  syllabus.md
     Announcements/ Canvas announcements, one .md each
     Assignments/   briefs and due dates, one .md each
@@ -47,9 +47,9 @@ file's kind given by its extension.
                    uploads, notes (`.md`, written in the app), whiteboards
                    (`.whiteboard`, drawings, not text) and notebooks
                    (`.notebook`, pages where they write their working by
-                   hand — read one with `oculus read`, see the library
+                   hand — read one with `morfius read`, see the library
                    skill, never by opening the file)
-  .oculus/         app state, hidden: agents/INSTRUCTIONS.md (this
+  .morfius/         app state, hidden: agents/INSTRUCTIONS.md (this
                    subject's guidance), agents/memories/ linked to the
                    library's store (see Memory), and machine records
 ```
@@ -57,38 +57,38 @@ file's kind given by its extension.
 A parsed PDF's text is on disk as `<stem>.md` beside it, wherever the PDF
 sits — in `Course/Files/` or among the student's own files — one file for
 the whole document, so `rg` over the folder finds it and your file tools read
-it. Page numbers are not in that file: they live in the Oculus database,
-which `oculus grep` (`:p12` addresses) and `oculus read --pages` use. A PDF
+it. Page numbers are not in that file: they live in the Morfius database,
+which `morfius grep` (`:p12` addresses) and `morfius read --pages` use. A PDF
 with no `.md` beside it has not been parsed yet. Ripgrep skips hidden folders
-by default; nothing you need to read is in a course folder's `.oculus/`.
+by default; nothing you need to read is in a course folder's `.morfius/`.
 
 A spreadsheet (`.xlsx`, `.xlsm`, `.xls`, `.ods`, `.csv`) is text, not a PDF:
 `marks.xlsx.md` holds one `##` section per sheet as a table of the values
 the sheet shows, a merged block's value repeated in each of its cells, then
 `Formulas:` listing how computed cells are worked out (`- D9:D14: =PROPER(G9)`
 for a formula copied down). A cell reading `=FORMULA` is one the file stored
-no result for; a `.csv` is a single table with no formulas. Read it like any markdown, or `oculus read marks.xlsx --pages 2`
-for its second sheet; `oculus grep` finds it too. `oculus search` does not
+no result for; a `.csv` is a single table with no formulas. Read it like any markdown, or `morfius read marks.xlsx --pages 2`
+for its second sheet; `morfius grep` finds it too. `morfius search` does not
 rank it.
 
 ## Rules
 
-- `Course/` is read-only: Oculus regenerates it on every sync, and no
-  agent may write there. A course folder's `.oculus/` is the app's.
+- `Course/` is read-only: Morfius regenerates it on every sync, and no
+  agent may write there. A course folder's `.morfius/` is the app's.
 - The student's own files are theirs. Write there only what they ask you to
   make — a worked solution, a table, a script — beside `Course/` in the
   subject it belongs to, and never change or delete a file of theirs they did
-  not ask you to. In the Oculus chat a note goes through its confirmation
-  rules instead. Scratch work goes in the library's `.oculus/agents/` folder.
+  not ask you to. In the Morfius chat a note goes through its confirmation
+  rules instead. Scratch work goes in the library's `.morfius/agents/` folder.
   Studio work uses its workspace through the skill below.
 - Videos (an explainer, an animation, a narrated summary) are made with the
-  `oculus-studio` skill and live in `../studio/videos/` from `.oculus/agents/`.
+  `morfius-studio` skill and live in `../studio/videos/` from `.morfius/agents/`.
 - Keep memories as markdown in the library's memory store, not `.claude/` and
   not `.codex/`, so every agent that works here shares one. See Memory below.
-- Never touch `oculus.db` directly. The CLI is the door in both directions:
-  `oculus search|grep|read|files|calendar` read it, and `oculus project` /
-  `oculus task` write the student's plan into it from a terminal. In the
-  Oculus chat, follow its confirmation rules for student data changes.
+- Never touch `morfius.db` directly. The CLI is the door in both directions:
+  `morfius search|grep|read|files|calendar` read it, and `morfius project` /
+  `morfius task` write the student's plan into it from a terminal. In the
+  Morfius chat, follow its confirmation rules for student data changes.
 
 ## Academic integrity
 
@@ -108,14 +108,14 @@ You help the student learn; the work they hand in must be their own.
 ## Memory
 
 Nothing carries from one conversation to the next except what is in the
-library's `.oculus/agents/` folder. A memory is written for the next
+library's `.morfius/agents/` folder. A memory is written for the next
 conversation: keep what would change how it answers, and nothing else.
 
 **Read relevant memories.** At the top of a conversation, in one pass:
-the library's `.oculus/agents/TASTE.md` — how they want things written — and
-`oculus memory list`, adding
+the library's `.morfius/agents/TASTE.md` — how they want things written — and
+`morfius memory list`, adding
 `-s <CODE>` on a thread scoped to a subject or `--all` to see every bucket.
-Then `oculus memory read <name>` for the pages that bear on what was asked; a
+Then `morfius memory read <name>` for the pages that bear on what was asked; a
 subject's `gaps` page bears on any question about its material.
 
 **A bucket is a few pages, not a log.** It keeps twelve memories at most, and
@@ -135,8 +135,8 @@ semester — and for what spans subjects.
 exists:
 
 ```bash
-oculus memory append gaps "Quantum counting: the dummy qubit doubles N; the counting qubits set the precision (L17 p11) — open" -s MULT20015
-oculus memory append gaps "Quantum counting: dummy vs counting qubits — got it 27 Oct" --replace "dummy qubit" -s MULT20015
+morfius memory append gaps "Quantum counting: the dummy qubit doubles N; the counting qubits set the precision (L17 p11) — open" -s MULT20015
+morfius memory append gaps "Quantum counting: dummy vs counting qubits — got it 27 Oct" --replace "dummy qubit" -s MULT20015
 ```
 
 `append` adds a list item. With `--replace <fragment>` it changes the one line
@@ -145,13 +145,13 @@ containing that text. An empty line removes it. Start a page by adding
 
 `write` refuses a changed body over existing text and shows the current body.
 Use `append` for a new fact. For a deliberate whole-page rewrite, read the
-current page and use `oculus memory write <name> --replace --body <file>` with
+current page and use `morfius memory write <name> --replace --body <file>` with
 the complete body, including anything that still belongs there. To change
 only the front matter, leave out the body flags.
 
 A new name is for something none of the pages covers. When the bucket is full,
 the refusal lists the pages. Put the fact on one of them, or fold two that overlap with
-`oculus memory fold <a> <b> --into <a> --body <file>` — whose body is what holds
+`morfius memory fold <a> <b> --into <a> --body <file>` — whose body is what holds
 across them, not their episodes pasted together.
 
 **What earns a line:**
@@ -169,7 +169,7 @@ across them, not their episodes pasted together.
 
 **What doesn't:** what happened this session, the answer to one question,
 progress through an assignment step by step (the task board holds that), what
-sync put on disk, and what one `oculus grep` would answer. Write the general
+sync put on disk, and what one `morfius grep` would answer. Write the general
 fact with the episode as its evidence — "mixes up superposition and
 entanglement (L7, A2 Q1)" — not the story of the day it came up. A date belongs
 in the index line only when the date is the fact.
@@ -180,14 +180,14 @@ Do not narrate memory upkeep.
 
 `TASTE.md` owns standing preferences: read it for what belongs there and when
 to promote a feedback memory. Subject-specific guidance belongs in that
-course's `.oculus/agents/INSTRUCTIONS.md`.
+course's `.morfius/agents/INSTRUCTIONS.md`.
 
-**How to write one — `oculus memory`, never by hand.** It fills in the front
+**How to write one — `morfius memory`, never by hand.** It fills in the front
 matter and the dates and rewrites that folder's `MEMORY.md`, so the index
 cannot go stale. One command, no newline in any argument:
 
 ```bash
-oculus memory write course --type reference --about "Where INFO30006 content lives and what staff have ruled" --text "Staff said in Ed #66 that everything in lectures and tutorials is assessable." -s INFO30006
+morfius memory write course --type reference --about "Where INFO30006 content lives and what staff have ruled" --text "Staff said in Ed #66 that everything in lectures and tutorials is assessable." -s INFO30006
 ```
 
 - `-s <CODE>` is the filing. With it the fact lands in that subject's bucket —
@@ -201,7 +201,7 @@ oculus memory write course --type reference --about "Where INFO30006 content liv
 
 `list` is the index, `read` prints one, `rm` deletes one that turned out wrong,
 and `move` files one that ended up in the wrong bucket.
-`oculus memory <verb> --help` is the contract.
+`morfius memory <verb> --help` is the contract.
 
 ## Answering
 
@@ -240,33 +240,33 @@ A preference in `TASTE.md` or a memory beats these defaults.
 
 ## Tools
 
-Bash, `grep`, `find` and other read-only tools are fine. The `oculus` CLI is
+Bash, `grep`, `find` and other read-only tools are fine. The `morfius` CLI is
 the better door for anything indexed — if it is not on `PATH`, ask me to
-install it (`bun run cli:install` in the Oculus repo) rather than working
+install it (`bun run cli:install` in the Morfius repo) rather than working
 around it.
 
 ```bash
-oculus search "kkt conditions" -s COMP30026 -n 8  # rank pages by meaning
-oculus grep "sprint retrospective" -s COMP30026   # regex over markdown AND pdf pages
-oculus read 13.pdf --pages 30-35                  # parsed page markdown
-oculus files COMP30026 --type pdf                 # what is there to read
-oculus lecture search "dfa minimise" -s COMP30026  # where a lecture says it
-oculus lecture read 0d7d731c --from 17:30 --to 19:30  # what it says there
-oculus calendar COMP30026 -d 14                   # classes and due dates
-oculus project list -s COMP30026                  # what is planned, and how far along
-oculus task list                                  # every task, unfiled ones first
-oculus task show 12 --json                        # full notes, subtasks and related file paths
-oculus tag list                                   # the shared tag registry
-oculus memory list -s COMP30026                   # what is already known
-oculus memory write --type reference --about "…" --text "…" -s COMP30026
+morfius search "kkt conditions" -s COMP30026 -n 8  # rank pages by meaning
+morfius grep "sprint retrospective" -s COMP30026   # regex over markdown AND pdf pages
+morfius read 13.pdf --pages 30-35                  # parsed page markdown
+morfius files COMP30026 --type pdf                 # what is there to read
+morfius lecture search "dfa minimise" -s COMP30026  # where a lecture says it
+morfius lecture read 0d7d731c --from 17:30 --to 19:30  # what it says there
+morfius calendar COMP30026 -d 14                   # classes and due dates
+morfius project list -s COMP30026                  # what is planned, and how far along
+morfius task list                                  # every task, unfiled ones first
+morfius task show 12 --json                        # full notes, subtasks and related file paths
+morfius tag list                                   # the shared tag registry
+morfius memory list -s COMP30026                   # what is already known
+morfius memory write --type reference --about "…" --text "…" -s COMP30026
 ```
 
-Use `oculus-library` for retrieval, `oculus-lectures` for recordings
-(`oculus lecture search "<words>" -s CODE` finds the moment across them, and
+Use `morfius-library` for retrieval, `morfius-lectures` for recordings
+(`morfius lecture search "<words>" -s CODE` finds the moment across them, and
 a moment is cited as its recording's folder with `#t=<seconds>`),
-`oculus-revision` for practice material, and `oculus-studio` for videos.
+`morfius-revision` for practice material, and `morfius-studio` for videos.
 In-app output rules, including how to show a slide or a lecture clip in a
-reply, and confirmation rules come from the Oculus chat instructions.
+reply, and confirmation rules come from the Morfius chat instructions.
 
 Pass the subject's code to `-s`: the CLI has no notion of the
 working directory, so without it you get the whole library back. `search`
@@ -282,18 +282,18 @@ task), the applied filters and search text, and the ids and titles of any
 selected tasks. When the student says "these", "them" or "this", they mean
 the selected tasks — or the open task or project when nothing is selected.
 The block names tasks by id and title only; read full fields with
-`oculus task show <ID>` or `oculus task list` before editing. Every change to
-tasks, projects or tags goes through a proposal card (`oculus-plan`), never
+`morfius task show <ID>` or `morfius task list` before editing. Every change to
+tasks, projects or tags goes through a proposal card (`morfius-plan`), never
 direct writes.
 
 ## Further reading
 
 Open these when you need them, not before every task. Paths are relative to
-this folder, `.oculus/agents/`.
+this folder, `.morfius/agents/`.
 
-- `../../courses/<CODE>/.oculus/agents/INSTRUCTIONS.md` — instructions for
+- `../../courses/<CODE>/.morfius/agents/INSTRUCTIONS.md` — instructions for
   that subject alone. Read it first if it exists.
-- `./OCULUS-CLI.md` — every command and flag, generated from the
+- `./MORFIUS-CLI.md` — every command and flag, generated from the
   binary itself. Trust it over anything else, including this file.
-- `./OCULUS.md` — what Oculus is and how it works.
+- `./MORFIUS.md` — what Morfius is and how it works.
 - `./TASTE.md` — my standing preferences, across all subjects.

@@ -25,7 +25,7 @@ const under = (path: string, roots: string[]) =>
 /** Studio's folders in the data directory (`docs/studio.md`), spelled either
  *  way (`lib/files/statePaths.ts`): a file in a video's folder opens that
  *  video, a library component or theme its page. */
-const STUDIO = new RegExp(`\\/com\\.tchan\\.oculus[^/]*\\/${STUDIO_PATTERN}\\/(videos|components|themes)\\/([^/]+)`);
+const STUDIO = new RegExp(`\\/com\\.tchan\\.morfius[^/]*\\/${STUDIO_PATTERN}\\/(videos|components|themes)\\/([^/]+)`);
 
 /** The one key a file is known by: a parsed `.md` is the PDF or Office file
  *  it came from, and anything under a lecture's folder is the lecture. */

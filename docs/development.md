@@ -1,6 +1,6 @@
 # Development
 
-How to build, run and check the app and the `oculus` CLI. macOS is the primary
+How to build, run and check the app and the `morfius` CLI. macOS is the primary
 target; Windows x64 uses the same bun (never npm — see the root `CLAUDE.md`)
 and Rust 1.99.1, plus the MSVC toolchain, Windows SDK and WebView2. The Windows
 jobs in CI and releases pin that version: `ort-sys` 2.0.0-rc.13 finds the folder
@@ -28,8 +28,8 @@ Rust 1.100's layout.
 | Compiles the on-device speech helper | `app/scripts/build-speech.mjs`, `app/src-tauri/speech/main.swift` |
 | Builds whisper.cpp's `whisper-cli` from a pinned release | `app/scripts/build-whisper.mjs` |
 | Builds llama.cpp's `llama-server`, which runs S1-mini, from a pinned release | `app/scripts/build-llama.mjs` |
-| Finds LibreOffice; the pinned release Oculus downloads on request, and the live tests (the download, a batch run against each file alone) | `app/src-tauri/src/sync/office/find.rs`, `app/src-tauri/src/sync/office/managed/release.rs`, `app/src-tauri/src/sync/office/tests/live.rs`, `app/src-tauri/src/sync/office/tests/batch_live.rs` |
-| Builds, signs and (main checkout only) installs the dev `oculus-keyd` helper app | `app/scripts/build-keyd.mjs`, `app/scripts/keyd-build.mjs`, `app/keyd/.cargo/config.toml` |
+| Finds LibreOffice; the pinned release Morfius downloads on request, and the live tests (the download, a batch run against each file alone) | `app/src-tauri/src/sync/office/find.rs`, `app/src-tauri/src/sync/office/managed/release.rs`, `app/src-tauri/src/sync/office/tests/live.rs`, `app/src-tauri/src/sync/office/tests/batch_live.rs` |
+| Builds, signs and (main checkout only) installs the dev `morfius-keyd` helper app | `app/scripts/build-keyd.mjs`, `app/scripts/keyd-build.mjs`, `app/keyd/.cargo/config.toml` |
 | The helper app's Info.plist | `app/keyd/bundle/Info.plist` |
 | Builds, signs and stages the release helper app the bundle ships | `app/scripts/stage-keyd.mjs`, `app/scripts/keyd-build.mjs` |
 | Hardened-runtime signing of the bundle; Developer ID signing and notarisation of a release ([below](#macos-releases-are-developer-id-signed-and-notarised)) | `bundle.macOS` in `app/src-tauri/tauri.conf.json`, `.github/workflows/release.yml` |
@@ -44,7 +44,7 @@ Rust 1.100's layout.
 | Replays chat history through the reply's maths pipeline and lists what fails ([viewers.md](./viewers.md)) | `app/scripts/maths-lint.ts` |
 | Summarises a sync trace ([sync.md](./sync.md#tracing-a-sync)) | `app/scripts/sync-bench/summarise.ts` |
 | Offline sync replay bench, fake servers, keyd seeder and library digest ([sync.md](./sync.md#replaying-a-recorded-sync)) | `app/scripts/sync-bench/bench.ts`, `app/scripts/sync-bench/digest.ts`, `app/scripts/sync-bench/keyd-client.ts`, `app/scripts/sync-bench/replay/` |
-| How an agent thread finds `oculus` | `app/src-tauri/src/harness/cli/discover/` |
+| How an agent thread finds `morfius` | `app/src-tauri/src/harness/cli/discover/` |
 | Windows native manifest, Store manifest template and MSIX packaging | `app/src-tauri/windows-app-manifest.xml`, `app/src-tauri/windows/AppxManifest.xml`, `app/src-tauri/windows/logo.svg`, `app/scripts/windows-icons.mjs`, `app/scripts/package-msix.mjs`, `app/scripts/package-msix.ps1`, `app/scripts/package-msix.test.mjs` |
 | Third-party notices: the file, its bundling and its tests | `THIRD-PARTY-NOTICES.txt`, `app/src-tauri/tauri.macos.conf.json`, `app/src-tauri/tauri.windows.conf.json`, `app/scripts/bundle-config.test.mjs`, `app/src-tauri/src/shell/about.rs` |
 | ffmpeg licence notices, source offer and the Windows release gate | `app/src-tauri/ffmpeg-notices/README.md` |
@@ -59,17 +59,17 @@ bun run tauri dev     # the desktop app (runs the preflight first)
 bun run dev           # vite only, in a browser — no Tauri APIs
 bun run tauri build   # release bundle
 bun run predev        # the dev preflight, by hand
-bun run cli           # release `oculus`
-bun run cli:dev       # debug `oculus` — the one the dev app's agents run
-bun run cli:install   # release build, symlink into ~/.local/bin, then `oculus docs`
+bun run cli           # release `morfius`
+bun run cli:dev       # debug `morfius` — the one the dev app's agents run
+bun run cli:install   # release build, symlink into ~/.local/bin, then `morfius docs`
 bun run docs:cli      # rebuild the release CLI, regenerate docs/cli-reference.md from its help (--staged: run the staged sidecar)
 bun run ffmpeg        # fetch ffmpeg into app/src-tauri/binaries/ (a debug build reads that folder only where no copy sits beside the executable)
 bun run speech        # compile the on-device speech helper there (macOS)
 bun run whisper       # build whisper.cpp's whisper-cli there (macOS, needs cmake)
 bun run llama         # build llama.cpp's llama-server there (macOS, needs cmake)
 bun run editor-wasm   # the editor core's wasm for dev shadow mode (docs/editor-core.md)
-bun run keyd          # build and sign the dev oculus-keyd; install it from the main checkout
-bun run stage-keyd    # build and sign the release oculus-keyd the bundle ships, into binaries/
+bun run keyd          # build and sign the dev morfius-keyd; install it from the main checkout
+bun run stage-keyd    # build and sign the release morfius-keyd the bundle ships, into binaries/
 bun run math          # build the maths wasm into app/math-core/pkg/
 bun run whiteboard    # build the drawing geometry wasm into app/whiteboard-core/pkg/
 bun run widget-kit    # build the chat widgets' kit into app/dist/widget-kit/ (docs/widgets.md)
@@ -89,7 +89,7 @@ depend on them.
 ## `predev` is the whole preflight, and it is idempotent
 
 It is bun's lifecycle hook for `dev`. `beforeDevCommand` calls
-`app/scripts/dev.mjs`, which supplies `OCULUS_CLI_WATCH=1` in the child
+`app/scripts/dev.mjs`, which supplies `MORFIUS_CLI_WATCH=1` in the child
 environment before running bun, so every `tauri dev` runs it on either OS. In order it
 runs `bun install`, fetches ffmpeg, compiles the speech helper,
 `whisper-cli`, `llama-server`, the maths wasm and the whiteboard wasm, builds the
@@ -100,21 +100,21 @@ fatal), builds the editor core's wasm for
 [shadow mode](./editor-core.md#shadow-mode-checks-the-rust-core-against-every-note-editor)
 (skipped with one line without the `wasm32-unknown-unknown` target or the
 pinned `wasm-bindgen` CLI, and never fatal), builds and signs the dev
-`oculus-keyd` helper app (failing like the CLI build does), builds the debug
-`oculus`, installs
+`morfius-keyd` helper app (failing like the CLI build does), builds the debug
+`morfius`, installs
 keyd only as
-[below](#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source),
+[below](#morfius-keyd-is-built-apart-so-its-signature-only-changes-with-its-source),
 regenerates [cli-reference.md](./cli-reference.md) (written only when the help
 changed), checks it against the chat row registry when it regenerated
-([cli.md](./cli.md#every-command-gets-a-chat-row)), and runs `oculus docs` to
+([cli.md](./cli.md#every-command-gets-a-chat-row)), and runs `morfius docs` to
 refresh the library's agent docs. The last three are non-fatal: a machine whose
 app has never run has no library to fill.
-`OCULUS_SKIP_PREDEV=1` skips it all for a vite-only session.
+`MORFIUS_SKIP_PREDEV=1` skips it all for a vite-only session.
 
 There is one preflight per checkout. A stopped `tauri dev` leaves its
 preflight's synchronous cargo builds running and holding cargo's lock, so a new
 preflight first ends any other preflight of the same checkout (recorded in
-`target/.oculus-predev.pid`, or found by its cwd) and orphaned cargo builds of
+`target/.morfius-predev.pid`, or found by its cwd) and orphaned cargo builds of
 this checkout's CLI or keyd, and this checkout's CLI watcher, each with its
 whole process tree. The watcher goes because predev rebuilds the CLI and starts
 a new one, and a quick restart never trips its dev-server probe. It also ends
@@ -173,14 +173,14 @@ only when it or a crate below it changes:
 
 | Crate | Root | Holds |
 | --- | --- | --- |
-| `oculus-core` | `src/core_root.rs` | agents, auth, db, embed, library, pages, parse, providers, revision, runtime, sources, studio, sync, transcribe, `elog!`, `test_support` |
-| `oculus-harness` | `src/harness_root.rs` | harness, lectures, proposals, translate, widgets |
+| `morfius-core` | `src/core_root.rs` | agents, auth, db, embed, library, pages, parse, providers, revision, runtime, sources, studio, sync, transcribe, `elog!`, `test_support` |
+| `morfius-harness` | `src/harness_root.rs` | harness, lectures, proposals, translate, widgets |
 | `app` (`app_lib`, both binaries) | `src/lib.rs` | shell, companion, `run()` and the command registry |
 
 The layers' manifests are in `app/src-tauri/crates/<name>/`, but their
 modules stay under `src/`: each manifest's `[lib] path` names its root
 there, and a root's `mod` lines resolve beside it. Each upper root
-re-exports the one below whole (`pub use oculus_core::*`), so `crate::db`
+re-exports the one below whole (`pub use morfius_core::*`), so `crate::db`
 reads the same in every crate and the CLI's `app_lib::…` paths still
 resolve. `#[tauri::command]` functions in any crate register in `lib.rs`'s
 `generate_handler!` by those paths. Dependencies are declared once, in
@@ -209,11 +209,11 @@ incremental `cargo check`: a function body in `harness` about 4 s, a new
 method on `HarnessEvent` about 5 s, any edit in `shell` about 1 s, a body in
 `library` (core) about 4 s. Of a harness edit's check, the app crate
 takes about 1.5 s. `cargo test --no-run` after a harness edit takes 5 to
-9 s, and `cargo test --no-run -p oculus-harness --lib` 2 to 6 s.
+9 s, and `cargo test --no-run -p morfius-harness --lib` 2 to 6 s.
 
 While iterating, use `cargo check`. To run tests, scope them to the crate:
-`cargo test -p oculus-harness --lib <filter>` (or `-p oculus-core`, or
-`--lib` alone for the app; only the `oculus` binary has its own tests).
+`cargo test -p morfius-harness --lib <filter>` (or `-p morfius-core`, or
+`--lib` alone for the app; only the `morfius` binary has its own tests).
 All three crates are the workspace's default members, so a plain
 `cargo test`, `cargo check` or `cargo clippy` from `app/src-tauri` covers
 them all; run `cargo clippy --all-targets` once at the end, as CI does.
@@ -229,7 +229,7 @@ and fails loudly without them. Elsewhere it logs and does nothing.
 
 It is an `externalBin` on macOS only, through `tauri.macos.conf.json`, which
 Tauri merges over `tauri.conf.json` as a JSON Merge Patch — arrays are
-replaced, so that file lists ffmpeg and oculus again. tauri-build reads the
+replaced, so that file lists ffmpeg and morfius again. tauri-build reads the
 merged list, so on a Mac `cargo check` refuses to run until the helper exists,
 exactly as for ffmpeg.
 
@@ -271,19 +271,19 @@ an `externalBin` through `tauri.macos.conf.json`.
 ## LibreOffice is found, or downloaded at the student's request
 
 Office conversions run whichever LibreOffice `sync/office/find.rs` finds:
-the copy Oculus manages in the data dir's `.oculus/bin/libreoffice/`, then
-`OCULUS_SOFFICE`, then the installers' usual places, then `PATH`
+the copy Morfius manages in the data dir's `.morfius/bin/libreoffice/`, then
+`MORFIUS_SOFFICE`, then the installers' usual places, then `PATH`
 ([parsing.md](./parsing.md#office-documents-and-libreoffice)). To force a
-build, point `OCULUS_SOFFICE` at its `soffice`
-(`OCULUS_SOFFICE=/path/to/LibreOffice.app/Contents/MacOS/soffice`); a managed
+build, point `MORFIUS_SOFFICE` at its `soffice`
+(`MORFIUS_SOFFICE=/path/to/LibreOffice.app/Contents/MacOS/soffice`); a managed
 copy still comes first, so remove it in Settings → Parsing (or delete
-`.oculus/bin/libreoffice/`) to test another. The managed copy is a pinned
+`.morfius/bin/libreoffice/`) to test another. The managed copy is a pinned
 release (`sync/office/managed/release.rs`); to upgrade it, change the version,
 both URLs, sizes and SHA-256s together, from TDF's `.dmg.mirrorlist` pages. A
 real download is one ignored test, run into a scratch data dir only:
 
 ```sh
-OCULUS_LIBREOFFICE_SCRATCH=<scratch dir> cargo test -p oculus-core --lib \
+MORFIUS_LIBREOFFICE_SCRATCH=<scratch dir> cargo test -p morfius-core --lib \
   the_managed_copy_downloads -- --ignored --nocapture
 ```
 
@@ -309,7 +309,7 @@ missing.
 ## The dev CLI is built by the preflight, not by `tauri dev`
 
 `tauri dev` issues a bare `cargo run`, which builds the `app` bin and no other.
-Yet `target/debug/oculus` sits beside the running app, so `child_env` in
+Yet `target/debug/morfius` sits beside the running app, so `child_env` in
 `app/src-tauri/src/harness/cli/discover/env.rs` puts it first on every agent thread's
 PATH. Four pieces keep it current:
 
@@ -321,25 +321,25 @@ PATH. Four pieces keep it current:
   vite port (probed on `localhost`, which is `::1` on macOS) stops answering,
   and takes an in-flight build down with it.
 - Both, and `bun run cli`/`cli:dev`, copy each build over the
-  `binaries/oculus-<triple>` sidecar. tauri-build copies every `externalBin`
+  `binaries/morfius-<triple>` sidecar. tauri-build copies every `externalBin`
   into `target/<profile>/` whenever the app's build script runs, so `tauri
   dev`, `cargo test` or any other build of the crate replaces
-  `target/<profile>/oculus` with whatever the sidecar holds.
+  `target/<profile>/morfius` with whatever the sidecar holds.
 - `discover::warn_if_stale` logs in the dev terminal when a CLI under
   `target/` is older than the sources beside it.
 
 `runtime.mjs` owns CLI paths, cargo arguments and the sidecar copy. The
 preflight, bundle staging, watcher, `bun run cli`/`cli:dev` and `docs:cli`
 **delete the binary before building**, so a build that leaves nothing behind
-fails loudly instead of passing on an old file. `oculus_cli` ranks every candidate it finds
+fails loudly instead of passing on an old file. `morfius_cli` ranks every candidate it finds
 by mtime rather than trusting one, which covers the seconds when the dev path
 has no binary at all.
 
 `tauri build` runs `stage-keyd`, `stage-cli` then `docs:cli --staged` from
 `beforeBuildCommand`: the CLI ships inside the bundle because keyd admits only
 executables inside the app its helper is nested in, and gives
-`Contents/MacOS/oculus` the `cli` role ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
-The `oculus` that lands in the bundle is the crate's own `[[bin]]` from
+`Contents/MacOS/morfius` the `cli` role ([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key)).
+The `morfius` that lands in the bundle is the crate's own `[[bin]]` from
 `tauri build`'s cargo run, which Tauri copies over the staged sidecar; the
 sidecar only has to exist for tauri-build's `externalBin` check. The reference is regenerated at the one moment a current release binary is
 guaranteed to exist: `--staged` runs the sidecar `stage-cli` just wrote rather
@@ -405,7 +405,7 @@ PowerShell script's syntax before building. `tauri-apps/tauri-action` runs
 helper, builds the maths wasm and stages keyd and the CLI) and publishes
 nothing. Once the macOS bundle is verified
 ([below](#macos-releases-are-developer-id-signed-and-notarised)), its `.dmg`
-and `.app` (as a `.tar.gz`) are kept as the `oculus-macos` workflow artifact
+and `.app` (as a `.tar.gz`) are kept as the `morfius-macos` workflow artifact
 and attached to a draft prerelease tagged `v<version>` on that commit, made
 with `gh release create` or, on a rerun, replaced. Publishing the draft is a
 manual step on GitHub.
@@ -429,10 +429,10 @@ manual step on GitHub.
   the bundle would need `disable-library-validation`, which Tauri would put on
   every sidecar. `tauri dev` embeds `app/src-tauri/Info.plist` into its
   unbundled binary (`__TEXT,__info_plist`), so permission prompts work in dev,
-  but macOS TCC attributes them to the launching terminal rather than Oculus;
+  but macOS TCC attributes them to the launching terminal rather than Morfius;
   use `bun run tauri build` to test microphone or Calendar permission under
-  Oculus's own bundle identity.
-- The installed app and `tauri dev` share the identifier `com.tchan.oculus`, so
+  Morfius's own bundle identity.
+- The installed app and `tauri dev` share the identifier `com.tchan.morfius`, so
   they open the same library, database and keychain items. Never run both at
   once: they write the same database and session files.
 
@@ -455,7 +455,7 @@ It needs six repository secrets:
    an identity of `-`, which would sign ad-hoc, fails too.
    None at all fails too unless the run sets `allow_unsigned`, which builds
    the ad-hoc bundle with a warning: it runs, but macOS quarantines a
-   downloaded copy (`xattr -dr com.apple.quarantine /Applications/Oculus.app`)
+   downloaded copy (`xattr -dr com.apple.quarantine /Applications/Morfius.app`)
    and, with no team, re-prompts for keychain items whenever keyd's bytes
    change.
 2. **Import the certificate** into a keychain made for the job, with a random
@@ -464,7 +464,7 @@ It needs six repository secrets:
    which Tauri reads beside `APPLE_API_KEY` and `APPLE_API_ISSUER`; Tauri
    never sees `APPLE_CERTIFICATE`, so it does not import it a second time.
 3. **Build.** `stage-keyd` signs the helper with the same identity, a secure
-   timestamp and `-i com.tchan.oculus.keyd`, and checks it is Apple-anchored
+   timestamp and `-i com.tchan.morfius.keyd`, and checks it is Apple-anchored
    (`keyd-build.mjs`); Tauri signs the sidecars and the app, notarises the
    app and staples it.
 4. **Verify, then ship.** `codesign --verify --strict --deep` on the app in
@@ -478,22 +478,22 @@ It needs six repository secrets:
 With a Team ID the bundle's own checks tighten: keyd admits only code signed
 by its team and refuses an ad-hoc app it was copied into, and the app and CLI
 talk only to a keyd signed by theirs
-([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
+([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key)).
 `bundle-config.test.mjs` pins the steps, their order and the secrets.
 
 ## Windows packaging separates build artifacts from public distribution
 
 Cross-compiled keyd integration tests can be transferred to a Windows VM.
-Set `OCULUS_TEST_KEYD` to the daemon's path on that guest; without it the test
+Set `MORFIUS_TEST_KEYD` to the daemon's path on that guest; without it the test
 harness uses Cargo's build-machine executable path. The override belongs to
 the test harness and does not change application broker discovery.
 
 Release always builds a current-user NSIS installer on Windows and retains it
-as `oculus-windows-x64` for VM testing. The native Windows job runs
+as `morfius-windows-x64` for VM testing. The native Windows job runs
 `tauri build --config src-tauri/target/windows-release.conf.json -- --locked`;
 Tauri automatically merges `tauri.windows.conf.json` before that resource overlay.
-It builds Cargo's `app.exe`, then renames the GUI to `oculus-app.exe` from
-`mainBinaryName`, keeping `oculus.exe` for the CLI. A direct Cargo or xwin build
+It builds Cargo's `app.exe`, then renames the GUI to `morfius-app.exe` from
+`mainBinaryName`, keeping `morfius.exe` for the CLI. A direct Cargo or xwin build
 leaves the GUI named `app.exe`. The packaging scripts require the Tauri output
 and validate all four executables plus the NSIS installer before upload, under
 `src-tauri/target/release` on the native runner. Tauri documents the
@@ -501,7 +501,7 @@ and validate all four executables plus the NSIS installer before upload, under
 Its payload includes ffmpeg's licence, README and written source offer
 ([below](#ffmpeg-is-our-own-lgpl-build)), which the generated release
 config adds as resources. The public-release attachment job additionally
-requires `OCULUS_WINDOWS_DISTRIBUTION_APPROVED=true`, set once a maintainer has
+requires `MORFIUS_WINDOWS_DISTRIBUTION_APPROVED=true`, set once a maintainer has
 published the ffmpeg source release and reviewed the offer; it then attaches
 the installer, those notices and the ffmpeg source tarballs to the app's draft
 release.
@@ -509,9 +509,9 @@ release.
 MSIX packaging skips with a clear configuration list when any Store value is
 missing. Set these repository variables from Partner Center:
 
-- `OCULUS_MSIX_IDENTITY_NAME`, `OCULUS_MSIX_PUBLISHER`;
-- `OCULUS_MSIX_DISPLAY_NAME`, `OCULUS_MSIX_PUBLISHER_DISPLAY_NAME`;
-- `OCULUS_MSIX_VERSION`: four integer parts, a nonzero major and final 0.
+- `MORFIUS_MSIX_IDENTITY_NAME`, `MORFIUS_MSIX_PUBLISHER`;
+- `MORFIUS_MSIX_DISPLAY_NAME`, `MORFIUS_MSIX_PUBLISHER_DISPLAY_NAME`;
+- `MORFIUS_MSIX_VERSION`: four integer parts, a nonzero major and final 0.
 
 The app's three-part development version is not converted into an invented
 Store version. These requirements follow Microsoft's
@@ -519,14 +519,14 @@ Store version. These requirements follow Microsoft's
 and [Store version rules](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/supported-languages?pivots=store-installer-msix).
 
 After `tauri build`, run `bun scripts/package-msix.mjs` from `app/`. It stages
-`oculus-app.exe`, `oculus.exe`, `oculus-keyd.exe` and ffmpeg beside each other,
-with Oculus's root `LICENSE` and `THIRD-PARTY-NOTICES.txt` (it refuses to
+`morfius-app.exe`, `morfius.exe`, `morfius-keyd.exe` and ffmpeg beside each other,
+with Morfius's root `LICENSE` and `THIRD-PARTY-NOTICES.txt` (it refuses to
 stage without either), the ffmpeg notices and the committed logos in `src-tauri/windows/Assets`, then
 builds a PRI with the Windows SDK. MakeAppx packs the result with semantic validation enabled,
 following Microsoft's [packaging commands](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool).
-The manifest requests `runFullTrust` and an `oculus.exe` execution alias,
+The manifest requests `runFullTrust` and an `morfius.exe` execution alias,
 without a startup task or data-virtualization capability. The unsigned output
-is a Store-upload artifact, `oculus-store-x64`; installing it outside the Store
+is a Store-upload artifact, `morfius-store-x64`; installing it outside the Store
 requires separate signing. Packaging is not Store submission or certification.
 The native executable manifest opts into long paths.
 
@@ -540,7 +540,7 @@ blur. The outputs are committed; rerun it after editing the SVG.
 Windows keyd is a release `.exe` without codesign, staged as a target-triple
 sidecar; the dev preflight stages it beside the debug app and the GUI starts
 it. There is no `.app` helper layout on Windows. The shared Windows library is
-`%USERPROFILE%\Oculus` ([windows.md](./windows.md)).
+`%USERPROFILE%\Morfius` ([windows.md](./windows.md)).
 
 ## ffmpeg is our own LGPL build
 
@@ -587,11 +587,11 @@ MP3, M4A, WAV, FLAC, Ogg, a video without audio and a rotated one, and that
 media engine) warns and joins stream-copied segments instead, so the encoder
 itself is only proved on a real machine.
 It then creates or updates one draft release
-`ffmpeg-<version>-oculus<build>` with both binaries, the byte-identical
+`ffmpeg-<version>-morfius<build>` with both binaries, the byte-identical
 upstream tarballs, the build files, the full configure lines, `config.log`s,
 the toolchain versions, `-buildconf`s and `SHA256SUMS`. It only ever touches a
 draft: once a maintainer publishes the release its assets are fixed, and a
-changed build raises `OCULUS_BUILD` in `build.sh`, which names a new tag.
+changed build raises `MORFIUS_BUILD` in `build.sh`, which names a new tag.
 
 `fetch-ffmpeg.mjs` downloads each binary from that release and refuses it
 unless it matches the pinned SHA-256, the hash the workflow's summary reports;
@@ -602,13 +602,13 @@ build there (Intel Macs, Linux) have no ffmpeg and the fetch says so.
 v3 and GPL v3 texts with libopus's and dav1d's licences, a README with the
 versions, hashes and configure lines, and the written source offer pointing at
 the release ([README](../app/src-tauri/ffmpeg-notices/README.md)). The `.app`,
-the NSIS installer and the MSIX package also carry Oculus's own `LICENSE`. Upgrading means changing
+the NSIS installer and the MSIX package also carry Morfius's own `LICENSE`. Upgrading means changing
 the pins in `build.sh`, the release URL and hashes in `fetch-ffmpeg.mjs`, and
 those notices together.
 
 ## Third-party notices ship with every package
 
-`THIRD-PARTY-NOTICES.txt` at the repository root names what Oculus bundles
+`THIRD-PARTY-NOTICES.txt` at the repository root names what Morfius bundles
 under another licence — the OFL fonts (Inter, Manrope, JetBrains Mono,
 KaTeX), whisper-cli and llama-server, ring, the vendored and modified wry,
 FFmpeg (pointing at its own notices), KaTeX, katex-rs, Devicon and the main
@@ -622,17 +622,17 @@ the same file in for Settings → About & Licenses (`app_about`,
 component goes missing from it. A newly bundled font, program or vendored
 crate adds its entry here.
 
-## `oculus-keyd` is built apart so its signature only changes with its source
+## `morfius-keyd` is built apart so its signature only changes with its source
 
 macOS asks once per *binary* that reads a keychain item, and an ad-hoc
 signature changes whenever the bytes do. So keyd
-([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key))
+([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key))
 is built to give the same bytes for the same source:
 
 - **Its own crate, never a workspace member.** `app/keyd/` has its own
   `Cargo.lock`, target dir and exact-pinned dependencies, so a bump in the
   app's lock never relinks it. Its logic is `app/keyd/core/`
-  (`oculus-keyd-core`), which sits inside keyd's root (and is excluded from
+  (`morfius-keyd-core`), which sits inside keyd's root (and is excluded from
   it) because cargo hashes a path dependency outside the root by its absolute
   path, which gives each checkout different bytes. The app links core with
   only its `client` feature (the client and the registrar); keyd links it
@@ -647,12 +647,12 @@ is built to give the same bytes for the same source:
   the crate, `~/.cargo` and `~/.rustup` through `--config`, which cargo joins
   onto that file's list. Cargo reads that file only when run from
   `app/keyd`, so build from there.
-- **It runs as a helper app, `Oculus Helper.app`,** so a keychain prompt
-  and the background-activity notice name "Oculus Helper" with the Oculus
-  icon rather than a bare executable: `Contents/MacOS/Oculus Helper` (cargo's
-  `oculus-keyd`, renamed, because the notice reads the executable's name, not
+- **It runs as a helper app, `Morfius Helper.app`,** so a keychain prompt
+  and the background-activity notice name "Morfius Helper" with the Morfius
+  icon rather than a bare executable: `Contents/MacOS/Morfius Helper` (cargo's
+  `morfius-keyd`, renamed, because the notice reads the executable's name, not
   the bundle's), `Contents/Info.plist` (from
-  `app/keyd/bundle/Info.plist`: bundle identifier `com.tchan.oculus.keyd`,
+  `app/keyd/bundle/Info.plist`: bundle identifier `com.tchan.morfius.keyd`,
   `LSBackgroundOnly`, since keyd draws nothing and launchd, not
   LaunchServices, starts it) and `Contents/Resources/icon.icns` (the app's
   `app/src-tauri/icons/icon.icns`). The name is `keyd_core::paths::HELPER`;
@@ -660,7 +660,7 @@ is built to give the same bytes for the same source:
   the scripts and that constant together.
 - **Signed as a fresh copy** — `keyd-build.mjs` lays the helper out in a temp
   directory, clears its extended attributes, runs `codesign -s - -f --options
-  runtime -i com.tchan.oculus.keyd` on the bundle (which binds the Info.plist
+  runtime -i com.tchan.morfius.keyd` on the bundle (which binds the Info.plist
   and seals the icon) and renames it into `target/signed/`. Re-signing a file
   that has already run leaves the kernel's cached signature stale, and `-i`
   keeps the cdhash independent of the directory's name. Every input is
@@ -674,10 +674,10 @@ is built to give the same bytes for the same source:
   signature without `--features dev`, so the bundled keyd admits only
   executables in the app it is nested in. It signs into `target/bundle/`,
   never replacing the dev build's `target/signed/`, checks the signature with
-  `codesign --verify --strict` (Apple-anchored, under a Developer ID), and copies the helper to `binaries/Oculus
+  `codesign --verify --strict` (Apple-anchored, under a Developer ID), and copies the helper to `binaries/Morfius
   Helper.app` (`--out <dir>` stages somewhere else), checking the copy's
   signature and source hash again. `bundle.macOS.files` in
-  `tauri.macos.conf.json` puts it at `Contents/Helpers/Oculus Helper.app`,
+  `tauri.macos.conf.json` puts it at `Contents/Helpers/Morfius Helper.app`,
   which `keyd::ensure_installed` registers in place at startup.
 - **The keychain trusts `keyd-build.mjs`'s signature.** Tauri copies the
   helper as a plain directory and never re-signs it; signing the app then
@@ -685,43 +685,43 @@ is built to give the same bytes for the same source:
   leaves keyd alone, while an edit to the helper's Info.plist or icon changes
   its signature and costs one keychain prompt like a keyd update.
 - **A dev and a bundled keyd on one Mac** share the LaunchAgent label and the
-  socket. Dev's program is inside `<data_dir>/.oculus/bin/Oculus Helper.app`, the
+  socket. Dev's program is inside `<data_dir>/.morfius/bin/Morfius Helper.app`, the
   bundle's inside the `.app`, so whichever installed last owns it, and
-  `oculus keyd status` says which. Their code hashes differ, so switching
+  `morfius keyd status` says which. Their code hashes differ, so switching
   costs a prompt. A Developer ID app or CLI refuses an ad-hoc dev keyd
   holding the socket, until the app registers its own again at startup.
 - **A release app whose bundle lacks keyd is a broken install.** Startup logs
-  the failure and `oculus keyd status` / `install` name it, rather than
+  the failure and `morfius keyd status` / `install` name it, rather than
   skipping quietly while every credential call falls back to the keychain; a
   dev build with no keyd built is not an error.
 - **Installed by source hash, not bytes.** `build.rs` hashes keyd's and
   core's sources and manifests, keyd's `Cargo.lock`, its cargo config, and
   the helper's Info.plist and icon;
-  `oculus-keyd source-hash` prints it and `oculus keyd install` writes it to
-  `.oculus/bin/oculus-keyd.stamp` in the data dir. The script installs only from the
+  `morfius-keyd source-hash` prints it and `morfius keyd install` writes it to
+  `.morfius/bin/morfius-keyd.stamp` in the data dir. The script installs only from the
   main checkout (`git rev-parse --git-dir` equals `--git-common-dir`), so a
-  worktree build never takes over the LaunchAgent, and then through `oculus
+  worktree build never takes over the LaunchAgent, and then through `morfius
   keyd install --if-changed`, which does nothing when the stamp already
-  matches and the agent already runs that program. `oculus keyd install
+  matches and the agent already runs that program. `morfius keyd install
   --from <path>` works anywhere.
 - **`--features dev`** is what `bun run keyd` builds: it admits any same-user
   caller, because a dev keyd has no bundle to check callers against. Test
   hooks (`serve-local`, a data-dir override, an injected key that also turns
   off reading old keychain items, a loopback origin for Voyage, MinerU, Groq
-  or Ed through `OCULUS_KEYD_<NAME>_ORIGIN`, a loopback origin for Canvas (the
+  or Ed through `MORFIUS_KEYD_<NAME>_ORIGIN`, a loopback origin for Canvas (the
   sign-in's and `forward`'s `canvas` route's), with `internal-okta` one for
-  Okta and a fixed sign-in clock `OCULUS_KEYD_NOW`, and the role every
-  caller gets, `OCULUS_KEYD_TEST_ROLE`) exist only in debug builds. Every op
+  Okta and a fixed sign-in clock `MORFIUS_KEYD_NOW`, and the role every
+  caller gets, `MORFIUS_KEYD_TEST_ROLE`) exist only in debug builds. Every op
   but `ping` needs the `app` or `cli` role, so a test process that is neither
-  sets `OCULUS_KEYD_TEST_ROLE`.
+  sets `MORFIUS_KEYD_TEST_ROLE`.
 - Checks: `cargo test` in `app/keyd` with and without `--features dev`, and
   with `--features dev,internal-okta`; in `app/keyd/core`, `cargo test
   --features server,client,test-support` (the published build) and
   `--all-features` (the internal one). No test touches launchd or
   the keychain; the Okta sign-in runs against a loopback Canvas and Okta.
   Without `dev`, `app/keyd/tests/bundle.rs` lays out and signs a scratch
-  `Oculus.app` with keyd's helper app nested in it and copies of its own test
-  binary as `app`, `oculus` and a third executable, and checks that the
+  `Morfius.app` with keyd's helper app nested in it and copies of its own test
+  binary as `app`, `morfius` and a third executable, and checks that the
   bundled keyd serves each of them, answers no Okta op without
   `internal-okta`, gives only the first two the session ops,
   refuses the same binary outside the bundle, refuses everyone once a sealed
@@ -738,7 +738,7 @@ is built to give the same bytes for the same source:
   never reads as no team.
   `peer.rs`'s ignored `a_built_app_admits_its_app_and_cli` checks the caller
   rules and the seal against a real `tauri build` output
-  (`KEYD_REAL_BUNDLE=<…/Oculus.app> cargo test --all-features -- --ignored`
+  (`KEYD_REAL_BUNDLE=<…/Morfius.app> cargo test --all-features -- --ignored`
   in `app/keyd/core`).
 - **Not covered by any test:** launching the bundle, a launchd-activated
   bundled keyd, what the keychain prompt and Login Items show, and a
@@ -753,7 +753,7 @@ keychain, the LaunchAgent, `flock` and file modes — sits under
 `app/keyd/core/src/platform/`, whose `mod.rs` states the contract and picks
 the adapter by `cfg(target_os)`. Everything else in core, keyd's `main`, and
 the app's `providers/credentials/`, `auth/okta/` (internal builds), `auth/keyd/` and
-`bin/oculus/commands/keyd.rs` stay
+`bin/morfius/commands/keyd.rs` stay
 OS-free, with one exception: `providers/credentials/keychain.rs` is the legacy-keychain
 fallback (`Secret`, over the `keyring` crate) that runs while keyd is absent,
 and it goes with that fallback.
@@ -786,27 +786,27 @@ and it goes with that fallback.
 ## Only the installed app moves a library on its own
 
 Every checkout, the main one and each worktree, runs against the one data
-directory. The launch move that puts the app's own files into `.oculus/`
+directory. The launch move that puts the app's own files into `.morfius/`
 ([library-move.md](./library-move.md#the-apps-own-files-move-into-the-state-folder))
 changes that folder for good, so it runs untold only in the installed app: a
 binary whose real path sits in an app bundle (an MSIX package on Windows).
-Every other binary, the app or the CLI, debug or release, `target/release/oculus`
-and the `~/.local/bin/oculus` link to it, moves a library not yet moved only
-when `OCULUS_STATE_MOVE=1` is set. Without it the binary changes nothing and
+Every other binary, the app or the CLI, debug or release, `target/release/morfius`
+and the `~/.local/bin/morfius` link to it, moves a library not yet moved only
+when `MORFIUS_STATE_MOVE=1` is set. Without it the binary changes nothing and
 refuses to start, saying why. A new install has nothing to move and needs no
 variable.
 
 What the scripts run, on a library not yet moved:
 
-- `bun run tauri dev` (`predev.mjs`): `oculus --version` (clap answers before
-  the move), then in the main checkout only, with the variable set, `oculus
-  keyd install --if-changed` (which moves it), `oculus docs --stdout` and
-  `oculus docs`. In a worktree, `oculus docs` refuses, the preflight carries
+- `bun run tauri dev` (`predev.mjs`): `morfius --version` (clap answers before
+  the move), then in the main checkout only, with the variable set, `morfius
+  keyd install --if-changed` (which moves it), `morfius docs --stdout` and
+  `morfius docs`. In a worktree, `morfius docs` refuses, the preflight carries
   on, and the app then refuses in a dialog.
 - `bun run docs:cli` and `bun run tauri build` (its `beforeBuildCommand`
   runs `stage-cli`, which runs nothing, and `docs:cli --staged`): only
-  `oculus docs --stdout`, which reads and writes nothing in the data folder.
-- `bun run cli:install`: `oculus docs` from the release build, which
+  `morfius docs --stdout`, which reads and writes nothing in the data folder.
+- `bun run cli:install`: `morfius docs` from the release build, which
   refuses, having changed nothing.
 - `bun run cli:dev`, `stage-keyd`: build only (`stage-keyd` asks the keyd
   it built for its `source-hash`).
@@ -814,9 +814,9 @@ What the scripts run, on a library not yet moved:
 `app/scripts/predev.mjs` sets the variable when the checkout is the main one
 (`isMainCheckout` in `app/scripts/keyd-build.mjs`: `git rev-parse --git-dir`
 equals `--git-common-dir`, the test the keyd install uses). The preflight's
-own CLI calls (`oculus keyd install --if-changed`, `oculus docs`) then make
+own CLI calls (`morfius keyd install --if-changed`, `morfius docs`) then make
 the move before the app starts, since every command runs it first. In a
-worktree the preflight's `oculus docs` is refused and the preflight carries
+worktree the preflight's `morfius docs` is refused and the preflight carries
 on; the app then refuses in a dialog.
 
 ## Rust run against a scratch home, never the live data directory
@@ -824,37 +824,37 @@ on; the app then refuses in a dialog.
 `data_dir()` has no override: on macOS it is `dirs::data_dir()`, which reads
 `$HOME`. Tests use `test_support::Scratch`, but non-test helpers they reach
 (`UsageLedger::shared`, the model `dir()`s) call the real `data_dir()`, and a
-built `oculus` always does. So anything built from a branch that changes
+built `morfius` always does. So anything built from a branch that changes
 paths or adds a launch move is built with the real `HOME` and run with it
 redirected:
 
 ```sh
 cargo test --no-run                      # build, real HOME
-HOME=/Users/<you>/.scratch-home <test binary or target/debug/oculus> …
+HOME=/Users/<you>/.scratch-home <test binary or target/debug/morfius> …
 ```
 
-- Check first, on an empty scratch home, that `oculus status` prints that
+- Check first, on an empty scratch home, that `morfius status` prints that
   folder on its `library` line.
 - Keep the scratch home's path short: past about 40 bytes
-  `.oculus/keyd.sock` no longer fits a unix socket path and the socket falls
+  `.morfius/keyd.sock` no longer fits a unix socket path and the socket falls
   back to `.keyd.sock` at the top; past 47 neither fits.
-- Never run `oculus keyd install` or `uninstall` there, nor anything else
-  that reaches `launchctl`, a state move with `OCULUS_STATE_MOVE=1` included:
+- Never run `morfius keyd install` or `uninstall` there, nor anything else
+  that reaches `launchctl`, a state move with `MORFIUS_STATE_MOVE=1` included:
   `launchctl` acts on the user's GUI domain by label, not on `HOME`, and
   would unload the live agent. The move's broker step is a trait
   (`library::migrate::state::Broker`) so its tests never touch launchd.
 - A copy of a library must keep its `.library-move/` folder, or a build
   takes it for one from before the Drive move.
 
-## Template edits reach the library only through `oculus docs`
+## Template edits reach the library only through `morfius docs`
 
-The agent-facing files — `AGENTS.md`, the skills, `OCULUS-CLI.md`, `TASTE.md`'s
+The agent-facing files — `AGENTS.md`, the skills, `MORFIUS-CLI.md`, `TASTE.md`'s
 guidance, the `MEMORY.md` indexes — live in the data directory, written from
-`app/src-tauri/templates/` by `oculus docs` (and by every sync). `predev` runs
+`app/src-tauri/templates/` by `morfius docs` (and by every sync). `predev` runs
 it, so a template edit lands at the next dev start. `HARNESS.template.md` is the
 exception: it is `include_str!`'d into the app, so it changes with the Rust
 rebuild. Which files are overwritten versus merged is in
-[cli.md](./cli.md#oculus-docs-writes-the-agents-folder).
+[cli.md](./cli.md#morfius-docs-writes-the-agents-folder).
 
 ## A UI change is verified by screenshot, not by `tsc`
 
@@ -870,7 +870,7 @@ these dependencies; the widgets require no install script.
   composer's behaviour in WebKit: `bun run test:composer` ([below](#the-composers-behaviour-spec-runs-in-headless-webkit)).
 - Rust: `cargo fmt`, `cargo check` / `cargo test` in `app/src-tauri`, and
   the same in keyd's two crates
-  ([above](#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)). None of the tests
+  ([above](#morfius-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)). None of the tests
   touch the network: the cloud clients run against a fake server, and the
   renderer tests in `app/src-tauri/src/parse/mineru/render/` pin output
   against the renderer it was ported from.
@@ -881,7 +881,7 @@ these dependencies; the widgets require no install script.
   "app".
 
 The parser and embedder are settings (Settings → Parsing and Settings →
-Embeddings) and their keys live in `oculus-keyd`'s vault, or the keychain
+Embeddings) and their keys live in `morfius-keyd`'s vault, or the keychain
 without keyd — neither is an environment variable.
 
 The OpenUI skill signatures can be regenerated with `bun run docs:widgets` after changing the component library. Revision’s offline scheduler, parser and transaction tests run with the ordinary suites; provider calibration is an explicitly invoked ignored test, described in [revision.md](./revision.md).
@@ -898,7 +898,7 @@ visual field, the + menu and keystroke latency. It builds
 `LectureChatComposer`) with Vite into a temporary folder and runs `cases.mjs` in headless
 WebKit, a fresh page per case, with no window. Playwright is not an app
 dependency: `run.mjs` installs `playwright-core` 1.65.0 once into
-`~/Library/Caches/oculus-composer-webkit` and drives Playwright's cached
+`~/Library/Caches/morfius-composer-webkit` and drives Playwright's cached
 WebKit (`bunx playwright-core@1.65.0 install webkit` if it is missing); it
 needs the two wasm packages built (`bun run math`, `bun run whiteboard`).
 
@@ -923,16 +923,16 @@ case that presses times out until the display is on again.
 ## Gotchas
 
 - A Rust build sitting at 0% CPU is macOS scanning each new build script, proc-macro and test binary (`syspolicyd`, one at a time, seconds each; cloned files are scanned again). Add every app that starts builds (terminal, editor, T3 Code) under System Settings → Privacy & Security → Developer Tools, then relaunch it. Claude Code runs its agents under its own bundle, not Claude.app: add `~/Library/Application Support/Claude/claude-code/<version>/<hash>/claude.app` (⌘⇧G in the picker). A build with no `GK evaluateScanResult` line for its `build_script_build` in `/usr/bin/log show --predicate 'process == "syspolicyd"'` is exempt. Every compile runs under one shared sccache server, which belongs to whichever app started it, so restart it (`sccache --stop-server`) after adding one.
-- Any build of the crate copies the `binaries/` sidecar to `target/<profile>/oculus` — a stale sidecar means a stale CLI.
-- `tauri dev` alone never builds `oculus` — use `predev` or `bun run cli:dev`, or agents run an old CLI.
+- Any build of the crate copies the `binaries/` sidecar to `target/<profile>/morfius` — a stale sidecar means a stale CLI.
+- `tauri dev` alone never builds `morfius` — use `predev` or `bun run cli:dev`, or agents run an old CLI.
 - rust-analyzer sharing `app/src-tauri/target/` takes cargo's build lock and stalls the preflight's builds. The repo's `.zed/settings.json` sets rust-analyzer's `cargo.targetDir` to `true`, which moves it to `target/rust-analyzer`; other editors need the same setting.
 - Anything under `app/src-tauri/` changing, templates included, rebuilds and relaunches the dev app.
 - React's dev build records a `performance.measure` entry per component render and WebKit never drops them, so without clearing the dev webview grows by gigabytes over a session. `app/src/lib/platform/devPerfEntries.ts` clears them in dev; a production build records none.
 - In dev, editing a file re-stamps every module that imports it, however far up, while the running window reloads only the nearest component file. A page loaded for the first time after that (every route is lazy) imports the re-stamped modules as second copies, so a `createContext` or other module state in one of them is no longer the one the mounted tree provides: the page throws or quietly reads the default until the window reloads. A context shared across lazy pages therefore lives in a file that imports no app code at runtime (`app/src/layouts/subjectPanel.ts`, `app/src/components/tabs/TabContext.tsx`). A production build has one copy of everything.
 - A hot reload re-renders a component but, under StrictMode, keeps what its mount (`[]`) effect built. A component that builds a long-lived object there carries `// @refresh reset`, so an edit to it or to anything it imports remounts it: the message box does (`composer/editor/ComposerEditor.tsx`), or an open box would keep its CodeMirror view and the old key handlers until the page reloads.
 - A dev rebuild SIGTERMs the app past Tauri's Exit event, so agent subprocesses can outlive it ([harness.md](./harness.md)).
-- `eprintln!` panics once stderr is a closed pipe, as it is for an app a dead `tauri dev` left running, and a panic inside a WebKit or Objective-C callback aborts the app. Every crate logs with `elog!` (`app/src-tauri/src/elog.rs`, exported from `oculus-core`), which drops the write error; tests and the CLI binary keep `eprintln!`.
+- `eprintln!` panics once stderr is a closed pipe, as it is for an app a dead `tauri dev` left running, and a panic inside a WebKit or Objective-C callback aborts the app. Every crate logs with `elog!` (`app/src-tauri/src/elog.rs`, exported from `morfius-core`), which drops the write error; tests and the CLI binary keep `eprintln!`.
 - Adding `app/keyd` to a workspace, or building it outside `app/keyd`, changes its bytes and brings back the keychain prompt.
 - An OS call outside `app/keyd/core/src/platform/` in keyd's or the app's keyd code fails `bun run test`, and on Linux CI fails the build.
-- Deleting `~/Library/Application Support/com.tchan.oculus` is a full reset, sign-in included.
+- Deleting `~/Library/Application Support/com.tchan.morfius` is a full reset, sign-in included.
 - `data/`, `*.db` and `app/src-tauri/binaries/` are gitignored — never commit them.

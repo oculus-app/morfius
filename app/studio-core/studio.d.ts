@@ -553,7 +553,7 @@ declare function wordEnd(phrase: string, nth?: number): number;
  */
 declare function pause(nth?: number): number;
 
-/** Goes to the frame's logs (`oculus studio frame` prints them), at most 200 lines a call. */
+/** Goes to the frame's logs (`morfius studio frame` prints them), at most 200 lines a call. */
 declare const console: {
   log(...args: unknown[]): void;
   info(...args: unknown[]): void;

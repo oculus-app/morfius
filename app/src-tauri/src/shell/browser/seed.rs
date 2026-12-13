@@ -35,7 +35,7 @@ pub(super) fn on_university_hosts(host: &str, canvas: &str, sso: Option<&str>) -
 
 /// A fingerprint of the SSO header last seeded. While the app runs the
 /// browser's own SSO cookies are the freshest, so they are replaced only by a
-/// header oculus-keyd now holds that differs (a headless sign-in); otherwise a
+/// header morfius-keyd now holds that differs (a headless sign-in); otherwise a
 /// seed fills gaps.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(super) static SSO_SEEDED: Mutex<Option<u64>> = Mutex::new(None);
@@ -59,7 +59,7 @@ pub(super) fn sso_changed(seeded: &mut Option<u64>, now: Option<&str>) -> bool {
 
 /// Each stored session as (host, bare `name=value; …` header, whether it
 /// replaces the jar's same-named cookies), for the profile's hosts. The
-/// scraper keeps Canvas's fresh, so it always replaces. Asks oculus-keyd, so
+/// scraper keeps Canvas's fresh, so it always replaces. Asks morfius-keyd, so
 /// not from the main thread; an absent keyd, one with no session, or no
 /// profile seeds nothing.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -110,7 +110,7 @@ pub(super) fn sessions_from(
 /// Copies the stored Canvas and SSO sessions into WebKit's shared jar, each
 /// scoped to its host, then runs `then` on the main thread. Loads go in
 /// `then`: `setCookies` is async, and a request sent before it lands meets
-/// Canvas anonymous. The sessions are fetched from oculus-keyd on a thread of
+/// Canvas anonymous. The sessions are fetched from morfius-keyd on a thread of
 /// its own, so a keychain prompt there never holds up the UI.
 ///
 /// Same-named cookies set on those hosts themselves are deleted first. WebKit
@@ -284,7 +284,7 @@ fn seed_webkit(
                         .map(|c| c.isHTTPOnly());
                     let cookie = session_cookie(host, name, value, seeded_http_only(name, in_jar));
                     if cookie.is_none() {
-                        elog!("[oculus] browser: not seeding a {host} cookie that would not parse as itself");
+                        elog!("[morfius] browser: not seeding a {host} cookie that would not parse as itself");
                     }
                     cookie
                 })
@@ -308,7 +308,7 @@ fn seed_webkit(
             let done = RcBlock::new(move || {
                 if let Some(finish) = finish.take() {
                     crate::auth::remember_seeded_cookies(seeded.clone());
-                    elog!("[oculus] browser: seeded {count} session cookies into WebKit");
+                    elog!("[morfius] browser: seeded {count} session cookies into WebKit");
                     finish();
                 }
             });
@@ -337,7 +337,7 @@ fn seed_webkit(
         unsafe { get_store.getAllCookies(&got_all) };
     });
     if result.is_err() {
-        elog!("[oculus] browser: could not reach the main thread to seed cookies");
+        elog!("[morfius] browser: could not reach the main thread to seed cookies");
     }
 }
 
@@ -400,7 +400,7 @@ pub(super) fn recover_sso(app: &AppHandle, id: u32) {
 
         // The attempt guard in `okta::sign_in` keeps a session Okta will not
         // honour from looping sign-ins.
-        elog!("[oculus] browser: tab {id} reached Okta sign-in with no session; signing in");
+        elog!("[morfius] browser: tab {id} reached Okta sign-in with no session; signing in");
         if !crate::auth::okta::try_auto_recover(&app, crate::auth::okta::Trigger::Browser) {
             return;
         }
@@ -462,7 +462,7 @@ pub fn clear_sessions(app: &AppHandle, then: impl FnOnce() + Send + 'static) {
                 Rc::new(move || {
                     if let Some(then) = then.take() {
                         elog!(
-                            "[oculus] browser: cleared {count} Canvas and SSO cookies from WebKit"
+                            "[morfius] browser: cleared {count} Canvas and SSO cookies from WebKit"
                         );
                         then();
                     }
@@ -488,7 +488,7 @@ pub fn clear_sessions(app: &AppHandle, then: impl FnOnce() + Send + 'static) {
         unsafe { get_store.getAllCookies(&got_all) };
     });
     if result.is_err() {
-        elog!("[oculus] browser: could not reach the main thread to clear cookies");
+        elog!("[morfius] browser: could not reach the main thread to clear cookies");
     }
 }
 

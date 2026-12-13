@@ -3,7 +3,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Oculus",
+        "title": "Morfius",
         "width": 1480,
         "height": 920,
         "minWidth": 900,
@@ -15,13 +15,13 @@
       "assetProtocol": {
         "scope": {
           "allow": [
-            "$HOME/Oculus/[!.]*",
-            "$HOME/Oculus/[!.]*/**",
-            "$HOME/Oculus/.assets/**",
-            "$HOME/Oculus/.oculus/agents/**",
-            "$HOME/Oculus/.oculus/whiteboard-pages/**",
-            "$HOME/Oculus/.oculus/studio/videos/**",
-            "$HOME/Oculus/.oculus/view-cache/**"
+            "$HOME/Morfius/[!.]*",
+            "$HOME/Morfius/[!.]*/**",
+            "$HOME/Morfius/.assets/**",
+            "$HOME/Morfius/.morfius/agents/**",
+            "$HOME/Morfius/.morfius/whiteboard-pages/**",
+            "$HOME/Morfius/.morfius/studio/videos/**",
+            "$HOME/Morfius/.morfius/view-cache/**"
           ],
           "requireLiteralLeadingDot": false
         }
@@ -42,8 +42,8 @@
     },
     "externalBin": [
       "binaries/ffmpeg",
-      "binaries/oculus",
-      "binaries/oculus-keyd"
+      "binaries/morfius",
+      "binaries/morfius-keyd"
     ],
     "resources": {
       "../../LICENSE": "LICENSE",
@@ -53,5 +53,5 @@
       "ffmpeg-notices/FFMPEG-SOURCE-OFFER.txt": "FFMPEG-SOURCE-OFFER.txt"
     }
   },
-  "mainBinaryName": "oculus-app"
+  "mainBinaryName": "morfius-app"
 }

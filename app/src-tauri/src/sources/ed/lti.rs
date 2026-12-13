@@ -65,7 +65,7 @@ impl Ed {
             return Err(format!("the Ed launch landed on {host}, which is not Ed"));
         }
         // The region names the API host, the lesson links and the workspace
-        // host. Saved before the token: oculus-keyd drops an Ed token when its
+        // host. Saved before the token: morfius-keyd drops an Ed token when its
         // origin moves, and the token is exchanged only on a host keyd took.
         let api = match region_of_landing(&destination) {
             Some(landed) => {
@@ -116,7 +116,7 @@ fn ureq_headers(resp: &ureq::Response) -> Vec<(String, String)> {
 
 /// Ed's one unauthenticated request: the one-shot `_logintoken` from the LTI
 /// launch for the x-token. It has no session to attach, so it is not sent
-/// through oculus-keyd.
+/// through morfius-keyd.
 pub(super) fn exchange_login_token(base: &str, login_token: &str) -> Result<String, String> {
     let url = format!("{base}/login_token");
     let payload = serde_json::json!({ "login_token": login_token }).to_string();
@@ -229,7 +229,7 @@ struct Leg {
 
 /// Follow redirects and auto-submit forms until a redirect carries
 /// `_logintoken`; returns it and the Ed course URL. Canvas legs go through
-/// oculus-keyd, which attaches the session; the other hosts' cookies are
+/// morfius-keyd, which attaches the session; the other hosts' cookies are
 /// jarred here per host and never go anywhere else.
 pub(super) fn walk_lti_chain(
     canvas: &crate::sources::canvas::Canvas,

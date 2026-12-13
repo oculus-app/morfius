@@ -77,7 +77,7 @@ fn font_families_are_found_as_keys_attributes_and_css() {
 #[test]
 fn a_doubled_backslash_in_a_jsx_attribute_string_is_found() {
     let source = widget(
-        "import { Tex } from \"oculus/ui\";",
+        "import { Tex } from \"morfius/ui\";",
         "const a = <Tex tex=\"\\\\theta\" />;",
     );
     let found = check(&source);
@@ -88,7 +88,7 @@ fn a_doubled_backslash_in_a_jsx_attribute_string_is_found() {
         "{found:?}"
     );
     let fine = widget(
-        "import { Tex } from \"oculus/ui\";",
+        "import { Tex } from \"morfius/ui\";",
         "const a = <Tex tex={\"\\\\theta\"} />; const b = <Tex tex=\"\\theta\" />;",
     );
     assert!(check(&fine).is_empty());

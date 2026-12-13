@@ -32,7 +32,7 @@ export const CHAPTER_PHASE_LABEL: Record<ChapterPhase, string> = {
 };
 
 /**
- * Start a chaptering run (the `lectureChapters` job, as `oculus lecture
+ * Start a chaptering run (the `lectureChapters` job, as `morfius lecture
  * chapters`). Returns once claimed; the end arrives as `LECTURE_CHAPTERS_EVENT`.
  * `source` overrides the stream Rust would detect (`chapters::detect`).
  */

@@ -71,13 +71,13 @@ fn is_global_object(scoping: &Scoping, expr: &Expression) -> bool {
 fn message(name: &str) -> String {
     match name {
         "localStorage" | "sessionStorage" | "indexedDB" | "cookie" => format!(
-            "`{name}` isn't kept in the sandbox: keep what must last with `useWidgetState` from `oculus/state`"
+            "`{name}` isn't kept in the sandbox: keep what must last with `useWidgetState` from `morfius/state`"
         ),
         "eval" | "Function" => format!(
-            "`{name}` is refused by the frame's policy: evaluate maths with `oculus/math` (`evaluate`, `compile`, `formula`)"
+            "`{name}` is refused by the frame's policy: evaluate maths with `morfius/math` (`evaluate`, `compile`, `formula`)"
         ),
         _ => format!(
-            "`{name}` can't reach anything: the frame has no network. Put the data in the widget, or ask a model with `oculus/ask`"
+            "`{name}` can't reach anything: the frame has no network. Put the data in the widget, or ask a model with `morfius/ask`"
         ),
     }
 }

@@ -59,12 +59,12 @@ impl PeerCheck for WindowsPeers {
                     .map(str::to_ascii_lowercase)
                     .as_deref()
                 {
-                    Some("oculus.exe") => Role::Cli,
-                    Some("app.exe" | "oculus-app.exe") => Role::App,
+                    Some("morfius.exe") => Role::Cli,
+                    Some("app.exe" | "morfius-app.exe") => Role::App,
                     _ => Role::Unknown,
                 };
-                // Tauri's main binary is Oculus.exe; case cannot distinguish
-                // it from oculus.exe, so packaging names the GUI oculus-app.exe.
+                // Tauri's main binary is Morfius.exe; case cannot distinguish
+                // it from morfius.exe, so packaging names the GUI morfius-app.exe.
                 caller.path = Some(path);
             }
             Err(error) => caller.problems.push(error),

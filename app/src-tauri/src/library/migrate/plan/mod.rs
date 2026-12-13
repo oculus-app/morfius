@@ -51,9 +51,9 @@ pub fn refuse(data_dir: &Path) -> Result<(), String> {
                 .map(|t| t.display().to_string())
                 .unwrap_or_else(|_| "somewhere else".into());
             Err(format!(
-                "the recordings folder {} is a link to {target}. Oculus moves the library \
+                "the recordings folder {} is a link to {target}. Morfius moves the library \
                  only by renaming inside the data folder, so put that folder back at {} \
-                 (not a link) and open Oculus again",
+                 (not a link) and open Morfius again",
                 path.display(),
                 path.display()
             ))
@@ -185,7 +185,7 @@ pub(super) fn base(rel: &str) -> &str {
     rel.rsplit_once('/').map_or(rel, |(_, name)| name)
 }
 
-/// How the volumes Oculus runs on compare names: one Unicode form (an NFC
+/// How the volumes Morfius runs on compare names: one Unicode form (an NFC
 /// `café` and an NFD one are the same file on APFS) and no case.
 pub(crate) fn name_key(name: &str) -> String {
     use unicode_normalization::UnicodeNormalization;

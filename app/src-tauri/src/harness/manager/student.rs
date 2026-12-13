@@ -1,6 +1,6 @@
 //! The student's own instructions from Settings → Instructions: how they
 //! like to study with an agent, in their words. Kept in the app's state
-//! folder (`.oculus/instructions.md`), outside the agents' workspace, so it
+//! folder (`.morfius/instructions.md`), outside the agents' workspace, so it
 //! is the student's to change and no agent is pointed at it; the brief
 //! carries its text into every new chat ([`section`]).
 

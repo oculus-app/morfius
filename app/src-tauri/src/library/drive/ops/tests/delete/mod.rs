@@ -85,7 +85,7 @@ pub async fn link_everything(lib: &Lib, id: i64) {
          INSERT INTO studio_exports (slug, preset, file_id, size, modified_ms)
            VALUES ('v{id}', 'final', {id}, 1, 1);
          INSERT INTO chat_saves (source, file_id, source_size, source_mtime)
-           VALUES ('.oculus/agents/out{id}.md', {id}, 1, 1);"
+           VALUES ('.morfius/agents/out{id}.md', {id}, 1, 1);"
     ))
     .execute(&lib.pool)
     .await

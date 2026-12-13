@@ -50,7 +50,7 @@ pub fn parse_pdf(
 
 /// `parse_pdf` plus a progress callback, for the CLI (the app reads the
 /// `parse-status` events). `reparse_outdated` parses a file again when its
-/// record predates `PARSER_VERSION` (`oculus index --reparse`).
+/// record predates `PARSER_VERSION` (`morfius index --reparse`).
 ///
 /// One parse per PDF at a time (`parse::InFlight`): a second caller waits,
 /// then takes the already-parsed path. A panic becomes this file's `error`,
@@ -147,7 +147,7 @@ pub(super) fn run_parse(
         let pages_recorded = match record {
             Some(record) => {
                 backfill_pages(data_dir, rel_path, subject_id, &record).unwrap_or_else(|e| {
-                    elog!("[oculus] parse-pdf {rel_path}: page records not backfilled: {e}");
+                    elog!("[morfius] parse-pdf {rel_path}: page records not backfilled: {e}");
                     0
                 })
             }
@@ -185,11 +185,11 @@ pub(super) fn run_parse(
     output.write(&pdf, staging)?;
 
     // Best-effort: a database problem must not fail a successful parse;
-    // `oculus index` folds it in later.
+    // `morfius index` folds it in later.
     let pages_recorded = match record_pages(data_dir, rel_path, subject_id, &output) {
         Ok(n) => n,
         Err(e) => {
-            elog!("[oculus] parse-pdf {rel_path}: page records not written: {e}");
+            elog!("[morfius] parse-pdf {rel_path}: page records not written: {e}");
             0
         }
     };

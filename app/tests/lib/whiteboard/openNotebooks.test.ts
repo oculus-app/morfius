@@ -13,7 +13,7 @@ describe('openNotebookContext', () => {
     const text = openNotebookContext()!;
     expect(text).toContain('Assignment 1');
     expect(text).toContain('page 1 of 4 in view');
-    expect(text).toContain('oculus read "courses/X/Assignment 1.notebook"');
+    expect(text).toContain('morfius read "courses/X/Assignment 1.notebook"');
     forget();
     expect(openNotebookContext()).toBeNull();
   });
@@ -25,7 +25,7 @@ describe('openNotebookContext', () => {
   });
   test('quotes a path so the shell reads it as one argument', () => {
     const forget = registerOpenNotebook(2, b);
-    expect(openNotebookContext()).toContain('oculus read "courses/X/Notes \\"quoted\\" \\$5.notebook"');
+    expect(openNotebookContext()).toContain('morfius read "courses/X/Notes \\"quoted\\" \\$5.notebook"');
     forget();
   });
   test('lists the notebook touched last first, at most three', () => {

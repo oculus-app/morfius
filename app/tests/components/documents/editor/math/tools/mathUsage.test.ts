@@ -71,8 +71,8 @@ describe("maths toolbox usage", () => {
 
   test("the usage map is capped and survives a broken store", () => {
     for (let i = 0; i < 300; i++) recordUse({ template: `x_{${i}}` }, null);
-    expect(JSON.parse(store.get("oculus-math-usage")!).length).toBeLessThanOrEqual(120);
-    store.set("oculus-math-usage", "{not json");
+    expect(JSON.parse(store.get("morfius-math-usage")!).length).toBeLessThanOrEqual(120);
+    store.set("morfius-math-usage", "{not json");
     expect(cells(popularEntries())).toBe(24);
   });
 });

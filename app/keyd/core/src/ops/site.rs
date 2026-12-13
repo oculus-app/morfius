@@ -38,7 +38,7 @@ fn check_claim(site: &Site, req: &Value) -> Result<(), OpError> {
         Some(Value::String(claimed)) => Err(OpError::new(
             "site",
             format!(
-                "oculus-keyd serves {} but this is for {}; Oculus tells it the university at launch and when the address is saved",
+                "morfius-keyd serves {} but this is for {}; Morfius tells it the university at launch and when the address is saved",
                 site.canvas,
                 printable(claimed)
             ),

@@ -53,14 +53,14 @@ pub fn at_startup(data_dir: &Path) {
         }) => {
             let resumed = if resumed { " (resumed)" } else { "" };
             elog!(
-                "[oculus] moved {files} files loose in courses/ to the top of the library{resumed}"
+                "[morfius] moved {files} files loose in courses/ to the top of the library{resumed}"
             );
             for left in &left {
-                elog!("[oculus] loose files move left {left}");
+                elog!("[morfius] loose files move left {left}");
             }
         }
         Ok(_) => {}
-        Err(e) => elog!("[oculus] loose files move: {e}"),
+        Err(e) => elog!("[morfius] loose files move: {e}"),
     }
 }
 

@@ -10,8 +10,8 @@ ones below.
 | Member | What it is |
 | --- | --- |
 | `katex/` | A vendored fork of katex-rs, a Rust port of KaTeX 0.18.5. Where it came from and what we changed: [`katex/UPSTREAM.md`](katex/UPSTREAM.md). |
-| `wasm/` | `oculus-math`, the WebAssembly binding for the app: the fork's `renderToString` and `parseError`, and the edit model's `MathField` (below). |
-| `edit/` | `oculus-math-edit`, the visual maths field's edit model: caret stops and slots over the formula's source, the editing commands and the shortcuts ([below](#the-edit-model)). Pure Rust; the app reaches it through `MathField` (no UI uses it yet). |
+| `wasm/` | `morfius-math`, the WebAssembly binding for the app: the fork's `renderToString` and `parseError`, and the edit model's `MathField` (below). |
+| `edit/` | `morfius-math-edit`, the visual maths field's edit model: caret stops and slots over the formula's source, the editing commands and the shortcuts ([below](#the-edit-model)). Pure Rust; the app reaches it through `MathField` (no UI uses it yet). |
 | `oracle/` | The display oracle: `src/main.rs` (the `oracle` bin) renders JSON-lines requests with the fork; `render.ts` renders the same formulas with the app's `katex` and diffs the two (`corpus.ts` the inputs, `sets.ts` the call sites' options, `engines.ts` the renderers). |
 
 Where the fork still differs from KaTeX JS, and why that is accepted:
@@ -26,9 +26,9 @@ cargo test
 
 It runs the binding's boundary (`wasm/src/boundary/`) natively too.
 
-Format our crates with `cargo fmt -p oculus-math -p oculus-math-edit -p oracle` (CI checks it);
+Format our crates with `cargo fmt -p morfius-math -p morfius-math-edit -p oracle` (CI checks it);
 never run `cargo fmt` over `katex/` (see `katex/UPSTREAM.md`). Lint the binding
-with `cargo clippy --no-deps --target wasm32-unknown-unknown -p oculus-math`.
+with `cargo clippy --no-deps --target wasm32-unknown-unknown -p morfius-math`.
 
 ## The wasm build
 
@@ -37,10 +37,10 @@ cd app
 bun run math        # node scripts/build-math.mjs
 ```
 
-`cargo build --profile wasm --target wasm32-unknown-unknown -p oculus-math`
+`cargo build --profile wasm --target wasm32-unknown-unknown -p morfius-math`
 (release plus one codegen unit and `panic = "abort"`), `wasm-bindgen --target
 web`, then `wasm-opt -Oz` (npm `binaryen`), into the gitignored `pkg/`:
-`oculus_math.js` (the glue), `oculus_math_bg.wasm` and their `.d.ts`. It
+`morfius_math.js` (the glue), `morfius_math_bg.wasm` and their `.d.ts`. It
 skips while the `.wasm` is newer than every input (`katex/`, `edit/` and
 `wasm/` less their tests, the Cargo files). The `.wasm` is 833 KB (348 KB
 gzipped; the edit model and its binding are 148 KB of it), the glue 21 KB.
@@ -123,7 +123,7 @@ the oracle's `--source-map` check it.
 
 ## The edit model
 
-`edit/` (`oculus-math-edit`) says where the field's caret can be and what
+`edit/` (`morfius-math-edit`) says where the field's caret can be and what
 each key does to the source. The field edits the formula's LaTeX itself, so
 a caret is a byte offset of the source in a **slot**: an ordered run of
 sibling atoms (a row, a group's content, a script, a numerator, a cell, a
@@ -154,7 +154,7 @@ rules:
 boundary. `check` holds the invariants (sorted, on char boundaries, inside
 their slot, round trip through offsets, a letter typed at any maths stop
 outside a bare argument still renders), which `cargo test -p
-oculus-math-edit` runs over hand-written cases, the fork's source-location
+morfius-math-edit` runs over hand-written cases, the fork's source-location
 formulas, `oracle/fixtures.json`, every prefix of those, and random
 formulas (proptest). The corpus check runs them over the notes:
 
@@ -245,7 +245,7 @@ back as typed (one change, `isolate`); the keys typed next that still lead
 to a longer shortcut then stay as typed (`sin`, Esc, `h` is `sinh`). Any
 other command ends the run.
 
-`cargo test -p oculus-math-edit` runs a behaviour table per documented key
+`cargo test -p morfius-math-edit` runs a behaviour table per documented key
 (`tests/commands/`, in a marker notation described in its `harness.rs`) and
 the command invariants (`check::commands`; among them, Esc after any
 expansion gives back exactly what typing its keys alone would) over a fixed

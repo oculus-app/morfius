@@ -121,7 +121,7 @@ fn drm_is_detected_and_font_obfuscation_is_not_drm() {
 fn only_what_a_viewer_may_open_is_read() {
     let (dir, _) = shelf("guard", &book());
     assert_eq!(open(&dir, "../book.epub"), Err(OUTSIDE.into()));
-    assert_eq!(open(&dir, ".oculus/book.epub"), Err(OUTSIDE.into()));
+    assert_eq!(open(&dir, ".morfius/book.epub"), Err(OUTSIDE.into()));
     assert_eq!(
         open(&dir, "courses/X/Books/gone.epub"),
         Err(NOT_FOUND.into())

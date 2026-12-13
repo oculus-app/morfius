@@ -103,7 +103,7 @@ use Provider::{Antigravity as A, Claude as C, Codex as X, Opencode as O};
 #[test]
 fn every_folder_lists_its_skills_for_the_agents_that_scan_it() {
     let w = World::new("extras-folders");
-    w.library_skill("oculus-plan");
+    w.library_skill("morfius-plan");
     let shared = w.skill(&w.home.join(".agents/skills"), "shared", "In ~/.agents.");
     // ~/.claude/skills/shared links into ~/.agents/skills, as `npx skills` does.
     std::fs::create_dir_all(w.home.join(".claude/skills")).unwrap();
@@ -135,7 +135,7 @@ fn every_folder_lists_its_skills_for_the_agents_that_scan_it() {
     assert_eq!(
         names(&extras),
         vec![
-            ("oculus-plan", SkillGroup::Oculus, vec![C, X, O]),
+            ("morfius-plan", SkillGroup::Morfius, vec![C, X, O]),
             ("codex-own", SkillGroup::Personal, vec![X]),
             ("imagegen", SkillGroup::Personal, vec![X]),
             ("oc-own", SkillGroup::Personal, vec![O]),
@@ -163,7 +163,7 @@ fn every_folder_lists_its_skills_for_the_agents_that_scan_it() {
 fn the_menu_scans_every_agents_folder_but_codex_bundled_ones() {
     use crate::harness::app::skills::{roots, scan};
     let w = World::new("extras-menu");
-    w.library_skill("oculus-plan");
+    w.library_skill("morfius-plan");
     w.skill(&w.home.join(".codex/skills"), "codex-own", "Codex.");
     w.skill(
         &w.home.join(".codex/skills/.system"),
@@ -190,7 +190,7 @@ fn the_menu_scans_every_agents_folder_but_codex_bundled_ones() {
     assert_eq!(
         menu,
         vec![
-            "oculus-plan",
+            "morfius-plan",
             "codex-own",
             "oc-own",
             "gemini-skills",
@@ -369,7 +369,7 @@ fn claude_answer(w: &World) -> ClaudeAnswer {
     ClaudeAnswer {
         skills: Some(vec![
             skill("my-skill", "Tracks notes.", Kind::User),
-            skill("oculus-plan", "Built in.", Kind::Project),
+            skill("morfius-plan", "Built in.", Kind::Project),
             skill(
                 "example-plugin:example-skill",
                 "Shows example data.",
@@ -392,7 +392,7 @@ fn claude_answer(w: &World) -> ClaudeAnswer {
 fn cli_answers_and_files_merge_into_one_row_each() {
     let w = World::new("extras-merge");
     configured(&w);
-    let oculus = w.library_skill("oculus-plan");
+    let morfius = w.library_skill("morfius-plan");
     let mine = w.skill(&w.home.join(".claude/skills"), "my-skill", "Tracks notes.");
     let codex_copy = w.skill(&w.home.join(".agents/skills"), "my-skill", "A copy.");
     let seen: Seen = [(
@@ -486,10 +486,10 @@ fn cli_answers_and_files_merge_into_one_row_each() {
         skills,
         vec![
             (
-                "oculus-plan",
-                SkillGroup::Oculus,
+                "morfius-plan",
+                SkillGroup::Morfius,
                 vec![C, X],
-                Some(oculus),
+                Some(morfius),
                 Origin::Folder
             ),
             (
@@ -638,7 +638,7 @@ fn cli_answers_and_files_merge_into_one_row_each() {
     assert_eq!(research["path"], Value::Null);
     assert_eq!(research.get("icon"), Some(&Value::Null));
     assert_eq!(research["userInvocable"], true);
-    assert_eq!(wire["skills"][0]["group"], "oculus");
+    assert_eq!(wire["skills"][0]["group"], "morfius");
     assert_eq!(
         wire["plugins"][0]["icon"],
         "data:image/svg+xml;base64,Y29kZXg="
@@ -749,7 +749,7 @@ fn skill_rows_read_their_own_openai_interface_icons() {
 /// `claude::probe` against the installed CLI: counts only, no names. Free:
 /// no turn is sent and `--strict-mcp-config` starts no server. A watcher
 /// counts the probe process's children while it runs.
-/// `cargo test -p oculus-harness --lib extras_from_the_real_claude -- --ignored --nocapture`
+/// `cargo test -p morfius-harness --lib extras_from_the_real_claude -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn extras_from_the_real_claude() {
@@ -844,7 +844,7 @@ fn probe_children() -> (usize, Vec<u32>) {
 /// Codex's three lists from an app-server of the test's own, killed after:
 /// `initialize`, `skills/list`, `plugin/installed`, `config/read`, nothing
 /// else. Counts only, no names.
-/// `cargo test -p oculus-harness --lib extras_from_a_real_codex -- --ignored --nocapture`
+/// `cargo test -p morfius-harness --lib extras_from_a_real_codex -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn extras_from_a_real_codex() {
@@ -877,15 +877,15 @@ fn extras_from_a_real_codex() {
 #[test]
 fn rows_say_what_their_switch_can_do() {
     let w = World::new("extras-switch-rows");
-    // Linked per skill, as `agents::links` does; oculus-studio is off, so
+    // Linked per skill, as `agents::links` does; morfius-studio is off, so
     // it has no links but is still a row.
     let skills = w.agents().join("skills");
-    w.skill(&skills, "oculus-plan", "Built in.");
-    w.skill(&skills, "oculus-studio", "Built in.");
+    w.skill(&skills, "morfius-plan", "Built in.");
+    w.skill(&skills, "morfius-studio", "Built in.");
     for cli in [".claude", ".agents"] {
         let dir = w.agents().join(cli).join("skills");
         std::fs::create_dir_all(&dir).unwrap();
-        std::os::unix::fs::symlink("../../skills/oculus-plan", dir.join("oculus-plan")).unwrap();
+        std::os::unix::fs::symlink("../../skills/morfius-plan", dir.join("morfius-plan")).unwrap();
     }
     w.skill(
         &w.home.join(".gemini/skills"),
@@ -901,7 +901,7 @@ fn rows_say_what_their_switch_can_do() {
         ".gemini/config/mcp_config.json",
         r#"{"mcpServers":{"agy-server":{"command":"uvx"}}}"#,
     );
-    let off = ExtrasOff::parse(&json!({"skills": ["oculus-studio", "hidden-one"]}));
+    let off = ExtrasOff::parse(&json!({"skills": ["morfius-studio", "hidden-one"]}));
     let extras = collect(
         &w.ctx(),
         Inputs {
@@ -911,14 +911,14 @@ fn rows_say_what_their_switch_can_do() {
     );
     assert_eq!(extras.off, off);
     let row = |name: &str| extras.skills.iter().find(|s| s.name == name).unwrap();
-    assert!(row("oculus-plan").locked.is_some());
-    assert!(row("oculus-studio").locked.is_none());
+    assert!(row("morfius-plan").locked.is_some());
+    assert!(row("morfius-studio").locked.is_none());
     assert_eq!(
-        row("oculus-studio").used_by.as_deref(),
+        row("morfius-studio").used_by.as_deref(),
         Some("Studio's New video uses this")
     );
-    assert_eq!(row("oculus-studio").agents, vec![C, X, O, A]);
-    assert!(row("oculus-studio").path.is_some(), "it still opens");
+    assert_eq!(row("morfius-studio").agents, vec![C, X, O, A]);
+    assert!(row("morfius-studio").path.is_some(), "it still opens");
     assert_eq!(row("pinned-one").ignores_switch, vec![A]);
     assert!(row("hidden-one").ignores_switch.is_empty());
     let server = extras
@@ -930,7 +930,7 @@ fn rows_say_what_their_switch_can_do() {
     let wire = serde_json::to_value(&extras).unwrap();
     assert_eq!(
         wire["off"]["skills"],
-        json!(["hidden-one", "oculus-studio"])
+        json!(["hidden-one", "morfius-studio"])
     );
     assert!(wire["skills"][0].get("usedBy").is_some());
     assert!(wire["skills"][0].get("ignoresSwitch").is_some());

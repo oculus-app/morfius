@@ -53,17 +53,17 @@ describe("before the parent says resume", () => {
 
 describe("the frame's host messages", () => {
   test("the guard takes pause, resume and state", () => {
-    expect(isHostMessage({ type: "oculus-host", kind: "pause" })).toBe(true);
-    expect(isHostMessage({ type: "oculus-host", kind: "resume" })).toBe(true);
-    expect(isHostMessage({ type: "oculus-host", kind: "state", state: { a: 1 } })).toBe(true);
+    expect(isHostMessage({ type: "morfius-host", kind: "pause" })).toBe(true);
+    expect(isHostMessage({ type: "morfius-host", kind: "resume" })).toBe(true);
+    expect(isHostMessage({ type: "morfius-host", kind: "state", state: { a: 1 } })).toBe(true);
   });
 
   test("and rejects anything else", () => {
-    expect(isHostMessage({ type: "oculus-widget", kind: "pause" })).toBe(false);
-    expect(isHostMessage({ type: "oculus-host", kind: "stop" })).toBe(false);
-    expect(isHostMessage({ type: "oculus-host", kind: "state" })).toBe(false);
-    expect(isHostMessage({ type: "oculus-host", kind: "state", state: [1] })).toBe(false);
-    expect(isHostMessage({ type: "oculus-host", kind: "state", state: "x" })).toBe(false);
+    expect(isHostMessage({ type: "morfius-widget", kind: "pause" })).toBe(false);
+    expect(isHostMessage({ type: "morfius-host", kind: "stop" })).toBe(false);
+    expect(isHostMessage({ type: "morfius-host", kind: "state" })).toBe(false);
+    expect(isHostMessage({ type: "morfius-host", kind: "state", state: [1] })).toBe(false);
+    expect(isHostMessage({ type: "morfius-host", kind: "state", state: "x" })).toBe(false);
     expect(isHostMessage("pause")).toBe(false);
     expect(isHostMessage(null)).toBe(false);
   });

@@ -11,7 +11,7 @@ function stored(strip: unknown) {
   const raw = JSON.stringify(strip);
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
-    value: { getItem: (key: string) => (key === "oculus-tabs" ? raw : null), setItem: () => {} },
+    value: { getItem: (key: string) => (key === "morfius-tabs" ? raw : null), setItem: () => {} },
   });
 }
 

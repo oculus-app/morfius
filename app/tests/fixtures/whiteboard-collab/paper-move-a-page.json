@@ -1,7 +1,7 @@
 {
   "name": "paper move a page with the ink on both pages",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [
       {
@@ -149,7 +149,7 @@
   },
   "expect": {
     "ok": {
-      "type": "oculus-whiteboard",
+      "type": "morfius-whiteboard",
       "version": 1,
       "elements": [
         {

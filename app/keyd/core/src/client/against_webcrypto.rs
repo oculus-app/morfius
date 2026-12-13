@@ -58,7 +58,7 @@ fn only_the_app_that_is_that_application_is_served() {
         Peers::admit_as(Role::Cli),
         Peers::admit_as(Role::Unknown),
         Peers::admit_as(Role::App),
-        Peers::admit_app("com.tchan.oculus"),
+        Peers::admit_app("com.tchan.morfius"),
     ] {
         let keyd = serve(peers, &dir, items());
         assert!(matches!(
@@ -73,12 +73,12 @@ fn only_the_app_that_is_that_application_is_served() {
 fn a_refused_read_is_a_keychain_error_and_no_key() {
     let dir = Scratch::new("client-webcrypto-refused");
     let items = OldItems::new(vec![], Reads::default()).webkit_item(
-        "com.apple.WebKit.WebCrypto.master+com.tchan.oculus",
+        "com.apple.WebKit.WebCrypto.master+com.tchan.morfius",
         Err(crate::vault::KeyError::Refused("OSStatus -128".into())),
     );
-    let keyd = serve(Peers::admit_app("com.tchan.oculus"), &dir, items);
+    let keyd = serve(Peers::admit_app("com.tchan.morfius"), &dir, items);
     assert_eq!(
-        keyd.webcrypto_key("com.tchan.oculus").unwrap_err(),
+        keyd.webcrypto_key("com.tchan.morfius").unwrap_err(),
         KeydError::Keychain("OSStatus -128".into())
     );
 }

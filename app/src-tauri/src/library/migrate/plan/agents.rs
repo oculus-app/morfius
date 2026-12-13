@@ -1,6 +1,6 @@
 //! A subject's old agent folder: what the app keeps there (the link to the
 //! subject's memories, the student's `INSTRUCTIONS.md`, a CLI's dot-folders)
-//! goes to `.oculus/agents/`; what agents wrote there for the student (notes,
+//! goes to `.morfius/agents/`; what agents wrote there for the student (notes,
 //! worked answers) goes to the subject's `Agent notes/`, where it stays in
 //! sight. The memories link is remade at its new depth after the move.
 

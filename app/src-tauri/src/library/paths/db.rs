@@ -5,13 +5,13 @@ use std::path::PathBuf;
 /// [`db_url`] returns this on Unix and the frontend's fallback
 /// (`app/src/lib/db/connection.ts`) spells it the same; a repo test holds them
 /// together.
-pub const DB_URL: &str = "sqlite:.oculus/oculus.db";
+pub const DB_URL: &str = "sqlite:.morfius/morfius.db";
 
 /// The `tauri-plugin-sql` connection URL for `data_dir`.
 ///
 /// Unix keeps the relative [`DB_URL`] so existing macOS migration keys stay
 /// untouched. Windows passes `sqlite:<abs>` so `tauri-plugin-sql`'s
-/// `PathBuf::push` replaces `%APPDATA%\com.tchan.oculus` with `db_path`.
+/// `PathBuf::push` replaces `%APPDATA%\com.tchan.morfius` with `db_path`.
 pub fn db_url(data_dir: &std::path::Path) -> String {
     #[cfg(windows)]
     {
@@ -35,12 +35,12 @@ pub(super) fn db_url_absolute(data_dir: &std::path::Path) -> String {
 }
 
 pub fn db_path(data_dir: &std::path::Path) -> PathBuf {
-    super::state_dir(data_dir).join("oculus.db")
+    super::state_dir(data_dir).join("morfius.db")
 }
 
 /// The database plus the two files SQLite keeps beside it in WAL mode.
 ///
-/// Writable to every harness sandbox, so `oculus project`/`task` can write:
+/// Writable to every harness sandbox, so `morfius project`/`task` can write:
 /// SQLite needs the `-wal` and `-shm` files too, or it reports a readonly
 /// database. Files, not their folder, which also holds the credential vault.
 pub fn db_write_paths(data_dir: &std::path::Path) -> Vec<PathBuf> {

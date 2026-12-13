@@ -20,7 +20,7 @@ use super::settings::{sandbox_json, SandboxOpts};
 /// an agent writes by design (`paths::agent_write_dirs`: Studio) and, of
 /// `top` (the launch's one read of the top level), the folders, those that
 /// exist (a library before its first sync has no `courses/`). Never the data
-/// dir itself: that would make all of it writable to the sandbox, `.oculus/`
+/// dir itself: that would make all of it writable to the sandbox, `.morfius/`
 /// and every dot-name with it (the CLI grants an added folder's writes as
 /// well as its reads).
 pub(super) fn add_dirs(library: &Path, top: &[PathBuf]) -> Vec<PathBuf> {
@@ -100,18 +100,18 @@ mod tests {
         let outside = library.join("../claude-grants-outside");
         std::fs::create_dir_all(&outside).unwrap();
         std::fs::create_dir_all(library.join("courses/A/Course")).unwrap();
-        std::fs::create_dir_all(library.join(".oculus/agents")).unwrap();
+        std::fs::create_dir_all(library.join(".morfius/agents")).unwrap();
         std::fs::create_dir_all(library.join("Existing")).unwrap();
         let mut grants = Grants::new(opts(&library), top_level(&library));
         assert!(grants.refresh().is_none(), "nothing new");
 
         std::fs::create_dir_all(library.join("Receipts")).unwrap();
         std::fs::write(library.join("budget.xlsx"), "x").unwrap();
-        for made in [".hidden", "lectures", "Agents", "\u{FF0E}oculus"] {
+        for made in [".hidden", "lectures", "Agents", "\u{FF0E}morfius"] {
             std::fs::create_dir_all(library.join(made)).unwrap();
         }
         std::os::unix::fs::symlink(&outside, library.join("away")).unwrap();
-        std::os::unix::fs::symlink(".oculus", library.join("state")).unwrap();
+        std::os::unix::fs::symlink(".morfius", library.join("state")).unwrap();
         std::os::unix::fs::symlink("courses/A/Course", library.join("synced")).unwrap();
         let settings = grants.refresh().expect("Receipts is new");
         let write = written(&settings);
@@ -121,17 +121,17 @@ mod tests {
             "Receipts",
             "budget.xlsx",
             "courses",
-            ".oculus/agents",
+            ".morfius/agents",
         ] {
             assert!(write.contains(&at(rel)), "{rel} in {write:?}");
         }
         for rel in [
             "",
-            ".oculus",
+            ".morfius",
             ".hidden",
             "lectures",
             "Agents",
-            "\u{FF0E}oculus",
+            "\u{FF0E}morfius",
             "away",
             "state",
             "synced",
@@ -168,7 +168,7 @@ mod tests {
     #[test]
     fn an_entry_made_while_the_thread_launched_is_granted_by_the_first_refresh() {
         let library = crate::test_support::Scratch::new("claude-grants-launch");
-        std::fs::create_dir_all(library.join(".oculus/agents")).unwrap();
+        std::fs::create_dir_all(library.join(".morfius/agents")).unwrap();
         let sent = top_level(&library);
         std::fs::create_dir_all(library.join("Receipts")).unwrap();
         let mut grants = Grants::new(opts(&library), sent);
@@ -177,13 +177,13 @@ mod tests {
     }
 
     /// Studio is a folder agents write by design: the file tools edit it
-    /// unasked, as the shell writes it, and nothing else in `.oculus/` is added.
+    /// unasked, as the shell writes it, and nothing else in `.morfius/` is added.
     #[test]
     fn studio_is_added_for_the_file_tools_and_the_rest_of_the_state_folder_is_not() {
         let library = crate::test_support::Scratch::new("claude-grants-studio");
         let studio = crate::library::paths::studio_dir(&library);
         std::fs::create_dir_all(&studio).unwrap();
-        std::fs::create_dir_all(library.join(".oculus/agents")).unwrap();
+        std::fs::create_dir_all(library.join(".morfius/agents")).unwrap();
         let dirs = add_dirs(&library, &top_level(&library));
         assert_eq!(dirs, [studio]);
     }

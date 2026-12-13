@@ -6,7 +6,7 @@ const out = fileURLToPath(new URL("../", import.meta.url));
 const source = process.argv[2];
 if (!source) throw new Error("Pass assets/probes-2026-11-15");
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const sanitize = (v) => JSON.parse(JSON.stringify(v).replaceAll("/Users/tanatchanwangsa", "/Users/student").replace(/(oculus-[^/"\\]*\.)[A-Za-z0-9]{6}/g, "$1XXXXXX"));
+const sanitize = (v) => JSON.parse(JSON.stringify(v).replaceAll("/Users/tanatchanwangsa", "/Users/student").replace(/(morfius-[^/"\\]*\.)[A-Za-z0-9]{6}/g, "$1XXXXXX"));
 const hash = (s) => createHash("sha256").update(s).digest("hex");
 function save(name, provider, rows, frames, outbound, answers, derived, stop = false) {
   const raw = frames.map((f) => JSON.stringify(sanitize(f))).join("\n") + "\n";
@@ -62,8 +62,8 @@ function wrap(provider, file, suffix) {
       answers.push({native:JSON.stringify(f.response.request_id), option:"answer",answers:Object.entries(a).map(([questionId,text])=>({questionId,answers:questions.find((q)=>q.question===questionId).multiSelect ? text.split(", ") : [text],dismissed:false}))});
     }
     if (stop) {
-      outbound.push({frame:{type:"control_request",request_id:"oculus-1",request:{subtype:"interrupt"}},response:null});
-      for (const f of frames) if (f.type === "control_response") f.response.request_id = "oculus-1";
+      outbound.push({frame:{type:"control_request",request_id:"morfius-1",request:{subtype:"interrupt"}},response:null});
+      for (const f of frames) if (f.type === "control_response") f.response.request_id = "morfius-1";
     }
   }
   const metadata = { source: `${provider}/${file}.jsonl lines ${start+1}-${end+1}; inbound frames`, hash: hash(raw) };

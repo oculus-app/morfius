@@ -28,7 +28,7 @@ function columns(width: number): number {
 export function ThemeGrid({ mode, inUse }: { mode: ThemeMode; inUse: boolean }) {
   const prefs = useAppearance();
   const themes = themesFor(mode);
-  const [expanded, setExpanded] = useStoredState(`oculus-appearance-grid-${mode}`, readExpanded, writeExpanded);
+  const [expanded, setExpanded] = useStoredState(`morfius-appearance-grid-${mode}`, readExpanded, writeExpanded);
   const [cols, setCols] = useState(themes.length);
   const grid = useRef<HTMLDivElement>(null);
   const animateNext = useClipMotion(grid, expanded);

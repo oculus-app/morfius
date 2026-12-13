@@ -17,14 +17,14 @@ export interface SkillDialogSkill {
   description: string;
   /** Its `SKILL.md`, absolute. */
   path: string;
-  /** The row's source badge ("Oculus", "Personal"). */
+  /** The row's source badge ("Morfius", "Personal"). */
   source: string;
   userInvocable?: boolean;
 }
 
 /**
  * One skill, read-only: its whole description over `SkillFiles`. Nothing here
- * edits a skill: Oculus's are rewritten by every sync, and a student's are
+ * edits a skill: Morfius's are rewritten by every sync, and a student's are
  * theirs to edit where they keep them.
  */
 export function SkillDialog({

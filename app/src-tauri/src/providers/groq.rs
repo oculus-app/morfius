@@ -1,6 +1,6 @@
 //! Groq credential storage, for video transcription (`transcribe/engines/groq.rs`).
 //!
-//! With `oculus-keyd` installed the key lives in its vault, and these commands
+//! With `morfius-keyd` installed the key lives in its vault, and these commands
 //! go through keyd; without it, in the macOS keychain (`credentials::CloudKey`).
 //! Never in SQLite or the WebView. Same shape as `voyage.rs`: three commands,
 //! an `"ok"`/`"unverified"` answer.
@@ -15,7 +15,7 @@ pub(crate) const SECRET: &str = "groq";
 pub(crate) static KEY: CloudKey = CloudKey {
     secret: SECRET,
     what: "Groq API key",
-    keychain: Secret::new("com.tchan.oculus.groq", "groq"),
+    keychain: Secret::new("com.tchan.morfius.groq", "groq"),
 };
 
 /// Listing models is authenticated and free. Settings may never make a billed

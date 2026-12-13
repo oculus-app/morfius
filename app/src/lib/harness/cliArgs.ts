@@ -132,7 +132,7 @@ export function shellCommands(line: string) {
   return parseShell(line).commands;
 }
 
-export const isOculus = (w: string) => /^oculus(\.exe)?$/i.test(w.split(/[/\\]/).pop() ?? "");
+export const isMorfius = (w: string) => /^morfius(\.exe)?$/i.test(w.split(/[/\\]/).pop() ?? "");
 
 export function parseArgs(words: string[], key: string): Args {
   const pos: string[] = [];

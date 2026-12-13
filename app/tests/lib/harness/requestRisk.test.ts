@@ -26,7 +26,7 @@ const labels = (r: ReturnType<typeof requestRisk>) => r.chips.map((c) => c.label
 
 describe("requestRisk: safe", () => {
   test("one read-only command with nothing chained is Read-only", () => {
-    for (const line of ["which oculus", "ls -la", "pwd", "cat notes.md", "rg -n foo src", "grep \"a b\" file.txt", "tree src", "du -sh ."]) {
+    for (const line of ["which morfius", "ls -la", "pwd", "cat notes.md", "rg -n foo src", "grep \"a b\" file.txt", "tree src", "du -sh ."]) {
       expect(command(line)).toEqual({ tone: "safe", chips: [{ label: "Read-only", tone: "safe", icon: "read" }] });
     }
   });

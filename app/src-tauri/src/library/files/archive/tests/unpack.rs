@@ -45,7 +45,7 @@ fn a_synced_or_hidden_archive_is_read_only() {
     let zip = zip_bytes(&[File("a.txt", b"a")]);
     for rel in [
         "courses/X/Course/Files/lab.zip",
-        ".oculus/agents/outputs/lab.zip",
+        ".morfius/agents/outputs/lab.zip",
     ] {
         put(&dir, rel, &zip);
         let error = unpack(&dir, rel, &CAPS).unwrap_err();

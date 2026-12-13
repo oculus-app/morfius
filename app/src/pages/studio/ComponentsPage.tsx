@@ -26,9 +26,9 @@ const readStored = (raw: string | null) => raw ?? "";
 export default function ComponentsPage() {
   const { name } = useParams();
   const { subjects, subject, code, setCode } = useStudioLibrary();
-  const [storedTheme, setTheme] = useStoredState("oculus-studio-components-theme", readStored);
+  const [storedTheme, setTheme] = useStoredState("morfius-studio-components-theme", readStored);
   const [revision, setRevision] = useState(0);
-  const panel = useInspectorPanel("oculus-studio-components-inspector");
+  const panel = useInspectorPanel("morfius-studio-components-inspector");
   const { components, loaded, error, reload } = useComponents(code);
   const themes = useThemes(code);
   const theme = themes.themes.find((t) => t.name === storedTheme && !t.problem)?.name
@@ -43,9 +43,9 @@ export default function ComponentsPage() {
 
   const selected = name ? (components.find((c) => c.name === name) ?? null) : null;
   useEffect(() => {
-    document.title = name ? `${name} · Oculus` : "Components · Oculus";
+    document.title = name ? `${name} · Morfius` : "Components · Morfius";
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [name]);
 

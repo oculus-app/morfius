@@ -19,13 +19,13 @@ test('the tool and style come back as saved', () => {
 });
 
 test('crop, unknown tools and damaged fields fall back without losing the rest', () => {
-  store.set('oculus-whiteboard-tool-state-v1', JSON.stringify({ tool: 'crop', style: { stroke: 7, strokeWidth: 4, opacity: null } }));
+  store.set('morfius-whiteboard-tool-state-v1', JSON.stringify({ tool: 'crop', style: { stroke: 7, strokeWidth: 4, opacity: null } }));
   const state = loadToolState();
   expect(state.tool).toBe('select');
   expect(state.style.stroke).toBe(DEFAULT_DRAWING_STYLE.stroke);
   expect(state.style.strokeWidth).toBe(4);
   expect(state.style.opacity).toBe(DEFAULT_DRAWING_STYLE.opacity);
-  store.set('oculus-whiteboard-tool-state-v1', 'not json');
+  store.set('morfius-whiteboard-tool-state-v1', 'not json');
   expect(loadToolState()).toEqual({ tool: 'select', style: DEFAULT_DRAWING_STYLE });
 });
 

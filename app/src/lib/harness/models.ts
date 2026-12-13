@@ -226,7 +226,7 @@ export function harnessCodexModels(): Promise<CodexModel[]> {
 
 /** Fired on `window` when `harnessOpencodeModels` answers, i.e. the server
  *  is up, so a picker that found it dormant can read it now. */
-export const OPENCODE_RUNNING_EVENT = "oculus:opencode-running";
+export const OPENCODE_RUNNING_EVENT = "morfius:opencode-running";
 
 /** Starts the server if it is down. */
 export async function harnessOpencodeModels(): Promise<OpencodeModel[]> {

@@ -43,12 +43,12 @@ import { readPicturePath } from "./readPicture";
 import { unwrapShell } from "@/lib/harness/cliArgs";
 import {
   awaitedToolVerb,
-  describeOculusCli,
+  describeMorfiusCli,
   latestThought,
   parseToolMeta,
   providerLabel,
   reviewView,
-  summariseOculusCli,
+  summariseMorfiusCli,
   thoughtLabel,
   toolAwaitsApproval,
   toolVerb,
@@ -75,7 +75,7 @@ export const TOOL_ICON: Record<ToolKind, Icon> = {
   write: PencilSimpleLine,
   bash: Terminal,
   search: MagnifyingGlass,
-  oculus_cli: BookOpen,
+  morfius_cli: BookOpen,
   task: UsersThree,
   web: Globe,
   plan: ListChecks,
@@ -360,7 +360,7 @@ export const ToolRow = memo(function ToolRow({
   const failed = meta.ok === false;
   const output = meta.output ?? liveOutput ?? "";
   const entries = args(meta.input);
-  const isCommand = kind === "bash" || kind === "oculus_cli";
+  const isCommand = kind === "bash" || kind === "morfius_cli";
   const command = isCommand
     ? (meta.name === "commandExecution" && item.content && unwrapShell(item.content)) ||
       entries.find(([key]) => key === "command")?.[1]
@@ -368,10 +368,10 @@ export const ToolRow = memo(function ToolRow({
   const input = meta.input as Record<string, unknown> | null;
   const readPath = kind === "read" && (input?.file_path ?? input?.path ?? input?.Path ?? input?.AbsolutePath);
   const cliActions = useMemo(
-    () => kind === "oculus_cli" ? describeOculusCli(item.content ?? "", meta, running) : [],
+    () => kind === "morfius_cli" ? describeMorfiusCli(item.content ?? "", meta, running) : [],
     [kind, item.content, meta, running],
   );
-  const cli = summariseOculusCli(cliActions);
+  const cli = summariseMorfiusCli(cliActions);
   const cliStatus = cliActions[0]?.state;
   // A plain command is its own label; the detail is then its output alone.
   const label = !cli && command ? command : undefined;

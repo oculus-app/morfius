@@ -107,7 +107,7 @@ describe("followRoute on a file's /preview", () => {
   });
 
   test("an untouched preview stays", () => {
-    expect(followRoute(filePreviewPath(".oculus/agents/outputs/a.py"), moved("courses/COMP1/a.py", "courses/COMP1/b.py"), idOf))
+    expect(followRoute(filePreviewPath(".morfius/agents/outputs/a.py"), moved("courses/COMP1/a.py", "courses/COMP1/b.py"), idOf))
       .toEqual({ kind: "same" });
   });
 });

@@ -3,7 +3,7 @@ import { CalendarGroup } from "./CalendarGroup";
 import { SWITCH_COLUMNS } from "./columns";
 import { CALENDAR_SOURCES } from "./sources";
 
-/** "Your calendars in Oculus": the Show and Agent sees it column labels on the
+/** "Your calendars in Morfius": the Show and Agent sees it column labels on the
  *  title's line, then a group per source that has a calendar. */
 export function ImportedCalendars({ groups, onChange, onRemove, onError }: {
   groups: { source: ExternalSource; rows: DbExternalCalendar[] }[];
@@ -14,7 +14,7 @@ export function ImportedCalendars({ groups, onChange, onRemove, onError }: {
   return (
     <>
       <div className={`${SWITCH_COLUMNS} mt-6 pb-1.5`}>
-        <h3 className="truncate text-[13px] font-semibold text-foreground">Your calendars in Oculus</h3>
+        <h3 className="truncate text-[13px] font-semibold text-foreground">Your calendars in Morfius</h3>
         <span className="truncate text-[11px] text-muted-foreground">Show</span>
         <span className="truncate text-[11px] text-muted-foreground">
           <span className="@max-[26rem]:hidden">Agent sees it</span>

@@ -1,4 +1,4 @@
-//! Turns outside any thread: the namer, the job runners and `oculus agent`.
+//! Turns outside any thread: the namer, the job runners and `morfius agent`.
 //! One session, one prompt, the reply collected, the session closed after.
 
 use std::path::{Path, PathBuf};
@@ -102,7 +102,7 @@ impl Harness {
             Provider::Claude => Handle::Claude(ClaudeSession::spawn(
                 ClaudeSpawn {
                     base: self.claude_base(base(cwd)?)?,
-                    oculus: discover::oculus_cli(),
+                    morfius: discover::morfius_cli(),
                     // Never read: a one-off turn's prompts are denied by the
                     // CLI (`--permission-prompts none`), so a stray call is
                     // refused rather than hanging.
@@ -175,7 +175,7 @@ impl EmptyCwd {
     fn new() -> Result<Self, String> {
         static N: AtomicU64 = AtomicU64::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "oculus-one-off-{}-{}",
+            "morfius-one-off-{}-{}",
             std::process::id(),
             N.fetch_add(1, Ordering::Relaxed)
         ));
@@ -263,7 +263,7 @@ impl OneOff {
 }
 
 /// One prompt, one turn, events to `on_event`, then the process is gone.
-/// What `oculus agent` runs; also the smallest end-to-end test of a bridge.
+/// What `morfius agent` runs; also the smallest end-to-end test of a bridge.
 pub fn run_once(
     data_dir: &Path,
     provider: Provider,

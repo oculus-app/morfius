@@ -30,7 +30,7 @@ const SKILL_DOC: &str = "SKILL.md";
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum SkillSource {
-    Oculus,
+    Morfius,
     Installed,
     Personal,
 }
@@ -85,7 +85,7 @@ pub fn read_folder(root: &Path, source: SkillSource) -> Vec<Skill> {
         Ok(entries) => entries,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Vec::new(),
         Err(e) => {
-            elog!("[oculus] skills: {}: {e}", root.display());
+            elog!("[morfius] skills: {}: {e}", root.display());
             return Vec::new();
         }
     };
@@ -104,13 +104,13 @@ fn read_skill(dir: &Path, doc: PathBuf, source: SkillSource) -> Option<Skill> {
     let text = match std::fs::read_to_string(&doc) {
         Ok(text) => text,
         Err(e) => {
-            elog!("[oculus] skills: {}: {e}", doc.display());
+            elog!("[morfius] skills: {}: {e}", doc.display());
             return None;
         }
     };
     let Some(front) = crate::agents::frontmatter(&text) else {
         elog!(
-            "[oculus] skills: {}: no readable frontmatter",
+            "[morfius] skills: {}: no readable frontmatter",
             doc.display()
         );
         return None;
@@ -122,7 +122,10 @@ fn read_skill(dir: &Path, doc: PathBuf, source: SkillSource) -> Option<Skill> {
         .filter(|n| !n.is_empty())
         .unwrap_or(folder);
     if !is_skill_name(&name) {
-        elog!("[oculus] skills: {}: unusable name {name:?}", doc.display());
+        elog!(
+            "[morfius] skills: {}: unusable name {name:?}",
+            doc.display()
+        );
         return None;
     }
     let description = front
@@ -281,8 +284,8 @@ mod tests {
         let skills = crate::agents::agents_dir(&data).join("skills");
         write_skill(
             &skills,
-            "oculus-plan",
-            &doc("oculus-plan", "Proposes tasks."),
+            "morfius-plan",
+            &doc("morfius-plan", "Proposes tasks."),
         );
         write_skill(&skills, "notes", &doc("notes", "Ours."));
         // Both CLIs' folders are links to the one copy, as `agents::docs` makes them.
@@ -315,16 +318,21 @@ mod tests {
         assert_eq!(
             summary,
             vec![
-                ("notes", SkillSource::Oculus, "Ours.", true),
-                ("oculus-plan", SkillSource::Oculus, "Proposes tasks.", true),
+                (
+                    "morfius-plan",
+                    SkillSource::Morfius,
+                    "Proposes tasks.",
+                    true
+                ),
+                ("notes", SkillSource::Morfius, "Ours.", true),
                 ("docx", SkillSource::Personal, "Word files.", true),
                 ("quiet", SkillSource::Personal, "Folded over lines.", false),
             ]
         );
-        let plan = &found[1];
+        let plan = &found[0];
         assert_eq!(
             plan.path,
-            std::fs::canonicalize(skills.join("oculus-plan").join(SKILL_DOC)).unwrap()
+            std::fs::canonicalize(skills.join("morfius-plan").join(SKILL_DOC)).unwrap()
         );
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -387,10 +395,10 @@ mod tests {
 
     fn catalogue() -> Vec<Skill> {
         vec![Skill {
-            name: "oculus-plan".into(),
+            name: "morfius-plan".into(),
             description: String::new(),
-            path: PathBuf::from("/lib/agents/skills/oculus-plan/SKILL.md"),
-            source: SkillSource::Oculus,
+            path: PathBuf::from("/lib/agents/skills/morfius-plan/SKILL.md"),
+            source: SkillSource::Morfius,
             user_invocable: true,
         }]
     }
@@ -404,17 +412,17 @@ mod tests {
 
     #[test]
     fn every_bridge_names_a_picked_skill_before_the_prompt() {
-        let sentence = "Use the oculus-plan skill. Its instructions are in `/lib/agents/skills/oculus-plan/SKILL.md`.";
+        let sentence = "Use the morfius-plan skill. Its instructions are in `/lib/agents/skills/morfius-plan/SKILL.md`.";
         for provider in PROVIDERS {
             let prompt = with_picked_skills(
                 provider,
-                &["oculus-plan".into()],
+                &["morfius-plan".into()],
                 &catalogue(),
-                "/oculus-plan week 3".into(),
+                "/morfius-plan week 3".into(),
             );
             assert_eq!(
                 prompt,
-                format!("{sentence}\n\n/oculus-plan week 3"),
+                format!("{sentence}\n\n/morfius-plan week 3"),
                 "{provider:?}"
             );
         }
@@ -423,7 +431,7 @@ mod tests {
     #[test]
     fn a_typed_slash_word_arrives_unchanged_on_every_bridge() {
         for provider in PROVIDERS {
-            let typed = "/oculus-plan is what I typed, not picked";
+            let typed = "/morfius-plan is what I typed, not picked";
             assert_eq!(
                 with_picked_skills(provider, &[], &catalogue(), typed.into()),
                 typed
@@ -435,11 +443,11 @@ mod tests {
     #[test]
     fn a_pick_no_longer_in_the_text_or_the_catalogue_names_nothing() {
         let picked = [
-            "oculus-plan".to_string(),
+            "morfius-plan".to_string(),
             "gone".to_string(),
-            "oculus-plan".to_string(),
+            "morfius-plan".to_string(),
         ];
-        let edited = "I removed it from /oculus-planning";
+        let edited = "I removed it from /morfius-planning";
         assert_eq!(
             with_picked_skills(Provider::Codex, &picked, &catalogue(), edited.into()),
             edited
@@ -448,7 +456,7 @@ mod tests {
             Provider::Codex,
             &picked,
             &catalogue(),
-            "/oculus-plan /gone".into(),
+            "/morfius-plan /gone".into(),
         );
         assert_eq!(kept.matches("Use the").count(), 1);
     }

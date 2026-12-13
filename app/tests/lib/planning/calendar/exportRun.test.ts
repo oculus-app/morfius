@@ -4,14 +4,14 @@ import { NOTES_PAUSED_MESSAGE } from "@/lib/planning/calendar/export/pull";
 import { EXPORT_DENIED_MESSAGE, EXPORT_RECREATED_MESSAGE, runExport } from "@/lib/planning/calendar/export/run";
 import { NOW, world, type World } from "./exportWorld";
 
-const reads = ["read cal-classes", "read cal-deadlines", "read cal-oculus"];
+const reads = ["read cal-classes", "read cal-deadlines", "read cal-morfius"];
 
 describe("an export run", () => {
   test("each layer lands only in its own calendar, and nothing in the student's", async () => {
     const w = world();
     w.addNote("Revise", "2026-10-16T01:00:00Z");
     await w.run();
-    expect(w.titles("cal-oculus")).toEqual(["Revise"]);
+    expect(w.titles("cal-morfius")).toEqual(["Revise"]);
     expect(w.titles("cal-classes")).toEqual(["MULT20015 · Tutorial"]);
     expect(w.titles("cal-deadlines")).toEqual(["MULT20015 · Problem set 4"]);
     expect(w.calendars.get("cal-personal")!.size).toBe(0);
@@ -24,11 +24,11 @@ describe("an export run", () => {
     const seen: [string, string[]][] = [];
     const apply = w.io.apply;
     w.io.apply = async (id, batch) => {
-      seen.push([id, [...batch.creates.map((c) => c.oculusId), ...batch.updates.map((u) => u.event.oculusId)]]);
+      seen.push([id, [...batch.creates.map((c) => c.morfiusId), ...batch.updates.map((u) => u.event.morfiusId)]]);
       return apply(id, batch);
     };
     await w.run();
-    expect(seen).toEqual([["cal-classes", ["evt_1"]], ["cal-deadlines", ["asg_1"]], ["cal-oculus", ["local_1"]]]);
+    expect(seen).toEqual([["cal-classes", ["evt_1"]], ["cal-deadlines", ["asg_1"]], ["cal-morfius", ["local_1"]]]);
     expect([...w.maps("classes").keys()]).toEqual(["evt_1"]);
     expect([...w.maps("deadlines").keys()]).toEqual(["asg_1"]);
     expect([...w.maps("own").keys()]).toEqual(["local_1"]);
@@ -57,11 +57,11 @@ describe("an export run", () => {
     expect(w.log).toEqual(reads);
   });
 
-  test("an event added in Oculus becomes a note, and isn't pushed back as a copy", async () => {
+  test("an event added in Morfius becomes a note, and isn't pushed back as a copy", async () => {
     const w = world();
     await w.run();
     const t = exportTimes(new Date("2026-10-18T09:00:00Z"), new Date("2026-10-18T10:00:00Z"), false);
-    w.putEvent("cal-oculus", { itemId: "item-mine", title: "Shift", ...t, allDay: false, location: null, description: null, url: null });
+    w.putEvent("cal-morfius", { itemId: "item-mine", title: "Shift", ...t, allDay: false, location: null, description: null, url: null });
     await w.run();
     expect([...w.notes.values()].map((n) => [n.title, n.source])).toEqual([["Shift", "calendar"]]);
     expect(w.cal("own").size).toBe(1);
@@ -80,7 +80,7 @@ describe("an export run", () => {
     expect(w.cal("deadlines").size).toBe(2);
   });
 
-  test("an edit made in Oculus during the run outlives the Calendar edit it pulled", async () => {
+  test("an edit made in Morfius during the run outlives the Calendar edit it pulled", async () => {
     const w = world();
     const id = w.addNote("Revise", "2026-10-16T01:00:00Z");
     await w.run();
@@ -89,15 +89,15 @@ describe("an export run", () => {
     const read = w.io.localEvents;
     w.io.localEvents = async () => {
       const seen = await read();
-      if (w.log.at(-1) === "read cal-oculus") w.editNote(id, "Oculus's");
+      if (w.log.at(-1) === "read cal-morfius") w.editNote(id, "Morfius's");
       return seen.map((n) => ({ ...n }));
     };
     await w.run();
-    expect(w.notes.get(id)!.title).toBe("Oculus's");
-    expect(w.remoteOf("own", `local_${id}`).title).toBe("Oculus's");
+    expect(w.notes.get(id)!.title).toBe("Morfius's");
+    expect(w.remoteOf("own", `local_${id}`).title).toBe("Morfius's");
   });
 
-  test("a note edited in Oculus while Calendar deleted it is kept and sent again", async () => {
+  test("a note edited in Morfius while Calendar deleted it is kept and sent again", async () => {
     const w = world();
     const id = w.addNote("Revise", "2026-10-16T01:00:00Z");
     await w.run();
@@ -105,7 +105,7 @@ describe("an export run", () => {
     const read = w.io.localEvents;
     w.io.localEvents = async () => {
       const seen = await read();
-      if (w.log.at(-1) === "read cal-oculus") w.editNote(id, "Revise ch. 5");
+      if (w.log.at(-1) === "read cal-morfius") w.editNote(id, "Revise ch. 5");
       return seen.map((n) => ({ ...n }));
     };
     await w.run();
@@ -113,7 +113,7 @@ describe("an export run", () => {
     expect(w.remoteOf("own", `local_${id}`).title).toBe("Revise ch. 5");
   });
 
-  test("a note deleted in Calendar is deleted in Oculus", async () => {
+  test("a note deleted in Calendar is deleted in Morfius", async () => {
     const w = world();
     const id = w.addNote("Revise", "2026-10-16T01:00:00Z");
     await w.run();
@@ -134,7 +134,7 @@ describe("an export run", () => {
 
   test("with notes not exported, nothing is pulled", async () => {
     const w = world({ rows: [{ slot: "own", layers: ["task"] }] });
-    w.putEvent("cal-oculus", {
+    w.putEvent("cal-morfius", {
       itemId: "item-mine", title: "Shift", startAt: "2026-10-18T09:00:00Z", endAt: "2026-10-18T10:00:00Z",
       allDay: false, location: null, description: null, url: null,
     });
@@ -194,7 +194,7 @@ describe("run guards", () => {
     for (const status of ["denied", "writeOnly", "notDetermined", "restricted"] as const) {
       const w = world({ status });
       const id = w.addNote("Revise", "2026-10-16T01:00:00Z");
-      w.maps("own").set(`local_${id}`, { calendar_id: 1, oculus_id: `local_${id}`, external_id: "item-gone", fingerprint: "x", remote_modified_at: null });
+      w.maps("own").set(`local_${id}`, { calendar_id: 1, morfius_id: `local_${id}`, external_id: "item-gone", fingerprint: "x", remote_modified_at: null });
       await w.run();
       expect(w.log).toEqual([]);
       expect(w.notes.has(id)).toBe(true);
@@ -202,15 +202,15 @@ describe("run guards", () => {
     }
   });
 
-  test("a deleted Oculus calendar is made again and everything pushed, with no note deleted", async () => {
+  test("a deleted Morfius calendar is made again and everything pushed, with no note deleted", async () => {
     const w = world();
     const a = w.addNote("A", "2026-10-16T01:00:00Z");
     const b = w.addNote("B", "2026-10-17T01:00:00Z");
     await w.run();
-    w.calendars.delete("cal-oculus");
+    w.calendars.delete("cal-morfius");
     w.log.length = 0;
     await w.run();
-    expect(w.log).toEqual(["read cal-classes", "read cal-deadlines", "read cal-oculus", "find own", "create own", "apply cal-new-own"]);
+    expect(w.log).toEqual(["read cal-classes", "read cal-deadlines", "read cal-morfius", "find own", "create own", "apply cal-new-own"]);
     expect(w.row("own")!.external_id).toBe("cal-new-own");
     expect([...w.notes.keys()]).toEqual([a, b]);
     expect(w.titles("cal-new-own")).toEqual(["A", "B"]);
@@ -222,14 +222,14 @@ describe("run guards", () => {
     expect(w.row("own")!.last_error).toBeNull();
   });
 
-  test("a deleted Oculus Classes is made again with its own title, and only its mappings are cleared", async () => {
+  test("a deleted Morfius Classes is made again with its own title, and only its mappings are cleared", async () => {
     const w = world();
     w.addNote("A", "2026-10-16T01:00:00Z");
     await w.run();
     w.calendars.delete("cal-classes");
     w.log.length = 0;
     await w.run();
-    expect(w.log).toEqual(["read cal-classes", "find classes", "create classes", "apply cal-new-classes", "read cal-deadlines", "read cal-oculus"]);
+    expect(w.log).toEqual(["read cal-classes", "find classes", "create classes", "apply cal-new-classes", "read cal-deadlines", "read cal-morfius"]);
     expect(w.titles("cal-new-classes")).toEqual(["MULT20015 · Tutorial"]);
     expect(w.maps("own").size).toBe(1);
     expect(w.maps("deadlines").size).toBe(1);
@@ -240,7 +240,7 @@ describe("run guards", () => {
     const a = w.addNote("A", "2026-10-16T01:00:00Z");
     await w.run();
     const moved = new Map([...w.cal("own")].map(([k, e]) => [k, { ...e, calendarIdentifier: "cal-moved" }]));
-    w.calendars.delete("cal-oculus");
+    w.calendars.delete("cal-morfius");
     w.calendars.set("cal-moved", moved);
     w.found.own = "cal-moved";
     w.rows.push({ ...w.row("own")!, id: 9, role: "off", export_slot: null, external_id: "cal-moved" });
@@ -256,7 +256,7 @@ describe("run guards", () => {
   test("a calendar another export row holds is never adopted", async () => {
     const w = world();
     await w.run();
-    w.calendars.delete("cal-oculus");
+    w.calendars.delete("cal-morfius");
     w.found.own = "cal-classes";
     await w.run();
     expect(w.row("own")!.external_id).toBe("cal-new-own");
@@ -266,7 +266,7 @@ describe("run guards", () => {
   test("a run that finds its row turned off meanwhile doesn't make the calendar again", async () => {
     const w = world();
     await w.run();
-    w.calendars.delete("cal-oculus");
+    w.calendars.delete("cal-morfius");
     const list = w.io.listCalendars;
     let listed = 0;
     w.io.listCalendars = async () => {
@@ -279,7 +279,7 @@ describe("run guards", () => {
     expect(w.calendars.has("cal-new-own")).toBe(false);
   });
 
-  test("many notes vanishing pauses Oculus alone, counted from its mappings, and the next run that finds them clears it", async () => {
+  test("many notes vanishing pauses Morfius alone, counted from its mappings, and the next run that finds them clears it", async () => {
     const w = world();
     const ids = [w.addNote("A", "2026-10-16T01:00:00Z"), w.addNote("B", "2026-10-17T01:00:00Z"), w.addNote("C", "2026-10-18T01:00:00Z")];
     await w.run();
@@ -321,6 +321,6 @@ describe("run guards", () => {
     expect(w.row("deadlines")!.last_error).toBeNull();
     expect(w.row("own")!.last_error).toBeNull();
     expect(w.titles("cal-deadlines")).toEqual(["MULT20015 · Problem set 4"]);
-    expect(w.titles("cal-oculus")).toEqual(["A"]);
+    expect(w.titles("cal-morfius")).toEqual(["A"]);
   });
 });

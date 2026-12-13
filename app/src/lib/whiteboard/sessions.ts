@@ -86,10 +86,10 @@ export function createWhiteboardSessions<F extends WhiteboardFileRef>(io: Whiteb
     open(file: F): WhiteboardSession<F> {
       const existing = sessions.get(file.id);
       if (existing) return existing;
-      const key = `oculus:whiteboard-draft:${file.id}`;
+      const key = `morfius:whiteboard-draft:${file.id}`;
       // A rename keeps the extension, so the kind and its word hold for the session's life.
       const noun = kindNoun(kindOfFileName(file.relative_path));
-      const PAUSED = `The ${noun} file changed outside Oculus. Choose which version to keep.`;
+      const PAUSED = `The ${noun} file changed outside Morfius. Choose which version to keep.`;
       const STALLED = `The shared ${noun} did not take this change. Your draft is kept.`;
       const authority = io.authority;
       let state: WhiteboardSnapshot = { text: null, status: "loading", authority: "off" };

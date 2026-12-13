@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { DropdownMenu } from "radix-ui";
 import { ArrowSquareUpRight, DotsThreeVertical, Folder, FolderOpen, Trash, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { LeavesOculusMark } from "@/components/files/LeavesOculus";
+import { LeavesMorfiusMark } from "@/components/files/LeavesMorfius";
 
 const ITEM =
   "flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[12.5px] outline-none data-highlighted:bg-accent";
@@ -67,7 +67,7 @@ export function DownloadMenu({ name, actions }: { name: string; actions: Downloa
           {actions.open && (
             <Item icon={<ArrowSquareUpRight size={14} />} onSelect={actions.open}>
               Open
-              {actions.opensOutside && <LeavesOculusMark className="-ml-1.5" />}
+              {actions.opensOutside && <LeavesMorfiusMark className="-ml-1.5" />}
             </Item>
           )}
           {actions.showInDrive && <Item icon={<Folder size={14} />} onSelect={actions.showInDrive}>Show in Drive</Item>}

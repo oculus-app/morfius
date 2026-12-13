@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 01-approval-escape-allow.jsonl, lines 3-132, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. The probe's first redactor also replaced the letters 'pro' with [REDACTED] in some strings; left as recorded. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. The probe's first redactor also replaced the letters 'pro' with [REDACTED] in some strings; left as recorded. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "a Bash call with dangerouslyDisableSandbox approved once",
   "frames": 129,
-  "sha256": "63c747cc8f5084798c542998c4621959ba43dd7c4882e6a69194e57a994a237e",
+  "sha256": "a6225e0971d1365458ce55c4c4aa466972beafb4139e3e7f4d7e895df3eba374",
   "expected_outbound": [
     {
       "frame": {
@@ -31,7 +31,7 @@
           "response": {
             "behavior": "allow",
             "updatedInput": {
-              "command": "touch /private/tmp/oculus-claude-external.XXXXXX/escape-allow",
+              "command": "touch /private/tmp/morfius-claude-external.XXXXXX/escape-allow",
               "description": "Touch escape-allow file outside sandbox",
               "dangerouslyDisableSandbox": true
             }

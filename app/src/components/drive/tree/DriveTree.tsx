@@ -23,7 +23,7 @@ export function DriveTree({ current, folderHref }: {
   folderHref: (rel: string) => string;
 }) {
   const { subjects } = useSubjects();
-  const [open, setOpen] = useStoredSet("oculus-drive-tree-open");
+  const [open, setOpen] = useStoredSet("morfius-drive-tree-open");
   const ref = useRef<HTMLDivElement>(null);
   const { hover, handlers } = useDriveDrop(ref, {
     fallback: null,

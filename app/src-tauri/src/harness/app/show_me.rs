@@ -26,7 +26,7 @@ pub(super) async fn on(pool: &SqlitePool, opts: &SendOptions) -> bool {
     match crate::db::store::setting(pool, KEY).await {
         Ok(saved) => saved.as_deref() == Some("on"),
         Err(e) => {
-            elog!("[oculus] show me: {e}");
+            elog!("[morfius] show me: {e}");
             false
         }
     }

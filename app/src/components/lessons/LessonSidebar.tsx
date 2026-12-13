@@ -16,7 +16,7 @@ const SIDEBAR = {
   minWidth: 240,
   maxWidth: 240,
   collapsedWidth: 46,
-  storageKey: "oculus-ed-lesson-sidebar",
+  storageKey: "morfius-ed-lesson-sidebar",
 } as const;
 
 /**

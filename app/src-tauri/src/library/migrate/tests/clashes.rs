@@ -103,13 +103,13 @@ fn a_link_follows_a_sibling_renamed_on_a_clash_not_the_file_now_beside_it() {
 fn a_root_folder_named_like_the_course_folder_steps_aside_first() {
     let d = library("migrate-reserved-root");
     file(&d, &s("course/mine.txt"), "the student's");
-    file(&d, &s(".Oculus/x.txt"), "the student's too");
+    file(&d, &s(".Morfius/x.txt"), "the student's too");
     assert!(matches!(
         run(&d, &Hooks::default()).unwrap(),
         Outcome::Moved(_)
     ));
     assert_eq!(read(&d, &s("course (mine)/mine.txt")), "the student's");
-    assert_eq!(read(&d, &s(".Oculus (mine)/x.txt")), "the student's too");
+    assert_eq!(read(&d, &s(".Morfius (mine)/x.txt")), "the student's too");
     assert!(
         !exists(&d, &s("course (mine)/Files")),
         "nothing synced moved in"
@@ -128,7 +128,7 @@ fn a_root_folder_named_like_the_course_folder_steps_aside_first() {
     assert!(exists(&d, &s("Course/Files/lec1.pdf")));
     assert!(exists(
         &d,
-        &s(".oculus/derived/Course/Files/lec1.pages.json")
+        &s(".morfius/derived/Course/Files/lec1.pages.json")
     ));
 }
 

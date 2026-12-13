@@ -18,7 +18,7 @@ function useEnglishWords(needed: boolean): WordList | null {
     let live = true;
     loadEnglishWords()
       .then((w) => live && setWords(w))
-      .catch((e) => console.error("[oculus] english words", e));
+      .catch((e) => console.error("[morfius] english words", e));
     return () => {
       live = false;
     };
@@ -48,7 +48,7 @@ export function useDidYouMean(
     const timer = setTimeout(() => {
       resolveSuggestion(query, vocabulary, english, hasResultsFor)
         .then((suggestion) => live && setFound({ query, suggestion }))
-        .catch((e) => console.error("[oculus] did you mean", e));
+        .catch((e) => console.error("[morfius] did you mean", e));
     }, SETTLE_MS);
     return () => {
       live = false;

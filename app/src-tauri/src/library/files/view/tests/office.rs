@@ -97,7 +97,7 @@ fn a_workspace_office_file_converts_into_the_cache_not_beside_it() {
     crate::test_support::write_pdf(&dir.join(&second), 1);
     assert!(crate::library::pdf_view::open_at(root, &second).is_ok());
     assert_eq!(
-        crate::library::pdf_view::open_at(root, ".oculus/vault.bin").err(),
+        crate::library::pdf_view::open_at(root, ".morfius/vault.bin").err(),
         Some("outside-library".to_string())
     );
 }

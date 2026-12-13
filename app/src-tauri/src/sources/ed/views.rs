@@ -1,4 +1,4 @@
-//! Telling Ed the reader opened something in Oculus, the requests its web
+//! Telling Ed the reader opened something in Morfius, the requests its web
 //! app sends on open: `?view=1` records a view on a thread and marks a lesson
 //! slide seen, and `PUT …/complete` completes a reading slide, which Ed has
 //! no other way to complete. The sync never sends either — a scrape is not a

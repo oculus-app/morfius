@@ -5,7 +5,7 @@
  * reads as none.
  */
 
-export const PLACE_KEY = "oculus-ebook-places-v1";
+export const PLACE_KEY = "morfius-ebook-places-v1";
 /** The books whose place is kept. */
 export const PLACE_LIMIT = 40;
 

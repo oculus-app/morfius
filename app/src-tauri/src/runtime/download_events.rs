@@ -61,12 +61,12 @@ pub(crate) fn download_with_events(
     let (received, total) = seen.get();
     match &result {
         Ok(()) => {
-            elog!("[oculus] downloaded {what} to {}", dir.display());
+            elog!("[morfius] downloaded {what} to {}", dir.display());
             emit("complete", received, total, None);
         }
         Err(e) if e == CANCELLED => emit("cancelled", received, total, None),
         Err(e) => {
-            elog!("[oculus] {what} failed to download: {e}");
+            elog!("[morfius] {what} failed to download: {e}");
             emit("error", received, total, Some(e));
         }
     }

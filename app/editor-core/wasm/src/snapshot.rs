@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use oculus_editor_core::markdown::{self, NodeType, Tree};
-use oculus_editor_core::text::{ChangeSet, History, Popped, State, Text, Transaction};
+use morfius_editor_core::markdown::{self, NodeType, Tree};
+use morfius_editor_core::text::{ChangeSet, History, Popped, State, Text, Transaction};
 
 use crate::json::{self, millis};
 

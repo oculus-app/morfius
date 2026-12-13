@@ -56,9 +56,9 @@ fn connected_broker(data_dir: &Path, expected: &[PathBuf]) -> Result<Option<Brok
         || !image
             .file_name()
             .and_then(|name| name.to_str())
-            .is_some_and(|name| name.eq_ignore_ascii_case("oculus-keyd.exe"))
+            .is_some_and(|name| name.eq_ignore_ascii_case("morfius-keyd.exe"))
     {
-        return Err("the pipe server is not this user's oculus-keyd executable".into());
+        return Err("the pipe server is not this user's morfius-keyd executable".into());
     }
     if cfg!(debug_assertions) {
         if !expected
@@ -72,7 +72,7 @@ fn connected_broker(data_dir: &Path, expected: &[PathBuf]) -> Result<Option<Brok
         if !security::same_package_family(process.0).map_err(|e| e.to_string())?
             || !image.starts_with(root)
         {
-            return Err("the pipe server is outside this Oculus MSIX package family".into());
+            return Err("the pipe server is outside this Morfius MSIX package family".into());
         }
     }
     let mut still_pid = 0;
@@ -147,22 +147,22 @@ impl Registrar for Resident {
     fn install(&self, program: &Path, data_dir: &Path) -> Result<PathBuf, String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let name = exe.file_name().and_then(|s| s.to_str()).unwrap_or("");
-        if !["app.exe", "oculus-app.exe"]
+        if !["app.exe", "morfius-app.exe"]
             .iter()
             .any(|n| name.eq_ignore_ascii_case(n))
         {
-            return Err("Open Oculus to start keyd; the CLI cannot spawn a credential broker inside an agent sandbox".into());
+            return Err("Open Morfius to start keyd; the CLI cannot spawn a credential broker inside an agent sandbox".into());
         }
         self.check(data_dir)?;
         let program = dunce::canonicalize(program).map_err(|e| e.to_string())?;
         if !program
             .file_name()
             .and_then(|name| name.to_str())
-            .is_some_and(|name| name.eq_ignore_ascii_case("oculus-keyd.exe"))
+            .is_some_and(|name| name.eq_ignore_ascii_case("morfius-keyd.exe"))
             || (!cfg!(debug_assertions)
                 && !program.starts_with(security::package_root().map_err(|e| e.to_string())?))
         {
-            return Err("keyd must be the bundled Oculus credential broker".into());
+            return Err("keyd must be the bundled Morfius credential broker".into());
         }
         let _lock = lifecycle_lock(data_dir)?;
         let wanted_hash = source_hash(&program)?;
@@ -197,7 +197,7 @@ impl Registrar for Resident {
                 }
                 child.kill().ok();
                 child.wait().ok();
-                return Err("the ready pipe is not the broker Oculus just started".into());
+                return Err("the ready pipe is not the broker Morfius just started".into());
             }
             if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
                 return Err(format!(

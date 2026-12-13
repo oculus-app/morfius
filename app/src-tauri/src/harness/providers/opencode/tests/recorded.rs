@@ -339,7 +339,7 @@ fn a_v1_bad_agent_closes_on_the_error_because_no_idle_follows() {
         matches!(opened.as_slice(), [HarnessEvent::TurnStarted { .. }, HarnessEvent::TurnAnchor { anchor }] if anchor == "msg_u1")
     );
     let msg =
-        "Agent not found: \"nope-agent\". Available agents: build, explore, general, oculus, plan";
+        "Agent not found: \"nope-agent\". Available agents: build, explore, general, morfius, plan";
     let out = go(
         &mut st,
         "session.error",

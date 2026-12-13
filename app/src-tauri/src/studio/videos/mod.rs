@@ -61,7 +61,7 @@ pub fn resolve_in(videos: &Path, arg: &Path) -> Result<PathBuf, String> {
         return Ok(dir);
     }
     Err(format!(
-        "no folder `{slug}` here and no video `{slug}` in {}; `oculus studio list` lists the videos",
+        "no folder `{slug}` here and no video `{slug}` in {}; `morfius studio list` lists the videos",
         videos.display()
     ))
 }
@@ -114,7 +114,7 @@ pub fn video_in(videos: &Path, slug: &str) -> Result<PathBuf, String> {
     Ok(videos.join(slug))
 }
 
-/// What `oculus studio new` makes.
+/// What `morfius studio new` makes.
 #[derive(Debug, Clone, Default)]
 pub struct NewVideo {
     pub slug: String,
@@ -263,7 +263,7 @@ fn voice_json(voice: &studio_core::Voice) -> Option<String> {
     (!fields.is_empty()).then(|| serde_json::Value::Object(fields).to_string())
 }
 
-/// One video, as `oculus studio list` shows it.
+/// One video, as `morfius studio list` shows it.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct VideoRow {
     pub slug: String,

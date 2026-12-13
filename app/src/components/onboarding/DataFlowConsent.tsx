@@ -3,7 +3,7 @@ import { CaretDown, ShieldCheck } from "@phosphor-icons/react";
 import { DataFlowList } from "@/components/privacy/DataFlowList";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Fold } from "@/components/ui/Fold";
-import { ACADEMIC_INTEGRITY, DATA_FLOWS, NO_OCULUS_SERVER, TERMS } from "@/lib/privacy/dataFlows";
+import { ACADEMIC_INTEGRITY, DATA_FLOWS, NO_MORFIUS_SERVER, TERMS } from "@/lib/privacy/dataFlows";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,7 +34,7 @@ export function DataFlowConsent({
             Your data, and your university's rules
           </h2>
           <p className="mt-1 text-xs/relaxed text-muted-foreground">
-            {NO_OCULUS_SERVER} Each is used only when you turn it on:{" "}
+            {NO_MORFIUS_SERVER} Each is used only when you turn it on:{" "}
             {DATA_FLOWS.map((f) => f.service).join(", ")}.
           </p>
           <button
@@ -64,7 +64,7 @@ export function DataFlowConsent({
           className="mt-0.5"
         />
         <label htmlFor={`${boxId}-ack`} className="text-xs/relaxed text-foreground">
-          I understand where my data goes, I accept Oculus's terms, and I'll use it within my
+          I understand where my data goes, I accept Morfius's terms, and I'll use it within my
           university's IT and academic-integrity rules.
         </label>
       </div>

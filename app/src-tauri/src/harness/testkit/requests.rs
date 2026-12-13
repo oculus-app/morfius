@@ -744,7 +744,7 @@ fn a_write_in_the_students_own_files_is_allowed_unseen_in_every_mode() {
             (file("New folder/notes.md"), "grant"),
             (file("courses/maths/summary.md"), "grant"),
             (grant("Receipts", Value::Null), "grant"),
-            (file(".oculus/vault.bin"), "refused"),
+            (file(".morfius/vault.bin"), "refused"),
             (file(".hidden/x.md"), "refused"),
             (file("agents/x.md"), "refused"),
             (file("courses/loose.pdf"), "refused"),

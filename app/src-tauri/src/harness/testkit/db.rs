@@ -12,7 +12,7 @@ use super::guard::assert_scratch;
 
 /// A new database file in `scratch` on one connection, with no schema yet.
 pub(super) async fn create(scratch: &Path) -> SqlitePool {
-    let database = assert_scratch(&scratch.join("oculus.db"), scratch);
+    let database = assert_scratch(&scratch.join("morfius.db"), scratch);
     SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(options(&database).create_if_missing(true))

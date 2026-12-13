@@ -11,7 +11,7 @@ pub const SESSION_SSO: &str = "session.sso";
 pub const SESSION_ED: &str = "session.ed";
 pub const MUSIC_SPOTIFY: &str = "music.spotify";
 pub const WEBCRYPTO_DEV: &str = "webkit.webcrypto.app";
-pub const WEBCRYPTO_BUNDLED: &str = "webkit.webcrypto.com.tchan.oculus";
+pub const WEBCRYPTO_BUNDLED: &str = "webkit.webcrypto.com.tchan.morfius";
 
 /// The Okta sign-in's three values. They are written only by `okta_save` and
 /// `okta_forget`, never by the generic `store` and `delete`.
@@ -103,8 +103,8 @@ pub const WEBCRYPTO: &[WebCrypto] = &[
         secret: WEBCRYPTO_DEV,
     },
     WebCrypto {
-        app: "com.tchan.oculus",
-        account: "com.apple.WebKit.WebCrypto.master+com.tchan.oculus",
+        app: "com.tchan.morfius",
+        account: "com.apple.WebKit.WebCrypto.master+com.tchan.morfius",
         secret: WEBCRYPTO_BUNDLED,
     },
 ];
@@ -124,32 +124,32 @@ pub struct Legacy {
 /// `voyage.rs`, `mineru.rs`, `groq.rs` and `okta.rs` in the app own these.
 pub const LEGACY: &[Legacy] = &[
     Legacy {
-        service: "com.tchan.oculus.voyage",
+        service: "com.tchan.morfius.voyage",
         account: "voyage",
         secret: VOYAGE,
     },
     Legacy {
-        service: "com.tchan.oculus.mineru",
+        service: "com.tchan.morfius.mineru",
         account: "mineru",
         secret: MINERU,
     },
     Legacy {
-        service: "com.tchan.oculus.groq",
+        service: "com.tchan.morfius.groq",
         account: "groq",
         secret: GROQ,
     },
     Legacy {
-        service: "com.oculus.unimelb-sso",
+        service: "com.morfius.unimelb-sso",
         account: "username",
         secret: OKTA_USERNAME,
     },
     Legacy {
-        service: "com.oculus.unimelb-sso",
+        service: "com.morfius.unimelb-sso",
         account: "password",
         secret: OKTA_PASSWORD,
     },
     Legacy {
-        service: "com.oculus.unimelb-sso",
+        service: "com.morfius.unimelb-sso",
         account: "totp_secret",
         secret: OKTA_TOTP_SECRET,
     },
@@ -206,7 +206,7 @@ mod tests {
         }
         assert_eq!(webcrypto(""), None);
         assert_eq!(webcrypto("App"), None);
-        assert_eq!(webcrypto("com.tchan.oculus.keyd"), None);
+        assert_eq!(webcrypto("com.tchan.morfius.keyd"), None);
     }
 
     #[test]

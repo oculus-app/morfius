@@ -1,6 +1,6 @@
 //! Whisper on Groq: one multipart upload per audio file, timed segments back.
 //! The key is `crate::providers::groq`'s; this is the client that spends it. With
-//! `oculus-keyd` installed the upload goes through keyd, which adds the key;
+//! `morfius-keyd` installed the upload goes through keyd, which adds the key;
 //! otherwise straight to Groq with the keychain's key (`settings::groq_auth`).
 //! Both routes hand `transcribe` the same `RawResponse`. Dictation cleanup
 //! (`transcribe::cleanup`) posts its chat completion through [`Groq::chat`].
@@ -157,10 +157,10 @@ fn keyd_error(error: KeydError) -> EngineError {
         }
         KeydError::Missing(_) => crate::transcribe::settings::NO_GROQ_KEY.to_string(),
         KeydError::Upstream(detail) => format!("could not reach Groq: {detail}"),
-        KeydError::Absent => "oculus-keyd, which holds the Groq API key, stopped listening".into(),
+        KeydError::Absent => "morfius-keyd, which holds the Groq API key, stopped listening".into(),
         other => {
             format!(
-                "oculus-keyd, which holds the Groq API key, could not send this request: {other}"
+                "morfius-keyd, which holds the Groq API key, could not send this request: {other}"
             )
         }
     })
@@ -471,7 +471,7 @@ mod tests {
         assert!(headers[0][1]
             .as_str()
             .unwrap()
-            .starts_with("multipart/form-data; boundary=oculus"));
+            .starts_with("multipart/form-data; boundary=morfius"));
         assert!(
             !header.to_string().to_lowercase().contains("authorization"),
             "{header}"
@@ -519,7 +519,7 @@ mod tests {
             ("upstream", "could not reach Groq: refused"),
             (
                 "vault",
-                "oculus-keyd, which holds the Groq API key, could not send this request",
+                "morfius-keyd, which holds the Groq API key, could not send this request",
             ),
         ] {
             let (groq, _keyd, dir) =

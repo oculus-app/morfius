@@ -169,7 +169,7 @@ fn install_links_records_and_remove_takes_all_of_it_back() {
 /// Every link form against the real codeload, into a scratch library:
 /// prints the commit, the skills, the download's size and time, and that
 /// each form gives the same files for the skill it names.
-/// `cargo test -p oculus-core --lib each_link_form_fetches_the_same_skill -- --ignored --nocapture`
+/// `cargo test -p morfius-core --lib each_link_form_fetches_the_same_skill -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn each_link_form_fetches_the_same_skill() {
@@ -400,7 +400,7 @@ fn a_check_finds_updates_and_an_update_swaps_the_folder() {
 /// `anthropics/skills`'s `pdf` as it was at an older commit, installed as if
 /// from the default branch back then, then checked and updated against the
 /// real codeload, in a scratch library.
-/// `cargo test -p oculus-core --lib an_old_install_updates_from_github -- --ignored --nocapture`
+/// `cargo test -p morfius-core --lib an_old_install_updates_from_github -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn an_old_install_updates_from_github() {

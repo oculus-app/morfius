@@ -2,12 +2,12 @@
  * What a ```widget fence may import besides `react` (docs/widgets.md). A
  * widget is a TSX module whose default export is a component taking no
  * props; its first line is `// title: …`. Imports other than `react`,
- * `oculus/ui`, `oculus/state`, `oculus/2d`, `oculus/math`, `oculus/3d`,
- * `oculus/ask`, `three` and `@react-three/fiber` are refused before it runs
- * (no `three/addons/…`, no drei). `oculus/2d`, `oculus/math`, `oculus/ask`
+ * `morfius/ui`, `morfius/state`, `morfius/2d`, `morfius/math`, `morfius/3d`,
+ * `morfius/ask`, `three` and `@react-three/fiber` are refused before it runs
+ * (no `three/addons/…`, no drei). `morfius/2d`, `morfius/math`, `morfius/ask`
  * and the 3D modules load only when imported.
  *
- * The frame has no network. `oculus/ask` is the one way out: a billed model
+ * The frame has no network. `morfius/ask` is the one way out: a billed model
  * call, or a message into the chat, each only after the student allows it.
  * Use it only when the widget can't work without a model.
  *
@@ -25,19 +25,19 @@
  * the app's theme; don't set your own.
  *
  * Contents, in order:
- * - `oculus/ui`: `Widget`, `Row`, `Column`, `Pages`, `Tabs`, `Slider`,
+ * - `morfius/ui`: `Widget`, `Row`, `Column`, `Pages`, `Tabs`, `Slider`,
  *   `Toggle`, `Select`, `Field`, `Pill`, `Value`, `Tex`, `Note`
- * - `oculus/state`: `useWidgetState`
- * - `oculus/2d`: `Colour`, `Plane`, `Point`, `MovablePoint`, `Vector`,
+ * - `morfius/state`: `useWidgetState`
+ * - `morfius/2d`: `Colour`, `Plane`, `Point`, `MovablePoint`, `Vector`,
  *   `Line`, `Segment`, `Circle`, `Arc`, `Angle`, `Polygon`, `Plot`, `Label`
- * - `oculus/math`: `parse`, `compile`, `evaluate`, `derivative`, `simplify`,
+ * - `morfius/math`: `parse`, `compile`, `evaluate`, `derivative`, `simplify`,
  *   complex numbers, matrices, arithmetic, `math`, `formula`
- * - `oculus/3d`: `Scene3D`, `Axes3D`, `Sphere`, `Arrow3D`, `Arc3D`,
+ * - `morfius/3d`: `Scene3D`, `Axes3D`, `Sphere`, `Arrow3D`, `Arc3D`,
  *   `Curve3D`, `Surface`, `Label3D`
- * - `oculus/ask`: `ask`, `send`, `useAsk`
+ * - `morfius/ask`: `ask`, `send`, `useAsk`
  */
 
-declare module "oculus/ui" {
+declare module "morfius/ui" {
   import type { ReactNode } from "react";
 
   type Align = "start" | "center" | "end" | "stretch" | "baseline";
@@ -135,7 +135,7 @@ declare module "oculus/ui" {
   export function Note(props: { children?: ReactNode; tone?: "muted" | "success" | "warning" | "danger" }): ReactNode;
 }
 
-declare module "oculus/state" {
+declare module "morfius/state" {
   /**
    * Like `useState`, but kept with the reply: it survives reloads, theme
    * changes and the expanded view. Values must be JSON.
@@ -143,7 +143,7 @@ declare module "oculus/state" {
   export function useWidgetState<T>(key: string, initial: T): [T, (next: T | ((prev: T) => T)) => void];
 }
 
-declare module "oculus/2d" {
+declare module "morfius/2d" {
   import type { ReactNode } from "react";
 
   /** `[x, y]` in the plane's maths coordinates. */
@@ -272,7 +272,7 @@ declare module "oculus/2d" {
    * over `domain`; `x={(y) => …}`; `xy={(t) => [x, y]}` over `domain`; or
    * polar `r={(θ) => …}` over `domain` (default one turn). Points that aren't
    * finite are left out. For a formula the student types, build the function
-   * with `formula` from `oculus/math`.
+   * with `formula` from `morfius/math`.
    */
   export function Plot(
     props: Stroke &
@@ -298,7 +298,7 @@ declare module "oculus/2d" {
   }): ReactNode;
 }
 
-declare module "oculus/math" {
+declare module "morfius/math" {
   /**
    * mathjs, a subset: parsing and evaluating expressions, derivatives,
    * simplification, complex numbers and matrices. Expressions use mathjs
@@ -424,13 +424,13 @@ declare module "oculus/math" {
   export function formula(expression: string, variables?: string[]): Formula;
 }
 
-declare module "oculus/3d" {
+declare module "morfius/3d" {
   import type { ReactNode } from "react";
 
   /** `[x, y, z]` in the scene's maths coordinates, z up. */
   export type Vec3 = [number, number, number];
 
-  /** A colour of the app's theme, as in `oculus/2d`; a hex or CSS name is an error. */
+  /** A colour of the app's theme, as in `morfius/2d`; a hex or CSS name is an error. */
   export type Colour =
     | "foreground"
     | "muted"
@@ -559,7 +559,7 @@ declare module "oculus/3d" {
   }): ReactNode;
 }
 
-declare module "oculus/ask" {
+declare module "morfius/ask" {
   type JsonType = "object" | "array" | "string" | "number" | "integer" | "boolean" | "null";
 
   /**

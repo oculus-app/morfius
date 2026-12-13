@@ -78,7 +78,7 @@ export const arrowheadOf = (el: WhiteboardElement, end: 'start' | 'end'): Whiteb
 export type WhiteboardTool = Exclude<WhiteboardElement['type'], 'image'> | 'highlighter' | 'select' | 'lasso' | 'hand' | 'eraser' | 'capture' | 'crop';
 
 export interface WhiteboardDocument {
-  type: 'oculus-whiteboard';
+  type: 'morfius-whiteboard';
   version: 1;
   elements: WhiteboardElement[];
   viewport: WhiteboardViewport;
@@ -89,7 +89,7 @@ export interface WhiteboardDocument {
 }
 
 export function createWhiteboardDocument(): WhiteboardDocument {
-  return { type: 'oculus-whiteboard', version: 1, elements: [], viewport: { x: 0, y: 0, zoom: 1 }, background: '#ffffff' };
+  return { type: 'morfius-whiteboard', version: 1, elements: [], viewport: { x: 0, y: 0, zoom: 1 }, background: '#ffffff' };
 }
 
 const TYPES = new Set(['rectangle', 'ellipse', 'diamond', 'line', 'arrow', 'freedraw', 'text', 'image']);
@@ -109,10 +109,10 @@ const binding = (v: unknown) => record(v) && typeof v.elementId === 'string' && 
 const fixedSegment = (v: unknown) => record(v) && Object.keys(v).length === 1 && (finite(v.x) || finite(v.y));
 
 /** The type older files carry. Parsing reads it as the current type, so the next save writes the new one. */
-const LEGACY_TYPE = 'oculus-canvas';
+const LEGACY_TYPE = 'morfius-canvas';
 
 function validate(value: unknown): asserts value is WhiteboardDocument {
-  if (!record(value) || value.type !== 'oculus-whiteboard') throw new Error('This file is not an Oculus drawing.');
+  if (!record(value) || value.type !== 'morfius-whiteboard') throw new Error('This file is not a Morfius drawing.');
   if (value.version !== 1) throw new Error(`Unsupported drawing version: ${String(value.version)}.`);
   if (!Array.isArray(value.elements)) throw new Error('Drawing elements must be an array.');
   if (!record(value.viewport) || !finite(value.viewport.x) || !finite(value.viewport.y) || !finite(value.viewport.zoom) || value.viewport.zoom <= 0) {
@@ -161,7 +161,7 @@ function validate(value: unknown): asserts value is WhiteboardDocument {
 export function parseWhiteboardDocument(text: string): WhiteboardDocument {
   let value: unknown;
   try { value = JSON.parse(text); } catch { throw new Error('Drawing file contains invalid JSON.'); }
-  if (record(value) && value.type === LEGACY_TYPE) value.type = 'oculus-whiteboard';
+  if (record(value) && value.type === LEGACY_TYPE) value.type = 'morfius-whiteboard';
   validate(value);
   return value;
 }

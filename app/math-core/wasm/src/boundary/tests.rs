@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::non_ascii_literal)]
 
-use oculus_math_edit::{Command, Field};
+use morfius_math_edit::{Command, Field};
 use serde_json::{Value, json};
 
 use super::{caret_at, command, selected, shortcuts, slots, step, stop_slots, stops};

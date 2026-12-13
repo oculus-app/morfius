@@ -12,7 +12,7 @@ export interface WorkspaceResync {
 
 /** Raised with `{ subjectId }` once a resync's rows are written, so every
  *  list of the subject's files reloads (`useSubjectFiles`). */
-export const WORKSPACE_RESYNCED_EVENT = "oculus:workspace-resynced";
+export const WORKSPACE_RESYNCED_EVENT = "morfius:workspace-resynced";
 
 /** A row write that failed never raises its event; past this, stop waiting. */
 const ROWS_WAIT_MS = 10_000;

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-// Oculus works at any university (docs/auth.md#oculus-works-at-any-university):
+// Morfius works at any university (docs/auth.md#morfius-works-at-any-university):
 // no university's host, and no one region of a regional service, in app code.
 // Tests, fixtures and comments may name UniMelb; app code reads the
 // institution profile instead.

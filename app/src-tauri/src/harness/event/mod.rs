@@ -69,8 +69,8 @@ pub enum ToolKind {
     Bash,
     /// Grep, Glob, file search.
     Search,
-    /// A shell command that runs the `oculus` binary.
-    OculusCli,
+    /// A shell command that runs the `morfius` binary.
+    MorfiusCli,
     /// A subagent / delegation.
     Task,
     /// WebFetch, WebSearch.
@@ -168,7 +168,7 @@ pub enum GapCause {
     MissingSnapshot,
     /// Streamed text the provider never said was answer or reasoning.
     UnknownProtocol,
-    /// Oculus could not save a row the provider sent.
+    /// Morfius could not save a row the provider sent.
     StorageFailure,
 }
 
@@ -341,7 +341,7 @@ pub enum HarnessEvent {
     CardSettled {
         proposal: String,
     },
-    /// A run Oculus started after a card settled, in place of a question:
+    /// A run Morfius started after a card settled, in place of a question:
     /// its row says why ("Sync finished — continuing"), never as the student.
     Continued {
         text: String,
@@ -509,7 +509,7 @@ pub enum HarnessEvent {
         /// The superseded attempt's replies, now work (`commentary`).
         work_item_ids: Vec<i64>,
     },
-    /// A completed run whose answer, or part of it, never reached Oculus.
+    /// A completed run whose answer, or part of it, never reached Morfius.
     /// Persisted as a row; never followed by a resend.
     DeliveryNotice {
         text: String,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Oculus's LGPL v3 ffmpeg from pinned upstream release tarballs:
+# Builds Morfius's LGPL v3 ffmpeg from pinned upstream release tarballs:
 # libopus and dav1d as static libraries, then FFmpeg configured with
 # configure-flags.txt. Every tarball must match its pinned SHA-256, and
 # FFmpeg's must carry a good signature from its release key.
@@ -21,8 +21,8 @@ OPUS_SHA256=6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
 DAV1D_VERSION=1.5.4
 DAV1D_SHA256=686616b7c69eb88d44459391ab25cac13b6647a3b288835c5784e71c1514a5c5
 # Raise when the build changes without an upstream version change; it names
-# the release tag, ffmpeg-<version>-oculus<build>.
-OCULUS_BUILD=2
+# the release tag, ffmpeg-<version>-morfius<build>.
+MORFIUS_BUILD=2
 
 usage="usage: build.sh <target> <out-dir> (targets: windows-x64, macos-arm64)"
 here=$(cd "$(dirname "$0")" && pwd)
@@ -222,7 +222,7 @@ for file in "$ffmpeg_tar" "$ffmpeg_tar.asc" "$opus_tar" "$dav1d_tar"; do
   [ -f "$work/downloads/$file" ] && cp "$work/downloads/$file" "$out/$file"
 done
 cp "$here/build.sh" "$here/configure-flags.txt" "$here/ffmpeg-release-key.asc" "$out/"
-echo "ffmpeg-$FFMPEG_VERSION-oculus$OCULUS_BUILD" > "$out/release-tag.txt"
+echo "ffmpeg-$FFMPEG_VERSION-morfius$MORFIUS_BUILD" > "$out/release-tag.txt"
 (cd "$out" && for f in *; do [ "$f" = SHA256SUMS ] || printf '%s  %s\n' "$(sha256 "$f")" "$f"; done > SHA256SUMS)
 
 echo "built $out/$binary ($(wc -c < "$out/$binary" | tr -d ' ') bytes)"

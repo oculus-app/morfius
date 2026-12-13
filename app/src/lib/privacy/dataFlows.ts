@@ -1,6 +1,6 @@
 /**
- * Every place Oculus sends anything, for onboarding's acknowledgment and
- * Settings → About & Licenses (docs/onboarding.md). There is no Oculus server,
+ * Every place Morfius sends anything, for onboarding's acknowledgment and
+ * Settings → About & Licenses (docs/onboarding.md). There is no Morfius server,
  * account or telemetry; everything here is the student's own university or a
  * service they choose. `README.md` ("Where your data goes") says the same and
  * changes with this list.
@@ -20,7 +20,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Your university",
     hosts: "Its Canvas, Ed Discussion, Echo360 and sign-in pages",
-    what: "Your own session and requests for your subjects' pages, files, threads and recordings, paced and named Oculus.",
+    what: "Your own session and requests for your subjects' pages, files, threads and recordings, paced and named Morfius.",
     when: "Each sync, and when you open something from them.",
   },
   {
@@ -50,7 +50,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Calendar links you subscribe to",
     hosts: "The host of each .ics address you add (Google Calendar, Outlook, iCloud, …)",
-    what: "A request for that calendar, which the address itself identifies. Nothing of yours is sent; Oculus only reads it.",
+    what: "A request for that calendar, which the address itself identifies. Nothing of yours is sent; Morfius only reads it.",
     when: "Only for links you add in Settings → Calendars, on each calendar sync and refresh.",
   },
   {
@@ -80,13 +80,13 @@ export const DATA_FLOWS: readonly DataFlow[] = [
 ];
 
 /** The one line that frames the list. */
-export const NO_OCULUS_SERVER =
-  "Oculus has no server, no account and no telemetry. Your library stays on this computer; it leaves only for the services below.";
+export const NO_MORFIUS_SERVER =
+  "Morfius has no server, no account and no telemetry. Your library stays on this computer; it leaves only for the services below.";
 
 /** What onboarding asks the student to accept, beside the list. */
 export const ACADEMIC_INTEGRITY =
-  "Use Oculus within your university's rules: its IT and acceptable-use policies, and its academic-integrity rules on AI. The agent helps you study; work you submit must be your own, and where your subject asks, say how you used AI.";
+  "Use Morfius within your university's rules: its IT and acceptable-use policies, and its academic-integrity rules on AI. The agent helps you study; work you submit must be your own, and where your subject asks, say how you used AI.";
 
-/** The terms Oculus comes under, as onboarding states them. */
+/** The terms Morfius comes under, as onboarding states them. */
 export const TERMS =
-  "Oculus is free software under the Apache License 2.0, provided as is, without warranty. Settings → About & Licenses has the full text and the third-party notices.";
+  "Morfius is free software under the Apache License 2.0, provided as is, without warranty. Settings → About & Licenses has the full text and the third-party notices.";

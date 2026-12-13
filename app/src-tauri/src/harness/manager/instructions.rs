@@ -13,10 +13,10 @@ const INSTRUCTIONS_TEMPLATE: &str = include_str!("../../../templates/HARNESS.tem
 /// For a library whose folders the state move moved, so a path an older turn
 /// wrote still reads: only what an agent needs to rewrite one.
 const MOVED_NOTE: &str = "A path earlier in this conversation that starts `agents/`, `studio/` \
-or `../courses/` now starts `.oculus/agents/` (this folder), `.oculus/studio/` (`../studio/` \
+or `../courses/` now starts `.morfius/agents/` (this folder), `.morfius/studio/` (`../studio/` \
 from here) or `../../courses/`.\n\n";
 
-/// The thread's working directory: the agents' workspace, `.oculus/agents`.
+/// The thread's working directory: the agents' workspace, `.morfius/agents`.
 pub fn thread_cwd(data_dir: &Path) -> PathBuf {
     crate::agents::agents_dir(data_dir)
 }
@@ -125,10 +125,10 @@ fn lecture_section(lec: &LectureBrief, scope: Option<&str>) -> String {
         ));
         s.push_str(&format!(
             "\nThe deck is not linked to the recording, so finding it is a step: \
-             `oculus files {code} --type pdf` lists them, and the date above is what \
-             picks the week out of `Lecture_1`, `Lecture_2`… Then `oculus grep \"<a phrase \
+             `morfius files {code} --type pdf` lists them, and the date above is what \
+             picks the week out of `Lecture_1`, `Lecture_2`… Then `morfius grep \"<a phrase \
              off the slide>\" -s {code}` says which deck and page it is on, and \
-             `oculus read <FILE> --pages N` prints that page. Note the flags: `oculus \
+             `morfius read <FILE> --pages N` prints that page. Note the flags: `morfius \
              files` takes the subject code as a bare argument, every other command takes \
              it as `-s`, and a file as its only argument.\n"
         ));
@@ -189,7 +189,7 @@ mod tests {
         std::fs::write(record.join("journal.json"), journal("")).unwrap();
         assert!(!instructions(&root, None, None, None).contains("now starts"));
 
-        let moved = r#"{"from":"agents","to":".oculus/agents","done":true}"#;
+        let moved = r#"{"from":"agents","to":".morfius/agents","done":true}"#;
         std::fs::write(record.join("journal.json"), journal(moved)).unwrap();
         let told = instructions(&root, None, None, None);
         assert!(told.contains("starts `agents/`, `studio/`"), "{told}");
@@ -222,9 +222,9 @@ mod tests {
             "the scope is appended to the same brief"
         );
         assert!(scoped.contains("`../../courses/COMP30026_2026_SM2/`"));
-        assert!(scoped.contains("../../courses/COMP30026_2026_SM2/.oculus/agents/INSTRUCTIONS.md"));
+        assert!(scoped.contains("../../courses/COMP30026_2026_SM2/.morfius/agents/INSTRUCTIONS.md"));
         assert!(
-            !scoped.contains("../../courses/COMP30026_2026_SM2/.oculus/agents/memories"),
+            !scoped.contains("../../courses/COMP30026_2026_SM2/.morfius/agents/memories"),
             "the unwritable path is not offered as a place to write"
         );
     }
@@ -273,7 +273,7 @@ mod tests {
         assert!(full.contains("the moment it was sent at"));
         assert!(full.contains("2026-09-08"), "the recording's date is named");
         assert!(
-            full.contains("oculus files COMP30026_2026_SM2 --type pdf"),
+            full.contains("morfius files COMP30026_2026_SM2 --type pdf"),
             "the deck hunt is written out with its real flags"
         );
 

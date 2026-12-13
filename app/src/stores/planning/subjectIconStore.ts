@@ -65,7 +65,7 @@ export const useSubjectIconStore = create<SubjectIconState>()(
         }),
     }),
     {
-      name: "oculus-subject-icons",
+      name: "morfius-subject-icons",
       partialize: (s) => ({ prefs: s.prefs }),
     },
   ),

@@ -34,22 +34,22 @@
       "{{LIBRARY}}/lectures/*": "deny",
       "{{LIBRARY}}/courses/**": "deny",
       "{{LIBRARY}}/.library-move/**": "deny",
-      "{{LIBRARY}}/.oculus/canvas-session/**": "deny",
-      "{{LIBRARY}}/.oculus/bin/**": "deny",
-      "{{LIBRARY}}/.oculus/derived/**": "deny",
-      "{{LIBRARY}}/.oculus/oculus.db*": "deny",
-      "{{LIBRARY}}/.oculus/*.cookie": "deny",
-      "{{LIBRARY}}/.oculus/*.token": "deny",
-      "{{LIBRARY}}/.oculus/*.json": "deny",
-      "{{LIBRARY}}/.oculus/*.log": "deny",
-      "{{LIBRARY}}/.oculus/vault.bin*": "deny",
-      "{{LIBRARY}}/.oculus/.vault.bin.*": "deny",
+      "{{LIBRARY}}/.morfius/canvas-session/**": "deny",
+      "{{LIBRARY}}/.morfius/bin/**": "deny",
+      "{{LIBRARY}}/.morfius/derived/**": "deny",
+      "{{LIBRARY}}/.morfius/morfius.db*": "deny",
+      "{{LIBRARY}}/.morfius/*.cookie": "deny",
+      "{{LIBRARY}}/.morfius/*.token": "deny",
+      "{{LIBRARY}}/.morfius/*.json": "deny",
+      "{{LIBRARY}}/.morfius/*.log": "deny",
+      "{{LIBRARY}}/.morfius/vault.bin*": "deny",
+      "{{LIBRARY}}/.morfius/.vault.bin.*": "deny",
       "{{LIBRARY}}/courses/*/*": "allow",
       "{{LIBRARY}}/courses/*/Course": "deny",
       "{{LIBRARY}}/courses/*/Course/*": "deny",
-      "{{LIBRARY}}/courses/*/.oculus": "deny",
-      "{{LIBRARY}}/courses/*/.oculus/*": "deny",
-      "{{LIBRARY}}/.oculus/studio/**": "allow",
+      "{{LIBRARY}}/courses/*/.morfius": "deny",
+      "{{LIBRARY}}/courses/*/.morfius/*": "deny",
+      "{{LIBRARY}}/.morfius/studio/**": "allow",
       "opencode.json": "deny",
       "skills/**": "deny",
       "skills-installed/**": "deny",
@@ -61,8 +61,8 @@
       "*": "deny",
       "ls": "allow",
       "ls *": "allow",
-      "oculus": "allow",
-      "oculus *": "allow"
+      "morfius": "allow",
+      "morfius *": "allow"
     }
   },
   "mcp": "{{MCP}}",
@@ -70,46 +70,46 @@
     "paths": ["skills", "skills-installed"]
   },
   "agent": {
-    "oculus": {
+    "morfius": {
       "mode": "primary",
-      "description": "The Oculus coursework agent",
+      "description": "The Morfius coursework agent",
       "prompt": "{{PROMPT}}"
     },
-    "oculus-revision-marker": {
+    "morfius-revision-marker": {
       "mode": "primary", "hidden": true,
       "description": "Marks one submitted revision answer",
       "prompt": "{{REVISION_PROMPT}}",
       "permission": { "*": "deny" }
     },
-    "oculus-namer": {
+    "morfius-namer": {
       "mode": "primary",
       "hidden": true,
       "description": "Names one conversation",
       "prompt": "{{NAMING_PROMPT}}",
       "permission": { "*": "deny" }
     },
-    "oculus-lecture-end": {
+    "morfius-lecture-end": {
       "mode": "primary",
       "hidden": true,
       "description": "Finds where a lecture recording's content ends",
       "prompt": "{{LECTURE_END_PROMPT}}",
       "permission": { "*": "deny" }
     },
-    "oculus-widget": {
+    "morfius-widget": {
       "mode": "primary",
       "hidden": true,
       "description": "Answers a chat widget's request with JSON",
       "prompt": "{{WIDGET_PROMPT}}",
       "permission": { "*": "deny" }
     },
-    "oculus-translator": {
+    "morfius-translator": {
       "mode": "primary",
       "hidden": true,
       "description": "Translates or explains a selection of the student's text",
       "prompt": "{{TRANSLATE_PROMPT}}",
       "permission": { "*": "deny" }
     },
-    "oculus-side-window": {
+    "morfius-side-window": {
       "mode": "primary",
       "hidden": true,
       "description": "Answers a side window about a tutor's finished question",

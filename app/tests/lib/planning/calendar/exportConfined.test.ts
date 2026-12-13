@@ -20,7 +20,7 @@ describe("a run whose reads also hand back other calendars' events", () => {
     const plan = w.addNote("Plan essay", "2026-10-19T01:00:00Z");
     const desiredPlan = toDesired((await w.io.loadCalendar()).find((e) => e.localId === plan)!);
     const tutorial = w.remoteOf("classes", "evt_1");
-    // The student deleted the tutorial from Oculus Classes and added one of
+    // The student deleted the tutorial from Morfius Classes and added one of
     // their own there; Personal holds a copy sharing the tutorial's UID, an
     // event reading exactly as the new note, and one of their own.
     w.cal("classes").delete(tutorial.itemId);
@@ -52,9 +52,9 @@ describe("a run whose reads also hand back other calendars' events", () => {
         expect(w.calendars.get(id)!.has(target.itemId)).toBe(true);
       }
     }
-    // The tutorial was made again in Oculus Classes, beside the student's own.
+    // The tutorial was made again in Morfius Classes, beside the student's own.
     expect(w.titles("cal-classes")).toEqual(["MULT20015 · Tutorial", "Study group"]);
-    expect(w.titles("cal-oculus")).toEqual(["Plan essay", "Revise"]);
+    expect(w.titles("cal-morfius")).toEqual(["Plan essay", "Revise"]);
     // Every mapping points into its own row's calendar.
     for (const slot of ["own", "classes", "deadlines"] as const) {
       for (const m of w.maps(slot).values()) expect(w.cal(slot).has(m.external_id.split("\t")[0])).toBe(true);

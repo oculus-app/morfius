@@ -144,7 +144,7 @@ pub(crate) fn install(webview: &tauri::Webview<tauri::Wry>, page: bool) {
                             if action.focuses_shell(page) {
                                 if let Some(main) = app.get_webview("main") {
                                     if let Err(error) = main.set_focus() {
-                                        elog!("[oculus] could not focus the shell: {error}");
+                                        elog!("[morfius] could not focus the shell: {error}");
                                     }
                                 }
                             }
@@ -165,12 +165,12 @@ pub(crate) fn install(webview: &tauri::Webview<tauri::Wry>, page: bool) {
                 .controller()
                 .add_AcceleratorKeyPressed(&handler, &mut token)
         } {
-            elog!("[oculus] {label}: could not register Windows shortcuts: {error}");
+            elog!("[morfius] {label}: could not register Windows shortcuts: {error}");
         }
         // The controller owns the callback until the webview closes.
     });
     if let Err(error) = result {
-        elog!("[oculus] could not access WebView2 for shortcuts: {error}");
+        elog!("[morfius] could not access WebView2 for shortcuts: {error}");
     }
 }
 

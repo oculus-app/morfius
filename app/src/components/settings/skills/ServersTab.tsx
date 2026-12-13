@@ -44,7 +44,7 @@ import {
   type Switching,
 } from "./parts";
 
-const FOLDED_KEY = "oculus-settings-servers-folded";
+const FOLDED_KEY = "morfius-settings-servers-folded";
 
 /**
  * Every MCP server the installed agents load, grouped by where it is set

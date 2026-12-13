@@ -9,7 +9,7 @@ const shape: WhiteboardElement = { id: 'shape', type: 'rectangle', x: 10, y: 20,
 const label: WhiteboardElement = { ...shape, id: 'label', type: 'text', text: 'Original label', fontSize: 24, futureMetadata: { link: 'lecture-1' } };
 
 function document(elements: WhiteboardElement[]): WhiteboardDocument {
-  return { type: 'oculus-whiteboard', version: 1, elements, viewport: { x: 0, y: 0, zoom: 1 }, background: '#ffffff' };
+  return { type: 'morfius-whiteboard', version: 1, elements, viewport: { x: 0, y: 0, zoom: 1 }, background: '#ffffff' };
 }
 
 describe('whiteboard text edits', () => {

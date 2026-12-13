@@ -224,9 +224,9 @@ fn remove_deletes_only_the_managed_copy() {
         bin.join("libreoffice/LibreOffice.app/Contents/MacOS/soffice"),
         "x",
     );
-    crate::test_support::write_creating(bin.join("Oculus Helper.app/Contents/Info.plist"), "keyd");
+    crate::test_support::write_creating(bin.join("Morfius Helper.app/Contents/Info.plist"), "keyd");
     managed::remove(&data).unwrap();
-    assert_eq!(names(&bin), ["Oculus Helper.app"]);
+    assert_eq!(names(&bin), ["Morfius Helper.app"]);
     // Nothing to remove is fine.
     managed::remove(&data).unwrap();
 }
@@ -237,6 +237,6 @@ fn the_managed_copy_lives_in_the_state_folders_bin() {
     let data = Path::new("/d");
     assert_eq!(
         managed::soffice(data).unwrap(),
-        Path::new("/d/.oculus/bin/libreoffice/LibreOffice.app/Contents/MacOS/soffice")
+        Path::new("/d/.morfius/bin/libreoffice/LibreOffice.app/Contents/MacOS/soffice")
     );
 }

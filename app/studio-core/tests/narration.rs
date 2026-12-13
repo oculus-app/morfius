@@ -162,7 +162,7 @@ fn missing_or_stale_narration_fails_renders_not_the_load() {
         assert_eq!(e.kind(), "narration");
         let message = e.to_string();
         let want = format!(
-            "scene `update`: no narration for its current text ({why}); run `oculus studio narrate {}`",
+            "scene `update`: no narration for its current text ({why}); run `morfius studio narrate {}`",
             t.path().display()
         );
         assert_eq!(message, want);

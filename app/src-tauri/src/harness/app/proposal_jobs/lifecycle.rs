@@ -17,13 +17,13 @@ pub async fn proposal_job_start(
         return Ok(proposal);
     }
     if let Err(error) = publish_proposal(&app, proposal.clone()).await {
-        elog!("[oculus] proposal job event: {error}");
+        elog!("[morfius] proposal job event: {error}");
     }
     let running = proposal.clone();
     tauri::async_runtime::spawn(async move {
         let outcome = run(&app, &id, &running.kind, &running.state).await;
         if let Err(e) = finish(&app, &pool, &id, outcome).await {
-            elog!("[oculus] proposal job: {e}");
+            elog!("[morfius] proposal job: {e}");
         }
     });
     Ok(proposal)
@@ -88,7 +88,7 @@ async fn save_finish(
             Err(e) if tries >= FINISH_TRIES => return Err(e.to_string()),
             Err(e) => {
                 elog!(
-                    "[oculus] proposal job {id}: finish not saved, trying again in {wait:?}: {e}"
+                    "[morfius] proposal job {id}: finish not saved, trying again in {wait:?}: {e}"
                 );
                 tokio::time::sleep(wait).await;
                 wait *= 2;

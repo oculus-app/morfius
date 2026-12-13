@@ -250,7 +250,7 @@ impl Engine {
             );
         }
         if let Err(e) = std::fs::remove_file(record) {
-            elog!("[oculus] {}: could not delete: {e}", record.display());
+            elog!("[morfius] {}: could not delete: {e}", record.display());
         }
         if let Some(records) = record.parent() {
             // Fails, as it should, while another challenge's record is left.

@@ -9,7 +9,7 @@ export interface ShareCredentials { shareId: string; secret: string }
 
 const SHARE_ID = /^[0-9a-f]{32}$/;
 const SECRET = /^[A-Za-z0-9_-]{16,128}$/;
-const SESSION_KEY = "oculus:companion:link";
+const SESSION_KEY = "morfius:companion:link";
 
 export function parseShareFragment(hash: string): ShareCredentials | null {
   const value = hash.startsWith("#") ? hash.slice(1) : hash;

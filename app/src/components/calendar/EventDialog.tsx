@@ -55,7 +55,7 @@ function defaultStart(day: Date | null): Date {
 }
 
 /**
- * Create/edit a row in `local_events`, the one calendar layer Oculus owns.
+ * Create/edit a row in `local_events`, the one calendar layer Morfius owns.
  * Mounted in `AppLayout` because its Edit trigger (`EventPopover`) appears in
  * every calendar view and on Home — see `app/src/stores/planning/eventEditorStore.ts`.
  */

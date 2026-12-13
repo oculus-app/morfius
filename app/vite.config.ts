@@ -12,7 +12,7 @@ function internalBundleBuild(): boolean {
   // @ts-expect-error process is a nodejs global
   const env = process.env;
   return (
-    env.OCULUS_INTERNAL_BUNDLE === "1"
+    env.MORFIUS_INTERNAL_BUNDLE === "1"
     && !env.CI
     && (!env.APPLE_SIGNING_IDENTITY || env.APPLE_SIGNING_IDENTITY === "-")
   );
@@ -20,12 +20,12 @@ function internalBundleBuild(): boolean {
 
 /** Okta automated sign-in is for `bun run dev:internal` (or an ad-hoc local
  *  `bun run build:internal` bundle): a normal `vite build` never carries it,
- *  even when `OCULUS_INTERNAL_OKTA=1` is set, and CI never serves it. */
+ *  even when `MORFIUS_INTERNAL_OKTA=1` is set, and CI never serves it. */
 function internalOkta(command: "serve" | "build"): boolean {
   // @ts-expect-error process is a nodejs global
   const env = process.env;
   return command === "serve"
-    ? env.OCULUS_INTERNAL_OKTA === "1" && !env.CI
+    ? env.MORFIUS_INTERNAL_OKTA === "1" && !env.CI
     : internalBundleBuild();
 }
 
@@ -39,7 +39,7 @@ function noInternalOktaInBuild(): Plugin {
       "export function NeverSignInAgain() { return null; }",
   };
   return {
-    name: "oculus:no-internal-okta-in-build",
+    name: "morfius:no-internal-okta-in-build",
     apply: "build",
     enforce: "pre",
     load: (id) => {
@@ -56,7 +56,7 @@ function noInternalOktaInBuild(): Plugin {
  *  anyway, and the glue's `new URL(wasm, import.meta.url)` would ship the wasm. */
 function noEditorShadowInBuild(): Plugin {
   return {
-    name: "oculus:no-editor-shadow-in-build",
+    name: "morfius:no-editor-shadow-in-build",
     apply: "build",
     enforce: "pre",
     load: (id) => (id.includes("/editor/shadow/pkg/") ? "export {};" : null),

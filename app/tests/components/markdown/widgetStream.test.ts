@@ -70,7 +70,7 @@ describe("closePrefix", () => {
 
 describe("previewSource", () => {
   test("tries only whole lines, and only once there is a default export", () => {
-    expect(previewSource("// title: A\nimport { Widget } from \"oculus/ui\";\n")).toBeNull();
+    expect(previewSource("// title: A\nimport { Widget } from \"morfius/ui\";\n")).toBeNull();
     expect(previewSource("// title: A\nexport default function W() {")).toBeNull();
     const out = previewSource("// title: A\nexport default function W() {\n  return <Widget><Row>{valu");
     expect(out).toBe("// title: A\nexport default function W() {\n}");
@@ -83,21 +83,21 @@ describe("previewSource", () => {
 describe("moduleCode", () => {
   const runtime = "http://127.0.0.1:1/widget-kit/runtime.js";
   test("a preview scopes its timers and stands in for parts not written yet", () => {
-    const code = moduleCode({ js: "const __oculusWidget = W;", pending: ["Chart", "bad name"], id: 3, final: false, runtime });
-    expect(code).toContain(`previewScope as __oculusScope } from "${runtime}"`);
-    expect(code).toContain("const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame } = __oculusScope(3);");
-    expect(code).toContain('const Chart = __oculusPending("Chart");');
+    const code = moduleCode({ js: "const __morfiusWidget = W;", pending: ["Chart", "bad name"], id: 3, final: false, runtime });
+    expect(code).toContain(`previewScope as __morfiusScope } from "${runtime}"`);
+    expect(code).toContain("const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame } = __morfiusScope(3);");
+    expect(code).toContain('const Chart = __morfiusPending("Chart");');
     expect(code).not.toContain("bad name =");
-    expect(code.trimEnd().endsWith("__oculusUpdate(__oculusWidget, 3);")).toBe(true);
+    expect(code.trimEnd().endsWith("__morfiusUpdate(__morfiusWidget, 3);")).toBe(true);
     expect(parses(code)).toBe(true);
   });
   test("the final program is the module as transpiled", () => {
-    const code = moduleCode({ js: "const __oculusWidget = W;", pending: [], id: 4, final: true, runtime });
-    expect(code).not.toContain("__oculusScope");
-    expect(code).not.toContain("__oculusPending");
+    const code = moduleCode({ js: "const __morfiusWidget = W;", pending: [], id: 4, final: true, runtime });
+    expect(code).not.toContain("__morfiusScope");
+    expect(code).not.toContain("__morfiusPending");
     // The stream ends before the widget's own top level runs, so its throws are reported.
-    expect(code.indexOf("__oculusCommit(4);")).toBeLessThan(code.indexOf("const __oculusWidget = W;"));
-    expect(code).toContain("__oculusUpdate(__oculusWidget, 4);");
+    expect(code.indexOf("__morfiusCommit(4);")).toBeLessThan(code.indexOf("const __morfiusWidget = W;"));
+    expect(code).toContain("__morfiusUpdate(__morfiusWidget, 4);");
     expect(parses(code)).toBe(true);
   });
 });
@@ -189,8 +189,8 @@ describe("PreviewScheduler", () => {
 });
 
 describe("the streaming gate", () => {
-  const ask: WidgetRequest = { type: "oculus-widget", kind: "ask", id: "r1", prompt: "p", schema: {} };
-  const sendReq: WidgetRequest = { type: "oculus-widget", kind: "send", id: "r2", text: "hi" };
+  const ask: WidgetRequest = { type: "morfius-widget", kind: "ask", id: "r1", prompt: "p", schema: {} };
+  const sendReq: WidgetRequest = { type: "morfius-widget", kind: "send", id: "r2", text: "hi" };
 
   test("while streaming, requests are refused and state is not saved", () => {
     const handled: string[] = [];

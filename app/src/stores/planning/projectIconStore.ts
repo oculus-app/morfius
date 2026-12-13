@@ -28,4 +28,4 @@ export const useProjectIconStore = create<ProjectIconState>()(persist(set => ({
     delete prefs[id];
     return { prefs };
   }),
-}), { name: "oculus-project-icons" }));
+}), { name: "morfius-project-icons" }));

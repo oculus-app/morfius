@@ -1,7 +1,7 @@
 //! The real download, once, into a scratch data dir named by
-//! `OCULUS_LIBREOFFICE_SCRATCH` (never the live one): fetched, checked,
+//! `MORFIUS_LIBREOFFICE_SCRATCH` (never the live one): fetched, checked,
 //! unpacked, started, and a real `.docx` converted with it. Run with
-//! `cargo test -p oculus-core --lib managed_copy -- --ignored --nocapture`.
+//! `cargo test -p morfius-core --lib managed_copy -- --ignored --nocapture`.
 
 use std::cell::Cell;
 use std::io::Write;
@@ -27,7 +27,7 @@ fn docx() -> Vec<u8> {
         ),
         (
             "word/document.xml",
-            r#"<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Converted by the LibreOffice Oculus manages.</w:t></w:r></w:p></w:body></w:document>"#,
+            r#"<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Converted by the LibreOffice Morfius manages.</w:t></w:r></w:p></w:body></w:document>"#,
         ),
     ] {
         zip.start_file(name, options).unwrap();
@@ -53,10 +53,10 @@ fn bytes_under(dir: &Path) -> u64 {
 #[ignore = "downloads about 300 MB from The Document Foundation"]
 fn the_managed_copy_downloads_installs_and_converts() {
     let data = PathBuf::from(
-        std::env::var_os("OCULUS_LIBREOFFICE_SCRATCH").expect("OCULUS_LIBREOFFICE_SCRATCH"),
+        std::env::var_os("MORFIUS_LIBREOFFICE_SCRATCH").expect("MORFIUS_LIBREOFFICE_SCRATCH"),
     );
     assert!(!data.starts_with(crate::library::paths::data_dir()));
-    let release = RELEASE.expect("a platform Oculus downloads for");
+    let release = RELEASE.expect("a platform Morfius downloads for");
     let started = Instant::now();
     let installing = Cell::new(None);
     managed::download(

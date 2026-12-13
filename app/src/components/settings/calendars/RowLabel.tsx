@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * A calendar's colour and name, muted while it is off, over its account or
  * event count. An error takes that line's place, in full since it says what
- * to do; a `warning` (Oculus's paused notes) is amber with a sign.
+ * to do; a `warning` (Morfius's paused notes) is amber with a sign.
  */
 export function RowLabel({ color, name, off, detail, error, warning }: {
   color: string;

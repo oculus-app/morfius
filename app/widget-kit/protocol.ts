@@ -6,9 +6,9 @@
  */
 
 /** `type` of every message a frame posts to its parent. */
-export const WIDGET_MESSAGE = "oculus-widget";
+export const WIDGET_MESSAGE = "morfius-widget";
 /** `type` of every message the parent posts into a frame. */
-export const HOST_MESSAGE = "oculus-host";
+export const HOST_MESSAGE = "morfius-host";
 
 /** Where an error came from: the guard (`kit`, `csp`, `runtime`) or the
  *  runtime's error boundary (`render`). The parent adds `transpile` and
@@ -23,10 +23,10 @@ export type WidgetMessage =
   | { type: typeof WIDGET_MESSAGE; kind: "overflow"; width: number; frameWidth: number }
   /** Content that overflowed fits again (the frame widened). */
   | { type: typeof WIDGET_MESSAGE; kind: "fits" }
-  /** `oculus/ask`'s `ask`: one model call answering JSON that matches
+  /** `morfius/ask`'s `ask`: one model call answering JSON that matches
    *  `schema`. The parent answers with a `reply` carrying the same `id`. */
   | { type: typeof WIDGET_MESSAGE; kind: "ask"; id: string; prompt: string; schema: Record<string, unknown> }
-  /** `oculus/ask`'s `send`: `text` as the student's next message in the chat. */
+  /** `morfius/ask`'s `send`: `text` as the student's next message in the chat. */
   | { type: typeof WIDGET_MESSAGE; kind: "send"; id: string; text: string };
 
 /** A request the frame makes and the parent answers by `id`. */
@@ -59,17 +59,17 @@ export const REQUEST_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** The flag the runtime sets on `window` when its module has evaluated; the
  *  guard reads it on `load` to tell a kit that never loaded. */
-export const KIT_FLAG = "__oculusKit";
+export const KIT_FLAG = "__morfiusKit";
 
 /** The top-level binding the transpiled widget holds its component in, which
  *  the frame's appended mount line passes to the runtime. Must match
  *  `DEFAULT_BINDING` in `src-tauri/src/widgets/transpile.rs`. */
-export const DEFAULT_BINDING = "__oculusWidget";
+export const DEFAULT_BINDING = "__morfiusWidget";
 
 /** The flag the runtime sets on `window` while a streaming frame shows a
  *  preview: the guard script then keeps a throw or rejection to itself,
  *  since a half-written program is expected to fail. */
-export const QUIET_FLAG = "__oculusQuiet";
+export const QUIET_FLAG = "__morfiusQuiet";
 
 /** Why a streaming widget's `ask` or `send` is refused, in the frame and in
  *  the parent alike. */

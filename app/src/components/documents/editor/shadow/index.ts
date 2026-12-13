@@ -4,7 +4,7 @@
  * transaction of every note editor and reports the first disagreement in
  * the console. A release build compiles none of it in. The wasm comes from
  * `bun run editor-wasm` into `pkg/` (gitignored); without it, or with
- * `localStorage["oculus.editorShadow"] = "off"`, the extension stays inert.
+ * `localStorage["morfius.editorShadow"] = "off"`, the extension stays inert.
  * Only this file uses `import.meta`; the rest runs headless in bun.
  */
 import type { Extension } from "@codemirror/state";
@@ -12,7 +12,7 @@ import type { Extension } from "@codemirror/state";
 import { createEditorShadow, type EditorShadow } from "./core";
 import type { ShadowWasm, WasmShadow } from "./types";
 
-/** The generated glue's surface (`pkg/oculus_editor_core_wasm.d.ts`). */
+/** The generated glue's surface (`pkg/morfius_editor_core_wasm.d.ts`). */
 interface Glue {
   default(): Promise<unknown>;
   Shadow: {
@@ -28,7 +28,7 @@ let wasm: ShadowWasm | null = null;
 
 function turnedOff(): boolean {
   try {
-    return localStorage.getItem("oculus.editorShadow") === "off";
+    return localStorage.getItem("morfius.editorShadow") === "off";
   } catch {
     return false;
   }
@@ -36,10 +36,10 @@ function turnedOff(): boolean {
 
 async function load(): Promise<ShadowWasm | null> {
   if (turnedOff()) {
-    console.info('[editor-shadow] off: localStorage "oculus.editorShadow" is "off"');
+    console.info('[editor-shadow] off: localStorage "morfius.editorShadow" is "off"');
     return null;
   }
-  const importer = Object.values(import.meta.glob("./pkg/oculus_editor_core_wasm.js"))[0];
+  const importer = Object.values(import.meta.glob("./pkg/morfius_editor_core_wasm.js"))[0];
   if (!importer) {
     console.info(`[editor-shadow] off: the editor core's wasm is not built — ${BUILD}`);
     return null;

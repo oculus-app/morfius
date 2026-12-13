@@ -5,7 +5,7 @@ import { DEFAULT_INK_PRESETS, activePreset, loadInkPresets, patchPreset, saveInk
 const g = globalThis as { localStorage?: unknown };
 const had = 'localStorage' in g, before = g.localStorage;
 function withStorage(initial?: string) {
-  const store = new Map<string, string>(initial ? [['oculus-whiteboard-ink-presets-v1', initial]] : []);
+  const store = new Map<string, string>(initial ? [['morfius-whiteboard-ink-presets-v1', initial]] : []);
   g.localStorage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } };
   return store;
 }

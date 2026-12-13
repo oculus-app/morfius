@@ -1,4 +1,4 @@
-//! Oculus Studio's scene renderer. A component is a TSX file run in a
+//! Morfius Studio's scene renderer. A component is a TSX file run in a
 //! QuickJS sandbox; its element tree is laid out with taffy, typeset with
 //! parley and drawn with vello_cpu. Every frame is a pure function of the
 //! project and `t`, so renders are deterministic.

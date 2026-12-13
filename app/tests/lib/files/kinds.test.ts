@@ -102,16 +102,16 @@ describe("what reads the table keeps its answers", () => {
 
   test("a reply's embeds", async () => {
     const { embedKind } = await withWindow(() => import("@/components/markdown/OutputEmbed"));
-    expect(embedKind(".oculus/agents/outputs/chart.svg")).toBe("image");
-    expect(embedKind(".oculus/agents/outputs/plot.PNG?v=2")).toBe("image");
-    expect(embedKind(".oculus/agents/outputs/summary.html#top")).toBe("html");
-    expect(embedKind(".oculus/agents/outputs/notes.md")).toBeNull();
+    expect(embedKind(".morfius/agents/outputs/chart.svg")).toBe("image");
+    expect(embedKind(".morfius/agents/outputs/plot.PNG?v=2")).toBe("image");
+    expect(embedKind(".morfius/agents/outputs/summary.html#top")).toBe("html");
+    expect(embedKind(".morfius/agents/outputs/notes.md")).toBeNull();
   });
 
   test("the pictures the composer attaches", () => {
     expect([...IMAGE_EXTENSIONS].sort()).toEqual(["avif", "gif", "heic", "heif", "jpeg", "jpg", "png", "webp"]);
-    expect(isImagePath(".oculus/agents/attachments/a.HEIC")).toBe(true);
-    expect(isImagePath(".oculus/agents/attachments/a.svg")).toBe(false);
+    expect(isImagePath(".morfius/agents/attachments/a.HEIC")).toBe(true);
+    expect(isImagePath(".morfius/agents/attachments/a.svg")).toBe(false);
   });
 
   test("an Ed workspace shows text whatever its kind, and nothing for a binary", () => {

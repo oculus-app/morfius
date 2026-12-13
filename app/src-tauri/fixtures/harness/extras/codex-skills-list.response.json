@@ -3,13 +3,13 @@
   "result": {
     "data": [
       {
-        "cwd": "/Users/student/Library/Application Support/com.example.oculus/agents",
+        "cwd": "/Users/student/Library/Application Support/com.example.morfius/agents",
         "errors": [],
         "skills": [
           {
             "name": "my-project-skill",
             "description": "A built-in skill linked into the agents folder.",
-            "path": "/Users/student/Library/Application Support/com.example.oculus/agents/skills/my-project-skill/SKILL.md",
+            "path": "/Users/student/Library/Application Support/com.example.morfius/agents/skills/my-project-skill/SKILL.md",
             "scope": "repo",
             "enabled": true,
             "pluginId": null

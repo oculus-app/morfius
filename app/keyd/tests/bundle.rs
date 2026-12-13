@@ -1,8 +1,8 @@
 //! keyd's release policy against a real, signed app bundle. The build here has
 //! no `dev` feature, so keyd admits only executables inside the app its helper
 //! is nested in, and only while that app's seal verifies. The test lays out
-//! `Oculus.app` the way the release does (`Contents/MacOS/{app,oculus}`, keyd
-//! in `Contents/Helpers/Oculus Helper.app`), signs it inside-out with the
+//! `Morfius.app` the way the release does (`Contents/MacOS/{app,morfius}`, keyd
+//! in `Contents/Helpers/Morfius Helper.app`), signs it inside-out with the
 //! hardened runtime, starts the bundled keyd through its debug-only
 //! `serve-local`, and connects from copies of this very test binary placed
 //! inside and outside it.
@@ -18,8 +18,8 @@ use std::time::{Duration, Instant};
 use keyd_core::paths;
 use serde_json::{json, Value};
 
-const SOCK_VAR: &str = "OCULUS_BUNDLE_TEST_SOCK";
-const REQ_VAR: &str = "OCULUS_BUNDLE_TEST_REQ";
+const SOCK_VAR: &str = "MORFIUS_BUNDLE_TEST_SOCK";
+const REQ_VAR: &str = "MORFIUS_BUNDLE_TEST_REQ";
 
 /// Not a test of its own: a copy of this binary runs it as the client. It
 /// sends one request and prints the reply after a marker (the harness puts
@@ -101,21 +101,21 @@ fn helper_app(helper: &Path) {
     )
     .unwrap();
     std::fs::copy(
-        env!("CARGO_BIN_EXE_oculus-keyd"),
+        env!("CARGO_BIN_EXE_morfius-keyd"),
         paths::helper_program(helper),
     )
     .unwrap();
-    codesign(&["-o", "runtime", "-i", "com.tchan.oculus.keyd"], helper);
+    codesign(&["-o", "runtime", "-i", "com.tchan.morfius.keyd"], helper);
 }
 
-/// A signed `Oculus.app` with keyd's helper app, this binary as the app and as
-/// `oculus`, and a third executable the app has no role for. `app/` is the
+/// A signed `Morfius.app` with keyd's helper app, this binary as the app and as
+/// `morfius`, and a third executable the app has no role for. `app/` is the
 /// main executable.
 fn bundle() -> Scratch {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     let root = std::env::temp_dir().join(format!("keyd-bundle-{}-{n}", std::process::id()));
-    let app = root.join("Oculus.app");
+    let app = root.join("Morfius.app");
     let macos = app.join("Contents/MacOS");
     std::fs::create_dir_all(&macos).unwrap();
     std::fs::create_dir_all(app.join("Contents/Resources")).unwrap();
@@ -126,15 +126,15 @@ fn bundle() -> Scratch {
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>app</string>
-<key>CFBundleIdentifier</key><string>com.tchan.oculus.bundle-test</string>
-<key>CFBundleName</key><string>Oculus</string>
+<key>CFBundleIdentifier</key><string>com.tchan.morfius.bundle-test</string>
+<key>CFBundleName</key><string>Morfius</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 </dict></plist>"#,
     )
     .unwrap();
 
     let me = std::env::current_exe().unwrap();
-    for name in ["app", "oculus", "helper"] {
+    for name in ["app", "morfius", "helper"] {
         std::fs::copy(&me, macos.join(name)).unwrap();
     }
     // Inside-out, as the release is signed: the helper app (signed by the
@@ -145,7 +145,7 @@ fn bundle() -> Scratch {
         keyd: None,
     };
     helper_app(&scratch.helper());
-    for name in ["helper", "oculus", "app"] {
+    for name in ["helper", "morfius", "app"] {
         codesign(&["-o", "runtime"], &macos.join(name));
     }
     codesign(&["-o", "runtime"], &scratch.app);
@@ -167,9 +167,9 @@ fn serve(scratch: &Scratch, keyd: &Path) -> Child {
     let child = Command::new(keyd)
         .arg("serve-local")
         .arg(&sock)
-        .env("OCULUS_KEYD_DATA_DIR", &scratch.root)
-        .env("OCULUS_KEYD_TEST_KEY", "11".repeat(32))
-        .env("OCULUS_KEYD_IDLE_SECS", "120")
+        .env("MORFIUS_KEYD_DATA_DIR", &scratch.root)
+        .env("MORFIUS_KEYD_TEST_KEY", "11".repeat(32))
+        .env("MORFIUS_KEYD_IDLE_SECS", "120")
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
@@ -220,7 +220,7 @@ fn only_the_bundles_own_executables_are_admitted_and_each_gets_its_role() {
     let b = bundle();
     let macos = b.macos();
 
-    for name in ["app", "oculus", "helper"] {
+    for name in ["app", "morfius", "helper"] {
         let reply = ask(&b, &macos.join(name), ping());
         assert_eq!(
             reply["source_hash"].as_str().map(str::len),
@@ -231,7 +231,7 @@ fn only_the_bundles_own_executables_are_admitted_and_each_gets_its_role() {
 
     // The two roles that may touch a session: the app (the bundle itself as
     // the caller path) and the CLI.
-    for name in ["app", "oculus"] {
+    for name in ["app", "morfius"] {
         let reply = ask(&b, &macos.join(name), session_status());
         assert_ne!(reply["error"], "caller", "{name}: {reply}");
         assert_eq!(reply["canvas"], false, "{name}: {reply}");
@@ -261,7 +261,7 @@ fn only_the_bundles_own_executables_are_admitted_and_each_gets_its_role() {
 #[test]
 fn a_published_keyd_answers_no_okta_op() {
     let b = bundle();
-    for name in ["app", "oculus"] {
+    for name in ["app", "morfius"] {
         for op in [
             json!({"op": "okta_save", "username": "u", "password": "p", "totp_secret": "GEZD"}),
             json!({"op": "okta_status"}),
@@ -283,7 +283,7 @@ fn a_published_keyd_answers_no_okta_op() {
 fn a_bundle_edited_after_signing_is_refused_for_everyone_in_it() {
     let b = bundle();
     assert_eq!(
-        ask(&b, &b.macos().join("oculus"), ping())["source_hash"]
+        ask(&b, &b.macos().join("morfius"), ping())["source_hash"]
             .as_str()
             .map(str::len),
         Some(64)
@@ -294,7 +294,7 @@ fn a_bundle_edited_after_signing_is_refused_for_everyone_in_it() {
         "edited on disk",
     )
     .unwrap();
-    for name in ["app", "oculus"] {
+    for name in ["app", "morfius"] {
         let reply = ask(&b, &b.macos().join(name), ping());
         assert_eq!(reply["error"], "caller", "{name}: {reply}");
         assert!(
@@ -312,7 +312,7 @@ fn a_helper_edited_after_signing_breaks_the_apps_seal() {
         "not the icon",
     )
     .unwrap();
-    for name in ["app", "oculus"] {
+    for name in ["app", "morfius"] {
         let reply = ask(&b, &b.macos().join(name), ping());
         assert_eq!(reply["error"], "caller", "{name}: {reply}");
         assert!(
@@ -343,7 +343,7 @@ fn a_helper_outside_the_app_admits_neither_the_app_nor_the_cli() {
     assert!(copied.success());
     b.keyd = Some(serve(&b, &paths::helper_program(&alone)));
 
-    for name in ["app", "oculus"] {
+    for name in ["app", "morfius"] {
         let reply = ask(&b, &b.macos().join(name), ping());
         assert_eq!(reply["error"], "caller", "{name}: {reply}");
         assert!(

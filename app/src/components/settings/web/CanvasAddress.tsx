@@ -160,7 +160,7 @@ function AddressLabel() {
         </TooltipTrigger>
         <TooltipContent className="max-w-[260px]">
           The address you open Canvas at, such as canvas.youruni.edu or
-          youruni.instructure.com. Oculus works out how your university
+          youruni.instructure.com. Morfius works out how your university
           signs in from it.
         </TooltipContent>
       </Tooltip>

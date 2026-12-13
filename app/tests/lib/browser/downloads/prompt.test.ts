@@ -147,7 +147,7 @@ describe("which download the Save dialog asks about", () => {
 
   test("a choice made while receiving closes it; the row is no longer waiting", () => {
     let p = step(EMPTY_PROMPT, [download(1)], view([1]), 0);
-    p = step(p, [download(1, { choice: { kind: "oculus", subject_code: "X" } })], view([1]), 10);
+    p = step(p, [download(1, { choice: { kind: "morfius", subject_code: "X" } })], view([1]), 10);
     expect(p.open).toBeNull();
   });
 

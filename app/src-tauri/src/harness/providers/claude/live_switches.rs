@@ -3,7 +3,7 @@
 //! servers to deny, and the student's other servers start), answering
 //! control requests only, then killed with everything it started. Prints
 //! counts and whether each chosen name is present, never the names.
-//! `cargo test -p oculus-harness --lib switches_hide_them_from_a_real_claude -- --ignored --nocapture`
+//! `cargo test -p morfius-harness --lib switches_hide_them_from_a_real_claude -- --ignored --nocapture`
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader};

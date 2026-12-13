@@ -675,7 +675,7 @@ fn the_payload_carries_no_url_and_keeps_the_wire_names() {
     ] {
         assert_eq!(serde_json::from_value::<Dest>(wire).unwrap(), dest);
     }
-    let old = serde_json::json!({"kind": "oculus", "subject_code": "COMP30027"});
+    let old = serde_json::json!({"kind": "morfius", "subject_code": "COMP30027"});
     assert!(
         serde_json::from_value::<Dest>(old).is_err(),
         "the subject-only shape is gone"

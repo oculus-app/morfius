@@ -133,7 +133,7 @@ impl OfficeQueue {
         };
 
         let spawned = std::thread::Builder::new()
-            .name("oculus-office".into())
+            .name("morfius-office".into())
             .spawn(move || {
                 let _trace = crate::sync::trace::bind_thread(active_trace);
                 // Whatever queued while LibreOffice ran forms the next batch.
@@ -219,12 +219,12 @@ fn run_batch(cfg: &OfficeWorkerConfig, updates: &Mutex<Vec<ManifestUpdate>>, job
                 // Replaced since the download: what is on disk is converted,
                 // so the PDF matches the original beside it.
                 if meta.len() != job.size {
-                    elog!("[oculus] convert {}: changed since the download, converting it as it is now", job.rel);
+                    elog!("[morfius] convert {}: changed since the download, converting it as it is now", job.rel);
                 }
             }
             _ => {
                 elog!(
-                    "[oculus] convert {}: no longer on disk, not converted",
+                    "[morfius] convert {}: no longer on disk, not converted",
                     job.rel
                 );
                 drop_queued_job(&cfg.data_dir, updates, job);

@@ -7,7 +7,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use super::{login_window, saved_session_probe, session, AuthProbe, AuthState};
 use crate::providers::credentials::Credentialed;
 
-/// Whether the app counts as signed in. The answer comes from oculus-keyd, so
+/// Whether the app counts as signed in. The answer comes from morfius-keyd, so
 /// it runs off the main thread.
 #[tauri::command]
 pub async fn get_auth_status(state: tauri::State<'_, AuthState>) -> Result<bool, String> {

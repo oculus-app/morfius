@@ -24,7 +24,7 @@ pub fn get_or_auth(cache: &Echo360Cache, course_id: i64) -> Result<Session, Stri
         let g = cache.0.lock().unwrap();
         if let Some(c) = g.get(&course_id) {
             if now_secs() - c.saved_unix < SESSION_TTL_SECS {
-                elog!("[oculus] echo360: reusing cached session for course {course_id}");
+                elog!("[morfius] echo360: reusing cached session for course {course_id}");
                 return Ok(c.session.clone_fields());
             }
         }
@@ -94,7 +94,7 @@ pub enum Transcripts {
     Skip,
 }
 
-/// Sync a course's lectures into `oculus.db` through its cached session,
+/// Sync a course's lectures into `morfius.db` through its cached session,
 /// then the transcripts they are missing when `transcripts` asks for them,
 /// and return how many lectures it has; none when the course has no Echo360
 /// tool. Each step goes to `step`, ending in `Done` or `Failed`.

@@ -2,7 +2,7 @@
   "type": "control_response",
   "response": {
     "subtype": "success",
-    "request_id": "oculus-plugins",
+    "request_id": "morfius-plugins",
     "response": {
       "commands": [
         {

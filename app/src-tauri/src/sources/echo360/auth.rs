@@ -60,7 +60,7 @@ fn launch((lti_url, action, fields): &LaunchForm) -> Result<Session, String> {
     }
 
     elog!(
-        "[oculus] echo360 auth done: {} section={}",
+        "[morfius] echo360 auth done: {} section={}",
         s.base,
         s.section_id
     );
@@ -77,7 +77,7 @@ pub(super) type LaunchForm = (String, String, Vec<(String, String)>);
 /// the next candidate still gets its turn. [`NO_TOOL`] when no page carries a
 /// form; every failed launch, joined, when none opens a section; a launch page
 /// Canvas fails to serve is an error at once. The pages are Canvas's, so they
-/// come through oculus-keyd with the session.
+/// come through morfius-keyd with the session.
 pub(super) fn first_launch<T>(
     canvas: &crate::sources::canvas::Canvas,
     course_id: i64,
@@ -93,7 +93,7 @@ pub(super) fn first_launch<T>(
     }
     let mut failures = Vec::new();
     for path in &candidates {
-        elog!("[oculus] echo360 auth: trying {path}");
+        elog!("[morfius] echo360 auth: trying {path}");
         let page = canvas.get(path)?;
         // A tool this course or student cannot launch is not a tool; any other
         // failure is Canvas's, and surfaces rather than reading as "no lectures".
@@ -109,7 +109,7 @@ pub(super) fn first_launch<T>(
         match launch(&(format!("{}{path}", canvas.base()?), action, fields)) {
             Ok(done) => return Ok(done),
             Err(e) => {
-                elog!("[oculus] echo360 auth: {path} did not launch: {e}");
+                elog!("[morfius] echo360 auth: {path} did not launch: {e}");
                 failures.push(format!("{path}: {e}"));
             }
         }

@@ -43,14 +43,14 @@ async fn intro_facts(
         echo360::cache::sync_lectures(cache, course_id, echo360::cache::Transcripts::Skip, step)
             .await
     {
-        elog!("[oculus] warn: could not sync {media_id}'s course for its intro: {e}");
+        elog!("[morfius] warn: could not sync {media_id}'s course for its intro: {e}");
         return Ok(facts);
     }
     read().await
 }
 
 /// Sync a course's lecture list and the transcripts it is missing into
-/// `oculus.db`; answers how many lectures it has.
+/// `morfius.db`; answers how many lectures it has.
 #[tauri::command]
 pub async fn echo360_sync_lectures(
     app: AppHandle,
@@ -147,7 +147,7 @@ pub async fn echo360_download_video(
                 flag.load(Ordering::Relaxed)
             })?;
             elog!(
-                "[oculus] downloaded source {source}: {} MB",
+                "[morfius] downloaded source {source}: {} MB",
                 bytes / 1_000_000
             );
 
@@ -211,7 +211,7 @@ pub(crate) async fn record_download(
     crate::db::store::set_lecture_path(pool, id, column, path).await?;
     if let Some(secs) = intro {
         if let Err(e) = crate::db::store::set_intro_secs(pool, id, secs).await {
-            elog!("[oculus] warn: could not store {id}'s intro: {e}");
+            elog!("[morfius] warn: could not store {id}'s intro: {e}");
         }
     }
     Ok(())
@@ -228,7 +228,7 @@ pub fn echo360_cancel_download(
     match cancels.0.lock().unwrap().get(&key) {
         Some(flag) => {
             flag.store(true, Ordering::Relaxed);
-            elog!("[oculus] cancelling download {key}");
+            elog!("[morfius] cancelling download {key}");
             true
         }
         None => false,
@@ -280,7 +280,7 @@ pub async fn echo360_delete_video(
         }
 
         elog!(
-            "[oculus] deleted lecture video {media_id}: {} MB freed",
+            "[morfius] deleted lecture video {media_id}: {} MB freed",
             freed / 1_000_000
         );
         let empty = [1, 2]
@@ -310,7 +310,7 @@ async fn reset_intro(id: &str) {
         result
     };
     if let Err(e) = reset.await {
-        elog!("[oculus] warn: could not reset {id}'s intro: {e}");
+        elog!("[morfius] warn: could not reset {id}'s intro: {e}");
     }
 }
 
@@ -342,7 +342,7 @@ pub async fn echo360_download_transcript(
     .await;
     pool.close().await;
     let path = saved?;
-    elog!("[oculus] transcript saved: {}", path.display());
+    elog!("[morfius] transcript saved: {}", path.display());
     Ok(path.to_string_lossy().to_string())
 }
 
@@ -378,7 +378,7 @@ const TRANSCRIPT_EXTENSIONS: [&str; 3] = ["vtt", "srt", "txt"];
 
 /// `path` resolved inside the data dir (`layout::resolve_absolute`), and only
 /// when it is a caption file in the synced or own zone: the command takes any
-/// path the webview sends, so it must not read app state in `.oculus/` or
+/// path the webview sends, so it must not read app state in `.morfius/` or
 /// any other kind of file.
 pub(crate) fn transcript_file(
     data_dir: &std::path::Path,
@@ -427,7 +427,7 @@ mod transcript_tests {
         let root = scratch.join("lib");
         let recording = root.join("courses/X/Course/Recordings/2026-03-01-limits");
         let own = root.join("courses/X/Notes");
-        let hidden = root.join(".oculus");
+        let hidden = root.join(".morfius");
         for dir in [&recording, &own, &hidden] {
             std::fs::create_dir_all(dir).unwrap();
         }
@@ -438,7 +438,7 @@ mod transcript_tests {
             recording.join("source1.mp4"),
             own.join("notes.md"),
             hidden.join("transcript.vtt"),
-            hidden.join("oculus.db"),
+            hidden.join("morfius.db"),
             scratch.join("outside.vtt"),
         ] {
             std::fs::write(file, "WEBVTT").unwrap();
@@ -454,7 +454,7 @@ mod transcript_tests {
             recording.join("source1.mp4"),
             own.join("notes.md"),
             hidden.join("transcript.vtt"),
-            hidden.join("oculus.db"),
+            hidden.join("morfius.db"),
             scratch.join("outside.vtt"),
             recording.join("missing.vtt"),
             recording.clone(),
@@ -482,7 +482,7 @@ pub async fn echo360_clear_transcripts() -> Result<u32, String> {
                 deleted += 1;
             }
         }
-        elog!("[oculus] cleared {deleted} transcript files");
+        elog!("[morfius] cleared {deleted} transcript files");
         Ok(deleted)
     })
     .await

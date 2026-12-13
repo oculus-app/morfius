@@ -63,7 +63,7 @@ impl Note {
         match &self.review {
             Some(review) => format!("{head} {}", review.suffix()),
             None => format!(
-                "{head}; listen to it, and if it is wrong suggest a reading (`oculus studio pronounce suggest`)"
+                "{head}; listen to it, and if it is wrong suggest a reading (`morfius studio pronounce suggest`)"
             ),
         }
     }

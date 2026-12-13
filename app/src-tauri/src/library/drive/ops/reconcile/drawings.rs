@@ -62,13 +62,13 @@ pub fn convert(
             Contents::Drawing => {}
             Contents::Other => continue,
             Contents::Unreadable(e) if landing(&meta) => {
-                elog!("[oculus] {rel} is left as it is until it reads whole: {e}");
+                elog!("[morfius] {rel} is left as it is until it reads whole: {e}");
                 pass.waiting.insert(rel);
                 continue;
             }
             Contents::Unreadable(e) => {
                 if index.find(&rel).is_none() {
-                    elog!("[oculus] {rel} is not a drawing ({e}), so an upload");
+                    elog!("[morfius] {rel} is not a drawing ({e}), so an upload");
                 }
                 continue;
             }
@@ -85,7 +85,7 @@ pub fn convert(
                 to,
             }),
             Err(e) => {
-                elog!("[oculus] {rel} stays a .canvas: renaming it to {new_name} failed: {e}");
+                elog!("[morfius] {rel} stays a .canvas: renaming it to {new_name} failed: {e}");
                 pass.waiting.insert(rel);
             }
         }
@@ -147,7 +147,7 @@ fn reattach(
             }),
             [] => {}
             _ => elog!(
-                "[oculus] {rel} is gone and its row is left: more than one whiteboard could be it"
+                "[morfius] {rel} is gone and its row is left: more than one whiteboard could be it"
             ),
         }
     }

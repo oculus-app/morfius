@@ -96,7 +96,7 @@ pub(super) fn convert_files(
 /// `f` in a fresh private directory, removed afterwards.
 fn in_scratch<T>(f: impl FnOnce(&Path) -> T) -> Result<T, String> {
     let scratch = std::env::temp_dir().join(format!(
-        "oculus-office-{}-{}",
+        "morfius-office-{}-{}",
         std::process::id(),
         crate::runtime::clock::now_nanos()
     ));

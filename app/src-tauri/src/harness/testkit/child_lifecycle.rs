@@ -103,7 +103,7 @@ fn stopping_a_child_on_claude_opencode_and_antigravity_wakes_its_job() {
         let mut stop = scenario.fixture.expected_outbound[0].clone();
         match provider {
             Provider::Claude => {
-                stop.frame = json!({"type":"control_request","request_id":"oculus-1","request":{"subtype":"interrupt"}})
+                stop.frame = json!({"type":"control_request","request_id":"morfius-1","request":{"subtype":"interrupt"}})
             }
             Provider::Opencode => {
                 stop.frame = json!({"method":"POST", "path":format!("/session/{}/abort?directory=$SCRATCH/agents", scenario.fixture.native_session),"body":null})

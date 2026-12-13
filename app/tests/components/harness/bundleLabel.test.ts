@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { HarnessItem, ToolKind } from "@/lib/harness";
-import { describeOculusCli } from "@/lib/harness";
+import { describeMorfiusCli } from "@/lib/harness";
 import { bundleLabel } from "@/components/harness/timeline/rows";
 
 let next = 1;
@@ -55,13 +55,13 @@ describe("bundleLabel", () => {
     expect(label([tool("edit"), tool("bash")])).toBe("Edited 1 file and ran 1 command");
   });
 
-  test("an oculus write outranks reads", () => {
-    const items = [tool("read"), tool("oculus_cli", "oculus search 'x'"), tool("oculus_cli", "oculus memory write notes")];
+  test("a morfius write outranks reads", () => {
+    const items = [tool("read"), tool("morfius_cli", "morfius search 'x'"), tool("morfius_cli", "morfius memory write notes")];
     expect(label(items)).toBe("Explored 1 file, finished a memory write and performed 1 other action");
   });
 
-  test("oculus reads rank with reads, and keep their own tallies", () => {
-    const items = [tool("oculus_cli", "oculus search 'a'"), tool("oculus_cli", "oculus search 'b'"), tool("bash")];
+  test("morfius reads rank with reads, and keep their own tallies", () => {
+    const items = [tool("morfius_cli", "morfius search 'a'"), tool("morfius_cli", "morfius search 'b'"), tool("bash")];
     expect(label(items)).toBe("Searched the library 2 times and ran 1 command");
   });
 
@@ -83,39 +83,39 @@ describe("bundleLabel", () => {
 
   test("the glyph is the highest-ranked clause's", () => {
     expect(bundleLabel([tool("read"), tool("read"), tool("bash")]).icon).toEqual({ tool: "bash" });
-    expect(bundleLabel([tool("read"), tool("oculus_cli", "oculus task add --title x")]).icon).toEqual({ cli: "task" });
+    expect(bundleLabel([tool("read"), tool("morfius_cli", "morfius task add --title x")]).icon).toEqual({ cli: "task" });
   });
 });
 
 describe("CliAction.writes", () => {
-  const writes = (line: string) => describeOculusCli(line)[0]?.writes ?? false;
+  const writes = (line: string) => describeMorfiusCli(line)[0]?.writes ?? false;
   test("commands that change the library write", () => {
-    expect(writes("oculus memory write x")).toBe(true);
-    expect(writes("oculus task move 3 -c done")).toBe(true);
-    expect(writes("oculus project create --title x")).toBe(true);
-    expect(writes("oculus run")).toBe(true);
+    expect(writes("morfius memory write x")).toBe(true);
+    expect(writes("morfius task move 3 -c done")).toBe(true);
+    expect(writes("morfius project create --title x")).toBe(true);
+    expect(writes("morfius run")).toBe(true);
   });
   test("reads do not", () => {
-    expect(writes("oculus search x")).toBe(false);
-    expect(writes("oculus read courses/A/x.md")).toBe(false);
-    expect(writes("oculus memory list")).toBe(false);
-    expect(writes("oculus task list")).toBe(false);
+    expect(writes("morfius search x")).toBe(false);
+    expect(writes("morfius read courses/A/x.md")).toBe(false);
+    expect(writes("morfius memory list")).toBe(false);
+    expect(writes("morfius task list")).toBe(false);
   });
 });
 
 test("bundle and chain totals use question IDs when present and count each refusal once", () => {
   const command = (line: string, ok: boolean, output = "") => ({
-    ...tool("oculus_cli", line), meta: JSON.stringify({ kind: "oculus_cli", ok, output }),
+    ...tool("morfius_cli", line), meta: JSON.stringify({ kind: "morfius_cli", ok, output }),
   });
-  expect(label([command("oculus quiz add --batch drafts.json -s CS", true, '{"ids":[1,2]}'),
-    command("oculus quiz add --prompt X -s CS", true)])).toBe("Drafted 3 questions");
-  expect(label([command(Array(3).fill("oculus quiz add -s CS --prompt X").join(" && "), true)]))
+  expect(label([command("morfius quiz add --batch drafts.json -s CS", true, '{"ids":[1,2]}'),
+    command("morfius quiz add --prompt X -s CS", true)])).toBe("Drafted 3 questions");
+  expect(label([command(Array(3).fill("morfius quiz add -s CS --prompt X").join(" && "), true)]))
     .toBe("Drafted 3 questions");
-  expect(label([command("oculus quiz add --batch drafts.json -s CS", true)]))
+  expect(label([command("morfius quiz add --batch drafts.json -s CS", true)]))
     .toBe("Drafted a batch of questions");
-  expect(label([command("oculus memory write a", false, '{"code":"invalid_existing_memory"}'),
-    command("oculus memory write b", false, '{"code":"body_replacement_required"}')]))
+  expect(label([command("morfius memory write a", false, '{"code":"invalid_existing_memory"}'),
+    command("morfius memory write b", false, '{"code":"body_replacement_required"}')]))
     .toBe("2 memory writes refused");
-  expect(label([command("oculus quiz add -s CS && oculus quiz add -s CS", false)]))
+  expect(label([command("morfius quiz add -s CS && morfius quiz add -s CS", false)]))
     .toBe("Command chain failed");
 });

@@ -72,7 +72,7 @@ pub async fn move_entries_at(
         let to = target.child_rel(shown(rel));
         if target.keeps_name(shown(rel)) {
             return Err(DriveError::invalid_name(format!(
-                "{} is a name Oculus keeps for itself",
+                "{} is a name Morfius keeps for itself",
                 shown(rel)
             )));
         }
@@ -340,14 +340,14 @@ fn finish(data_dir: &Path, after: Vec<After>, moved: &[MovedRow]) {
             After::Pictures { from, to } => pictures::carry(data_dir, from, to, false),
         };
         if let Err(e) = done {
-            elog!("[oculus] drive: after a move: {e}");
+            elog!("[morfius] drive: after a move: {e}");
         }
     }
     for row in moved {
         if let Err(e) =
             crate::library::files::whiteboards::snapshots::retarget(data_dir, row.id, &row.rel)
         {
-            elog!("[oculus] drive: page pictures of {}: {e}", row.rel);
+            elog!("[morfius] drive: page pictures of {}: {e}", row.rel);
         }
     }
 }

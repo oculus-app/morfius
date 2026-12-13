@@ -30,7 +30,7 @@ use sidecar::{sha256, ImageRef, Inner};
 /// A frame when `video.json` cannot be read for one.
 const DEFAULT_FRAME: (u32, u32) = (1920, 1080);
 
-/// What `oculus studio slide` asked for.
+/// What `morfius studio slide` asked for.
 pub struct Request<'a> {
     /// The video folder.
     pub video: &'a Path,
@@ -80,7 +80,7 @@ pub fn make(req: &Request<'_>) -> Result<Made, String> {
             let all = page_blocks(need_blocks(record.as_ref(), req.source)?, page);
             if all.is_empty() {
                 return Err(format!(
-                    "{} page {page} has no blocks; look with `oculus studio blocks {} --page {page}`, or pass --bbox",
+                    "{} page {page} has no blocks; look with `morfius studio blocks {} --page {page}`, or pass --bbox",
                     req.source, req.source
                 ));
             }
@@ -223,7 +223,7 @@ pub fn make(req: &Request<'_>) -> Result<Made, String> {
     })
 }
 
-/// One page's size and blocks, as `oculus studio blocks` prints them.
+/// One page's size and blocks, as `morfius studio blocks` prints them.
 #[derive(Debug, Serialize)]
 pub struct PageInfo {
     pub page: u32,
@@ -295,7 +295,7 @@ fn need_blocks<'a>(
     match record {
         Some(r) if r.pages.iter().any(|p| !p.blocks.is_empty()) => Ok(r),
         Some(_) => Err(format!(
-            "{source} was parsed before block boxes were recorded; `oculus index --reparse` adds them, or pass --page and --bbox"
+            "{source} was parsed before block boxes were recorded; `morfius index --reparse` adds them, or pass --page and --bbox"
         )),
         None => Err(format!(
             "{source} has not been parsed, so it has no blocks; pass --page and --bbox (fractions of the page)"

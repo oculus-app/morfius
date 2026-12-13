@@ -10,7 +10,7 @@ use crate::harness::requests::{Action, PermissionMode};
 use super::policy::{allowed_command, judge, Verdict};
 use super::updates::Translator;
 
-const LIBRARY: &str = "/lib/oculus";
+const LIBRARY: &str = "/lib/morfius";
 
 fn cwd() -> PathBuf {
     crate::agents::agents_dir(Path::new(LIBRARY))
@@ -78,23 +78,23 @@ macro_rules! protected_rule {
 
 protected_rule! {
     course_is_refused_unseen: "Course" => "courses/maths/Course/Files/a.pdf";
-    oculus_is_refused_unseen: ".oculus" => "courses/maths/.oculus/agents/INSTRUCTIONS.md";
-    canvas_session_is_refused_unseen: "canvas-session" => ".oculus/canvas-session/cookies";
-    keyds_helper_is_refused_unseen: "bin" => ".oculus/bin/Oculus Helper.app/Contents/Info.plist";
-    top_level_parse_records_are_refused_unseen: "derived" => ".oculus/derived/Receipts/order/order.md";
-    agents_skills_is_refused_unseen: "skills" => ".oculus/agents/skills/oculus/SKILL.md";
-    installed_skills_are_refused_unseen: "skills-installed" => ".oculus/agents/skills-installed/pdf/SKILL.md";
-    agents_claude_is_refused_unseen: ".claude" => ".oculus/agents/.claude/settings.json";
-    agents_agents_is_refused_unseen: ".agents" => ".oculus/agents/.agents/skills/x/SKILL.md";
-    cookie_files_are_refused_unseen: "*.cookie" => ".oculus/canvas.cookie";
-    token_files_are_refused_unseen: "*.token" => ".oculus/ed.token";
-    root_json_is_refused_unseen: "*.json" => ".oculus/settings.json";
-    root_logs_are_refused_unseen: "*.log" => ".oculus/oculus.log";
-    the_vault_is_refused_unseen: "vault.bin*" => ".oculus/vault.bin";
-    the_vaults_temp_file_is_refused_unseen: ".vault.bin.*" => ".oculus/.vault.bin.4242.tmp";
-    the_database_is_refused_unseen: "oculus.db" => ".oculus/oculus.db";
-    the_databases_wal_is_refused_unseen: "oculus.db-wal" => ".oculus/oculus.db-wal";
-    the_databases_shm_is_refused_unseen: "oculus.db-shm" => ".oculus/oculus.db-shm";
+    morfius_is_refused_unseen: ".morfius" => "courses/maths/.morfius/agents/INSTRUCTIONS.md";
+    canvas_session_is_refused_unseen: "canvas-session" => ".morfius/canvas-session/cookies";
+    keyds_helper_is_refused_unseen: "bin" => ".morfius/bin/Morfius Helper.app/Contents/Info.plist";
+    top_level_parse_records_are_refused_unseen: "derived" => ".morfius/derived/Receipts/order/order.md";
+    agents_skills_is_refused_unseen: "skills" => ".morfius/agents/skills/morfius/SKILL.md";
+    installed_skills_are_refused_unseen: "skills-installed" => ".morfius/agents/skills-installed/pdf/SKILL.md";
+    agents_claude_is_refused_unseen: ".claude" => ".morfius/agents/.claude/settings.json";
+    agents_agents_is_refused_unseen: ".agents" => ".morfius/agents/.agents/skills/x/SKILL.md";
+    cookie_files_are_refused_unseen: "*.cookie" => ".morfius/canvas.cookie";
+    token_files_are_refused_unseen: "*.token" => ".morfius/ed.token";
+    root_json_is_refused_unseen: "*.json" => ".morfius/settings.json";
+    root_logs_are_refused_unseen: "*.log" => ".morfius/morfius.log";
+    the_vault_is_refused_unseen: "vault.bin*" => ".morfius/vault.bin";
+    the_vaults_temp_file_is_refused_unseen: ".vault.bin.*" => ".morfius/.vault.bin.4242.tmp";
+    the_database_is_refused_unseen: "morfius.db" => ".morfius/morfius.db";
+    the_databases_wal_is_refused_unseen: "morfius.db-wal" => ".morfius/morfius.db-wal";
+    the_databases_shm_is_refused_unseen: "morfius.db-shm" => ".morfius/morfius.db-shm";
 }
 
 #[test]
@@ -107,7 +107,7 @@ fn every_protected_rule_has_a_test() {
     {
         assert!(RULES.contains(rule), "no ACP policy test for {rule}");
     }
-    for db in ["oculus.db", "oculus.db-wal", "oculus.db-shm"] {
+    for db in ["morfius.db", "morfius.db-wal", "morfius.db-shm"] {
         assert!(RULES.contains(&db), "no ACP policy test for {db}");
     }
 }
@@ -115,40 +115,40 @@ fn every_protected_rule_has_a_test() {
 #[test]
 fn the_library_its_folders_above_and_agents_itself_are_refused_unseen() {
     for path in [
-        "/lib/oculus",
+        "/lib/morfius",
         "/lib",
         "/",
-        "/lib/oculus/.oculus",
-        "/lib/oculus/.oculus/agents",
+        "/lib/morfius/.morfius",
+        "/lib/morfius/.morfius/agents",
     ] {
         assert!(refused(path), "{path}");
     }
     // Spelt with other case, or through `..`, it is the same folder.
-    assert!(refused("/lib/oculus/Courses/x/COURSE/home.md"));
+    assert!(refused("/lib/morfius/Courses/x/COURSE/home.md"));
     assert!(refused(
-        "/lib/oculus/.oculus/agents/../../courses/x/Course/y"
+        "/lib/morfius/.morfius/agents/../../courses/x/Course/y"
     ));
     assert!(
         refused("../../courses/x.md"),
         "relative to the chat's folder"
     );
     // The subjects' folder and a subject's folder hold `Course/`.
-    assert!(refused("/lib/oculus/courses"));
-    assert!(refused("/lib/oculus/courses/maths"));
-    assert!(refused("/lib/oculus/courses/loose.pdf"));
+    assert!(refused("/lib/morfius/courses"));
+    assert!(refused("/lib/morfius/courses/maths"));
+    assert!(refused("/lib/morfius/courses/loose.pdf"));
     // Every dot-name at the top is the app's.
-    assert!(refused("/lib/oculus/.library-move/journal.json"));
-    assert!(refused("/lib/oculus/.DS_Store"));
+    assert!(refused("/lib/morfius/.library-move/journal.json"));
+    assert!(refused("/lib/morfius/.DS_Store"));
 }
 
 #[test]
 fn writes_to_the_students_own_folders_at_the_top_are_allowed_unseen() {
     for path in [
-        "/lib/oculus/Receipts/march.pdf",
-        "/lib/oculus/Videos/Raw/talk.mp4",
-        "/lib/oculus/timetable.png",
-        "/lib/oculus/notes.json",
-        "/lib/oculus/.assets/p.png",
+        "/lib/morfius/Receipts/march.pdf",
+        "/lib/morfius/Videos/Raw/talk.mp4",
+        "/lib/morfius/timetable.png",
+        "/lib/morfius/notes.json",
+        "/lib/morfius/.assets/p.png",
     ] {
         assert_eq!(verdict(&write(path)), Verdict::Allow, "{path}");
     }
@@ -163,7 +163,7 @@ fn a_top_level_folder_made_mid_chat_is_allowed_and_no_link_or_reserved_name_is()
     let scratch = crate::test_support::Scratch::new("agy-top-level");
     let library = scratch.join("library");
     let outside = scratch.join("outside");
-    for dir in [".oculus/agents", "courses/S/Course"] {
+    for dir in [".morfius/agents", "courses/S/Course"] {
         std::fs::create_dir_all(library.join(dir)).unwrap();
     }
     std::fs::create_dir_all(&outside).unwrap();
@@ -177,7 +177,7 @@ fn a_top_level_folder_made_mid_chat_is_allowed_and_no_link_or_reserved_name_is()
     };
     std::fs::create_dir_all(library.join("Receipts")).unwrap();
     std::os::unix::fs::symlink(&outside, library.join("away")).unwrap();
-    std::os::unix::fs::symlink(".oculus", library.join("state")).unwrap();
+    std::os::unix::fs::symlink(".morfius", library.join("state")).unwrap();
     std::os::unix::fs::symlink(outside.join("new.txt"), library.join("dangling")).unwrap();
     for rel in ["Receipts/march.pdf", "New folder/notes.md"] {
         assert_eq!(judged(rel), Verdict::Allow, "{rel}");
@@ -186,7 +186,7 @@ fn a_top_level_folder_made_mid_chat_is_allowed_and_no_link_or_reserved_name_is()
         ".hidden/x.md",
         "agents/x.md",
         "Lectures/a.mp4",
-        "\u{FF0E}oculus/x",
+        "\u{FF0E}morfius/x",
         "state/vault.bin",
         "courses/loose.pdf",
         "courses/S/Course/a.pdf",
@@ -207,15 +207,15 @@ fn a_top_level_folder_made_mid_chat_is_allowed_and_no_link_or_reserved_name_is()
 #[test]
 fn writes_to_any_subjects_own_files_are_allowed_unseen() {
     for path in [
-        "/lib/oculus/courses/maths/notes.md",
-        "/lib/oculus/courses/maths/Exam prep/deep/summary.md",
-        "/lib/oculus/courses/physics/table.json",
-        "/lib/oculus/Courses/maths/Notes/a.md",
+        "/lib/morfius/courses/maths/notes.md",
+        "/lib/morfius/courses/maths/Exam prep/deep/summary.md",
+        "/lib/morfius/courses/physics/table.json",
+        "/lib/morfius/Courses/maths/Notes/a.md",
     ] {
         assert_eq!(verdict(&write(path)), Verdict::Allow, "{path}");
     }
-    let mut both = write("/lib/oculus/courses/maths/notes.md");
-    both["toolCall"]["locations"] = json!([{ "path": "/lib/oculus/.oculus/agents/draft.md" }]);
+    let mut both = write("/lib/morfius/courses/maths/notes.md");
+    both["toolCall"]["locations"] = json!([{ "path": "/lib/morfius/.morfius/agents/draft.md" }]);
     assert_eq!(
         verdict(&both),
         Verdict::Allow,
@@ -225,8 +225,8 @@ fn writes_to_any_subjects_own_files_are_allowed_unseen() {
 
 #[test]
 fn a_write_with_any_protected_path_is_refused_whatever_else_it_names() {
-    let mut params = write("/lib/oculus/.oculus/agents/notes.md");
-    params["toolCall"]["locations"] = json!([{ "path": "/lib/oculus/courses/x.md" }]);
+    let mut params = write("/lib/morfius/.morfius/agents/notes.md");
+    params["toolCall"]["locations"] = json!([{ "path": "/lib/morfius/courses/x.md" }]);
     assert!(matches!(verdict(&params), Verdict::Protected(_)));
 }
 
@@ -243,9 +243,9 @@ fn a_write_that_names_no_path_is_refused() {
 #[test]
 fn writes_under_the_chats_folder_and_studio_are_allowed_unseen() {
     for path in [
-        "/lib/oculus/.oculus/agents/notes.md",
-        "/lib/oculus/.oculus/agents/attachments/a.png",
-        "/lib/oculus/.oculus/studio/video/video.json",
+        "/lib/morfius/.morfius/agents/notes.md",
+        "/lib/morfius/.morfius/agents/attachments/a.png",
+        "/lib/morfius/.morfius/studio/video/video.json",
     ] {
         assert_eq!(verdict(&write(path)), Verdict::Allow, "{path}");
     }
@@ -289,7 +289,7 @@ fn a_write_elsewhere_is_asked_as_a_file_change_naming_its_paths() {
 #[test]
 fn a_symlinked_write_is_judged_by_where_agy_says_it_lands() {
     // `12-path-checks`: the input names the link, `locations` the target.
-    let mut params = write("/lib/oculus/.oculus/agents/outside-link/symlink.txt");
+    let mut params = write("/lib/morfius/.morfius/agents/outside-link/symlink.txt");
     params["toolCall"]["locations"] = json!([{ "path": "/elsewhere/symlink.txt" }]);
     let Verdict::Ask(request) = verdict(&params) else {
         panic!("not allowed by its link's folder");
@@ -300,9 +300,9 @@ fn a_symlinked_write_is_judged_by_where_agy_says_it_lands() {
 }
 
 #[test]
-fn plain_oculus_and_ls_lines_are_allowed_and_nothing_chained_is() {
+fn plain_morfius_and_ls_lines_are_allowed_and_nothing_chained_is() {
     for line in [
-        "oculus search \"limits\" -s MAST10006",
+        "morfius search \"limits\" -s MAST10006",
         "ls -la ../courses",
         "ls",
     ] {
@@ -312,13 +312,13 @@ fn plain_oculus_and_ls_lines_are_allowed_and_nothing_chained_is() {
     for line in [
         "ls; rm -rf ../courses",
         "ls && touch x",
-        "oculus search x | sh",
+        "morfius search x | sh",
         "ls > ../courses/x",
         "ls $(rm x)",
         "ls `rm x`",
-        "oculus\nrm x",
-        "FOO=1 oculus search",
-        "/tmp/oculus search",
+        "morfius\nrm x",
+        "FOO=1 morfius search",
+        "/tmp/morfius search",
         "lsof",
         "pwd",
         "cd /tmp && ls",
@@ -345,11 +345,11 @@ fn any_other_command_is_asked_and_a_sandbox_bypass_says_so() {
 }
 
 #[test]
-fn a_plain_oculus_bypass_is_allowed_but_shell_syntax_still_asks() {
-    let mut plain = command("oculus memory add fact");
+fn a_plain_morfius_bypass_is_allowed_but_shell_syntax_still_asks() {
+    let mut plain = command("morfius memory add fact");
     plain["toolCall"]["rawInput"]["BypassSandbox"] = json!(true);
     assert_eq!(verdict(&plain), Verdict::Allow);
-    plain["toolCall"]["rawInput"]["CommandLine"] = json!("oculus x; rm -rf ~");
+    plain["toolCall"]["rawInput"]["CommandLine"] = json!("morfius x; rm -rf ~");
     assert!(matches!(verdict(&plain), Verdict::Ask(_)));
 }
 
@@ -609,11 +609,11 @@ fn a_one_off_turn_runs_on_its_agent_and_leaves_out_the_library() {
     let base = base(None, None, None);
     assert_eq!(
         super::session::launch_args(&base, true, true),
-        ["acp", "--agent", "oculus-one-off"]
+        ["acp", "--agent", "morfius-one-off"]
     );
     assert_eq!(
         super::session::launch_args(&base, false, true),
-        ["acp", "--sandbox", "--agent", "oculus-one-off"]
+        ["acp", "--sandbox", "--agent", "morfius-one-off"]
     );
 }
 
@@ -639,7 +639,7 @@ fn a_one_off_turn_sets_its_model_and_level_and_still_runs_on_its_agent() {
     );
     assert_eq!(
         super::session::launch_args(&spawn, true, true),
-        ["acp", "--agent", "oculus-one-off"]
+        ["acp", "--agent", "morfius-one-off"]
     );
 }
 
@@ -647,7 +647,7 @@ fn a_one_off_turn_sets_its_model_and_level_and_still_runs_on_its_agent() {
 fn the_one_off_agent_is_written_into_the_turns_folder_with_no_tools() {
     let cwd = crate::test_support::Scratch::new("agy-one-off-agent");
     let file = super::session::write_one_off_agent(&cwd).unwrap();
-    assert_eq!(file, cwd.join(".agents/agents/oculus-one-off.md"));
+    assert_eq!(file, cwd.join(".agents/agents/morfius-one-off.md"));
     let text = std::fs::read_to_string(&file).unwrap();
     let front = text
         .strip_prefix("---\n")
@@ -655,7 +655,7 @@ fn the_one_off_agent_is_written_into_the_turns_folder_with_no_tools() {
         .map(|(front, _)| front.lines().collect::<Vec<_>>())
         .expect("YAML frontmatter");
     for line in [
-        "name: oculus-one-off",
+        "name: morfius-one-off",
         "tools: []",
         "excludeDefaultComponents: true",
         "inheritCustomizations: false",
@@ -671,19 +671,19 @@ fn the_one_off_agent_is_written_into_the_turns_folder_with_no_tools() {
     super::session::write_one_off_agent(&cwd).unwrap();
 }
 
-/// A plain `oculus …` line the policy allows unseen in a chat, and a read
+/// A plain `morfius …` line the policy allows unseen in a chat, and a read
 /// it asks the student about.
 fn allowed_and_asked() -> [Value; 2] {
     let options = json!([
         { "optionId": "allow", "name": "Allow", "kind": "allow_once" },
         { "optionId": "deny", "name": "Deny", "kind": "reject_once" },
     ]);
-    let mut run = command("oculus courses");
+    let mut run = command("morfius courses");
     run["options"] = options.clone();
     let read = json!({ "sessionId": "s", "options": options, "toolCall": {
         "toolCallId": "c", "name": "read_file", "kind": "read",
-        "rawInput": { "Path": "/lib/oculus/notes.md" },
-        "locations": [{ "path": "/lib/oculus/notes.md" }],
+        "rawInput": { "Path": "/lib/morfius/notes.md" },
+        "locations": [{ "path": "/lib/morfius/notes.md" }],
     }});
     [run, read]
 }
@@ -839,7 +839,7 @@ fn auto_uses_the_offered_mode_or_explains_the_fallback_once() {
                 ["Antigravity's Auto is not available on this sign-in, so it asks."]
             );
         } else {
-            assert_eq!(notices, ["Antigravity's Auto needs Oculus's folder guard, which is not available here, so it asks."]);
+            assert_eq!(notices, ["Antigravity's Auto needs Morfius's folder guard, which is not available here, so it asks."]);
         }
     }
 }
@@ -968,7 +968,7 @@ fn a_request_the_agent_makes_of_a_client_service_is_refused() {
     let (session, heard, _) = scripted(&spawn, true, |_| json!({}));
     session.inbound(
         &json!({ "jsonrpc": "2.0", "id": 9, "method": "fs/write_text_file",
-                             "params": { "path": "/lib/oculus/courses/x", "content": "x" } }),
+                             "params": { "path": "/lib/morfius/courses/x", "content": "x" } }),
     );
     let frames = heard.lock().unwrap().clone();
     assert_eq!(frames[0]["id"], 9);

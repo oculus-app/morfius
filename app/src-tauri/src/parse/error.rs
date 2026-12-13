@@ -29,7 +29,7 @@ pub enum ParseError {
     /// A token may be stored, but the keychain refused to hand it over (a
     /// denied prompt, or a sandboxed process). Holds the keychain's own error.
     UnreadableCredentials(String),
-    /// `oculus-keyd`, which holds the token, refused this process or could not
+    /// `morfius-keyd`, which holds the token, refused this process or could not
     /// use its vault. Latching: every request goes through it.
     Broker(String),
     /// The backend refused the token. Latching: every other file would too.
@@ -126,7 +126,7 @@ impl fmt::Display for ParseError {
             ),
             ParseError::Broker(detail) => write!(
                 f,
-                "oculus-keyd, which holds the MinerU token, could not send this request: \
+                "morfius-keyd, which holds the MinerU token, could not send this request: \
                  {detail}"
             ),
             ParseError::RejectedCredentials { code, expired } => {

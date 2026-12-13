@@ -72,8 +72,8 @@ mod tests {
     use crate::test_support::{OldItems, Reads, Removed, Scratch, BUILD};
     use crate::vault::{KeyError, StaticKey, Vault};
 
-    const SSO: &str = "com.oculus.unimelb-sso";
-    const VOYAGE: (&str, &str) = ("com.tchan.oculus.voyage", "voyage");
+    const SSO: &str = "com.morfius.unimelb-sso";
+    const VOYAGE: (&str, &str) = ("com.tchan.morfius.voyage", "voyage");
 
     fn state_over(dir: &Scratch, items: OldItems) -> (State, Removed) {
         let removed = items.removed();
@@ -121,8 +121,8 @@ mod tests {
     #[test]
     fn the_other_cloud_keys_remove_their_own_items_only() {
         let dir = Scratch::new("legacy-delete-others");
-        let mineru = ("com.tchan.oculus.mineru", "mineru");
-        let groq = ("com.tchan.oculus.groq", "groq");
+        let mineru = ("com.tchan.morfius.mineru", "mineru");
+        let groq = ("com.tchan.morfius.groq", "groq");
         let (state, removed) =
             state_over(&dir, items(vec![(VOYAGE, "v"), (mineru, "m"), (groq, "g")]));
         for name in ["mineru", "groq"] {

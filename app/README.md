@@ -1,4 +1,4 @@
-# Oculus — desktop app
+# Morfius — desktop app
 
 Tauri 2 + React 19 + Vite + Tailwind v4.
 
@@ -19,14 +19,14 @@ bun run tauri build  # release build
 
 Run one-off CLI tools with `bunx`, not `npx` — e.g. `bunx shadcn@latest add <component>`.
 
-## `oculus` — the command line
+## `morfius` — the command line
 
 A second binary in `src-tauri` that drives the same scrape engine as the app,
 with no window involved. Useful for running a sync from a terminal, in a cron
 job, or while debugging.
 
 ```sh
-bun run cli          # build src-tauri/target/release/oculus
+bun run cli          # build src-tauri/target/release/morfius
 bun run cli:install  # build + symlink into ~/.local/bin
 bun run docs:cli     # rebuild the CLI, regenerate ../docs/cli-reference.md from its help
 ```
@@ -34,29 +34,29 @@ bun run docs:cli     # rebuild the CLI, regenerate ../docs/cli-reference.md from
 `docs:cli` also runs as part of `bun run tauri build`, after the CLI has been
 staged — so a release bundle can never ship a CLI that the checked-in
 reference does not describe. It always builds the CLI from the current sources
-(and never touches `binaries/`); `OCULUS_BIN=<path>` documents a binary you
+(and never touches `binaries/`); `MORFIUS_BIN=<path>` documents a binary you
 built yourself instead.
 
 ```sh
-oculus                          # session, sidecar and library status
-oculus auth login               # opens the app's Canvas sign-in, waits for the session
-oculus auth logout              # forget the session and the SSO profile
+morfius                          # session, sidecar and library status
+morfius auth login               # opens the app's Canvas sign-in, waits for the session
+morfius auth logout              # forget the session and the SSO profile
 
-oculus list -s                  # subjects (● = current term)
-oculus list -s --refresh        # re-fetch the course list from Canvas first
-oculus list -l MULT20015        # lectures for a subject
+morfius list -s                  # subjects (● = current term)
+morfius list -s --refresh        # re-fetch the course list from Canvas first
+morfius list -l MULT20015        # lectures for a subject
 
-oculus run -s                   # scrape every selected current subject
-oculus run -s MULT20015 COMP30026
-oculus run -s --all             # include past terms
-oculus run -s --no-embed        # parse PDFs but skip the retrieval index
-oculus run -s --no-parse        # skip the sidecar entirely
+morfius run -s                   # scrape every selected current subject
+morfius run -s MULT20015 COMP30026
+morfius run -s --all             # include past terms
+morfius run -s --no-embed        # parse PDFs but skip the retrieval index
+morfius run -s --no-parse        # skip the sidecar entirely
 
-oculus index                    # re-parse + re-embed PDFs already on record
-oculus index MULT20015
+morfius index                    # re-parse + re-embed PDFs already on record
+morfius index MULT20015
 
-oculus run -l MULT20015                 # sync the lecture list and its transcripts
-oculus run -l MULT20015 --videos        # + download and trim the videos
+morfius run -l MULT20015                 # sync the lecture list and its transcripts
+morfius run -l MULT20015 --videos        # + download and trim the videos
 ```
 
 ### Querying the library
@@ -65,23 +65,23 @@ Read-only commands, for a terminal or for a coding agent. Every one of them
 takes the global `--json`.
 
 ```sh
-oculus search "kkt conditions" -s MULT20015 -n 8   # rank pages by meaning
-oculus search "regular expressions" --full         # whole pages, not snippets
+morfius search "kkt conditions" -s MULT20015 -n 8   # rank pages by meaning
+morfius search "regular expressions" --full         # whole pages, not snippets
 
-oculus grep "sprint retrospective"                 # regex over all scraped text
-oculus grep "P(A | B)" -F -s COMP30026             # -F: literal, not a regex
-oculus grep todo -l                                # matching paths only
+morfius grep "sprint retrospective"                 # regex over all scraped text
+morfius grep "P(A | B)" -F -s COMP30026             # -F: literal, not a regex
+morfius grep todo -l                                # matching paths only
 
-oculus read 13.pdf --pages 30-35                   # parsed page markdown
-oculus read courses/COMP30026_2026_SM2/home.md     # or a file on disk
+morfius read 13.pdf --pages 30-35                   # parsed page markdown
+morfius read courses/COMP30026_2026_SM2/home.md     # or a file on disk
 
-oculus files COMP30026 --type pdf                  # what is there to read
-oculus files --category ed -m assignment
+morfius files COMP30026 --type pdf                  # what is there to read
+morfius files --category ed -m assignment
 
-oculus calendar -d 14                              # next fortnight
-oculus calendar COMP30026 --due                    # due dates only
+morfius calendar -d 14                              # next fortnight
+morfius calendar COMP30026 --due                    # due dates only
 
-oculus docs                                        # regenerate the agent CLI reference
+morfius docs                                        # regenerate the agent CLI reference
 ```
 
 `search` ranks page *images* through the sidecar's embedding model, so it
@@ -90,14 +90,14 @@ command fails with exit 1 and points at `grep`, which needs nothing and
 searches the same text literally.
 
 `grep` is not interchangeable with ripgrep over the library folder: markdown
-is on disk, but PDF page text lives only in `oculus.db`, so ripgrep misses
+is on disk, but PDF page text lives only in `morfius.db`, so ripgrep misses
 every slide deck. `grep` reads both.
 
 `docs` fills `agents/` in the data directory for coding agents working in a
 course folder: a CLI reference rendered from this binary's own help, and one
 `AGENTS.md` symlinked into every course. `bun run cli:install` runs it, so the
 reference always matches the installed binary. It never overwrites
-`OCULUS.md`, `TASTE.md`, or a course's own `agents/INSTRUCTIONS.md`.
+`MORFIUS.md`, `TASTE.md`, or a course's own `agents/INSTRUCTIONS.md`.
 
 Every sync does the linking half itself, so a newly enrolled subject arrives
 ready to work in. Run `docs` when you want the CLI reference refreshed.
@@ -117,7 +117,7 @@ idempotent, so re-running costs almost nothing.
 
 The sidecar returns as soon as its *fast* pass has produced markdown and
 continues with the slower, better parse in the background. That improved text
-is not in the database yet when the command exits; `oculus index` picks it up
+is not in the database yet when the command exits; `morfius index` picks it up
 without re-downloading anything. If the sidecar is not running, the scrape
 still completes and says so.
 
@@ -128,12 +128,12 @@ this app's child process, so there is no memory budget to set from here — the
 
 Subject codes match on the prefix, so `MULT20015` finds
 `MULT20015_2026_SM2`. The CLI reads the same session cookie and writes the
-same `oculus.db` the app uses, so a CLI sync shows up in the app and vice
+same `morfius.db` the app uses, so a CLI sync shows up in the app and vice
 versa — but the database must already exist, which means opening the app once
 on a fresh machine.
 
 Signing in genuinely needs a browser: Canvas authenticates through the
-university's SAML IdP. `oculus auth login` launches the app for that step and
+university's SAML IdP. `morfius auth login` launches the app for that step and
 polls for the cookie it saves.
 
 ## UI

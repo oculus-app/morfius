@@ -4,7 +4,7 @@ import type { DraftStorage, StorageLike } from './env';
 export function indexedDraftStorage(factory: IDBFactory, legacy: StorageLike | null): DraftStorage {
   let database: Promise<IDBDatabase> | undefined;
   const open = () => database ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = factory.open('oculus-companion-recovery', 1);
+    const request = factory.open('morfius-companion-recovery', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('drafts');
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error('Recovery storage is waiting for another tab to close.'));

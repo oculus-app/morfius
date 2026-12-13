@@ -1,4 +1,4 @@
-//! The app's side of the Canvas sign-in. Sessions live in oculus-keyd's
+//! The app's side of the Canvas sign-in. Sessions live in morfius-keyd's
 //! vault; this module is how a person's sign-in reaches it (the login window
 //! and in-app browser tabs hand over what their webview holds), how the app
 //! learns whether it is signed in, and how it signs out (`docs/auth.md`).
@@ -29,7 +29,7 @@ pub use watch::{signed_in_since, SignInWatch};
 
 pub struct AuthState(pub Arc<Mutex<bool>>);
 
-/// Drops every session oculus-keyd holds, the authenticated flag, and stands
+/// Drops every session morfius-keyd holds, the authenticated flag, and stands
 /// automatic sign-in down. True when there was something to drop.
 pub fn sign_out(data_dir: &std::path::Path) -> Result<bool, String> {
     session::sign_out(&Credentialed::at(data_dir))
@@ -50,15 +50,15 @@ pub fn is_authenticated_url(url: &url::Url) -> bool {
         }
 }
 
-/// Pings the Canvas API through oculus-keyd, which holds the session and
+/// Pings the Canvas API through morfius-keyd, which holds the session and
 /// writes back what Canvas rotates.
 pub fn saved_session_probe() -> AuthProbe {
     let probe = crate::sources::canvas::Canvas::open(&crate::library::paths::data_dir()).probe();
 
     match &probe {
-        AuthProbe::Valid(name) => elog!("[oculus] session check: valid ({name})"),
-        AuthProbe::Rejected(why) => elog!("[oculus] session check: rejected — {why}"),
-        AuthProbe::Unreachable(why) => elog!("[oculus] session check: inconclusive — {why}"),
+        AuthProbe::Valid(name) => elog!("[morfius] session check: valid ({name})"),
+        AuthProbe::Rejected(why) => elog!("[morfius] session check: rejected — {why}"),
+        AuthProbe::Unreachable(why) => elog!("[morfius] session check: inconclusive — {why}"),
     }
     probe
 }
@@ -72,7 +72,7 @@ pub enum Via {
     Headless,
 }
 
-/// Records and announces a sign-in once its session is in oculus-keyd: the
+/// Records and announces a sign-in once its session is in morfius-keyd: the
 /// authenticated flag (which also lifts a sign-out), the in-memory state and
 /// the UI event. A headless sign-in is keyd's own and has marked itself; a
 /// person's is marked here, and clears the attempt guard's wait and pause. If

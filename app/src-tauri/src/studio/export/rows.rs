@@ -35,7 +35,7 @@ pub async fn create(
     let subject = home_id(pool, target.home())
         .await
         .map_err(|e| e.message)?
-        .ok_or_else(|| format!("{} is in no subject Oculus knows", shown(&target.rel)))?;
+        .ok_or_else(|| format!("{} is in no subject Morfius knows", shown(&target.rel)))?;
 
     let folder = target.path.clone();
     let (mp4, captions) = (render.mp4.clone(), render.captions.clone());
@@ -131,7 +131,7 @@ pub async fn replace(
         Some(home) => home_id(pool, home).await.map_err(|e| e.message)?,
         None => None,
     }
-    .ok_or_else(|| format!("{} is in no subject Oculus knows", shown(&file.rel)))?;
+    .ok_or_else(|| format!("{} is in no subject Morfius knows", shown(&file.rel)))?;
     let path = data_dir.join(&file.rel);
     let vtt_rel = captions_of(&file.rel);
     let vtt_path = data_dir.join(&vtt_rel);

@@ -2,10 +2,10 @@
 //!
 //! The library is the data dir: `courses/<code>/…` holds the subjects, and
 //! the student owns everything else at the top whose name does not start
-//! with a dot (`Home`). Inside a subject, Oculus's sync writes
+//! with a dot (`Home`). Inside a subject, Morfius's sync writes
 //! `Course/` (the synced kinds, `SyncedKind`, with `home.md`, `syllabus.md`
 //! and the lecture recordings), the student owns everything beside it at any
-//! depth (`OwnKind`, by extension), and app state sits in `.oculus/`.
+//! depth (`OwnKind`, by extension), and app state sits in `.morfius/`.
 //! `zone_of` is the one question a guard asks of a data-dir-relative path;
 //! `category_of` labels a row; `derived` names a PDF's parse artifacts.
 //! Folder names are data in `shape::CURRENT`, so a new layout changes that

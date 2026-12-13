@@ -1,7 +1,7 @@
 {
   "name": "paper with an invalid page",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [],
     "viewport": {

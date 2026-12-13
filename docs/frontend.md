@@ -39,9 +39,9 @@ library files; the rest of the frontend has its own pages:
 | Settings → Appearance: the mode, a card grid per mode, the accent, the window frame (macOS) and the code font ([ui.md](./ui.md)) | `app/src/pages/settings/AppearancePage.tsx`, `app/src/components/settings/appearance/`, `app/src/lib/ui/themes/` |
 | Settings → Translation: Learning language and Translate to, kept in the `settings` rows `translate_learning_language` and `translate_target_language` ([ui.md](./ui.md#translating-a-selection)) | `app/src/pages/settings/TranslationPage.tsx`, `app/src/components/settings/translate/`, `app/src/stores/translate/translatePrefsStore.ts` |
 | Settings → Device sharing: what sharing is, live shares with Stop and Stop all ([device-sharing.md](./device-sharing.md#desktop-ui)) | `app/src/pages/settings/integrations/DeviceSharingPage.tsx`, `app/src/components/settings/sharing/` |
-| Settings → Calendars: the sync row, Oculus's three calendars, the student's calendars by source with their Show and agent switches, and the Add calendar slot ([calendar.md](./calendar.md#imported-calendars-are-read-only-and-replaced-per-calendar)) | `app/src/pages/settings/integrations/CalendarsPage.tsx`, `app/src/components/settings/calendars/` |
+| Settings → Calendars: the sync row, Morfius's three calendars, the student's calendars by source with their Show and agent switches, and the Add calendar slot ([calendar.md](./calendar.md#imported-calendars-are-read-only-and-replaced-per-calendar)) | `app/src/pages/settings/integrations/CalendarsPage.tsx`, `app/src/components/settings/calendars/` |
 | Settings → Skills and MCP: the page and its three tabs (`SkillsAndMcpSection`, `SkillsTab`, `ServersTab`, `PluginsTab`), skill rows (`SkillRows.tsx`), a plugin's row on the Skills tab (`PluginSkillsRow.tsx`), the plugin row and what it opens on (`PluginRow.tsx`, `OpenableRow.tsx`), a shipped or fetched icon (`ShippedIcon.tsx`) and the session's site icons (`siteIcons.ts`), shared cells, switches, the jump from a plugin's skill or server to its plugin's row and the hint on that row, the sticky folding group bands and their "Turn all" (`parts.tsx`), row and group glyphs (`glyphs.ts`), the Filter menu and its state (`ExtrasFilterMenu.tsx`, `useExtrasFilter.ts`), the cached `harness_extras` read, the chained `harness_extras_set` writes and removes (`useExtras`), a skill's files (`SkillDialog`, `SkillFiles`), the check for updates and the update review (`update/`), and the pure first-sentence, search, filter, grouping, count, switch and update helpers ([harness.md](./harness.md#settings--skills-and-mcp-lists-what-each-agent-loads-and-switches-it)) | `app/src/pages/settings/integrations/SkillsPage.tsx`, `app/src/components/settings/skills/`, `app/src/lib/harness/extras.ts` |
-| Settings → About & Licenses: the version, Oculus's licence, where data goes, the third-party notices; the data-flow list onboarding shares | `app/src/pages/settings/AboutPage.tsx`, `app/tests/components/settings/aboutPage.test.tsx`, `app/src/lib/about/about.ts`, `app_about` in `app/src-tauri/src/shell/about.rs`, `app/src/lib/privacy/dataFlows.ts`, `app/src/components/privacy/DataFlowList.tsx` |
+| Settings → About & Licenses: the version, Morfius's licence, where data goes, the third-party notices; the data-flow list onboarding shares | `app/src/pages/settings/AboutPage.tsx`, `app/tests/components/settings/aboutPage.test.tsx`, `app/src/lib/about/about.ts`, `app_about` in `app/src-tauri/src/shell/about.rs`, `app/src/lib/privacy/dataFlows.ts`, `app/src/components/privacy/DataFlowList.tsx` |
 | Parser and embedding engine selection UI | `app/src/components/settings/shared/EngineSelect.tsx` |
 | Parse state, pipeline ledger, recovery sweep | `app/src/lib/pipeline/parseState.ts`, `app/src/stores/sync/parseStore.ts`, `app/src/stores/sync/pipelineStore.ts`, `app/src/hooks/sync/useQualitySweep.ts` |
 | Scraped document metadata loaders | `app/src/hooks/data/useCourseFileData.ts`, `app/src/hooks/data/useModuleTocs.ts` |
@@ -262,7 +262,7 @@ Drive's rail section at `/drive/*` and the Files tab at
   Kind (Status: the parse state, in a synced folder), Modified (Synced) and
   Size, down to Name and the day in a pane under 560px. From 900px the
   toolbar's Info button shows or hides the details panel, remembered in
-  `oculus-drive-details` and off by default; selecting never opens it. Open,
+  `morfius-drive-details` and off by default; selecting never opens it. Open,
   it shows the one picked entry (a folder's glyph and what it holds), how
   many are picked and their files' size, or a prompt to pick one. As it
   takes or gives back its width, the grid's cards and group headings glide
@@ -300,7 +300,7 @@ Drive's rail section at `/drive/*` and the Files tab at
   (each crumb goes back up) over the folders there, each opening on a click.
   The folder it stands in is the destination. The list is the dialog's one
   scroll area and holds only places the student can add to, so `Course/`
-  and dot-names never show; Subjects lists the subjects Oculus knows, by
+  and dot-names never show; Subjects lists the subjects Morfius knows, by
   icon and code, the past ones under a heading, and is a place to go
   through: the action and New folder are off there. `start` is
   data-dir-relative (`""` the top level) and wins over the last destination
@@ -331,7 +331,7 @@ Drive's rail section at `/drive/*` and the Files tab at
   converted PDF lands (`doc-pdf-ready`, `useDocPdfStore`); a recording's frame from
   `lecture_thumbnail`; an image itself. A notebook shows the first-page
   picture its editor writes for chat agents (`drive_notebook_cover`, PNG
-  bytes from `.oculus/whiteboard-pages/<file id>/`), kept per notebook and read again
+  bytes from `.morfius/whiteboard-pages/<file id>/`), kept per notebook and read again
   when the kept one was read within 5 seconds of the file's last save, since
   the editor redraws it just after. A notebook never opened has none; it and a
   `.whiteboard` are drawn from the file by the whiteboard renderer at card size
@@ -410,7 +410,7 @@ the folder's subject or none):
 
 - **Names.** A name may not be empty, start with a dot, hold `/`, `\`, `:`,
   NUL or a control character, or start or end with a space; `Course` and
-  `.oculus` are refused at a subject's root, and `courses` at the top level. A taken name is `exists` for
+  `.morfius` are refused at a subject's root, and `courses` at the top level. A taken name is `exists` for
   `create_folder`, `rename_entry` and `move_entries` (nothing is
   overwritten): names are compared as the volume does (Unicode NFC, case
   folded), so `Étude.pdf` and `étude.pdf` moved into one folder refuse, and
@@ -544,7 +544,7 @@ parse artifacts, converted PDFs, and the markdown of a parse still running
 (checked by claiming the PDF for a moment). It never deletes a row, and
 announces what it added on `drive-changed`.
 
-Before that it renames each Oculus drawing still named `.canvas` (its JSON
+Before that it renames each Morfius drawing still named `.canvas` (its JSON
 `type` is a drawing type, `whiteboards/legacy.rs`; another app's `.canvas`
 stays an upload) to `<stem>.whiteboard`, or `<stem> (2).whiteboard`… when
 the folder or a row holds the name, compared as the volume compares names
@@ -562,7 +562,7 @@ pass. A failed rename is logged and left. A pass cut short after a rename,
 before the row followed, leaves a row on a `.canvas` that is gone; the next
 pass puts it back on its drawing by id when exactly one rowless
 `<stem>.whiteboard` or `<stem> (n).whiteboard` in that folder still holds
-the old `oculus-canvas` type (a save writes the new one) and no other such
+the old `morfius-canvas` type (a save writes the new one) and no other such
 row claims it, and leaves it otherwise. `import_uploads` gives a picked
 `.canvas` drawing the `.whiteboard` name as it lands. `reconcileOwnFiles`
 (`app/src/lib/drive/reconcile.ts`) kicks each new file's parse as an
@@ -597,8 +597,8 @@ prefix wins.
 - **Where.** Open tabs and side items (a pane with a router is navigated
   with `replace`, so its older history entries keep the old path; one never
   built only has its stored path changed), the closed-tab stack and Recent
-  (`followRecents`; a row on a deleted file is dropped) in `oculus-tabs` and
-  `oculus-recent-tabs`.
+  (`followRecents`; a row on a deleted file is dropped) in `morfius-tabs` and
+  `morfius-recent-tabs`.
 - **Job queues.** The parse, pipeline and embed queues re-key the files they
   are waiting on, or drop deleted ones, and never touch a running file,
   since Drive refuses to move one.
@@ -691,7 +691,7 @@ and read errors are exposed; metadata read failures retain filename fallbacks.
   event, which races the upsert. Subscribe with `useTauriEvent` /
   `useWindowEvent`.
 - **Project writes refresh through `PROJECTS_UPDATED_EVENT`, not the store**,
-  because the chat agent writes too (`oculus project` / `oculus task`);
+  because the chat agent writes too (`morfius project` / `morfius task`);
   `useBackendEvents` fires the same event when a finished tool call names one.
 - **`getSubjects` derives, it doesn't read**: `last_synced_at` from the latest
   *completed* `sync_runs` row, and `is_current` as the newest `term_sort`
@@ -742,7 +742,7 @@ The page draws a skeleton for each text while it loads, and on failure an
 alert with the error and Try again. "Where your data goes" renders
 `DATA_FLOWS` (`app/src/lib/privacy/dataFlows.ts`), the same list as
 onboarding's acknowledgment ([onboarding.md](./onboarding.md)) and the
-README; a service Oculus starts calling goes there first. Each text sits in
+README; a service Morfius starts calling goes there first. Each text sits in
 its own focusable, `data-selectable` scroller, so the keyboard can scroll it and its text can be copied, as can the error.
 
 ## Settings → Parsing and Embeddings: switching parser is free, switching embedder is not
@@ -759,7 +759,7 @@ its own focusable, `data-selectable` scroller, so the keyboard can scroll it and
 - **"Office documents" says which LibreOffice makes Office files' PDFs**
   (`OfficeRow`, under either engine): Not installed with Download and its
   size, the download's count, bar and Cancel, Found with its version and
-  where (`/Applications`), or managed by Oculus with Remove. Where Oculus
+  where (`/Applications`), or managed by Morfius with Remove. Where Morfius
   downloads no copy (Windows, Linux) Not installed offers Get LibreOffice,
   its download page. It shares `useLibreOfficeStore`
   (`app/src/lib/office/libreOffice.ts`) with the viewer's card, so one

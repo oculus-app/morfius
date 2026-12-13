@@ -16,7 +16,7 @@ repair a bad row.
 | Frontend reads and writes (direct SQL) | `app/src/lib/planning/projects/` (`reads.ts`, `taskWrites.ts`, `projectWrites.ts`, `columns.ts`, `rows.ts`, `events.ts`, `tags.ts`, `taskFiles.ts`, `touch.ts`) |
 | Shared Rust writes (CLI and accepted chat proposals) | `app/src-tauri/src/db/projects/` (`tasks/`, `tags.rs`, `tasks/links.rs`, `project_writes.rs`, `columns.rs`, `rows.rs`) |
 | Proposal transactions, live comparisons and guarded Undo | `app/src-tauri/src/db/proposals/`, `app/src-tauri/src/proposals/` |
-| `oculus project` / `oculus task` / `oculus tag` | `app/src-tauri/src/bin/oculus/commands/planning/`, `app/src-tauri/src/bin/oculus/args/planning.rs` |
+| `morfius project` / `morfius task` / `morfius tag` | `app/src-tauri/src/bin/morfius/commands/planning/`, `app/src-tauri/src/bin/morfius/args/planning.rs` |
 | Linkable calendar ids for the CLI | `app/src-tauri/src/db/projects/events.rs` (`project events` and pin validation; mirrors the non-task layers in `loadCalendar`) |
 | Writes and the task detail's open project | `app/src/stores/planning/projectsStore.ts` |
 | Index, one project, one task, every task | `app/src/pages/work/ProjectsIndexPage.tsx`, `app/src/pages/work/ProjectPage.tsx`, `app/src/pages/work/TaskPage.tsx`, `app/src/pages/work/TasksPage.tsx` |
@@ -142,7 +142,7 @@ rewind and deletion; those actions remove only the proposal cards.
 - **Subtasks are one level deep, enforced in code** in both directions
   (`assertCanParent` / `assert_can_parent`): views draw a task and its
   children, so a grandchild would never be drawn.
-- **A breakdown is one transaction.** `oculus task add -p <ID> --batch -`
+- **A breakdown is one transaction.** `morfius task add -p <ID> --batch -`
   takes a JSON array whose items may name a parent by task id or by the `key`
   of an earlier item (never stored). One rejected item rolls back the batch;
   the single-task path is the same function (`create_tasks`).
@@ -161,10 +161,10 @@ last write and then fires it once.
 Accepted proposals broadcast their committed row over the harness bus and
 refresh the same planning views. For CLI tool writes,
 `app/src/hooks/backend/useBackendEvents.ts` watches the harness stream and fires the
-same event when a tool call whose **command text** contains `oculus project` /
-`oculus task` finishes. It matches text rather than the tool's kind because
-`is_oculus_cli` in `app/src-tauri/src/harness/event/classify.rs` only checks the first
-words, and `cd … && oculus task add` classifies as plain Bash. A false
+same event when a tool call whose **command text** contains `morfius project` /
+`morfius task` finishes. It matches text rather than the tool's kind because
+`is_morfius_cli` in `app/src-tauri/src/harness/event/classify.rs` only checks the first
+words, and `cd … && morfius task add` classifies as plain Bash. A false
 positive costs one re-read; a false negative is a silently wrong board.
 
 ## `position` is the only order a query applies
@@ -236,7 +236,7 @@ whose parent is missing rather than dropping it.
   tools, tables and shortcuts, and its formatting toolbar above the text
   while it is edited. `@` searches the project's subject, or the whole
   library for a task without one. A picture pasted, dropped or picked is
-  written to `.oculus/agents/attachments/` on arrival (`writeAttachment`) and linked
+  written to `.morfius/agents/attachments/` on arrival (`writeAttachment`) and linked
   as `![name](agents/attachments/…)`. Blur, ⌘↵ or leaving the page writes
   through `updateTask` (body) or `updateProject` (brief); `taskBodyEdit`
   makes unchanged text write nothing and empty text write `null`. The page keys the body by task (`body-<id>`, the
@@ -283,11 +283,11 @@ whose parent is missing rather than dropping it.
   below the tabs when Tasks is selected. The board and table use the same
   `TasksView` as `/tasks`, with search, filters, sorting and the Display menu.
   Project and Subject start hidden; Tags stays shown. Project Display choices
-  are separate from the global page (`oculus-project-tasks-display-v2`), and users
+  are separate from the global page (`morfius-project-tasks-display-v2`), and users
   can show either identity field through Properties. Custom columns keep their
   own names and ids in filtering, sorting, grouping and dragging; new tasks
   are added in the board column, below the table, or from a band's `+`. `isView` in
-  `ProjectPage.tsx` sends an unknown stored `oculus-project-view` to the
+  `ProjectPage.tsx` sends an unknown stored `morfius-project-view` to the
   board. Overview's property row:
   - **Status** (`ProjectStatusPicker`, `projectStatusItems`) shows the derived
     status (`projectStatus`: Active, Complete or Archived, with
@@ -307,7 +307,7 @@ whose parent is missing rather than dropping it.
     the project's tag chips (`TagEditor`), opening `TagPicker` over the shared
     registry; picks map back to the names the project stores.
 - **`TasksLayout` wraps every route in the section** with a resizable, foldable
-  `SideNav` column (`TasksNav`; width and fold under `oculus-tasks-nav-width`,
+  `SideNav` column (`TasksNav`; width and fold under `morfius-tasks-nav-width`,
   ⌘⌥B). Its rows navigate rather than swap state, so both pages keep history,
   ⌘-click and tab restore. The rail has one item, **Tasks**, opening `/tasks`
   and lit on `/projects*` too. `SectionHeader` uses the same `PageHeader`
@@ -335,7 +335,7 @@ whose parent is missing rather than dropping it.
   Name, Status and Progress so its Due, Tags and Updated sit under the
   project's. A task's glyph sits under its project's icon and its subtasks
   hang off it on the tree connector; its progress ring folds them.
-  Expanded projects persist under `oculus-projects-expanded`.
+  Expanded projects persist under `morfius-projects-expanded`.
   - **Status is derived** (`projectStatus` in `projectGroups.ts`), since the
     row stores only `active | archived`: Archived for an archived project,
     Complete when it has tasks and every one (subtasks included) is done,
@@ -351,11 +351,11 @@ whose parent is missing rather than dropping it.
     Archived project's date stays muted.
   - **Bands**: Display (`ProjectsDisplayMenu`) groups by Subject (the
     default), Status, Due month or None, and sorts; both persist under
-    `oculus-projects-display` (`projectsDisplay.ts`). `groupProjects` orders
+    `morfius-projects-display` (`projectsDisplay.ts`). `groupProjects` orders
     subject bands as the subjects list does, Personal after them and
     "No due date" after the months. Archived projects are always the last
     band whatever the grouping, shown only with the Archived projects filter and folded
-    until opened (`oculus-projects-archived-open`); other bands fold for the
+    until opened (`morfius-projects-archived-open`); other bands fold for the
     visit only. The band is the Tasks list's `TableGroup`, naming its subject
     through `TaskSubject` and the subject's name. Outside Subject grouping each row carries its
     subject chip after the name.
@@ -375,7 +375,7 @@ whose parent is missing rather than dropping it.
 - **Project identities default to a cube**, in the subject's current colour
   (including its custom colour) or grey for Personal. The shared icon picker
   opens from the table glyph and Overview title. Overrides are keyed by
-  project id under `oculus-project-icons`; Auto clears only the colour override,
+  project id under `morfius-project-icons`; Auto clears only the colour override,
   Reset clears both, and deleting a project clears its preference. The same
   `ProjectIcon` renders in rows (including Tasks table Project cells), breadcrumbs, project pickers, task properties
   and tabs. Disclosure slots retain their width on empty projects and sibling
@@ -471,7 +471,7 @@ independent layers, all predicates and orderings over one `getAllTasks`.
 - **Display shapes the result** (`components/projects/display/`): view,
   grouping, Show empty groups, subtasks (Nested or Flat), sort, show completed
   and which task properties show, in what order — one JSON object under
-  `oculus-tasks-display-v3`, validated field by field on read, so a property
+  `morfius-tasks-display-v3`, validated field by field on read, so a property
   added later starts hidden and an unknown stored one is dropped. The default
   groups by Status with subtasks Nested, sorts by due date ascending and hides
   finished tasks; a stored object overrides every default, so changing one
@@ -502,7 +502,7 @@ independent layers, all predicates and orderings over one `getAllTasks`.
     task has no subject of its own, so Subject bands have none; nor do Earlier
     and This week on the week's last day, which have no date to give.
   - A band's fold persists against its default, as keys under
-    `oculus-tasks-bands` (`oculus-project-tasks-bands` in a project's tab).
+    `morfius-tasks-bands` (`morfius-project-tasks-bands` in a project's tab).
 - **Nested, a subtask sits under its parent in its own group**
   (`listEntries` in `taskTree.ts`), indented on a tree connector. Where the
   parent is not in that group, or is filtered out, it is repeated above as a
@@ -593,7 +593,7 @@ independent layers, all predicates and orderings over one `getAllTasks`.
   task's own project* (`appendNeighbour`).
 - **Search finds unfiled tasks** because `searchTasks` LEFT JOINs the project and
   `COALESCE`s its name — SQLite's `||` yields NULL if either side is NULL.
-- **Refiling** (`refileTask` / `refile_task` / `oculus task refile`, from
+- **Refiling** (`refileTask` / `refile_task` / `morfius task refile`, from
   `ProjectPicker` in the table and on the task page):
   - maps the column by **kind** into the destination's first column of that
     kind, refusing a board with none — two boards share only what a column
@@ -746,14 +746,14 @@ another pane. Only a tab's main pane has one; a task opened beside has none.
   ids with titles into `SendOptions.context`, appended to the prompt and never
   stored on the user row ([harness.md](./harness.md#a-notebook-the-student-has-open-rides-the-prompt)).
   Tasks are named by id and title only; `AGENTS.template.md` tells the agent
-  that "these" means the selection, to inspect full fields with `oculus task`,
+  that "these" means the selection, to inspect full fields with `morfius task`,
   and to propose writes through cards.
 - **The thread** is a real Chat thread. A send with none starts one filed
   under the page's `?subject=` or the open project or task's subject when
   present, else general. The
   dock stays on it for the session (`dockStore.threadId`, one for every
   pane) and keeps the ids it started, newest first, at most 12, in
-  `oculus-tasks-dock-threads`. Opening the panel or the switcher reads them
+  `morfius-tasks-dock-threads`. Opening the panel or the switcher reads them
   back by id and drops any deleted since, leaving a deleted open thread for
   a new chat.
 - **The box**: the panel opens at the pane's bottom right, 380px wide (16px
@@ -763,7 +763,7 @@ another pane. Only a tab's main pane has one; a task opened beside has none.
   itself `data-dock-top` (`TaskToolbar`; a page without one uses its 48px
   header); no box rises above it. It moves by its header and resizes from
   any edge or corner, to no less than 320 × 260, and is saved once, when a
-  drag ends, for the whole section in `oculus-tasks-dock-box`. A
+  drag ends, for the whole section in `morfius-tasks-dock-box`. A
   double-click on the header returns it to the default. A pane that shrinks
   (a task opened beside, page zoom up) or gains a selection bar draws the saved
   box squeezed inside it (`drawnDockBox`) and saves nothing, so the panel is
@@ -851,7 +851,7 @@ remain in `app/src/lib/planning/projects/`.
 - `toISOString().slice(0, 16)` renders UTC into a local field and shifts the date.
 - A card's `pointerdown` must not be cancelled, or no card opens its task.
 - Never order across projects by `position`; the numbers are per-column.
-- Keep the harness hook matching command text (`oculus project|task|tag`), not tool kind, or chained `cd … && oculus task` writes never refresh the board.
+- Keep the harness hook matching command text (`morfius project|task|tag`), not tool kind, or chained `cd … && morfius task` writes never refresh the board.
 - Store a tag's colour as a palette key, never a hex value; both writers refuse an unknown key.
 - Never nest a removable `TagChip` (it renders a button) inside a button or a row that is one.
 - Never build the universal table's grid from class names assembled at run time; pass `colsStyle`.

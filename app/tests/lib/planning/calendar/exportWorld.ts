@@ -18,7 +18,7 @@ export const THREE: RowSpec[] = [
   { slot: "deadlines", layers: ["due"] },
 ];
 
-const IDENTIFIER: Record<ExportSlot, string> = { own: "cal-oculus", classes: "cal-classes", deadlines: "cal-deadlines" };
+const IDENTIFIER: Record<ExportSlot, string> = { own: "cal-morfius", classes: "cal-classes", deadlines: "cal-deadlines" };
 
 function calEvent(over: Partial<CalEvent> & Pick<CalEvent, "id" | "kind" | "title" | "start">): CalEvent {
   return {
@@ -29,7 +29,7 @@ function calEvent(over: Partial<CalEvent> & Pick<CalEvent, "id" | "kind" | "titl
 }
 
 /**
- * An in-memory Oculus for `runExport`: export rows (`rows`, one per slot),
+ * An in-memory Morfius for `runExport`: export rows (`rows`, one per slot),
  * their mappings, local notes, a class, a deadline and a recording, and a
  * Calendar holding each row's calendar and the student's own. `log` records
  * every Calendar call and row change in order.
@@ -108,17 +108,17 @@ export function world(opts: { status?: MacCalendarStatus; rows?: RowSpec[] } = {
       for (const c of batch.creates) {
         const r = toRemote(id, `item-${nextItem++}`, c);
         cal.set(r.itemId, r);
-        saved.push({ oculusId: c.oculusId, itemId: r.itemId, externalId: r.externalId, lastModifiedAt: r.lastModifiedAt });
+        saved.push({ morfiusId: c.morfiusId, itemId: r.itemId, externalId: r.externalId, lastModifiedAt: r.lastModifiedAt });
       }
       for (const u of batch.updates) {
         const old = cal.get(u.target.itemId)!;
         const r = { ...toRemote(id, old.itemId, u.event), externalId: old.externalId };
         if (u.event.preserveRemoteExtras) Object.assign(r, { location: old.location, url: old.url });
         cal.set(r.itemId, r);
-        saved.push({ oculusId: u.event.oculusId, itemId: r.itemId, externalId: r.externalId, lastModifiedAt: r.lastModifiedAt });
+        saved.push({ morfiusId: u.event.morfiusId, itemId: r.itemId, externalId: r.externalId, lastModifiedAt: r.lastModifiedAt });
       }
       for (const d of batch.deletes) cal.delete(d.target.itemId);
-      return { saved, deleted: batch.deletes.map((d) => d.oculusId) };
+      return { saved, deleted: batch.deletes.map((d) => d.morfiusId) };
     },
     listCalendars: async () => rows.map((r) => ({ ...r })),
     insertCalendar: async (input) => {
@@ -154,7 +154,7 @@ export function world(opts: { status?: MacCalendarStatus; rows?: RowSpec[] } = {
     listMappings: async (id) => [...mapsOf(id).values()],
     writeMappings: async (id, list, ids) => {
       const m = mapsOf(id);
-      list.forEach((x) => m.set(x.oculus_id, x));
+      list.forEach((x) => m.set(x.morfius_id, x));
       ids.forEach((x) => m.delete(x));
     },
     clearMappings: async (id) => mapsOf(id).clear(),
@@ -205,12 +205,12 @@ export function world(opts: { status?: MacCalendarStatus; rows?: RowSpec[] } = {
     notes.set(id, writeNote(id, { subjectId: null, kind: "note", title, startAt, endAt: null, allDay: false, notes: null }));
     return id;
   };
-  /** A slot's mappings, by Oculus id. */
+  /** A slot's mappings, by Morfius id. */
   const maps = (slot: ExportSlot) => mapsOf(row(slot)!.id);
   const cal = (slot: ExportSlot) => calendars.get(row(slot)!.external_id!)!;
   const titles = (identifier: string) => [...(calendars.get(identifier)?.values() ?? [])].map((e) => e.title).sort();
-  const remoteOf = (slot: ExportSlot, oculusId: string) => cal(slot).get(maps(slot).get(oculusId)!.external_id.split("\t")[0])!;
-  /** An edit made in Oculus, as the note's editor writes it. */
+  const remoteOf = (slot: ExportSlot, morfiusId: string) => cal(slot).get(maps(slot).get(morfiusId)!.external_id.split("\t")[0])!;
+  /** An edit made in Morfius, as the note's editor writes it. */
   const editNote = (id: number, title: string) => {
     const prev = notes.get(id)!;
     notes.set(id, writeNote(id, { subjectId: prev.subject_id, kind: prev.kind, title, startAt: prev.start_at, endAt: prev.end_at, allDay: !!prev.all_day, notes: prev.notes }, prev));
@@ -218,7 +218,7 @@ export function world(opts: { status?: MacCalendarStatus; rows?: RowSpec[] } = {
   /** Every note and every mapping of a note, to compare before and after. */
   const noteState = () => ({
     notes: [...notes.values()].map((n) => ({ ...n })),
-    mappings: [...mappings].flatMap(([id, m]) => [...m.values()].filter((x) => x.oculus_id.startsWith("local_")).map((x) => ({ ...x, calendar_id: id }))),
+    mappings: [...mappings].flatMap(([id, m]) => [...m.values()].filter((x) => x.morfius_id.startsWith("local_")).map((x) => ({ ...x, calendar_id: id }))),
   });
   /** An event the student added straight into a calendar. */
   const putEvent = (identifier: string, e: Omit<MacExportEvent, "calendarIdentifier" | "itemId" | "externalId" | "lastModifiedAt"> & { itemId: string }) =>

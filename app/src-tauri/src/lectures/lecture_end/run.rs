@@ -33,7 +33,7 @@ pub async fn load(pool: &sqlx::SqlitePool, data_dir: &Path, id: &str) -> Result<
         .map(PathBuf::from)
         .ok_or_else(|| {
             format!(
-                "{} has no transcript — `oculus run -l --videos` downloads it",
+                "{} has no transcript — `morfius run -l --videos` downloads it",
                 source.title
             )
         })?;

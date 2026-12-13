@@ -1,7 +1,7 @@
-Oculus — third-party notices
+Morfius — third-party notices
 
-Oculus is licensed under the Apache License 2.0 (LICENSE, beside this file).
-The app, the `oculus` CLI and their bundles also include the software below,
+Morfius is licensed under the Apache License 2.0 (LICENSE, beside this file).
+The app, the `morfius` CLI and their bundles also include the software below,
 each under its own licence. Section 1 lists what ships with modifications or
 as a separate program; section 2 the fonts; section 3 the libraries compiled
 in. The full licence texts follow in section 4, except the Mozilla Public
@@ -33,7 +33,7 @@ llama-server (llama.cpp build b12359), macOS bundles
 wry 0.55.1, vendored and modified
   Copyright (c) 2020-2023 Ngo Iok Ui & Tauri Programme within The Commons
   Conservancy. Licensed under the Apache License 2.0 or the MIT License, at
-  your option; Oculus uses it under the MIT License (section 4.2). Oculus
+  your option; Morfius uses it under the MIT License (section 4.2). Morfius
   ships a modified copy whose changes are all in macOS WebKit download
   handling: HTTP attachments (Content-Disposition: attachment, including
   PDFs and subframes) start a download instead of displaying; WebKit's
@@ -44,7 +44,7 @@ wry 0.55.1, vendored and modified
   app/src-tauri/vendor/wry/VENDORED.md in the source tree.
   https://github.com/tauri-apps/wry
 
-ring 0.17.14 (through rustls, Oculus's TLS)
+ring 0.17.14 (through rustls, Morfius's TLS)
   Copyright 2015-2025 Brian Smith, and the BoringSSL authors. Licensed
   "Apache-2.0 AND ISC": new code under the ISC licence (section 4.3), code
   from BoringSSL under the Apache License 2.0.
@@ -103,7 +103,7 @@ BSD 3-Clause License (section 4.4)
     or MIT License; its WHATWG index data Copyright (c) WHATWG (Apple,
     Google, Mozilla, Microsoft), under the BSD 3-Clause License.
 
-Apache License 2.0 (the text of Oculus's own LICENSE)
+Apache License 2.0 (the text of Morfius's own LICENSE)
   mathjs — Copyright (C) 2013-2026 Jos de Jong and contributors.
   tao — Copyright its authors (the Tauri Programme within The Commons
     Conservancy).
@@ -124,7 +124,7 @@ Community Data License Agreement – Permissive 2.0 (section 4.5)
 
 Mozilla Public License 2.0
   cssparser, cssparser-macros, selectors, dtoa-short, option-ext — compiled
-  into Oculus unmodified. Under MPL-2.0 section 3.2(a), their Source Code
+  into Morfius unmodified. Under MPL-2.0 section 3.2(a), their Source Code
   Form is available from crates.io (https://crates.io/crates/<name>, the
   version in app/src-tauri/Cargo.lock) and their upstream repositories:
   https://github.com/servo/rust-cssparser (cssparser, cssparser-macros),

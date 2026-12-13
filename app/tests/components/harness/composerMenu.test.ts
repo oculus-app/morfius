@@ -62,26 +62,26 @@ describe("detectTrigger", () => {
   });
 
   test("a picked skill, masked, never reopens the menu", () => {
-    const chunks: Chunk[] = [{ kind: "skill", name: "oculus-plan" }];
+    const chunks: Chunk[] = [{ kind: "skill", name: "morfius-plan" }];
     const text = chunksText(normalize(chunks));
-    expect(text).toBe("/oculus-plan");
+    expect(text).toBe("/morfius-plan");
     expect(slashQuery(text, text.length)).not.toBeNull();
     expect(slashQuery(maskedText(normalize(chunks)), text.length)).toBeNull();
   });
 });
 
 describe("skill chunks", () => {
-  const known = new Set(["oculus-plan"]);
+  const known = new Set(["morfius-plan"]);
 
   test("round-trip through the draft as /name", () => {
-    const chunks = normalize(toChunks("/oculus-plan for week 3", known));
-    expect(chunks.filter((c) => c.kind !== "text")).toEqual([{ kind: "skill", name: "oculus-plan" }]);
-    expect(chunksText(chunks)).toBe("/oculus-plan for week 3");
+    const chunks = normalize(toChunks("/morfius-plan for week 3", known));
+    expect(chunks.filter((c) => c.kind !== "text")).toEqual([{ kind: "skill", name: "morfius-plan" }]);
+    expect(chunksText(chunks)).toBe("/morfius-plan for week 3");
   });
 
   test("a name the catalogue lacks stays text", () => {
     expect(normalize(toChunks("/other thing", known))).toEqual([{ kind: "text", text: "/other thing" }]);
-    expect(normalize(toChunks("/oculus-plan", undefined))).toEqual([{ kind: "text", text: "/oculus-plan" }]);
+    expect(normalize(toChunks("/morfius-plan", undefined))).toEqual([{ kind: "text", text: "/morfius-plan" }]);
   });
 
   test("a folder chip round-trips with its trailing slash", () => {
@@ -92,7 +92,7 @@ describe("skill chunks", () => {
   });
 
   test("mentions and skills share a sentence", () => {
-    const text = "/oculus-plan using `courses/MAST20004/Course/Pages/week-1.md`";
+    const text = "/morfius-plan using `courses/MAST20004/Course/Pages/week-1.md`";
     const chunks = normalize(toChunks(text, known));
     expect(chunks.map((c) => c.kind)).toEqual(["skill", "text", "chip"]);
     expect(chunksText(chunks)).toBe(text);
@@ -104,14 +104,14 @@ describe("menuContent", () => {
     name,
     description,
     path: `/s/${name}/SKILL.md`,
-    source: "oculus",
+    source: "morfius",
     userInvocable: true,
   });
   const commands = composerCommands();
   const file = { id: 1, subject_id: 1, subject_code: "M", filename: "a.md", relative_path: "courses/M/Course/Pages/a.md", category: "page" } as MentionFile;
 
   test("groups commands then skills", () => {
-    const { groups, note } = menuContent({ trigger: { kind: "slash", query: "", start: 0 }, library: null, slow: false, commands, skills: [skill("oculus-plan")] });
+    const { groups, note } = menuContent({ trigger: { kind: "slash", query: "", start: 0 }, library: null, slow: false, commands, skills: [skill("morfius-plan")] });
     expect(groups.map((g) => [g.label, g.rows.length])).toEqual([["Commands", 1], ["Skills", 1]]);
     expect(note).toBeNull();
   });

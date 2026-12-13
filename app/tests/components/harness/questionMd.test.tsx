@@ -8,7 +8,7 @@ import { useSkillStore } from "@/stores/chat/skillStore";
 // A server render reads a zustand store's initial state.
 const initial = useSkillStore.getInitialState();
 const initialNames = initial.names;
-initial.names = new Set(["oculus-studio"]);
+initial.names = new Set(["morfius-studio"]);
 afterAll(() => {
   initial.names = initialNames;
 });
@@ -25,12 +25,12 @@ const paragraph = (...children: object[]) => ({ type: "root", children: [{ type:
 
 describe("remarkSkills", () => {
   test("only a /name the catalogue holds becomes a chip, and never inside code", () => {
-    const tree = paragraph(text("/oculus-studio then /nothing"), { type: "inlineCode", value: "/oculus-studio" });
-    remarkSkills(new Set(["oculus-studio"]))(tree);
+    const tree = paragraph(text("/morfius-studio then /nothing"), { type: "inlineCode", value: "/morfius-studio" });
+    remarkSkills(new Set(["morfius-studio"]))(tree);
     expect(tree.children[0].children).toEqual([
-      { type: "skill", data: { hName: "skill-chip", hProperties: { name: "oculus-studio" } } },
+      { type: "skill", data: { hName: "skill-chip", hProperties: { name: "morfius-studio" } } },
       text(" then /nothing"),
-      { type: "inlineCode", value: "/oculus-studio" },
+      { type: "inlineCode", value: "/morfius-studio" },
     ]);
   });
 });
@@ -45,9 +45,9 @@ describe("remarkLineBreaks", () => {
 
 describe("QuestionMd", () => {
   test("markdown draws, with the composer's chips where the message names them", () => {
-    const html = render("/oculus-studio **bold** and `x + y`\nsecond line\n\n- one\n- two `COMP30026_cheatsheet.pdf`");
-    expect(html).toContain('data-skill="oculus-studio"');
-    expect(html).not.toContain("/oculus-studio");
+    const html = render("/morfius-studio **bold** and `x + y`\nsecond line\n\n- one\n- two `COMP30026_cheatsheet.pdf`");
+    expect(html).toContain('data-skill="morfius-studio"');
+    expect(html).not.toContain("/morfius-studio");
     expect(html).toContain("<strong>bold</strong>");
     expect(html).toMatch(/<code[^>]*>x \+ y<\/code>/);
     expect(html).toMatch(/<br\/?>\s*second line/);

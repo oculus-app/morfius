@@ -92,10 +92,10 @@ fn fixed_segment(value: &Value) -> bool {
 }
 
 /// The `type` every drawing is written with.
-pub(super) const DOCUMENT_TYPE: &str = "oculus-whiteboard";
+pub(super) const DOCUMENT_TYPE: &str = "morfius-whiteboard";
 /// The `type` a drawing saved before the kind was called whiteboard holds:
 /// read as `DOCUMENT_TYPE`, and replaced by it on the next save.
-const LEGACY_TYPE: &str = "oculus-canvas";
+const LEGACY_TYPE: &str = "morfius-canvas";
 
 /// True when `kind` is the `type` a drawing held before the rename.
 pub(crate) fn is_legacy_type(kind: &str) -> bool {
@@ -123,10 +123,10 @@ pub(in crate::library::files::whiteboards) fn normalize_type(value: &mut Value) 
 /// A whole document, as `parseWhiteboardDocument` accepts it.
 pub fn validate(value: &Value) -> Result<(), String> {
     let Some(doc) = value.as_object() else {
-        return Err("This file is not an Oculus drawing.".into());
+        return Err("This file is not a Morfius drawing.".into());
     };
     if !drawing_type(value) {
-        return Err("This file is not an Oculus drawing.".into());
+        return Err("This file is not a Morfius drawing.".into());
     }
     if finite(doc.get("version")) != Some(1.0) {
         return Err("Unsupported drawing version.".into());

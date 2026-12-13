@@ -1,4 +1,4 @@
-//! Leaving Oculus for a file it has no viewer for: the name of the app the
+//! Leaving Morfius for a file it has no viewer for: the name of the app the
 //! system would open it with (`default_app`, asked once by the file's page),
 //! and opening it there (`open_outside`, that page's button and nothing
 //! else). The path is model output, so both check it as `file_view` does:
@@ -43,7 +43,7 @@ fn target(data_dir: &Path, rel: &str) -> Result<PathBuf, String> {
 
 /// [`default_app`] for `data_dir`: `None` when no app is registered for the
 /// file, and always on Windows and Linux, which the page words as "Open
-/// outside Oculus".
+/// outside Morfius".
 fn default_app_in(data_dir: &Path, rel: &str) -> Result<Option<DefaultApp>, String> {
     let path = target(data_dir, rel)?;
     Ok(app_for(&path).map(|name| DefaultApp { name }))

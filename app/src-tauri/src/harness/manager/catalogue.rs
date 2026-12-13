@@ -50,7 +50,7 @@ impl Harness {
             let s = server.clone();
             std::thread::spawn(move || {
                 if let Err(e) = s.read_rate_limits() {
-                    elog!("[oculus] codex rate limits: {e}");
+                    elog!("[morfius] codex rate limits: {e}");
                 }
             });
         }
@@ -63,7 +63,7 @@ impl Harness {
     pub fn refresh_codex_rate_limits(&self) {
         if let Some(s) = self.codex_server_if_running() {
             if let Err(e) = s.read_rate_limits() {
-                elog!("[oculus] codex rate limits: {e}");
+                elog!("[morfius] codex rate limits: {e}");
             }
             return;
         }
@@ -89,7 +89,7 @@ impl Harness {
         });
         CODEX_USAGE_READING.store(false, Ordering::Release);
         if let Err(e) = read {
-            elog!("[oculus] codex rate limits: {e}");
+            elog!("[morfius] codex rate limits: {e}");
         }
     }
 
@@ -131,12 +131,12 @@ impl Harness {
                         sink(HarnessEvent::RateLimits { windows })
                     }
                     Ok(_) => {}
-                    Err(e) => elog!("[oculus] claude usage: {e}"),
+                    Err(e) => elog!("[morfius] claude usage: {e}"),
                 }
             });
         if let Err(e) = spawned {
             CLAUDE_USAGE_READING.store(false, Ordering::Release);
-            elog!("[oculus] claude usage worker: {e}");
+            elog!("[morfius] claude usage worker: {e}");
         }
     }
 

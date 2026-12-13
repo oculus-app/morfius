@@ -143,6 +143,6 @@ fn a_tie_or_a_miss_lists_what_there_is() {
     assert!(err.contains("page 1 block 1 (chart): loss curve"), "{err}");
     let err = find(&r, Some(1), "momentum").unwrap_err();
     assert!(err.contains("no block on page 1"), "{err}");
-    assert!(err.contains("oculus studio blocks"), "{err}");
+    assert!(err.contains("morfius studio blocks"), "{err}");
     assert!(find(&r, None, "  ").is_err());
 }

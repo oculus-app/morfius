@@ -42,7 +42,7 @@ export interface SidePanel {
   ratio: number;
 }
 
-/** What `oculus-tabs` keeps of a side panel: paths, not routers. */
+/** What `morfius-tabs` keeps of a side panel: paths, not routers. */
 export interface StoredSide {
   hidden?: boolean;
   items: { id: number; path: string }[];

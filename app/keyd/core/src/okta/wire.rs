@@ -145,7 +145,7 @@ mod tests {
             LoginError::Locked("Too many attempts".into()),
             LoginError::Network("dns error\nline two".into()),
             LoginError::Unexpected("identify, enroll-authenticator".into()),
-            LoginError::Broker("oculus-keyd refused this program (outside the bundle)".into()),
+            LoginError::Broker("morfius-keyd refused this program (outside the bundle)".into()),
             LoginError::Waiting(0),
             LoginError::Waiting(599),
             LoginError::Paused("Okta rejected the password: x".into()),

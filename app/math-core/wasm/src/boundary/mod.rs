@@ -3,7 +3,7 @@
 //! The edit model counts bytes of the source; JS counts UTF-16 code units
 //! (a string's indices, `data-s`/`data-e`, CodeMirror's positions). Every
 //! offset is converted here and nowhere else: an offset coming in by
-//! `oculus_math_edit::utf16::byte_offset`, offsets going out by a
+//! `morfius_math_edit::utf16::byte_offset`, offsets going out by a
 //! [`Units`] table of the source they index. Stop and slot ids are indices
 //! and cross as they are. Commands come in as JSON ([`command`]); a step
 //! ([`step`]) and the slots ([`slots`]) go out as JSON, with the shapes
@@ -15,7 +15,7 @@ mod step;
 #[cfg(test)]
 mod tests;
 
-use oculus_math_edit::{
+use morfius_math_edit::{
     Affinity, Field, Mode, SHORTCUTS,
     utf16::{Units, byte_offset},
 };

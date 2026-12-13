@@ -23,15 +23,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("the module message", () => {
   test("is taken only in its exact shape", () => {
-    expect(isHostMessage({ type: "oculus-host", kind: "module", id: 1, code: "x", final: false })).toBe(true);
-    expect(isHostMessage({ type: "oculus-host", kind: "module", id: 7, code: "", final: true })).toBe(true);
+    expect(isHostMessage({ type: "morfius-host", kind: "module", id: 1, code: "x", final: false })).toBe(true);
+    expect(isHostMessage({ type: "morfius-host", kind: "module", id: 7, code: "", final: true })).toBe(true);
     for (const bad of [
-      { type: "oculus-host", kind: "module", id: 0, code: "x", final: false },
-      { type: "oculus-host", kind: "module", id: 1.5, code: "x", final: false },
-      { type: "oculus-host", kind: "module", id: "1", code: "x", final: false },
-      { type: "oculus-host", kind: "module", id: 1, code: 2, final: false },
-      { type: "oculus-host", kind: "module", id: 1, code: "x" },
-      { type: "oculus-widget", kind: "module", id: 1, code: "x", final: false },
+      { type: "morfius-host", kind: "module", id: 0, code: "x", final: false },
+      { type: "morfius-host", kind: "module", id: 1.5, code: "x", final: false },
+      { type: "morfius-host", kind: "module", id: "1", code: "x", final: false },
+      { type: "morfius-host", kind: "module", id: 1, code: 2, final: false },
+      { type: "morfius-host", kind: "module", id: 1, code: "x" },
+      { type: "morfius-widget", kind: "module", id: 1, code: "x", final: false },
     ]) {
       expect(isHostMessage(bad)).toBe(false);
     }

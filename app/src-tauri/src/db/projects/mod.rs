@@ -1,5 +1,5 @@
 //! Projects: boards, tasks and one level of subtask, written headlessly — the
-//! same SQL as `app/src/lib/planning/projects/`, so the `oculus` CLI (and the chat
+//! same SQL as `app/src/lib/planning/projects/`, so the `morfius` CLI (and the chat
 //! agent) can plan work the board picks up. Change a table and both writers
 //! change. Rules mirrored from that module:
 //!

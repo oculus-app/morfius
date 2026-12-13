@@ -10,7 +10,7 @@
   "scenario": "claude-question-dismiss",
   "evidence": "derived, not recorded",
   "frames": 36,
-  "sha256": "00fa227864c92f50023d028ed38765ec2bc29d5d9607e77bf286c996a103c3c2",
+  "sha256": "833597ee1dc1e645c46f2fcb3745c4f41b6b5297bf9708a1c6c973f3d261a800",
   "expected_outbound": [
     {
       "frame": {

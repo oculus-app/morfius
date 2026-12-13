@@ -7,11 +7,11 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const rust = join(app, "src-tauri");
 const distribution = join(rust, "ffmpeg-notices");
 const required = {
-  IDENTITY_NAME: "OCULUS_MSIX_IDENTITY_NAME",
-  PUBLISHER: "OCULUS_MSIX_PUBLISHER",
-  DISPLAY_NAME: "OCULUS_MSIX_DISPLAY_NAME",
-  PUBLISHER_DISPLAY_NAME: "OCULUS_MSIX_PUBLISHER_DISPLAY_NAME",
-  VERSION: "OCULUS_MSIX_VERSION",
+  IDENTITY_NAME: "MORFIUS_MSIX_IDENTITY_NAME",
+  PUBLISHER: "MORFIUS_MSIX_PUBLISHER",
+  DISPLAY_NAME: "MORFIUS_MSIX_DISPLAY_NAME",
+  PUBLISHER_DISPLAY_NAME: "MORFIUS_MSIX_PUBLISHER_DISPLAY_NAME",
+  VERSION: "MORFIUS_MSIX_VERSION",
 };
 
 export function readMsixIdentity(env) {
@@ -23,7 +23,7 @@ export function readMsixIdentity(env) {
   const numbers = identity.VERSION.split(".");
   if (numbers.length !== 4 || numbers.some((part) => !/^(0|[1-9]\d*)$/.test(part) || Number(part) > 65535)
       || Number(numbers[0]) === 0 || numbers[3] !== "0") {
-    throw new Error("OCULUS_MSIX_VERSION must have four integer parts (0–65535), a nonzero major and a final 0 reserved for the Store");
+    throw new Error("MORFIUS_MSIX_VERSION must have four integer parts (0–65535), a nonzero major and a final 0 reserved for the Store");
   }
   for (const value of Object.values(identity)) {
     if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) throw new Error("Invalid control character in Store identity");
@@ -40,7 +40,7 @@ export function renderManifest(template, identity) {
 }
 
 export function distributionReady(directory, env) {
-  return env.OCULUS_WINDOWS_DISTRIBUTION_APPROVED === "true"
+  return env.MORFIUS_WINDOWS_DISTRIBUTION_APPROVED === "true"
     && ["FFMPEG-LICENSE.txt", "FFMPEG-README.txt", "FFMPEG-SOURCE-OFFER.txt"].every((file) => {
       const path = join(directory, file);
       return existsSync(path) && statSync(path).isFile() && readFileSync(path, "utf8").trim().length > 0;
@@ -58,14 +58,14 @@ export function requireExecutable(path) {
 }
 
 function releaseSources(release, binaries) {
-  const gui = join(release, "oculus-app.exe");
+  const gui = join(release, "morfius-app.exe");
   if (!existsSync(gui)) {
     throw new Error(`Missing Tauri release GUI: ${gui}. Run tauri build on Windows; it renames Cargo's app.exe using mainBinaryName. A cargo-only build is not a packaged release.`);
   }
   const sources = {
-    "oculus-app.exe": gui,
-    "oculus.exe": join(release, "oculus.exe"),
-    "oculus-keyd.exe": join(binaries, "oculus-keyd-x86_64-pc-windows-msvc.exe"),
+    "morfius-app.exe": gui,
+    "morfius.exe": join(release, "morfius.exe"),
+    "morfius-keyd.exe": join(binaries, "morfius-keyd-x86_64-pc-windows-msvc.exe"),
     "ffmpeg.exe": join(binaries, "ffmpeg-x86_64-pc-windows-msvc.exe"),
   };
   for (const path of Object.values(sources)) requireExecutable(path);
@@ -97,7 +97,7 @@ export function stageMsix({
   for (const file of ["FFMPEG-LICENSE.txt", "FFMPEG-README.txt"]) {
     if (!existsSync(join(distributionDir, file))) throw new Error(`Missing ffmpeg distribution notice: ${file}`);
   }
-  if (!existsSync(licensePath)) throw new Error(`Missing Oculus license: ${licensePath}`);
+  if (!existsSync(licensePath)) throw new Error(`Missing Morfius license: ${licensePath}`);
   if (!existsSync(noticesPath)) throw new Error(`Missing third-party notices: ${noticesPath}`);
   if (!existsSync(join(assetsDir, "StoreLogo.scale-100.png"))) throw new Error(`Missing MSIX logos in ${assetsDir}; run bun run icons:windows`);
   const manifest = renderManifest(template, identity);
@@ -143,7 +143,7 @@ export function main(env = process.env, args = process.argv.slice(2)) {
     if (args.includes("--prepare-release")) prepareReleaseConfig(rust);
     const ready = distributionReady(distribution, env);
     output("distribution_ready", ready);
-    if (!ready) summary("Windows installer artifacts are available for VM validation. Public Windows distribution and Store submission require FFMPEG-SOURCE-OFFER.txt plus OCULUS_WINDOWS_DISTRIBUTION_APPROVED=true, set once the ffmpeg source release is published and the offer reviewed; a successful build does not satisfy this release gate.");
+    if (!ready) summary("Windows installer artifacts are available for VM validation. Public Windows distribution and Store submission require FFMPEG-SOURCE-OFFER.txt plus MORFIUS_WINDOWS_DISTRIBUTION_APPROVED=true, set once the ffmpeg source release is published and the offer reviewed; a successful build does not satisfy this release gate.");
     return;
   }
   const { identity, missing } = readMsixIdentity(env);
@@ -159,7 +159,7 @@ export function main(env = process.env, args = process.argv.slice(2)) {
   const content = join(out, "content");
   stageMsix({ content, release, binaries: join(rust, "binaries"), distributionDir: distribution, assetsDir: join(rust, "windows", "Assets"),
     template: readFileSync(join(rust, "windows", "AppxManifest.xml"), "utf8"), identity });
-  const packaged = join(out, `Oculus_${identity.VERSION}_x64.msix`);
+  const packaged = join(out, `Morfius_${identity.VERSION}_x64.msix`);
   const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", join(app, "scripts", "package-msix.ps1"),
     "-ContentDir", content, "-OutputPath", packaged], { stdio: "inherit" });
   if (result.error) throw result.error;

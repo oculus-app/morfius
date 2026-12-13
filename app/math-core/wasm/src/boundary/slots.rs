@@ -1,6 +1,6 @@
 //! A field's slots, for JS: `FieldSlot[]`'s JSON, by slot id.
 
-use oculus_math_edit::{Bounds, Field, SlotKind, utf16::Units};
+use morfius_math_edit::{Bounds, Field, SlotKind, utf16::Units};
 use serde::Serialize;
 
 #[derive(Serialize)]

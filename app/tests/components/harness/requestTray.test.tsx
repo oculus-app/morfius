@@ -26,7 +26,7 @@ const DECLINE = { id: "decline", label: "Decline", decision: "decline" as const 
 
 const request = (patch: Partial<HarnessRequest> = {}): HarnessRequest => ({
   id: 3, thread_id: 9, run_id: 1, item_id: 12, provider: "codex", kind: "approval", action: "command",
-  payload: { command: "which oculus", cwd: "/Users/me/gh/oculus", reason: "Check the binary path" },
+  payload: { command: "which morfius", cwd: "/Users/me/gh/morfius", reason: "Check the binary path" },
   options: [APPROVE, SESSION, DECLINE],
   status: "pending", responder: "live", reason: null, response: null, delivery: "none",
   created_at: "2026-11-16 00:00:00", resolved_at: null, ...patch,
@@ -45,8 +45,8 @@ test("the tray says who asks, the whole command with its folder and reason, and 
   const html = draw(request());
   expect(html).toContain('data-request-bar="3"');
   expect(html).toContain("Codex wants to run a command");
-  expect(html).toContain("which oculus");
-  expect(html).toContain("in /Users/me/gh/oculus");
+  expect(html).toContain("which morfius");
+  expect(html).toContain("in /Users/me/gh/morfius");
   expect(html).toContain("Check the binary path");
   expect(html).not.toContain("“");
   expect(html).toContain('data-risk="safe"');

@@ -36,7 +36,7 @@ import { usePdfRecord } from "./usePdfRecord";
 import { usePdfViewSize } from "./usePdfViewSize";
 import { usePdfZoomInput } from "./usePdfZoomInput";
 
-const MODE_KEY = "oculus-pdf-layout";
+const MODE_KEY = "morfius-pdf-layout";
 
 /** Pages are redrawn this long after the last zoom change; until then the
  *  old rasters stretch. */

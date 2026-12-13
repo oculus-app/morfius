@@ -7,7 +7,7 @@ import type {
   FieldSlotKind,
   FieldStep,
   MathField as RawField,
-} from "../../../math-core/pkg/oculus_math.js";
+} from "../../../math-core/pkg/morfius_math.js";
 import { callEngine, type Glue, mathsReady } from "./engine";
 
 export type { FieldChange, FieldCommand, FieldEffect, FieldMode, FieldSlot, FieldSlotKind, FieldStep };

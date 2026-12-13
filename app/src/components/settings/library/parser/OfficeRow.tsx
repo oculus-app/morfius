@@ -14,7 +14,7 @@ import { openLink } from "@/lib/shell/tabRouters";
 /**
  * Settings → Parsing's "Office documents": which LibreOffice makes Office
  * files' PDFs. Not installed (Download, with its size) · Downloading (the
- * viewer card's bar, Cancel) · Found (version, where) · Managed by Oculus
+ * viewer card's bar, Cancel) · Found (version, where) · Managed by Morfius
  * (version, Remove). The status call runs `soffice --version` locally and
  * nothing else; only Download reaches the network.
  */
@@ -39,7 +39,7 @@ export function OfficeRow() {
     side = (
       <>
         <span className="text-xs text-muted-foreground">
-          <span className="text-success">{versionText(status.version)}</span> · managed by Oculus
+          <span className="text-success">{versionText(status.version)}</span> · managed by Morfius
         </span>
         <Button variant="outline" size="xs" disabled={removing} onClick={() => void remove()}>
           {removing ? "Removing…" : "Remove"}

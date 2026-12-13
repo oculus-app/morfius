@@ -38,7 +38,7 @@ export function useDefaultApp(path: string): DefaultApp | null | undefined {
 
 /** The button's words: the app by name, else where the file goes. */
 export function openOutsideLabel(app: DefaultApp | null | undefined): string {
-  return app ? `Open in ${app.name}` : "Open outside Oculus";
+  return app ? `Open in ${app.name}` : "Open outside Morfius";
 }
 
 /** Opens `path` in the app `default_app` named. Rejects with `file_view`'s
@@ -49,7 +49,7 @@ function openOutside(path: string): Promise<void> {
 
 /**
  * The primary pill. While `default_app` is asked it reads "Open outside
- * Oculus" and still opens; a long name truncates, whole in the title.
+ * Morfius" and still opens; a long name truncates, whole in the title.
  */
 export function OpenOutsideButton({
   path,

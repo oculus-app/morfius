@@ -41,7 +41,7 @@ import {
   ZOOM_MIN,
 } from "@/lib/ui/pageZoom";
 
-const SIDEBAR_KEY = "oculus-sidebar-collapsed";
+const SIDEBAR_KEY = "morfius-sidebar-collapsed";
 
 /**
  * The shell, and the one place every tab is mounted. Not a route element: each
@@ -75,7 +75,7 @@ export default function AppLayout() {
 
   useEffect(() => containSelection(), []);
 
-  // The Oculus calendar catches up 2 s after the last note written here.
+  // The Morfius calendar catches up 2 s after the last note written here.
   useWindowEvent(LOCAL_EVENT_WRITTEN_EVENT, scheduleMacExport);
   useEffect(() => cancelScheduledMacExport, []);
   // The other calendars sync on their own while the switch is on.

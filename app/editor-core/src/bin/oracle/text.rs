@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use oculus_editor_core::text::{Line, Text};
+use morfius_editor_core::text::{Line, Text};
 use serde::Deserialize;
 use serde_json::{Value, json};
 

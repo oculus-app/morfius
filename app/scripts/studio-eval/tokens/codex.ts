@@ -130,7 +130,7 @@ function rolloutFiles(since: string): string[] {
 export type CodexThread = { root: CodexScan; subagents: CodexScan[] };
 
 /** Threads started from `cwd` at or after `since` (and before `until`), each
- *  with its subagents. Unless `all`, only threads that ran `oculus studio`. */
+ *  with its subagents. Unless `all`, only threads that ran `morfius studio`. */
 export function findCodexThreads(cwd: string, since: string, until?: string, all = false): CodexThread[] {
   const from = Date.parse(since);
   const to = until ? Date.parse(until) : Infinity;
@@ -168,7 +168,7 @@ export function codexContext(text: string) {
     if (p.type === "function_call" || p.type === "custom_tool_call" || p.type === "local_shell_call") {
       const v = p.arguments ?? p.input ?? JSON.stringify(p.action ?? "");
       const s = typeof v === "string" ? v : JSON.stringify(v);
-      const studio = /oculus studio (\w+)/.exec(s);
+      const studio = /morfius studio (\w+)/.exec(s);
       const read = READS.exec(s);
       const kind = studio
         ? `studio ${studio[1]}`

@@ -51,7 +51,7 @@ export function ProjectsIndexTable({ branches, tasks, projects, projectById, tag
     if (!keys.delete(key)) keys.add(key);
     return { query, keys };
   });
-  const [archivedOpen, setArchivedOpen] = useStoredState("oculus-projects-archived-open", v => v === "true");
+  const [archivedOpen, setArchivedOpen] = useStoredState("morfius-projects-archived-open", v => v === "true");
   // Local and unsaved, keyed by grouping: bands open again on the next visit.
   const [foldedBands, setFoldedBands] = useState<ReadonlySet<string>>(new Set());
   const [foldedTasks, setFoldedTasks] = useState<ReadonlySet<number>>(new Set());

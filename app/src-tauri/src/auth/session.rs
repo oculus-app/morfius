@@ -1,4 +1,4 @@
-//! What the app asks oculus-keyd about the Canvas sign-in: the authenticated
+//! What the app asks morfius-keyd about the Canvas sign-in: the authenticated
 //! flag, the sessions a login window or browser tab hands over, and sign-out.
 //! Every function takes the client, so a fake keyd can stand in; none blocks
 //! on anything but that socket, so call them off the main thread.
@@ -17,7 +17,7 @@ pub fn report(what: &str, error: &KeydError) {
     if matches!(error, KeydError::Absent) && ABSENT_LOGGED.swap(true, Ordering::SeqCst) {
         return;
     }
-    elog!("[oculus] {what}: {error}");
+    elog!("[morfius] {what}: {error}");
 }
 
 /// What keyd says about the sessions, or `None` (logged) when it cannot be
@@ -46,7 +46,7 @@ pub(crate) fn store_snapshot(keyd: &Credentialed, snapshot: &[(Kind, String)]) -
             Ok(()) => {
                 canvas |= *kind == Kind::Canvas;
                 elog!(
-                    "[oculus] saved {} cookies ({} bytes)",
+                    "[morfius] saved {} cookies ({} bytes)",
                     kind.wire(),
                     header.len()
                 );

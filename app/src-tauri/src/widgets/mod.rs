@@ -3,7 +3,7 @@
 //! media server, and a widget's `ask` is answered by a model.
 
 pub mod ask;
-pub use oculus_core::widgets::check;
+pub use morfius_core::widgets::check;
 pub mod commands;
 pub mod kit;
-pub use oculus_core::widgets::transpile;
+pub use morfius_core::widgets::transpile;

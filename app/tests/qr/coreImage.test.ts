@@ -12,7 +12,7 @@ import { qrPng } from "./png";
 const swift = process.platform === "darwin" && spawnSync("swift", ["--version"], { encoding: "utf8" }).status === 0;
 
 test.skipIf(!swift)("CoreImage decodes every link the encoder draws", () => {
-  const dir = mkdtempSync(join(tmpdir(), "oculus-qr-"));
+  const dir = mkdtempSync(join(tmpdir(), "morfius-qr-"));
   try {
     const versions = new Set<number>();
     const paths = LINKS.map((link, i) => {

@@ -21,7 +21,7 @@ export const VIEW_TABS: ReadonlyArray<{ value: View; label: string }> = [
   { value: "type", label: "Type" },
 ];
 
-export const VIEW_KEY = "oculus-home-activity-view";
+export const VIEW_KEY = "morfius-home-activity-view";
 
 export const readView = (raw: string | null): View =>
   VIEW_TABS.some((t) => t.value === raw) ? (raw as View) : "time";

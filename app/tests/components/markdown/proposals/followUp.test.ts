@@ -8,7 +8,7 @@ afterAll(() => {
   for (const k of stubbed) delete globals[k];
 });
 const { parseProgram } = await import("@/components/markdown/openui/parse");
-const { generateOculusUiPrompt } = await import("@/components/markdown/openui/prompt");
+const { generateMorfiusUiPrompt } = await import("@/components/markdown/openui/prompt");
 const { initialProposal } = await import("@/components/markdown/openui/proposals/model");
 const { cardState } = await import("@/components/markdown/openui/proposals/cardState");
 const { continueLabel, followUp, followUpNote } = await import("@/components/markdown/openui/proposals/followUp");
@@ -52,7 +52,7 @@ describe("then grammar", () => {
   });
 
   test("the generated prompt names then on every card and shows one example", () => {
-    const prompt = generateOculusUiPrompt();
+    const prompt = generateMorfiusUiPrompt();
     expect(prompt).toContain("Sync(subjects: string[], lectures?: boolean, then?: string)");
     expect(prompt).toContain("DeleteEvents(events: string[], amends?: string, then?: string)");
     expect(prompt).toContain(`Sync(["COMP30026"], null, "${THEN}")`);

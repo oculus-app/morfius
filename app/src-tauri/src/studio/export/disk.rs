@@ -25,7 +25,7 @@ pub fn captions_of(rel: &str) -> String {
 /// The hidden name the export of `slug`'s `preset` writes `slot` (`mp4` or
 /// `vtt`) under before the rename.
 pub fn temp_name(slug: &str, preset: &str, slot: &str) -> String {
-    format!(".oculus-export-{slug}-{preset}.{slot}")
+    format!(".morfius-export-{slug}-{preset}.{slot}")
 }
 
 /// Copy `from` to `to` (an APFS clone where the volume allows) through the

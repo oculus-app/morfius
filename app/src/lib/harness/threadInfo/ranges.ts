@@ -1,12 +1,12 @@
 import { fmtClockSecs } from "@/lib/lectures/media/clock";
 
-/** 1-based, inclusive; `to` null is "to the end" (`oculus read -p 30-`). */
+/** 1-based, inclusive; `to` null is "to the end" (`morfius read -p 30-`). */
 export interface PageRange {
   from: number;
   to: number | null;
 }
 
-/** `12`, `12-15`, `12,14,20-22` or `30-`, as `oculus read --pages` and
+/** `12`, `12-15`, `12,14,20-22` or `30-`, as `morfius read --pages` and
  *  Claude's Read `pages` take them. Anything unreadable is skipped. */
 export function parsePages(spec: string | null | undefined): PageRange[] {
   if (!spec) return [];

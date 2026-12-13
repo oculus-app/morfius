@@ -18,7 +18,7 @@ import { planPull } from "@/lib/planning/calendar/export/pull";
 import { planPush } from "@/lib/planning/calendar/export/push";
 import { EXPORT_SLOTS, SLOT_LAYERS, slotOfLayer } from "@/lib/planning/calendar/export/slots";
 
-const CAL = "cal-oculus";
+const CAL = "cal-morfius";
 const NOW = Date.parse("2026-10-14T00:00:00Z");
 
 function note(id: number, over: Partial<DbLocalEvent> = {}): DbLocalEvent {
@@ -39,7 +39,7 @@ function note(id: number, over: Partial<DbLocalEvent> = {}): DbLocalEvent {
   };
 }
 
-/** The Calendar event Oculus would have written for a note. */
+/** The Calendar event Morfius would have written for a note. */
 function pushed(row: DbLocalEvent, over: Partial<MacExportEvent> = {}): MacExportEvent {
   const d = toDesired(fromLocalRow(row)!);
   return {
@@ -61,7 +61,7 @@ function pushed(row: DbLocalEvent, over: Partial<MacExportEvent> = {}): MacExpor
 function mapped(row: DbLocalEvent, remote = pushed(row)): DbCalendarExport {
   return {
     calendar_id: 1,
-    oculus_id: `local_${row.id}`,
+    morfius_id: `local_${row.id}`,
     external_id: encodeRemoteIds(remote),
     fingerprint: toDesired(fromLocalRow(row)!).fingerprint,
     remote_modified_at: remote.lastModifiedAt,
@@ -81,7 +81,7 @@ function pull(rows: DbLocalEvent[], mappings: DbCalendarExport[], remote: MacExp
     oneWay: oneWayFingerprints(oneWay, NOW),
   });
   for (const d of plan.deletes) expect(d.seen.id).toBe(d.localId);
-  return { ...plan, deletes: plan.deletes.map(({ localId, oculusId }) => ({ localId, oculusId })) };
+  return { ...plan, deletes: plan.deletes.map(({ localId, morfiusId }) => ({ localId, morfiusId })) };
 }
 
 function cls(over: Partial<CalEvent> = {}): CalEvent {
@@ -135,8 +135,8 @@ describe("what goes out", () => {
       cls({ id: "lecture_1", kind: "lecture" }),
       cls({ id: "ext_1_x", kind: "external" }),
     ];
-    expect(desiredEvents(events, ["class", "lecture"], NOW).map((d) => d.oculusId)).toEqual(["evt_1", "lecture_1"]);
-    expect(desiredEvents(events, ["class"], NOW).map((d) => d.oculusId)).toEqual(["evt_1"]);
+    expect(desiredEvents(events, ["class", "lecture"], NOW).map((d) => d.morfiusId)).toEqual(["evt_1", "lecture_1"]);
+    expect(desiredEvents(events, ["class"], NOW).map((d) => d.morfiusId)).toEqual(["evt_1"]);
   });
 
   test("subject events lead with the code; personal ones keep their title", () => {
@@ -184,7 +184,7 @@ describe("pull", () => {
     expect(plan.updates[0].mapping.fingerprint).toBe(remoteFingerprint(r, true));
   });
 
-  test("changed only in Oculus: the pull leaves it for the push", () => {
+  test("changed only in Morfius: the pull leaves it for the push", () => {
     const before = note(1);
     const after = note(1, { title: "Edited here", updated_at: "2026-10-05 00:00:00" });
     expect(pull([after], [mapped(before)], [pushed(before)]).updates).toEqual([]);
@@ -193,39 +193,39 @@ describe("pull", () => {
   test("changed on both sides: the later edit wins", () => {
     const before = note(1);
     const remote = pushed(before, { title: "Calendar's", lastModifiedAt: "2026-10-06T00:00:00Z" });
-    const olderHere = note(1, { title: "Oculus's", updated_at: "2026-10-05 00:00:00" });
-    const newerHere = note(1, { title: "Oculus's", updated_at: "2026-10-07 00:00:00" });
+    const olderHere = note(1, { title: "Morfius's", updated_at: "2026-10-05 00:00:00" });
+    const newerHere = note(1, { title: "Morfius's", updated_at: "2026-10-07 00:00:00" });
     expect(pull([olderHere], [mapped(before)], [remote]).updates[0].input.title).toBe("Calendar's");
     expect(pull([newerHere], [mapped(before)], [remote]).updates).toEqual([]);
   });
 
-  test("changed on both sides at the same second: Oculus wins the tie", () => {
+  test("changed on both sides at the same second: Morfius wins the tie", () => {
     const before = note(1);
     const remote = pushed(before, { title: "Calendar's", lastModifiedAt: "2026-10-06T00:00:00Z" });
-    const tied = note(1, { title: "Oculus's", updated_at: "2026-10-06 00:00:00" });
+    const tied = note(1, { title: "Morfius's", updated_at: "2026-10-06 00:00:00" });
     expect(pull([tied], [mapped(before)], [remote]).updates).toEqual([]);
   });
 
-  test("changed on both sides with no Calendar time: Oculus wins", () => {
+  test("changed on both sides with no Calendar time: Morfius wins", () => {
     const before = note(1);
     const remote = pushed(before, { title: "Calendar's", lastModifiedAt: null });
-    const here = note(1, { title: "Oculus's", updated_at: null });
+    const here = note(1, { title: "Morfius's", updated_at: null });
     expect(pull([here], [mapped(before)], [remote]).updates).toEqual([]);
   });
 
   test("gone from Calendar: the note and its mapping go", () => {
     const rows = [note(1), note(2), note(3)];
     const plan = pull(rows, rows.map((r) => mapped(r)), [pushed(rows[0]), pushed(rows[1])]);
-    expect(plan.deletes).toEqual([{ localId: 3, oculusId: "local_3" }]);
+    expect(plan.deletes).toEqual([{ localId: 3, morfiusId: "local_3" }]);
     expect(plan.paused).toBe(false);
   });
 
   test("a lone mapped note deleted in Calendar is deleted, not a pause", () => {
     const row = note(1);
-    expect(pull([row], [mapped(row)], []).deletes).toEqual([{ localId: 1, oculusId: "local_1" }]);
+    expect(pull([row], [mapped(row)], []).deletes).toEqual([{ localId: 1, morfiusId: "local_1" }]);
   });
 
-  test("an unmapped event in the Oculus calendar becomes a note", () => {
+  test("an unmapped event in the Morfius calendar becomes a note", () => {
     const r: MacExportEvent = { ...pushed(note(9)), itemId: "item-new", externalId: "uid-new", title: "Dentist", description: "  " };
     const plan = pull([], [], [r]);
     expect(plan.creates).toHaveLength(1);
@@ -242,7 +242,7 @@ describe("pull", () => {
   });
 
   test("a mapped class is never read back as a note", () => {
-    const m: DbCalendarExport = { calendar_id: 1, oculus_id: "evt_1", external_id: "item-c\tuid-c", fingerprint: "x", remote_modified_at: null };
+    const m: DbCalendarExport = { calendar_id: 1, morfius_id: "evt_1", external_id: "item-c\tuid-c", fingerprint: "x", remote_modified_at: null };
     const r: MacExportEvent = { ...pushed(note(1)), itemId: "item-c", externalId: "uid-c", title: "MULT20015 · Tutorial" };
     const plan = pull([], [m], [r]);
     expect(plan.creates).toEqual([]);
@@ -280,7 +280,7 @@ describe("guards", () => {
     const plan = pull(unmapped, [], []);
     expect(plan.deletes).toEqual([]);
     const mappedRow = note(3);
-    expect(pull([...unmapped, mappedRow], [mapped(mappedRow)], []).deletes).toEqual([{ localId: 3, oculusId: "local_3" }]);
+    expect(pull([...unmapped, mappedRow], [mapped(mappedRow)], []).deletes).toEqual([{ localId: 3, morfiusId: "local_3" }]);
   });
 
   test("a mapped note that left the export set is not deleted when its event is gone", () => {
@@ -316,7 +316,7 @@ describe("guards", () => {
     const plan = pull([row], [mapped(row)], [elsewhere, stranger]);
     expect(plan.creates).toEqual([]);
     expect(plan.updates).toEqual([]);
-    expect(plan.deletes).toEqual([{ localId: 1, oculusId: "local_1" }]);
+    expect(plan.deletes).toEqual([{ localId: 1, morfiusId: "local_1" }]);
   });
 });
 
@@ -335,16 +335,16 @@ describe("push", () => {
     url: d.url,
     lastModifiedAt: "2026-10-01T00:00:00Z",
   };
-  const m: DbCalendarExport = { calendar_id: 1, oculus_id: "evt_1", external_id: "item-c\tuid-c", fingerprint: d.fingerprint, remote_modified_at: remote.lastModifiedAt };
+  const m: DbCalendarExport = { calendar_id: 1, morfius_id: "evt_1", external_id: "item-c\tuid-c", fingerprint: d.fingerprint, remote_modified_at: remote.lastModifiedAt };
   const push = (desired = [d], mappings = [m], events = [remote], notesPaused = false) =>
     planPush({ calendarId: 1, calendarIdentifier: CAL, desired, mappings, remote: events, notesPaused });
 
   test("unmapped events are created; unchanged ones are left alone", () => {
-    expect(push([d], [], []).batch.creates.map((c) => c.oculusId)).toEqual(["evt_1"]);
+    expect(push([d], [], []).batch.creates.map((c) => c.morfiusId)).toEqual(["evt_1"]);
     expect(push().batch).toEqual({ creates: [], updates: [], deletes: [] });
   });
 
-  test("a change in Oculus is written again", () => {
+  test("a change in Morfius is written again", () => {
     const moved = toDesired(cls({ location: "Room 2" }));
     expect(push([moved]).batch.updates).toEqual([{ target: { itemId: "item-c", externalId: "uid-c" }, event: expect.objectContaining({ location: "Room 2" }) }]);
   });
@@ -356,19 +356,19 @@ describe("push", () => {
 
   test("an event that left the set is deleted, and its mapping dropped", () => {
     const plan = push([], [m], [remote]);
-    expect(plan.batch.deletes).toEqual([{ oculusId: "evt_1", target: { itemId: "item-c", externalId: "uid-c" } }]);
+    expect(plan.batch.deletes).toEqual([{ morfiusId: "evt_1", target: { itemId: "item-c", externalId: "uid-c" } }]);
     expect(plan.dropped).toEqual(["evt_1"]);
   });
 
   test("a one-way event deleted in Calendar comes back", () => {
-    expect(push([d], [m], []).batch.creates.map((c) => c.oculusId)).toEqual(["evt_1"]);
+    expect(push([d], [m], []).batch.creates.map((c) => c.morfiusId)).toEqual(["evt_1"]);
   });
 
   test("while paused, a missing mapped note is not created again", () => {
     const row = note(1);
     const nd = toDesired(fromLocalRow(row)!);
     expect(push([nd], [mapped(row)], [], true).batch.creates).toEqual([]);
-    expect(push([nd], [mapped(row)], [], false).batch.creates.map((c) => c.oculusId)).toEqual(["local_1"]);
+    expect(push([nd], [mapped(row)], [], false).batch.creates.map((c) => c.morfiusId)).toEqual(["local_1"]);
   });
 
   test("a note keeps the location and URL the student added in Calendar", () => {
@@ -383,7 +383,7 @@ describe("push", () => {
     const elsewhere = { ...remote, calendarIdentifier: "cal-personal" };
     const updated = push([toDesired(cls({ location: "Room 2" }))], [m], [elsewhere]).batch;
     expect(updated.updates).toEqual([]);
-    expect(updated.creates.map((c) => c.oculusId)).toEqual(["evt_1"]);
+    expect(updated.creates.map((c) => c.morfiusId)).toEqual(["evt_1"]);
     expect(push([], [m], [elsewhere]).batch.deletes).toEqual([]);
   });
 });
@@ -393,7 +393,7 @@ describe("adopting by fingerprint", () => {
     const d = toDesired(cls());
     const r: MacExportEvent = { calendarIdentifier: CAL, itemId: "item-c", externalId: "uid-c", title: d.title, startAt: d.startAt, endAt: d.endAt, allDay: false, location: d.location, description: null, url: d.url, lastModifiedAt: null };
     const adopted = adoptByFingerprint({ calendarId: 1, mappings: [], owned: [r], desired: [d], isTwoWay: () => false });
-    expect(adopted.map((a) => [a.oculus_id, a.external_id])).toEqual([["evt_1", "item-c\tuid-c"]]);
+    expect(adopted.map((a) => [a.morfius_id, a.external_id])).toEqual([["evt_1", "item-c\tuid-c"]]);
     expect(pull([], adopted, [r]).creates).toEqual([]);
   });
 

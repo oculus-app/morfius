@@ -104,7 +104,7 @@ describe("ShareClient", () => {
       await flush();
       expect(client.getState().lastError).toStartWith(`The ${kind} was closed on the Mac.`);
     }
-    const answers = [new Response(null, { status: 404 }), new Response("{}", { headers: { "X-Oculus-Kind": "notebook", "X-Oculus-Epoch": "e", "X-Oculus-Revision": "0" } }), new Response(null, { status: 404 })];
+    const answers = [new Response(null, { status: 404 }), new Response("{}", { headers: { "X-Morfius-Kind": "notebook", "X-Morfius-Epoch": "e", "X-Morfius-Revision": "0" } }), new Response(null, { status: 404 })];
     const api = new ShareApi("http://mac", "id", "secret", async () => answers.shift()!);
     await expect(api.snapshot()).rejects.toThrow("This drawing is no longer shared.");
     expect((await api.snapshot()).kind).toBe("notebook");
@@ -694,7 +694,7 @@ describe("ShareClient", () => {
     expect(a.getState().status).toBe("connected");
   });
 
-  test("an edit outside Oculus pauses saving until the Mac resumes", async () => {
+  test("an edit outside Morfius pauses saving until the Mac resumes", async () => {
     const { client: a } = await connected();
     server.paused = true;
     a.edit(withElements(a.getState().document!, rect("a")));

@@ -26,7 +26,7 @@ import { endpointPattern, parseTrace, percentile, summarise, type Summary } from
 
 interface BenchArgs {
   traceDir: string;
-  oculusBin: string;
+  morfiusBin: string;
   keydBin: string;
   runs: number;
   latency: "real" | "none";
@@ -62,7 +62,7 @@ function usage(): never {
   console.error(
     [
       "usage: bun app/scripts/sync-bench/bench.ts \\",
-      "  --trace <recording dir> --oculus <path to oculus> --keyd <path to debug oculus-keyd> \\",
+      "  --trace <recording dir> --morfius <path to morfius> --keyd <path to debug morfius-keyd> \\",
       "  [--runs N] [--latency real|none] [--scale f] \\",
       "  [--connect-ms ms] [--keyd-overhead-ms ms] [--bandwidth-mbps mbps] \\",
       "  [--canvas-limit on|off] [--ed-limit on|off] [--allow-unrecorded] \\",
@@ -88,7 +88,7 @@ function parseNumber(flag: string, value: string | undefined): number {
 
 function parseArgs(argv: string[]): BenchArgs {
   let traceDir = "";
-  let oculusBin = "";
+  let morfiusBin = "";
   let keydBin = "";
   let runs = 1;
   let latency: "real" | "none" = "real";
@@ -110,8 +110,8 @@ function parseArgs(argv: string[]): BenchArgs {
       case "--trace":
         traceDir = argv[++i] ?? "";
         break;
-      case "--oculus":
-        oculusBin = argv[++i] ?? "";
+      case "--morfius":
+        morfiusBin = argv[++i] ?? "";
         break;
       case "--keyd":
         keydBin = argv[++i] ?? "";
@@ -169,17 +169,17 @@ function parseArgs(argv: string[]): BenchArgs {
     }
   }
 
-  if (!traceDir || !oculusBin || !keydBin) {
+  if (!traceDir || !morfiusBin || !keydBin) {
     usage();
   }
 
-  const resolvedOculus = resolve(oculusBin);
+  const resolvedMorfius = resolve(morfiusBin);
   const resolvedKeyd = resolve(keydBin);
-  if (basename(resolvedOculus) !== "oculus") {
-    throw new Error(`--oculus binary file name must be "oculus", got ${basename(resolvedOculus)}`);
+  if (basename(resolvedMorfius) !== "morfius") {
+    throw new Error(`--morfius binary file name must be "morfius", got ${basename(resolvedMorfius)}`);
   }
-  if (!existsSync(resolvedOculus)) {
-    throw new Error(`--oculus binary not found: ${resolvedOculus}`);
+  if (!existsSync(resolvedMorfius)) {
+    throw new Error(`--morfius binary not found: ${resolvedMorfius}`);
   }
   if (!existsSync(resolvedKeyd)) {
     throw new Error(`--keyd binary not found: ${resolvedKeyd}`);
@@ -189,7 +189,7 @@ function parseArgs(argv: string[]): BenchArgs {
   const defaultLimit = latency === "real";
   return {
     traceDir: resolve(traceDir),
-    oculusBin: resolvedOculus,
+    morfiusBin: resolvedMorfius,
     keydBin: resolvedKeyd,
     runs,
     latency,
@@ -287,8 +287,8 @@ async function runSingle(
   // Short scratch HOME keeps the unix socket path well below macOS's 104-byte limit.
   const scratchHome = join(SCRATCH_ROOT, `h${process.pid}-${runIndex}`);
   rmSync(scratchHome, { recursive: true, force: true });
-  const dataDir = join(scratchHome, "Library", "Application Support", "com.tchan.oculus");
-  const stateDir = join(dataDir, ".oculus");
+  const dataDir = join(scratchHome, "Library", "Application Support", "com.tchan.morfius");
+  const stateDir = join(dataDir, ".morfius");
   mkdirSync(stateDir, { recursive: true });
 
   const site: KeydSite = {
@@ -338,16 +338,16 @@ async function runSingle(
       env: {
         HOME: scratchHome,
         PATH: process.env.PATH ?? "/usr/bin:/bin",
-        OCULUS_KEYD_DATA_DIR: dataDir,
-        OCULUS_KEYD_TEST_KEY: TEST_MASTER_KEY_HEX,
-        OCULUS_KEYD_TEST_ROLE: "cli",
-        OCULUS_KEYD_IDLE_SECS: "3600",
-        OCULUS_KEYD_CANVAS_ORIGIN: servers.origins.canvas,
-        OCULUS_KEYD_ED_ORIGIN: servers.origins.ed,
-        OCULUS_KEYD_SSO_ORIGIN: servers.origins.guard,
-        OCULUS_KEYD_VOYAGE_ORIGIN: servers.origins.guard,
-        OCULUS_KEYD_MINERU_ORIGIN: servers.origins.guard,
-        OCULUS_KEYD_GROQ_ORIGIN: servers.origins.guard,
+        MORFIUS_KEYD_DATA_DIR: dataDir,
+        MORFIUS_KEYD_TEST_KEY: TEST_MASTER_KEY_HEX,
+        MORFIUS_KEYD_TEST_ROLE: "cli",
+        MORFIUS_KEYD_IDLE_SECS: "3600",
+        MORFIUS_KEYD_CANVAS_ORIGIN: servers.origins.canvas,
+        MORFIUS_KEYD_ED_ORIGIN: servers.origins.ed,
+        MORFIUS_KEYD_SSO_ORIGIN: servers.origins.guard,
+        MORFIUS_KEYD_VOYAGE_ORIGIN: servers.origins.guard,
+        MORFIUS_KEYD_MINERU_ORIGIN: servers.origins.guard,
+        MORFIUS_KEYD_GROQ_ORIGIN: servers.origins.guard,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -365,14 +365,14 @@ async function runSingle(
     const cliEnv: Record<string, string> = {
       HOME: scratchHome,
       PATH: process.env.PATH ?? "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
-      OCULUS_SYNC_TRACE: traceOutDir,
+      MORFIUS_SYNC_TRACE: traceOutDir,
     };
-    if (process.env.OCULUS_SOFFICE) {
-      cliEnv.OCULUS_SOFFICE = process.env.OCULUS_SOFFICE;
+    if (process.env.MORFIUS_SOFFICE) {
+      cliEnv.MORFIUS_SOFFICE = process.env.MORFIUS_SOFFICE;
     }
 
     const started = performance.now();
-    cliProc = spawn(args.oculusBin, ["run", "--no-parse"], {
+    cliProc = spawn(args.morfiusBin, ["run", "--no-parse"], {
       env: cliEnv,
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -400,7 +400,7 @@ async function runSingle(
     const traceFile = join(traceOutDir, "trace.ndjson");
     if (!existsSync(traceFile)) {
       throw new Error(
-        `oculus produced no trace at ${traceFile} (exit=${cliExitCode}).\nCLI tail:\n${tailFile(cliLogPath)}\nkeyd tail:\n${tailFile(keydLogPath)}`,
+        `morfius produced no trace at ${traceFile} (exit=${cliExitCode}).\nCLI tail:\n${tailFile(cliLogPath)}\nkeyd tail:\n${tailFile(keydLogPath)}`,
       );
     }
 
@@ -422,7 +422,7 @@ async function runSingle(
 
     const failedReasons: string[] = [];
     if (cliExitCode !== 0) {
-      failedReasons.push(`oculus exited with code ${cliExitCode}`);
+      failedReasons.push(`morfius exited with code ${cliExitCode}`);
     }
     if (stats.guardHits > 0) {
       failedReasons.push(

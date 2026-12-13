@@ -22,7 +22,7 @@ fn the_asset_scope_reaches_the_library_and_never_the_rest_of_the_state_folder() 
         (
             include_str!("../../../tauri.windows.conf.json"),
             "/scope/allow",
-            "$HOME/Oculus",
+            "$HOME/Morfius",
         ),
     ];
     for (raw, scope, base) in confs {
@@ -57,15 +57,15 @@ fn the_asset_scope_reaches_the_library_and_never_the_rest_of_the_state_folder() 
         for rel in [
             "courses/X/Course/Files/a.pdf",
             "courses/X/.assets/p.png",
-            "courses/X/.oculus/derived/a.pages.json",
+            "courses/X/.morfius/derived/a.pages.json",
             "timetable.png",
             "Receipts/march.pdf",
             "Videos/Raw/.assets/p.png",
             ".assets/p.png",
-            ".oculus/agents/outputs/a.png",
-            ".oculus/whiteboard-pages/n1/p1.png",
-            ".oculus/studio/videos/v1/thumb.png",
-            ".oculus/view-cache/a.pdf",
+            ".morfius/agents/outputs/a.png",
+            ".morfius/whiteboard-pages/n1/p1.png",
+            ".morfius/studio/videos/v1/thumb.png",
+            ".morfius/view-cache/a.pdf",
         ] {
             assert!(allowed(rel), "{base}: {rel} is in the scope");
         }
@@ -87,9 +87,9 @@ fn the_asset_scope_reaches_the_library_and_never_the_rest_of_the_state_folder() 
         .map(|p| slash_path(p.strip_prefix(lib).unwrap()))
         .chain(
             [
-                ".oculus",
-                ".oculus/oculus.db-wal",
-                ".oculus/institution.json",
+                ".morfius",
+                ".morfius/morfius.db-wal",
+                ".morfius/institution.json",
                 ".library-move/journal.json",
                 ".DS_Store",
                 ".env",
@@ -107,13 +107,13 @@ fn the_asset_scope_reaches_the_library_and_never_the_rest_of_the_state_folder() 
 fn db_url_matches_platform_path_mapping() {
     #[cfg(not(windows))]
     {
-        let data = std::path::Path::new("/Users/x/Library/Application Support/com.tchan.oculus");
+        let data = std::path::Path::new("/Users/x/Library/Application Support/com.tchan.morfius");
         assert_eq!(db_url(data), DB_URL);
 
         let abs = db::db_url_absolute(data);
         assert_eq!(
             abs,
-            "sqlite:/Users/x/Library/Application Support/com.tchan.oculus/.oculus/oculus.db"
+            "sqlite:/Users/x/Library/Application Support/com.tchan.morfius/.morfius/morfius.db"
         );
         let mut app_path = PathBuf::from("/unrelated/app/config");
         app_path.push(abs.split_once(':').unwrap().1);
@@ -121,12 +121,12 @@ fn db_url_matches_platform_path_mapping() {
 
         for (raw, encoded) in [
             (
-                "/Users/a%20b/Oculus",
-                "/Users/a%2520b/Oculus/.oculus/oculus.db",
+                "/Users/a%20b/Morfius",
+                "/Users/a%2520b/Morfius/.morfius/morfius.db",
             ),
             (
-                "/Users/100%Face/Oculus",
-                "/Users/100%25Face/Oculus/.oculus/oculus.db",
+                "/Users/100%Face/Morfius",
+                "/Users/100%25Face/Morfius/.morfius/morfius.db",
             ),
         ] {
             let url = db::db_url_absolute(std::path::Path::new(raw));
@@ -139,29 +139,29 @@ fn db_url_matches_platform_path_mapping() {
 
     #[cfg(windows)]
     {
-        let data = std::path::Path::new(r"C:\Users\x\Oculus");
+        let data = std::path::Path::new(r"C:\Users\x\Morfius");
         let url = db_url(data);
-        assert_eq!(url, r"sqlite:C:\Users\x\Oculus\.oculus\oculus.db");
+        assert_eq!(url, r"sqlite:C:\Users\x\Morfius\.morfius\morfius.db");
 
         // Mirrors `tauri-plugin-sql`'s `path_mapper`: pushing an absolute path
-        // onto `%APPDATA%\com.tchan.oculus` replaces it with `db_path(data)`.
-        let mut app_path = PathBuf::from(r"C:\Users\x\AppData\Roaming\com.tchan.oculus");
+        // onto `%APPDATA%\com.tchan.morfius` replaces it with `db_path(data)`.
+        let mut app_path = PathBuf::from(r"C:\Users\x\AppData\Roaming\com.tchan.morfius");
         app_path.push(url.split_once(':').unwrap().1);
         assert_eq!(app_path, db_path(data));
 
         for (raw, encoded) in [
             (
-                r"C:\Users\a%20b\Oculus",
-                r"C:\Users\a%2520b\Oculus\.oculus\oculus.db",
+                r"C:\Users\a%20b\Morfius",
+                r"C:\Users\a%2520b\Morfius\.morfius\morfius.db",
             ),
             (
-                r"C:\Users\100%Face\Oculus",
-                r"C:\Users\100%25Face\Oculus\.oculus\oculus.db",
+                r"C:\Users\100%Face\Morfius",
+                r"C:\Users\100%25Face\Morfius\.morfius\morfius.db",
             ),
         ] {
             let url = db_url(std::path::Path::new(raw));
             assert_eq!(url, format!("sqlite:{encoded}"));
-            let mut mapped = PathBuf::from(r"C:\Users\x\AppData\Roaming\com.tchan.oculus");
+            let mut mapped = PathBuf::from(r"C:\Users\x\AppData\Roaming\com.tchan.morfius");
             mapped.push(url.split_once(':').unwrap().1);
             assert_eq!(mapped, std::path::Path::new(encoded));
         }
@@ -244,7 +244,7 @@ fn purging_a_sheet_takes_its_text_and_any_pdf_route_files() {
     let scratch = crate::test_support::Scratch::new("purge-sheet");
     let dir = scratch.join("courses/X/Course/Files");
     std::fs::create_dir_all(dir.join("m.xlsx_images")).unwrap();
-    let records = scratch.join("courses/X/.oculus/derived/Course/Files");
+    let records = scratch.join("courses/X/.morfius/derived/Course/Files");
     std::fs::create_dir_all(&records).unwrap();
     for name in ["m.xlsx", "m.xlsx.md", "m.xlsx.pdf"] {
         std::fs::write(dir.join(name), b"x").unwrap();
@@ -278,7 +278,7 @@ fn filenames_are_portable_to_windows_volumes() {
 fn purging_an_own_pdf_keeps_a_note_the_parser_did_not_write() {
     let scratch = crate::test_support::Scratch::new("purge-own");
     let dir = scratch.join("courses/X/Exam prep");
-    let records = scratch.join("courses/X/.oculus/derived/Exam prep");
+    let records = scratch.join("courses/X/.morfius/derived/Exam prep");
     std::fs::create_dir_all(dir.join("notes_images")).unwrap();
     std::fs::create_dir_all(&records).unwrap();
     for name in ["notes.pdf", "notes.md"] {
@@ -302,7 +302,7 @@ fn purging_an_own_pdf_keeps_a_note_the_parser_did_not_write() {
 fn purging_a_synced_pdf_takes_every_artifact() {
     let scratch = crate::test_support::Scratch::new("purge-synced");
     let dir = scratch.join("courses/X/Course/Files");
-    let records = scratch.join("courses/X/.oculus/derived/Course/Files");
+    let records = scratch.join("courses/X/.morfius/derived/Course/Files");
     std::fs::create_dir_all(dir.join("w1_images")).unwrap();
     std::fs::create_dir_all(&records).unwrap();
     for name in ["w1.pdf", "w1.md"] {

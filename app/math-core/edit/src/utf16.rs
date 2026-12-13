@@ -1,6 +1,6 @@
 //! Byte ↔ UTF-16 offsets. The parse tree's locations are bytes of the
 //! formula; CodeMirror and the DOM count UTF-16 code units. Convert at the
-//! wasm boundary (`oculus-math`'s `boundary`), nowhere else.
+//! wasm boundary (`morfius-math`'s `boundary`), nowhere else.
 
 use core::iter::repeat_n;
 

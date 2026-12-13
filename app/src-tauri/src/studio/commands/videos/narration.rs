@@ -90,7 +90,7 @@ pub async fn studio_narrate(
         match &result {
             Ok(Some(summary)) => {
                 elog!(
-                    "[oculus] studio narration of {display_dir} completed in {} ms",
+                    "[morfius] studio narration of {display_dir} completed in {} ms",
                     summary.ms
                 );
                 emit(Step::Complete {
@@ -99,11 +99,11 @@ pub async fn studio_narrate(
                 });
             }
             Ok(None) => {
-                elog!("[oculus] studio narration of {display_dir} cancelled");
+                elog!("[morfius] studio narration of {display_dir} cancelled");
                 emit(Step::Cancelled);
             }
             Err(error) => {
-                elog!("[oculus] studio narration of {display_dir} failed: {error}");
+                elog!("[morfius] studio narration of {display_dir} failed: {error}");
                 emit(Step::Error { error });
             }
         }
@@ -130,7 +130,7 @@ fn narrate_video(
         Some(cancel),
         &mut |progress| match progress {
             Progress::Reset(why) => elog!(
-                "[oculus] studio narration of {} is rebuilding its manifest: {why}",
+                "[morfius] studio narration of {} is rebuilding its manifest: {why}",
                 dir.display()
             ),
             Progress::Start { id, n, of } => emit(Step::Scene { id, n, of }),

@@ -106,7 +106,7 @@ export function UpNextCard({
     let stale = false;
     invoke<string | null>("lecture_thumbnail", { lectureId: next.id })
       .then((path) => !stale && setThumb(path ? convertFileSrc(path) : null))
-      .catch((e) => console.error(`[oculus] thumbnail for ${next.id}:`, e));
+      .catch((e) => console.error(`[morfius] thumbnail for ${next.id}:`, e));
     return () => {
       stale = true;
     };

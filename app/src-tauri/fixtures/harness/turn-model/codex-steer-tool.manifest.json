@@ -6,11 +6,11 @@
   "capture_date": "2026-11-15",
   "source": "codex/25-steer-tool-lifecycle.jsonl lines 15-64; inbound frames",
   "source_sha256": "0cb072f774dc44ffc4446f6d4dd6a19c7d6514077f85155392efebb137be7fe5",
-  "redaction": "Inbound frames as recorded. Home paths become /Users/student; scratch suffixes become XXXXXX. Expected outbound is the Oculus bridge's: its own send envelope, and each steer's write with the client id as \"Replay client\" (Oculus mints a random one); the replay puts that id into the recorded echo frames.",
+  "redaction": "Inbound frames as recorded. Home paths become /Users/student; scratch suffixes become XXXXXX. Expected outbound is the Morfius bridge's: its own send envelope, and each steer's write with the client id as \"Replay client\" (Morfius mints a random one); the replay puts that id into the recorded echo frames.",
   "scenario": "a steer while a 20 s command runs; the command completes after the turn's terminal",
   "evidence": "recorded",
   "frames": 45,
-  "sha256": "96003bd6c1c545f4ed9e317391fb8f836c9b389a7f155b5723cb824aa5351bc9",
+  "sha256": "07c65201ad764d988861678f8859df492e50b92045f0d7de24132b3edb766f3b",
   "expected_outbound": [
     {
       "frame": {

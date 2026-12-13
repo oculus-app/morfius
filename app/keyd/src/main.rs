@@ -1,28 +1,28 @@
-//! `oculus-keyd`: the one process that reads the keychain. It holds the
+//! `morfius-keyd`: the one process that reads the keychain. It holds the
 //! master key for `vault.bin` and answers the app and the CLI over its
 //! endpoint, which the OS owns and hands over on the first connect. It exits
 //! after a minute idle. Everything but this argv handling is `keyd_core`;
 //! see docs/architecture.md.
 //!
-//!   oculus-keyd serve          run by the OS (the registration the app or
-//!                              `oculus keyd install` writes)
-//!   oculus-keyd source-hash    print the source hash this binary was built from
-//!   oculus-keyd --version
+//!   morfius-keyd serve          run by the OS (the registration the app or
+//!                              `morfius keyd install` writes)
+//!   morfius-keyd source-hash    print the source hash this binary was built from
+//!   morfius-keyd --version
 //!
 //! Debug builds add `serve-local <endpoint>`, which binds the endpoint itself,
-//! and read OCULUS_KEYD_DATA_DIR, OCULUS_KEYD_TEST_KEY (64 hex characters, in
+//! and read MORFIUS_KEYD_DATA_DIR, MORFIUS_KEYD_TEST_KEY (64 hex characters, in
 //! place of the keychain; old keychain items are then never read either),
-//! OCULUS_KEYD_IDLE_SECS, and OCULUS_KEYD_VOYAGE_ORIGIN, OCULUS_KEYD_MINERU_ORIGIN
-//! and OCULUS_KEYD_GROQ_ORIGIN and OCULUS_KEYD_ED_ORIGIN (each
+//! MORFIUS_KEYD_IDLE_SECS, and MORFIUS_KEYD_VOYAGE_ORIGIN, MORFIUS_KEYD_MINERU_ORIGIN
+//! and MORFIUS_KEYD_GROQ_ORIGIN and MORFIUS_KEYD_ED_ORIGIN (each
 //! `http://127.0.0.1:<port>`, a fake of that service), and
-//! OCULUS_KEYD_CANVAS_ORIGIN (a fake Canvas, where `forward`'s `canvas` route
+//! MORFIUS_KEYD_CANVAS_ORIGIN (a fake Canvas, where `forward`'s `canvas` route
 //! goes: `http://127.0.0.1:<port>` or `http://localhost:<port>`), with
-//! `internal-okta` OCULUS_KEYD_SSO_ORIGIN (a fake Okta, on a different host)
-//! and OCULUS_KEYD_NOW (Unix seconds the sign-in and its attempt guard see
+//! `internal-okta` MORFIUS_KEYD_SSO_ORIGIN (a fake Okta, on a different host)
+//! and MORFIUS_KEYD_NOW (Unix seconds the sign-in and its attempt guard see
 //! for good, so a test never waits on a TOTP window), and
-//! OCULUS_KEYD_TEST_ROLE (`app` or `cli`: the role
+//! MORFIUS_KEYD_TEST_ROLE (`app` or `cli`: the role
 //! every caller is given, so a test process need not be named `app` or
-//! `oculus`). Release builds have none.
+//! `morfius`). Release builds have none.
 
 use std::path::PathBuf;
 use std::process::exit;
@@ -67,7 +67,7 @@ fn main() {
         },
         Some("source-hash") => println!("{}", BUILD.source_hash),
         Some("--version") => println!(
-            "oculus-keyd {} ({})",
+            "morfius-keyd {} ({})",
             BUILD.version,
             &BUILD.source_hash[..12]
         ),
@@ -87,7 +87,7 @@ fn main() {
 }
 
 fn usage() -> ! {
-    eprintln!("usage: oculus-keyd serve | source-hash | --version");
+    eprintln!("usage: morfius-keyd serve | source-hash | --version");
     exit(64)
 }
 
@@ -109,16 +109,16 @@ fn serve(listeners: Vec<Listener>) {
     server.run(&listeners);
 }
 
-/// The compiled routes, with any whose `OCULUS_KEYD_<NAME>_ORIGIN` is set
+/// The compiled routes, with any whose `MORFIUS_KEYD_<NAME>_ORIGIN` is set
 /// pointed at that loopback origin instead. The `canvas` route follows
-/// `OCULUS_KEYD_CANVAS_ORIGIN` with the sign-in (`with_test_origins`).
+/// `MORFIUS_KEYD_CANVAS_ORIGIN` with the sign-in (`with_test_origins`).
 #[cfg(debug_assertions)]
 fn test_routes() -> keyd_core::forward::Routes {
     use keyd_core::forward::ED;
     use keyd_core::names::{GROQ, MINERU, VOYAGE};
     let mut routes = keyd_core::forward::Routes::compiled();
     for secret in [VOYAGE, MINERU, GROQ, ED] {
-        let var = format!("OCULUS_KEYD_{}_ORIGIN", secret.to_uppercase());
+        let var = format!("MORFIUS_KEYD_{}_ORIGIN", secret.to_uppercase());
         if let Ok(origin) = std::env::var(&var) {
             routes = match routes.with_origin(secret, &origin) {
                 Ok(routes) => routes,
@@ -133,20 +133,20 @@ fn test_routes() -> keyd_core::forward::Routes {
 }
 
 /// The sign-in's Canvas and Okta, pointed at the loopback origins in
-/// `OCULUS_KEYD_CANVAS_ORIGIN` and (with `internal-okta`)
-/// `OCULUS_KEYD_SSO_ORIGIN` when they are set.
+/// `MORFIUS_KEYD_CANVAS_ORIGIN` and (with `internal-okta`)
+/// `MORFIUS_KEYD_SSO_ORIGIN` when they are set.
 #[cfg(debug_assertions)]
 fn with_test_origins(state: State) -> State {
-    let canvas = std::env::var("OCULUS_KEYD_CANVAS_ORIGIN").ok();
+    let canvas = std::env::var("MORFIUS_KEYD_CANVAS_ORIGIN").ok();
     #[cfg(feature = "internal-okta")]
-    let sso = std::env::var("OCULUS_KEYD_SSO_ORIGIN").ok();
+    let sso = std::env::var("MORFIUS_KEYD_SSO_ORIGIN").ok();
     #[cfg(not(feature = "internal-okta"))]
     let sso: Option<String> = None;
     match state.with_origins(canvas.as_deref(), sso.as_deref()) {
         Ok(state) => state,
         Err(e) => {
             log(&format!(
-                "OCULUS_KEYD_CANVAS_ORIGIN / OCULUS_KEYD_SSO_ORIGIN: {e}"
+                "MORFIUS_KEYD_CANVAS_ORIGIN / MORFIUS_KEYD_SSO_ORIGIN: {e}"
             ));
             exit(64);
         }
@@ -154,16 +154,16 @@ fn with_test_origins(state: State) -> State {
 }
 
 /// The caller check for `POLICY`. A debug build gives every caller the role in
-/// `OCULUS_KEYD_TEST_ROLE` when it is set.
+/// `MORFIUS_KEYD_TEST_ROLE` when it is set.
 fn peer_check() -> Box<dyn platform::PeerCheck> {
     let check = platform::peer_check(POLICY);
     #[cfg(debug_assertions)]
-    if let Ok(name) = std::env::var("OCULUS_KEYD_TEST_ROLE") {
+    if let Ok(name) = std::env::var("MORFIUS_KEYD_TEST_ROLE") {
         let role = match name.as_str() {
             "app" => Role::App,
             "cli" => Role::Cli,
             _ => {
-                log("OCULUS_KEYD_TEST_ROLE is not app or cli");
+                log("MORFIUS_KEYD_TEST_ROLE is not app or cli");
                 exit(64);
             }
         };
@@ -193,16 +193,16 @@ impl platform::PeerCheck for TestRole {
     }
 }
 
-/// The sign-in's clock, fixed at `OCULUS_KEYD_NOW` when it is set.
+/// The sign-in's clock, fixed at `MORFIUS_KEYD_NOW` when it is set.
 #[cfg(all(debug_assertions, feature = "internal-okta"))]
 fn with_test_clock(state: State) -> State {
-    let Ok(text) = std::env::var("OCULUS_KEYD_NOW") else {
+    let Ok(text) = std::env::var("MORFIUS_KEYD_NOW") else {
         return state;
     };
     match text.parse::<u64>() {
         Ok(secs) => state.with_clock(Arc::new(move || secs)),
         Err(_) => {
-            log("OCULUS_KEYD_NOW is not a number of seconds");
+            log("MORFIUS_KEYD_NOW is not a number of seconds");
             exit(64);
         }
     }
@@ -211,7 +211,7 @@ fn with_test_clock(state: State) -> State {
 /// `keyd_core::paths::data_dir`, the app's own definition.
 fn data_dir() -> PathBuf {
     #[cfg(debug_assertions)]
-    if let Some(dir) = std::env::var_os("OCULUS_KEYD_DATA_DIR") {
+    if let Some(dir) = std::env::var_os("MORFIUS_KEYD_DATA_DIR") {
         return PathBuf::from(dir);
     }
     keyd_core::paths::data_dir()
@@ -220,12 +220,12 @@ fn data_dir() -> PathBuf {
 /// The master key's source, and where old items are imported from.
 fn key_sources() -> (Box<dyn KeySource>, Box<dyn LegacySource>) {
     #[cfg(debug_assertions)]
-    if let Ok(hex) = std::env::var("OCULUS_KEYD_TEST_KEY") {
+    if let Ok(hex) = std::env::var("MORFIUS_KEYD_TEST_KEY") {
         use keyd_core::vault::{MasterKey, NoLegacy, StaticKey};
         match MasterKey::from_hex(&hex) {
             Some(key) => return (Box::new(StaticKey(key)), Box::new(NoLegacy)),
             None => {
-                log("OCULUS_KEYD_TEST_KEY is not 64 hex characters");
+                log("MORFIUS_KEYD_TEST_KEY is not 64 hex characters");
                 exit(64);
             }
         }
@@ -235,7 +235,7 @@ fn key_sources() -> (Box<dyn KeySource>, Box<dyn LegacySource>) {
 
 fn idle() -> Duration {
     #[cfg(debug_assertions)]
-    if let Some(secs) = std::env::var("OCULUS_KEYD_IDLE_SECS")
+    if let Some(secs) = std::env::var("MORFIUS_KEYD_IDLE_SECS")
         .ok()
         .and_then(|s| s.parse().ok())
     {

@@ -18,7 +18,7 @@ pub const EXTENSION: &str = ".canvas";
 /// What a `.canvas` file holds.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Contents {
-    /// An Oculus drawing: its JSON `type` says so.
+    /// A Morfius drawing: its JSON `type` says so.
     Drawing,
     /// Whole JSON, or a file, of something else.
     Other,

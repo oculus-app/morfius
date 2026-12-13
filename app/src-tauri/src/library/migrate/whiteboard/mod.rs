@@ -12,7 +12,7 @@
 //!    the pages manifests and the notes that link to a renamed drawing
 //!    (`contents`).
 //!
-//! A drawing keeps the `"type": "oculus-canvas"` it holds until its next
+//! A drawing keeps the `"type": "morfius-canvas"` it holds until its next
 //! save: both readers take it, and rewriting it would rewrite every drawing
 //! the student has for nothing a reader needs.
 
@@ -94,9 +94,9 @@ pub fn at_startup(data_dir: &Path) -> Result<(), String> {
         return Ok(());
     }
     if let Outcome::Renamed(summary) = run(data_dir, &Hooks::from_env())? {
-        elog!("[oculus] {}", summary.line());
+        elog!("[morfius] {}", summary.line());
         for left in &summary.left {
-            elog!("[oculus] whiteboard rename left {left}");
+            elog!("[morfius] whiteboard rename left {left}");
         }
     }
     Ok(())

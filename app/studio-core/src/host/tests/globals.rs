@@ -1,5 +1,5 @@
 //! `studio.d.ts` types the prelude for agents (the app ships it in the
-//! `oculus-studio` skill), so its declared globals must be exactly the ones
+//! `morfius-studio` skill), so its declared globals must be exactly the ones
 //! the prelude defines: neither a name it lacks nor one it leaves out.
 
 use crate::host::budget::Budget;

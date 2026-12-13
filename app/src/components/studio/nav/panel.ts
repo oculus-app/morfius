@@ -4,5 +4,5 @@ export const STUDIO_NAV_PANEL = {
   minWidth: 168,
   maxWidth: 360,
   collapsedWidth: 0,
-  storageKey: "oculus-studio-nav-width",
+  storageKey: "morfius-studio-nav-width",
 };

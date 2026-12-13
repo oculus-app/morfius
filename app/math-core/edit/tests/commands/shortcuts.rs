@@ -1,7 +1,7 @@
 //! Shortcuts: typed keys that expand (`sin` → `\sin`, `->` → `\to`), the
 //! word-boundary rule, longer keys, the two undo steps and Esc's revert.
 
-use oculus_math_edit::{Change, Command, Field, Outcome};
+use morfius_math_edit::{Change, Command, Field, Outcome};
 
 use super::harness::{Case, check_all, field, press};
 
@@ -309,9 +309,9 @@ fn an_expansion_is_a_second_undo_step() {
 #[test]
 fn every_shortcut_renders_and_expands_from_its_keys() {
     let mut failed = Vec::new();
-    for &(keys, value) in oculus_math_edit::SHORTCUTS {
+    for &(keys, value) in morfius_math_edit::SHORTCUTS {
         let filled = value.replace("#0", "").replace("#?", "");
-        if oculus_math_edit::renders(&filled, false).is_err() {
+        if morfius_math_edit::renders(&filled, false).is_err() {
             failed.push(format!("{keys:?}: {value:?} does not render"));
             continue;
         }

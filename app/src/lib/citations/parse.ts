@@ -18,7 +18,7 @@ export interface CiteLocation {
 }
 
 /** A citation whose file is known: `path` is data-dir-relative and where the
- *  file is, under `courses/`, `.oculus/agents/` or a folder of the student's
+ *  file is, under `courses/`, `.morfius/agents/` or a folder of the student's
  *  own at the data dir's top. */
 export interface Citation extends CiteLocation {
   path: string;
@@ -42,15 +42,15 @@ export const ROOTS = `(?:${COURSES_DIR}|${AGENTS_PATTERN})`;
  *  `app/src-tauri/src/library/paths/mod.rs`); any `/…/courses/…` also counts, but
  *  `agents/` is a common name elsewhere. May hold spaces
  *  ("Application Support"), so `COMMAND` keeps a command a command. */
-const ABSOLUTE = new RegExp(`^\\/.*?\\/com\\.tchan\\.oculus\\/(${ROOTS}\\/.+)$`);
+const ABSOLUTE = new RegExp(`^\\/.*?\\/com\\.tchan\\.morfius\\/(${ROOTS}\\/.+)$`);
 const ABSOLUTE_COURSES = /^\/.*?\/(courses\/.+)$/;
 /** The student's own at the data dir's top, cut the same way: any first
  *  segment that is not a dot-name (the app's). */
-const ABSOLUTE_TOP = /^\/.*?\/com\.tchan\.oculus\/([^./][^/]*(?:\/.+)?)$/;
+const ABSOLUTE_TOP = /^\/.*?\/com\.tchan\.morfius\/([^./][^/]*(?:\/.+)?)$/;
 const COMMAND = /\s[-/]|[|&;<>$`*]/;
 
 /** The steps up a path may open with: `../../` reaches the data dir from
- *  `.oculus/agents/`, where every thread runs; older chats spell it `../`,
+ *  `.morfius/agents/`, where every thread runs; older chats spell it `../`,
  *  from `agents/`. */
 const UP = /^(?:\.\.\/){1,2}/;
 
@@ -61,7 +61,7 @@ const RELATIVE = new RegExp(`^(?:\\.\\.\\/){0,2}(${ROOTS}\\/.+)$`);
  *  folder or file there. Exactly two steps: one reaches the state folder. */
 const UP_TOP = /^\.\.\/\.\.\/([^./][^/]*(?:\/.+)?)$/;
 
-/** Relative to the agent's cwd (`.oculus/agents/`). */
+/** Relative to the agent's cwd (`.morfius/agents/`). */
 const AGENT_CWD = /^(?:\.\/(.+)|((?:attachments|outputs)\/.+))$/;
 
 /** A data-dir-relative path at the top as a composer mention spells it: a

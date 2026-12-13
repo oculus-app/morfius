@@ -1,10 +1,10 @@
-//! Taking back the permission rules earlier versions of Oculus wrote into
+//! Taking back the permission rules earlier versions of Morfius wrote into
 //! the student's own agy settings (`~/.gemini/antigravity-cli/settings.json`,
 //! `permissions.allow` and `deny`). Those versions recorded exactly what they
 //! wrote in `<library>/antigravity-rules.json`; only those entries go, every
 //! other key, entry and its order stays, and the record is deleted once the
 //! file no longer holds them. With no record nothing can be told apart as
-//! Oculus's, so nothing is touched. Runs at each launch until the record is
+//! Morfius's, so nothing is touched. Runs at each launch until the record is
 //! gone; the student's approvals row (`antigravity_allowed_rules`) goes too.
 //! docs/harness.md, "Antigravity asks over ACP".
 
@@ -22,7 +22,7 @@ pub const RECORD: &str = "antigravity-rules.json";
 /// The settings row that held the student's approvals.
 pub const APPROVALS_KEY: &str = "antigravity_allowed_rules";
 
-/// What the record says Oculus wrote.
+/// What the record says Morfius wrote.
 #[derive(Debug, Default, Deserialize)]
 struct Record {
     #[serde(default)]
@@ -34,7 +34,7 @@ struct Record {
 /// What one run did.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Cleaned {
-    /// No record: nothing Oculus wrote is known, so nothing was touched.
+    /// No record: nothing Morfius wrote is known, so nothing was touched.
     NoRecord,
     /// The record is gone, and this many entries with it.
     Removed(usize),
@@ -45,7 +45,7 @@ fn settings_path(home: &Path) -> PathBuf {
     home.join(".gemini/antigravity-cli/settings.json")
 }
 
-/// Take Oculus's rules out of the student's agy settings, for the library at
+/// Take Morfius's rules out of the student's agy settings, for the library at
 /// `library`.
 pub fn run(library: &Path) -> Result<Cleaned, String> {
     let home = dirs::home_dir().ok_or("the home directory cannot be found")?;
@@ -117,7 +117,7 @@ fn remove(path: &Path, recorded: &Record) -> Result<usize, String> {
             .cloned()
             .collect();
         removed += list.len() - kept.len();
-        // A list that held only Oculus's entries goes with them.
+        // A list that held only Morfius's entries goes with them.
         match (kept.is_empty(), kept.len() == list.len()) {
             (_, true) => perms.push((key, Node::Raw(value))),
             (true, false) => {}
@@ -149,7 +149,7 @@ fn remove(path: &Path, recorded: &Record) -> Result<usize, String> {
 fn write_atomic(path: &Path, body: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     let mut tmp = path.as_os_str().to_owned();
-    tmp.push(format!(".oculus-{}.tmp", std::process::id()));
+    tmp.push(format!(".morfius-{}.tmp", std::process::id()));
     let tmp = PathBuf::from(tmp);
     {
         let mut f = std::fs::File::create(&tmp)?;
@@ -182,7 +182,7 @@ mod tests {
     /// library whose record holds `record`. Never the student's own home.
     fn home(settings: Option<&str>, record: Option<&str>) -> (PathBuf, PathBuf, PathBuf) {
         let dir = std::env::temp_dir().join(format!(
-            "oculus-agy-cleanup-{}-{}",
+            "morfius-agy-cleanup-{}-{}",
             std::process::id(),
             rand_suffix()
         ));
@@ -213,7 +213,7 @@ mod tests {
     const SETTINGS: &str = r#"{
   "colorScheme": "dark",
   "permissions": {
-    "allow": ["command(git)", "command(oculus)", "write_file(/lib/studio)"],
+    "allow": ["command(git)", "command(morfius)", "write_file(/lib/studio)"],
     "ask": ["command(rm)"],
     "deny": ["write_file(/lib/courses)", "read_file(/secret)"]
   },
@@ -222,7 +222,7 @@ mod tests {
 "#;
 
     const RECORDED: &str = r#"{
-  "allow": ["command(oculus)", "write_file(/lib/studio)"],
+  "allow": ["command(morfius)", "write_file(/lib/studio)"],
   "deny": ["write_file(/lib/courses)"],
   "approved": ["command(python3)"]
 }"#;
@@ -256,8 +256,8 @@ mod tests {
     }
 
     #[test]
-    fn lists_that_held_only_oculuss_entries_go_and_so_does_an_emptied_permissions() {
-        let only_ours = r#"{"theme": 1, "permissions": {"allow": ["command(oculus)"], "deny": ["write_file(/lib/courses)"]}}"#;
+    fn lists_that_held_only_morfiuss_entries_go_and_so_does_an_emptied_permissions() {
+        let only_ours = r#"{"theme": 1, "permissions": {"allow": ["command(morfius)"], "deny": ["write_file(/lib/courses)"]}}"#;
         let (dir, home, library) = home(Some(only_ours), Some(RECORDED));
         assert_eq!(run_in(&home, &library), Ok(Cleaned::Removed(2)));
         let after: Value =
@@ -327,7 +327,7 @@ mod tests {
             .file_type()
             .is_symlink());
         let after = std::fs::read_to_string(&target).unwrap();
-        assert!(after.contains("command(git)") && !after.contains("command(oculus)"));
+        assert!(after.contains("command(git)") && !after.contains("command(morfius)"));
         let mode = std::fs::metadata(&target).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o600);
         std::fs::remove_dir_all(dir).unwrap();
@@ -349,7 +349,7 @@ mod source {
     }
 
     /// The student's agy settings file is named in one place, this module,
-    /// which only takes Oculus's old entries out of it.
+    /// which only takes Morfius's old entries out of it.
     #[test]
     fn nothing_else_names_the_students_agy_settings_file() {
         let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");

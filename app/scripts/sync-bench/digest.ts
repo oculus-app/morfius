@@ -159,7 +159,7 @@ export function computeDigest(dataDir: string): LibraryDigest {
 
   walk(coursesRoot, "");
 
-  const stateDir = join(dataDir, ".oculus");
+  const stateDir = join(dataDir, ".morfius");
   const rawManifest = readJsonIfExists<Record<string, [string, number]>>(
     join(stateDir, "file-manifest.json"),
     {},

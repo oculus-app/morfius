@@ -16,7 +16,7 @@ test("visits persist per subject only on explicit marking and cannot move backwa
     writeVisit(1, 50);
     expect(readVisit(1)).toBe(100);
     expect(readVisit(2)).toBe(200);
-    values.set("oculus:overview:last-visit:1", "bad");
+    values.set("morfius:overview:last-visit:1", "bad");
     expect(readVisit(1)).toBeNull();
     writeVisit(1, NaN);
     expect(readVisit(1)).toBeNull();

@@ -37,7 +37,7 @@ describe("the default display", () => {
   });
 
   test("is stored under a key no earlier default was written to", () => {
-    expect(DISPLAY_KEY).toBe("oculus-tasks-display-v3");
+    expect(DISPLAY_KEY).toBe("morfius-tasks-display-v3");
   });
 });
 

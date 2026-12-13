@@ -37,14 +37,14 @@ async fn recordings_for(data_dir: &Path, rel: &str) -> Vec<Recording> {
     let pool = match crate::db::store::open_pool().await {
         Ok(pool) => pool,
         Err(e) => {
-            elog!("[oculus] list_folder: no database for recordings: {e}");
+            elog!("[morfius] list_folder: no database for recordings: {e}");
             return Vec::new();
         }
     };
     let found = subject_recordings(&pool, data_dir, folder).await;
     pool.close().await;
     found.unwrap_or_else(|e| {
-        elog!("[oculus] list_folder: reading recordings of {folder}: {e}");
+        elog!("[morfius] list_folder: reading recordings of {folder}: {e}");
         Vec::new()
     })
 }

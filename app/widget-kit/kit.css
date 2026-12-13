@@ -1,4 +1,4 @@
-/* The widget kit's stylesheet: fonts, the frame's base and every `oculus/ui`
+/* The widget kit's stylesheet: fonts, the frame's base and every `morfius/ui`
  * component. Colours are the app's tokens, which the parent writes into the
  * frame as custom properties for the current theme (docs/widgets.md); this
  * file never names a colour of its own. */
@@ -437,7 +437,7 @@ button,
   visibility: hidden;
 }
 
-/* `oculus/2d`: Mafs' own stylesheet is not loaded (it names its colours and
+/* `morfius/2d`: Mafs' own stylesheet is not loaded (it names its colours and
  * a serif face); these rules redraw it from the tokens, in the kit's fonts. */
 .o-plane {
   width: 100%;
@@ -546,7 +546,7 @@ button,
   text-shadow: 0 0 2px var(--color-card), 0 0 2px var(--color-card), 0 0 3px var(--color-card), 0 0 3px var(--color-card);
 }
 
-/* `oculus/3d`: the scene's box is its full size before anything draws, so
+/* `morfius/3d`: the scene's box is its full size before anything draws, so
  * the frame's height never changes; the canvas, its still and the labels
  * are layered in it. Transparent: the card shows through. */
 .o-scene {

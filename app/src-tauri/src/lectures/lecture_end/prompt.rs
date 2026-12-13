@@ -4,7 +4,7 @@ use super::window::{clock, transcript_lines, Line};
 use super::TAIL_SECS;
 
 /// The one-off brief: Claude's appended system prompt, Codex's developer
-/// instructions, opencode's `oculus-lecture-end` agent, ahead of agy's message.
+/// instructions, opencode's `morfius-lecture-end` agent, ahead of agy's message.
 pub const INSTRUCTIONS: &str = "You find where a university lecture recording's planned content \
 ends.\n\n\
 You are shown the last 15 minutes of an automatic transcript, one line per cue: \

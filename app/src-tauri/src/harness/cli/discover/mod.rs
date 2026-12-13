@@ -9,24 +9,24 @@
 mod env;
 mod health;
 mod locate;
-mod oculus_bin;
+mod morfius_bin;
 #[cfg(test)]
 mod tests;
 
 pub use env::child_env;
 pub use health::{forget_health, health, BridgeHealth};
 pub use locate::{binary, forget, tool};
-pub use oculus_bin::oculus_cli;
+pub use morfius_bin::morfius_cli;
 
 use crate::harness::event::Provider;
 
 /// The env var that points discovery at a build somewhere unusual.
 pub fn override_env(provider: Provider) -> &'static str {
     match provider {
-        Provider::Claude => "OCULUS_CLAUDE_BIN",
-        Provider::Codex => "OCULUS_CODEX_BIN",
-        Provider::Opencode => "OCULUS_OPENCODE_BIN",
-        Provider::Antigravity => "OCULUS_ANTIGRAVITY_BIN",
+        Provider::Claude => "MORFIUS_CLAUDE_BIN",
+        Provider::Codex => "MORFIUS_CODEX_BIN",
+        Provider::Opencode => "MORFIUS_OPENCODE_BIN",
+        Provider::Antigravity => "MORFIUS_ANTIGRAVITY_BIN",
     }
 }
 

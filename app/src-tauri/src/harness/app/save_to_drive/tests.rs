@@ -3,7 +3,7 @@ use crate::test_support::Scratch;
 
 fn library(name: &str) -> Scratch {
     let root = Scratch::new(name);
-    let ws = root.join(".oculus/agents");
+    let ws = root.join(".morfius/agents");
     std::fs::create_dir_all(ws.join("outputs")).unwrap();
     std::fs::create_dir_all(ws.join("memories")).unwrap();
     std::fs::write(ws.join("outputs/dfa-even-zeros.svg"), "<svg/>").unwrap();
@@ -19,7 +19,7 @@ fn a_picture_is_copied_into_the_picked_folder() {
     let root = library("save-copy");
     let saved = save_copy(
         &root,
-        ".oculus/agents/outputs/dfa-even-zeros.svg",
+        ".morfius/agents/outputs/dfa-even-zeros.svg",
         "courses/COMP30026/Diagrams",
         None,
     )
@@ -37,7 +37,7 @@ fn a_picture_is_copied_into_the_picked_folder() {
     // At the top level, under the name the student gave.
     let top = save_copy(
         &root,
-        ".oculus/agents/outputs/dfa-even-zeros.svg",
+        ".morfius/agents/outputs/dfa-even-zeros.svg",
         "",
         Some(" even.svg "),
     )
@@ -46,7 +46,7 @@ fn a_picture_is_copied_into_the_picked_folder() {
     // A typed name never leaves the picked folder.
     let typed = save_copy(
         &root,
-        ".oculus/agents/outputs/dfa-even-zeros.svg",
+        ".morfius/agents/outputs/dfa-even-zeros.svg",
         "courses/COMP30026/Diagrams",
         Some("../../../escape.svg"),
     )
@@ -60,19 +60,19 @@ fn a_picture_is_copied_into_the_picked_folder() {
 #[test]
 fn the_agents_own_files_are_refused_and_nothing_lands() {
     let root = library("save-refused");
-    let outputs = root.join(".oculus/agents/outputs");
+    let outputs = root.join(".morfius/agents/outputs");
     std::os::unix::fs::symlink(
-        root.join(".oculus/agents/TASTE.md"),
+        root.join(".morfius/agents/TASTE.md"),
         outputs.join("taste.md"),
     )
     .unwrap();
     for source in [
-        ".oculus/agents/memories/explain-plainly.md",
-        ".oculus/agents/TASTE.md",
-        ".oculus/agents/outputs/../TASTE.md",
-        ".oculus/agents/outputs/../memories/explain-plainly.md",
-        ".oculus/agents/outputs/taste.md",
-        ".oculus/oculus.db",
+        ".morfius/agents/memories/explain-plainly.md",
+        ".morfius/agents/TASTE.md",
+        ".morfius/agents/outputs/../TASTE.md",
+        ".morfius/agents/outputs/../memories/explain-plainly.md",
+        ".morfius/agents/outputs/taste.md",
+        ".morfius/morfius.db",
     ] {
         assert!(
             save_copy(&root, source, "courses/COMP30026/Diagrams", None).is_err(),
@@ -90,13 +90,13 @@ fn a_folder_the_student_cant_add_to_is_refused() {
     let root = library("save-target");
     for target in [
         "courses/COMP30026/Course",
-        ".oculus/agents/outputs",
+        ".morfius/agents/outputs",
         "courses",
     ] {
         assert!(
             save_copy(
                 &root,
-                ".oculus/agents/outputs/dfa-even-zeros.svg",
+                ".morfius/agents/outputs/dfa-even-zeros.svg",
                 target,
                 None
             )
@@ -107,7 +107,7 @@ fn a_folder_the_student_cant_add_to_is_refused() {
 }
 
 #[tokio::test]
-async fn a_folder_of_no_subject_oculus_knows_is_refused_before_anything_is_written() {
+async fn a_folder_of_no_subject_morfius_knows_is_refused_before_anything_is_written() {
     let root = library("save-home");
     std::fs::create_dir_all(root.join("courses/GONE10001/Notes")).unwrap();
     let pool = sqlx::sqlite::SqlitePoolOptions::new()
@@ -129,7 +129,7 @@ async fn a_folder_of_no_subject_oculus_knows_is_refused_before_anything_is_writt
     let error = known_home(&root, &pool, "courses/GONE10001/Notes")
         .await
         .unwrap_err();
-    assert!(error.contains("no subject Oculus knows"), "{error}");
+    assert!(error.contains("no subject Morfius knows"), "{error}");
     assert_eq!(
         std::fs::read_dir(root.join("courses/GONE10001/Notes"))
             .unwrap()

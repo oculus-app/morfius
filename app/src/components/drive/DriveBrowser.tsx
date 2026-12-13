@@ -103,13 +103,13 @@ export function DriveBrowser({ root, folder, folderHref, rootLabel, leading }: D
   useReconcileParseStatus(listedRows);
 
   const [layout, setLayout] = useStoredState<DriveLayout>(
-    `oculus-drive-layout:${root || "drive"}`,
+    `morfius-drive-layout:${root || "drive"}`,
     (raw) => (raw === "grid" || raw === "list" ? raw : root ? "list" : "grid"),
   );
   /** The details panel is the student's to open (the toolbar's Info), never
    *  opened by selecting; remembered across folders and launches. */
-  const [detailsOpen, setDetailsOpen] = useStoredState<boolean>("oculus-drive-details", (raw) => raw === "true");
-  const [openGroups, setOpenGroups] = useStoredSet("oculus-drive-open-groups");
+  const [detailsOpen, setDetailsOpen] = useStoredState<boolean>("morfius-drive-details", (raw) => raw === "true");
+  const [openGroups, setOpenGroups] = useStoredSet("morfius-drive-open-groups");
   const folds = useMemo(() => ({
     open: openGroups,
     toggle: (key: string) => setOpenGroups((prev) => {
@@ -295,7 +295,7 @@ export function DriveBrowser({ root, folder, folderHref, rootLabel, leading }: D
     folderHref,
     locked: !!listing && !writable && !isSubjectsFolder(folder),
   });
-  // A subject's own folder is Oculus's but takes the student's files; what
+  // A subject's own folder is Morfius's but takes the student's files; what
   // reads as synced is a folder they can't add to. The folder of subjects is
   // only a place to go through, and says nothing.
   const synced = !!listing && !writable && !isSubjectsFolder(folder);
@@ -316,7 +316,7 @@ export function DriveBrowser({ root, folder, folderHref, rootLabel, leading }: D
       {synced && (
         <div className="mt-2 mb-1 flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-[12px] text-muted-foreground">
           <LockSimple size={13} weight="fill" className="shrink-0" aria-hidden />
-          Synced by Oculus, so it's read-only here. Copy a file to your own folders to change it.
+          Synced by Morfius, so it's read-only here. Copy a file to your own folders to change it.
         </div>
       )}
     </>

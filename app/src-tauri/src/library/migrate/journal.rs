@@ -44,7 +44,7 @@ pub enum Kind {
     Synced,
     /// A video (and its captions) out of `Files/` into `Media/`.
     Media,
-    /// A parse record or page vectors into `.oculus/derived/`.
+    /// A parse record or page vectors into `.morfius/derived/`.
     Derived,
     /// A student's file or folder out of its kind's folder to the root.
     Own,
@@ -52,7 +52,7 @@ pub enum Kind {
     NoteAssets,
     /// A lecture recording into `Course/Recordings/`.
     Recording,
-    /// The subject's agent folder into `.oculus/agents/`.
+    /// The subject's agent folder into `.morfius/agents/`.
     Agents,
     /// Something an agent wrote, into the subject's `Agent notes/`.
     AgentNotes,
@@ -281,7 +281,7 @@ pub fn load_at(path: &Path) -> Result<Option<Plan>, String> {
         serde_json::from_slice(&raw).map_err(|e| format!("read {}: {e}", path.display()))?;
     if plan.format != FORMAT {
         return Err(format!(
-            "{} is from another version of Oculus (format {})",
+            "{} is from another version of Morfius (format {})",
             path.display(),
             plan.format
         ));

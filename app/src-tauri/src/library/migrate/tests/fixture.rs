@@ -12,7 +12,7 @@ pub const CODE: &str = "COMP1_2026";
 pub const S: &str = "courses/COMP1_2026";
 /// Where the library was when the lecture paths were stored: not this
 /// data dir, so a run that followed them would miss.
-pub const OLD_HOME: &str = "/elsewhere/Library/Application Support/com.tchan.oculus";
+pub const OLD_HOME: &str = "/elsewhere/Library/Application Support/com.tchan.morfius";
 
 pub fn block<T>(f: impl std::future::Future<Output = T>) -> T {
     tokio::runtime::Builder::new_current_thread()
@@ -157,7 +157,7 @@ fn disk(d: &Path) {
     // Records outside the library that name paths in it.
     file(
         d,
-        ".oculus/canvas-pages/14/pages.json",
+        ".morfius/canvas-pages/14/pages.json",
         &format!(r#"{{"canvas":"{S}/notebooks/nb.notebook","pageCount":0,"pages":[]}}"#),
     );
     file(d, "courses/loose.pdf", "in no subject");

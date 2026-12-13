@@ -88,7 +88,7 @@ fn dot_names(library: &str) -> (String, Vec<String>) {
     )
 }
 
-/// keyd's socket at the top of the data dir, when `.oculus/keyd.sock`
+/// keyd's socket at the top of the data dir, when `.morfius/keyd.sock`
 /// would not fit a socket path (`keyd_core::paths::socket`).
 const KEYD_FALLBACK_SOCKET: &str = ".keyd.sock";
 
@@ -164,26 +164,26 @@ mod tests {
         }
         let rules = Rules(set, dots, kept);
         for rel in [
-            ".oculus/canvas-session",
-            ".oculus/canvas-session/old",
+            ".morfius/canvas-session",
+            ".morfius/canvas-session/old",
             "courses",
             "courses/new",
             "courses/X/Course",
             "courses/X/Course/home.md",
             "courses/Future/course",
             "COURSES/Future/CouRse/a.pdf",
-            "courses/X/.OCULUS/derived/a",
-            ".oculus/settings.JSON",
-            ".oculus/session.cookie",
-            ".oculus/auth.token",
-            ".oculus/app.log",
-            ".oculus/vault.bin.lock",
-            ".oculus/.vault.bin.42.tmp",
-            ".Oculus/Vault.bin",
-            ".oculus/agents/skills/a/SKILL.md",
-            ".oculus/agents/.claude/x",
-            ".oculus/agents/.agents",
-            ".oculus/bin/Oculus Helper.app",
+            "courses/X/.MORFIUS/derived/a",
+            ".morfius/settings.JSON",
+            ".morfius/session.cookie",
+            ".morfius/auth.token",
+            ".morfius/app.log",
+            ".morfius/vault.bin.lock",
+            ".morfius/.vault.bin.42.tmp",
+            ".Morfius/Vault.bin",
+            ".morfius/agents/skills/a/SKILL.md",
+            ".morfius/agents/.claude/x",
+            ".morfius/agents/.agents",
+            ".morfius/bin/Morfius Helper.app",
             ".library-move",
             ".library-move/done",
             ".Library-Move/journal.json",
@@ -191,7 +191,7 @@ mod tests {
             ".hidden",
             ".hidden/x.md",
             ".DS_Store",
-            ".oculus2/x",
+            ".morfius2/x",
             "agents",
             "Agents/notes.md",
             "STUDIO/v.json",
@@ -205,18 +205,18 @@ mod tests {
             "courses/X/notes.json",
             "courses/Y/notes/Course/file",
             "courses/Y/Coursework/a",
-            ".oculus",
-            ".oculus/oculus.db",
-            ".oculus/oculus.db-wal",
-            ".oculus/oculus.db-shm",
-            ".oculus/studio/video.json",
-            ".oculus/agents/scratch.json",
+            ".morfius",
+            ".morfius/morfius.db",
+            ".morfius/morfius.db-wal",
+            ".morfius/morfius.db-shm",
+            ".morfius/studio/video.json",
+            ".morfius/agents/scratch.json",
             ".keyd.sock",
             "Receipts/march.pdf",
             "timetable.png",
             "notes.json",
             ".assets/p.png",
-            ".Oculus/agents/notes.md",
+            ".Morfius/agents/notes.md",
             "New folder/notes.md",
             "Receipts/agents/a.md",
             "Receipts/.hidden",
@@ -295,8 +295,8 @@ mod tests {
             let path = library.join(name);
             assert!(!mkdir(&path).status.success() && !path.exists(), "{name}");
         }
-        std::fs::create_dir_all(library.join(".oculus/studio")).unwrap();
-        let studio = library.join(".oculus/studio/video.json");
+        std::fs::create_dir_all(library.join(".morfius/studio")).unwrap();
+        let studio = library.join(".morfius/studio/video.json");
         assert!(touch(&studio).status.success() && studio.is_file());
     }
 }

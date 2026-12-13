@@ -62,7 +62,7 @@ pub(super) fn cli_chain(line: &str) -> bool {
             &executable
         };
         let name = path.rsplit(['/', '\\']).next().unwrap_or_default();
-        let cli = name.eq_ignore_ascii_case("oculus") || name.eq_ignore_ascii_case("oculus.exe");
+        let cli = name.eq_ignore_ascii_case("morfius") || name.eq_ignore_ascii_case("morfius.exe");
         let cd = executable == "cd";
         if !cli && !cd {
             return false;
@@ -134,7 +134,7 @@ fn own_stdio(mut rest: &str) -> &str {
 pub(super) fn display(command: String) -> (ToolKind, String) {
     let line = inner(&command).unwrap_or(command);
     let kind = if cli_chain(&line) {
-        ToolKind::OculusCli
+        ToolKind::MorfiusCli
     } else {
         ToolKind::Bash
     };
@@ -158,39 +158,39 @@ mod tests {
     }
 
     #[test]
-    fn titles_only_literal_oculus_calls_and_chains() {
+    fn titles_only_literal_morfius_calls_and_chains() {
         for line in [
-            "oculus read 'page 4.pdf'",
-            "env LANG=C oculus read x",
-            "'/path with spaces/oculus' read x",
-            "./bin/oculus read 'a|b' && oculus read b",
-            "cd 'my folder' && oculus read a;\noculus read b",
-            "oculus quiz add --batch f.json 2>&1",
-            "oculus read x 2>/dev/null && oculus read y",
-            "oculus memory write a --body - < body.md",
-            "oculus memory write a --body - <<'EOF'\n- one\n- two\nEOF",
-            "oculus memory write a --body - <<-EOF\n\tline\n\tEOF\noculus memory list",
+            "morfius read 'page 4.pdf'",
+            "env LANG=C morfius read x",
+            "'/path with spaces/morfius' read x",
+            "./bin/morfius read 'a|b' && morfius read b",
+            "cd 'my folder' && morfius read a;\nmorfius read b",
+            "morfius quiz add --batch f.json 2>&1",
+            "morfius read x 2>/dev/null && morfius read y",
+            "morfius memory write a --body - < body.md",
+            "morfius memory write a --body - <<'EOF'\n- one\n- two\nEOF",
+            "morfius memory write a --body - <<-EOF\n\tline\n\tEOF\nmorfius memory list",
         ] {
             // shlex quotes the argument as a literal, as Codex does for its wire command.
             let raw = format!("zsh -lc {}", shlex::try_quote(line).unwrap());
-            assert_eq!(display(raw), (ToolKind::OculusCli, line.into()));
+            assert_eq!(display(raw), (ToolKind::MorfiusCli, line.into()));
         }
     }
 
     #[test]
     fn shell_syntax_keeps_the_whole_script_on_the_row() {
         for line in [
-            "echo oculus read x",
-            "BIN=/tmp/oculus echo hello",
-            "oculus read x | head",
-            "oculus read x >log",
-            "oculus read x 2>&1 | head",
-            "oculus memory write a --body - <<EOF\nx\n",
-            "echo $(oculus read x)",
-            "oculus read $(get_path)",
-            "oculus read a && echo done",
-            "oculus read \"unfinished",
-            "oculus read a || oculus read b",
+            "echo morfius read x",
+            "BIN=/tmp/morfius echo hello",
+            "morfius read x | head",
+            "morfius read x >log",
+            "morfius read x 2>&1 | head",
+            "morfius memory write a --body - <<EOF\nx\n",
+            "echo $(morfius read x)",
+            "morfius read $(get_path)",
+            "morfius read a && echo done",
+            "morfius read \"unfinished",
+            "morfius read a || morfius read b",
         ] {
             let raw = format!("sh -c '{}'", line);
             assert_eq!(display(raw), (ToolKind::Bash, line.into()));
@@ -200,9 +200,9 @@ mod tests {
     #[test]
     fn nonliteral_or_unrecognised_wrappers_stay_verbatim() {
         for raw in [
-            "fish -lc 'oculus read x'",
-            "env sh -c 'oculus read x'",
-            "sh -c 'oculus read x' extra",
+            "fish -lc 'morfius read x'",
+            "env sh -c 'morfius read x'",
+            "sh -c 'morfius read x' extra",
             "sh -lc 'ls' | head",
             "sh -lc 'ls",
             "sh -c \"ls $folder\"",

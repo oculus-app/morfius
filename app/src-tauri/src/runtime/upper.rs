@@ -1,4 +1,4 @@
-//! The few calls `oculus-core` makes into the crates built on it: the agent
+//! The few calls `morfius-core` makes into the crates built on it: the agent
 //! harness and the app shell. Core cannot name them, so `app_lib::bind_layers`
 //! hands their functions over once, before the app or the CLI does anything
 //! (docs/development.md#the-rust-crates).

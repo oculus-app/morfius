@@ -34,7 +34,7 @@ export const LECTURE_DOWNLOAD_OFF =
   `${DOWNLOAD_OFF}: the university's Echo360 copyright settings restrict downloading this recording. Watch it on Echo360 instead.`;
 
 /** Fired (detail: lecture id) after the video/transcript paths hit the DB. */
-export const LECTURE_DOWNLOADED_EVENT = "oculus:lecture-downloaded";
+export const LECTURE_DOWNLOADED_EVENT = "morfius:lecture-downloaded";
 
 function setFailed(key: string, reason: string | null) {
   useLectureDownloads.setState((s) => {

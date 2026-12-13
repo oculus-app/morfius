@@ -62,7 +62,7 @@ async fn a_gone_folder_is_made_again_and_a_taken_place_steps_aside() {
     let sent = send(&lib, FakeBin::new(&lib), &[&pdf]).await;
     // The folder went meanwhile (its records with it), made again on Undo.
     std::fs::remove_dir_all(lib.path(&own(CODE, "Exam"))).unwrap();
-    std::fs::remove_dir_all(lib.path(&own(CODE, ".oculus/derived/Exam"))).unwrap();
+    std::fs::remove_dir_all(lib.path(&own(CODE, ".morfius/derived/Exam"))).unwrap();
     assert_eq!(
         undo_at(&lib.pool, sent.handle.unwrap()).await.unwrap(),
         std::slice::from_ref(&pdf)

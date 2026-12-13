@@ -93,7 +93,7 @@ const JOB_MODELS_KEY = "job_models";
 const JOB_NOTICES_KEY = "job_model_notices";
 
 /** Fired on `window` after job models or notices are written. */
-export const JOB_MODELS_CHANGED_EVENT = "oculus:job-models-changed";
+export const JOB_MODELS_CHANGED_EVENT = "morfius:job-models-changed";
 
 function announce() {
   window.dispatchEvent(new CustomEvent(JOB_MODELS_CHANGED_EVENT));

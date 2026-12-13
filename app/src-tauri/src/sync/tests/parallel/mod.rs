@@ -5,7 +5,7 @@
 //! announcements and assignments,
 //! one course whose file listing answers 403, and every request delayed
 //! 1–20 ms by a seeded generator. Each run gets its own data dir and fake
-//! oculus-keyd. With `Twists::ed`, each course also has an Ed board and
+//! morfius-keyd. With `Twists::ed`, each course also has an Ed board and
 //! lessons (`ed_board`).
 
 mod budget;

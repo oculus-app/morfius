@@ -102,7 +102,7 @@ pub async fn open(database: &Path) -> SqlitePool {
 /// A database at the top with the app's schema, one setting and one rule
 /// the Drive move kept.
 async fn database(dir: &Path) {
-    let pool = open(&dir.join("oculus.db")).await;
+    let pool = open(&dir.join("morfius.db")).await;
     crate::library::migrate::db::ensure(&pool).await.unwrap();
     sqlx::query("INSERT INTO settings (key, value) VALUES ('probe', 'kept')")
         .execute(&pool)
@@ -150,17 +150,17 @@ pub fn library(name: &str) -> Scratch {
     // keyd's dev install and the socket launchd made for it.
     file(
         d,
-        "bin/Oculus Helper.app/Contents/MacOS/Oculus Helper",
+        "bin/Morfius Helper.app/Contents/MacOS/Morfius Helper",
         "keyd",
     );
-    file(d, "bin/oculus-keyd.stamp", "0000\n");
+    file(d, "bin/morfius-keyd.stamp", "0000\n");
     #[cfg(unix)]
     drop(std::os::unix::net::UnixListener::bind(d.join("keyd.sock")).unwrap());
 
     let subject = format!("courses/{CODE}");
     file(d, &format!("{subject}/Course/Files/a.pdf"), "%PDF");
     file(d, &format!("{subject}/notes.md"), "# notes\n");
-    std::fs::create_dir_all(d.join(format!("{subject}/.oculus/agents"))).unwrap();
+    std::fs::create_dir_all(d.join(format!("{subject}/.morfius/agents"))).unwrap();
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink(
@@ -170,7 +170,7 @@ pub fn library(name: &str) -> Scratch {
         .unwrap();
         std::os::unix::fs::symlink(
             format!("../../../../agents/memories/{CODE}"),
-            d.join(format!("{subject}/.oculus/agents/memories")),
+            d.join(format!("{subject}/.morfius/agents/memories")),
         )
         .unwrap();
     }

@@ -137,7 +137,9 @@ pub fn queue_cut(ffmpeg: PathBuf, lecture_id: &str) {
         let first = first.clone();
         // Without a runtime or pool nothing can be recorded; the log is all.
         move |e: String| {
-            QUEUE.drain(first, |id| elog!("[oculus] spans: could not cut {id}: {e}"));
+            QUEUE.drain(first, |id| {
+                elog!("[morfius] spans: could not cut {id}: {e}")
+            });
         }
     };
     spawn_with_pool("spans", on_error, move |rt, pool| {
@@ -163,7 +165,7 @@ pub(crate) enum Done {
     /// No source-1 file on record and on disk: a lecture with no video is
     /// never cut.
     NoVideo,
-    /// Spans exist, from this queue or `oculus lecture spans`.
+    /// Spans exist, from this queue or `morfius lecture spans`.
     AlreadyCut,
     Failed(String),
 }
@@ -233,7 +235,7 @@ pub(crate) fn cut_one(
     match cut(rt, pool, data_dir, ffmpeg, lecture_id, |_, _| {}) {
         Ok(outcome) => {
             elog!(
-                "[oculus] spans: cut {} at {} changes — {} span(s), {} frame(s)",
+                "[morfius] spans: cut {} at {} changes — {} span(s), {} frame(s)",
                 outcome.title,
                 outcome.cut,
                 outcome.spans,
@@ -249,9 +251,9 @@ pub(crate) fn cut_one(
 }
 
 fn failed(rt: &tokio::runtime::Handle, pool: &SqlitePool, lecture_id: &str, e: String) -> Done {
-    elog!("[oculus] spans: could not cut {lecture_id}: {e}");
+    elog!("[morfius] spans: could not cut {lecture_id}: {e}");
     if let Err(write) = rt.block_on(set_span_status(pool, lecture_id, "error", Some(&e))) {
-        elog!("[oculus] spans: could not record {lecture_id}'s failed cut: {write}");
+        elog!("[morfius] spans: could not record {lecture_id}'s failed cut: {write}");
     }
     Done::Failed(e)
 }

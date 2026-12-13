@@ -1,4 +1,4 @@
-//! A `Brief` as the compact text `oculus studio brief` prints: no colour,
+//! A `Brief` as the compact text `morfius studio brief` prints: no colour,
 //! nothing the agent wrote itself (the storyboard entry, the neighbours'
 //! hand-offs, the script text), and one line per sentence of narration
 //! from its start, each word but a function word followed by its time as

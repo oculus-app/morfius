@@ -11,7 +11,7 @@ import {
   type PlayerPrefs,
 } from "./model";
 
-const KEY = "oculus-lecture-player-prefs";
+const KEY = "morfius-lecture-player-prefs";
 
 /** Read tolerantly: a missing or malformed key falls back to its default. */
 export function load(): PlayerPrefs {
@@ -73,9 +73,9 @@ const frac = (v: unknown, fallback: number) =>
 
 /** Loose pre-store keys, migrated once into `KEY`. */
 const LEGACY = [
-  "oculus-lecture-transcript-dock",
-  "oculus-lecture-transcript-height",
-  "oculus-lecture-transcript-width",
+  "morfius-lecture-transcript-dock",
+  "morfius-lecture-transcript-height",
+  "morfius-lecture-transcript-width",
 ] as const;
 
 function loadLegacy(): Partial<PlayerPrefs> {

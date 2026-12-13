@@ -16,7 +16,7 @@ const ENGINE_KEY = "browser_search_engine";
 const OPEN_LINKS_KEY = "browser_open_links_in";
 const LAST_DESTINATION_KEY = "browser_downloads_last_destination";
 
-export type OpenLinksIn = "oculus" | "system";
+export type OpenLinksIn = "morfius" | "system";
 
 interface BrowserPrefs {
   engine: string;
@@ -33,7 +33,7 @@ interface BrowserPrefs {
 
 export const useBrowserPrefsStore = create<BrowserPrefs>((set) => ({
   engine: SEARCH_ENGINES[0].id,
-  openLinksIn: "oculus",
+  openLinksIn: "morfius",
   lastDestination: "drive",
   loaded: false,
   load: async () => {
@@ -43,7 +43,7 @@ export const useBrowserPrefsStore = create<BrowserPrefs>((set) => ({
       getSetting(LAST_DESTINATION_KEY),
     ]);
     const id = SEARCH_ENGINES.find((e) => e.id === engine)?.id ?? SEARCH_ENGINES[0].id;
-    const where: OpenLinksIn = openLinks === "system" ? "system" : "oculus";
+    const where: OpenLinksIn = openLinks === "system" ? "system" : "morfius";
     setSearchEngine(id);
     setOpenLinksInSystem(where === "system");
     set({

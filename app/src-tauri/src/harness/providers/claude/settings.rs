@@ -29,7 +29,7 @@ pub(super) struct SandboxOpts {
 /// never the folder whole: that would also deny `agents/`, `studio/` and the
 /// database inside it.
 /// The subjects' folder is writable but for each subject's `Course/` and
-/// `.oculus/`: denied by glob (`*` is one segment, so a subject synced
+/// `.morfius/`: denied by glob (`*` is one segment, so a subject synced
 /// mid-thread is covered), and by name for each subject on disk now, which
 /// makes the sandbox refuse moving that subject's folder too. The library is
 /// read through a `Read` allow, not `--add-dir`, which would open its writes.
@@ -40,7 +40,7 @@ pub(super) struct SandboxOpts {
 pub(super) fn settings_document(
     library: &Path,
     cwd: &Path,
-    oculus: Option<&Path>,
+    morfius: Option<&Path>,
     hosts: &[String],
     unsandboxed: bool,
     thinking_summaries: bool,
@@ -49,7 +49,7 @@ pub(super) fn settings_document(
 ) -> String {
     let root = library.display().to_string();
     let abs = root.trim_start_matches('/');
-    // Never `oculus.db*`: the CLI merges `Edit(...)` denies into the
+    // Never `morfius.db*`: the CLI merges `Edit(...)` denies into the
     // sandbox's `denyWrite`, which would cancel `allowWrite` below.
     let named = layout::subjects_on_disk(library)
         .into_iter()
@@ -76,9 +76,9 @@ pub(super) fn settings_document(
 
     // `autoAllowBashIfSandboxed` misses commands its analyser cannot vouch
     // for (multi-line, loops), and the resulting denial sticks for the session.
-    let mut allow = vec!["Bash(oculus:*)".to_string()];
+    let mut allow = vec!["Bash(morfius:*)".to_string()];
     // The rule matches the command name, so the full path needs its own.
-    if let Some(cli) = oculus {
+    if let Some(cli) = morfius {
         allow.push(format!("Bash({}:*)", cli.display()));
     }
     allow.push(format!("Read(//{abs}/**)"));
@@ -140,7 +140,7 @@ pub(super) fn extras_settings(off: &ExtrasOff) -> serde_json::Map<String, serde_
 /// data dir's top) writable. The cwd (the agents' workspace), the
 /// database's three files (`paths::db_write_paths`), `studio/`
 /// (`paths::agent_write_dirs`) and the subjects' folder are writable too;
-/// the data dir itself never is, since it holds `.oculus/`.
+/// the data dir itself never is, since it holds `.morfius/`.
 pub(super) fn sandbox_json(opts: &SandboxOpts, top: &[PathBuf]) -> serde_json::Value {
     let library = opts.library.as_path();
     let write: Vec<String> = std::iter::once(opts.cwd.clone())
@@ -150,7 +150,7 @@ pub(super) fn sandbox_json(opts: &SandboxOpts, top: &[PathBuf]) -> serde_json::V
         .chain(top.iter().cloned())
         .map(|p| p.display().to_string())
         .collect();
-    // `oculus` reaches its keys only through keyd's socket; without this the
+    // `morfius` reaches its keys only through keyd's socket; without this the
     // sandbox refuses the connect (EPERM).
     let keyd = crate::library::paths::keyd_socket_path(library)
         .display()
@@ -174,7 +174,7 @@ pub(super) fn sandbox_json(opts: &SandboxOpts, top: &[PathBuf]) -> serde_json::V
 pub(super) fn settings_json(
     library: &Path,
     cwd: &Path,
-    oculus: Option<&Path>,
+    morfius: Option<&Path>,
     hosts: &[String],
     unsandboxed: bool,
     thinking_summaries: bool,
@@ -183,7 +183,7 @@ pub(super) fn settings_json(
     settings_document(
         library,
         cwd,
-        oculus,
+        morfius,
         hosts,
         unsandboxed,
         thinking_summaries,
@@ -213,7 +213,7 @@ mod tests {
 
     #[test]
     fn the_settings_document_opens_the_database_studio_and_the_own_zone_and_nothing_else() {
-        let library = Path::new("/Users/x/Library/Application Support/com.tchan.oculus");
+        let library = Path::new("/Users/x/Library/Application Support/com.tchan.morfius");
         let cwd = crate::agents::agents_dir(library);
         let v: serde_json::Value =
             serde_json::from_str(&settings_json(library, &cwd, None, &[], false, true))
@@ -223,15 +223,15 @@ mod tests {
         assert_eq!(
             write,
             &serde_json::json!([
-                "/Users/x/Library/Application Support/com.tchan.oculus/.oculus/agents",
-                "/Users/x/Library/Application Support/com.tchan.oculus/.oculus/oculus.db",
-                "/Users/x/Library/Application Support/com.tchan.oculus/.oculus/oculus.db-wal",
-                "/Users/x/Library/Application Support/com.tchan.oculus/.oculus/oculus.db-shm",
-                "/Users/x/Library/Application Support/com.tchan.oculus/.oculus/studio",
-                "/Users/x/Library/Application Support/com.tchan.oculus/courses",
+                "/Users/x/Library/Application Support/com.tchan.morfius/.morfius/agents",
+                "/Users/x/Library/Application Support/com.tchan.morfius/.morfius/morfius.db",
+                "/Users/x/Library/Application Support/com.tchan.morfius/.morfius/morfius.db-wal",
+                "/Users/x/Library/Application Support/com.tchan.morfius/.morfius/morfius.db-shm",
+                "/Users/x/Library/Application Support/com.tchan.morfius/.morfius/studio",
+                "/Users/x/Library/Application Support/com.tchan.morfius/courses",
             ]),
             "the cwd, the database's three files, studio/ and the subjects (less Course/ and \
-             .oculus/) — nothing else in the library"
+             .morfius/) — nothing else in the library"
         );
         assert!(
             v.pointer("/sandbox/network/allowedDomains").is_none(),
@@ -243,7 +243,7 @@ mod tests {
         assert_eq!(
             v.pointer("/sandbox/network/allowUnixSockets").unwrap(),
             &serde_json::json!([
-                "/Users/x/Library/Application Support/com.tchan.oculus/.oculus/keyd.sock"
+                "/Users/x/Library/Application Support/com.tchan.morfius/.morfius/keyd.sock"
             ]),
             "keyd's socket, and no other"
         );
@@ -265,19 +265,19 @@ mod tests {
             .filter_map(|r| r.as_str())
             .collect();
         for rule in [
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/courses/*/Course)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/courses/*/Course/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/courses/*/.oculus)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/courses/*/.oculus/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/agents/skills/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/agents/.claude/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/*.cookie)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/canvas-session/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/bin/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/derived/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.library-move/**)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/vault.bin*)",
-            "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus/.vault.bin.*)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/courses/*/Course)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/courses/*/Course/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/courses/*/.morfius)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/courses/*/.morfius/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/agents/skills/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/agents/.claude/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/*.cookie)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/canvas-session/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/bin/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/derived/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.library-move/**)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/vault.bin*)",
+            "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius/.vault.bin.*)",
             "Bash(sqlite3:*)",
         ] {
             assert!(deny.contains(&rule), "missing {rule} in {deny:?}");
@@ -293,13 +293,13 @@ mod tests {
 
         // An `Edit(...)` deny merges into `denyWrite` and cancels `allowWrite`.
         assert!(
-            !deny.iter().any(|r| r.contains("oculus.db")),
-            "oculus.db must stay out of deny — it cancels allowWrite: {deny:?}"
+            !deny.iter().any(|r| r.contains("morfius.db")),
+            "morfius.db must stay out of deny — it cancels allowWrite: {deny:?}"
         );
         // So the state folder is never denied whole, and no pattern in it
         // crosses a segment: either would cover the database, the cwd and
         // studio/, which sit inside it.
-        let state = "Edit(//Users/x/Library/Application Support/com.tchan.oculus/.oculus";
+        let state = "Edit(//Users/x/Library/Application Support/com.tchan.morfius/.morfius";
         for rule in deny.iter().filter(|r| r.starts_with(state)) {
             let inside = &rule[state.len()..rule.len() - 1];
             assert!(
@@ -333,8 +333,8 @@ mod tests {
         assert_eq!(
             allow,
             [
-                "Bash(oculus:*)",
-                "Read(//Users/x/Library/Application Support/com.tchan.oculus/**)"
+                "Bash(morfius:*)",
+                "Read(//Users/x/Library/Application Support/com.tchan.morfius/**)"
             ],
             "the board's door by name, and reads of the library"
         );
@@ -342,7 +342,7 @@ mod tests {
         let v2: serde_json::Value = serde_json::from_str(&settings_json(
             library,
             &cwd,
-            Some(Path::new("/opt/oculus/bin/oculus")),
+            Some(Path::new("/opt/morfius/bin/morfius")),
             &[],
             false,
             true,
@@ -358,9 +358,9 @@ mod tests {
         assert_eq!(
             allow2,
             [
-                "Bash(oculus:*)",
-                "Bash(/opt/oculus/bin/oculus:*)",
-                "Read(//Users/x/Library/Application Support/com.tchan.oculus/**)"
+                "Bash(morfius:*)",
+                "Bash(/opt/morfius/bin/morfius:*)",
+                "Read(//Users/x/Library/Application Support/com.tchan.morfius/**)"
             ]
         );
     }
@@ -369,7 +369,7 @@ mod tests {
     /// the CLI merges into `denyWrite`) covers a file a video is made of.
     #[test]
     fn studio_is_writable_and_no_deny_covers_it() {
-        let library = Path::new("/Users/x/Library/Application Support/com.tchan.oculus");
+        let library = Path::new("/Users/x/Library/Application Support/com.tchan.morfius");
         let v: serde_json::Value = serde_json::from_str(&settings_json(
             library,
             &crate::agents::agents_dir(library),
@@ -412,15 +412,15 @@ mod tests {
     }
 
     /// Every subject's own files are writable and no deny covers one; its
-    /// `Course/` and `.oculus/` are denied by glob, and by name for each
+    /// `Course/` and `.morfius/` are denied by glob, and by name for each
     /// subject on disk.
     #[test]
-    fn the_own_zone_is_writable_and_course_and_oculus_are_denied_in_every_subject() {
+    fn the_own_zone_is_writable_and_course_and_morfius_are_denied_in_every_subject() {
         let library = crate::test_support::Scratch::new("claude-own-zone");
         for code in ["MAST10006_2026_SM1", "COMP30026_2026_SM2"] {
             std::fs::create_dir_all(library.join("courses").join(code).join("Course")).unwrap();
         }
-        for dir in ["Receipts", ".oculus/agents", ".library-move"] {
+        for dir in ["Receipts", ".morfius/agents", ".library-move"] {
             std::fs::create_dir_all(library.join(dir)).unwrap();
         }
         std::fs::write(library.join("timetable.png"), "png").unwrap();
@@ -444,7 +444,7 @@ mod tests {
         for path in [
             "",
             "/.library-move",
-            "/.oculus",
+            "/.morfius",
             "/courses/MAST10006_2026_SM1",
         ] {
             assert!(!granted(format!("{root}{path}")), "{path} in {write}");
@@ -458,7 +458,7 @@ mod tests {
             .filter_map(|r| r.strip_prefix("Edit(/").and_then(|r| r.strip_suffix(')')))
             .collect();
         for code in ["MAST10006_2026_SM1", "COMP30026_2026_SM2"] {
-            for name in ["Course", ".oculus"] {
+            for name in ["Course", ".morfius"] {
                 let named = format!("{root}/courses/{code}/{name}");
                 assert!(deny.contains(&named.as_str()), "{named} in {deny:?}");
             }
@@ -471,7 +471,7 @@ mod tests {
             "Course/Files/a.pdf",
             "Course/Recordings/2026-09-08-l1/transcript.vtt",
             "Course",
-            ".oculus/agents/INSTRUCTIONS.md",
+            ".morfius/agents/INSTRUCTIONS.md",
         ] {
             let path = format!("{root}/courses/NEW_SUBJECT/{inner}");
             assert!(covered(&path), "{path} is denied, even in a new subject");
@@ -497,7 +497,7 @@ mod tests {
         for app in [
             ".library-move/done",
             ".library-move/journal.json",
-            ".oculus/bin/x",
+            ".morfius/bin/x",
         ] {
             let path = format!("{root}/{app}");
             assert!(covered(&path), "{path} is denied");
@@ -560,7 +560,7 @@ mod tests {
     #[test]
     fn the_socket_grant_follows_the_library_and_no_deny_covers_it() {
         for lib in [
-            "/Users/x/Library/Application Support/com.tchan.oculus",
+            "/Users/x/Library/Application Support/com.tchan.morfius",
             "/d",
         ] {
             let library = Path::new(lib);
@@ -613,7 +613,7 @@ mod tests {
             let lib = Path::new("/lib");
             serde_json::from_str(&settings_document(
                 lib,
-                &lib.join(".oculus/agents"),
+                &lib.join(".morfius/agents"),
                 None,
                 &[],
                 false,

@@ -70,7 +70,7 @@ export function ProjectTasks({ project, tasks, projects, projectById, view, onVi
       {view === "timeline" ? <ProjectTimeline project={project} nodes={nodes} zoom={zoom} /> : (
         <TasksView tasks={shown} allTasks={tasks} projects={projects} projectById={projectById}
           tags={tags} tagById={tagById} display={display} onSort={(sort) => onDisplay({ ...display, sort })}
-          columns={columns} project={project} onCreate={onCreate} actions={actions} bandsKey="oculus-project-tasks-bands" onMenu={menus.open}
+          columns={columns} project={project} onCreate={onCreate} actions={actions} bandsKey="morfius-project-tasks-bands" onMenu={menus.open}
           empty={tasks.length === 0 ? "No tasks yet — add the first task below." : "No tasks match — change the search, filters or Display options."} />
       )}
     </div>

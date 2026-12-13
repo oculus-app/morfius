@@ -29,7 +29,7 @@ describe("the dock's threads", () => {
     store.getState().started(4);
     store.getState().started(9);
     expect(store.getState()).toMatchObject({ threadId: 9, threads: [9, 4] });
-    expect(JSON.parse(storage.get("oculus-tasks-dock-threads")!)).toEqual([9, 4]);
+    expect(JSON.parse(storage.get("morfius-tasks-dock-threads")!)).toEqual([9, 4]);
   });
 
   test("the list is newest first, once each, and capped", () => {
@@ -61,7 +61,7 @@ describe("the dock's threads", () => {
     const rows = await store.getState().prune();
     expect(rows.map((t) => t.id)).toEqual([3, 2]);
     expect(store.getState()).toMatchObject({ threadId: null, threads: [3, 2] });
-    expect(JSON.parse(storage.get("oculus-tasks-dock-threads")!)).toEqual([3, 2]);
+    expect(JSON.parse(storage.get("morfius-tasks-dock-threads")!)).toEqual([3, 2]);
   });
 
   test("a thread started while the read was out is kept", async () => {
@@ -87,13 +87,13 @@ describe("the dock's box and panes", () => {
     rig(new Set()).getState().setBox(box);
     expect(rig(new Set()).getState().box).toEqual(box);
     rig(new Set()).getState().setBox(null);
-    expect(storage.has("oculus-tasks-dock-box")).toBe(false);
+    expect(storage.has("morfius-tasks-dock-box")).toBe(false);
     expect(rig(new Set()).getState().box).toBeNull();
   });
 
   test("a stored value that is not a box is the default", () => {
-    storage.set("oculus-tasks-dock-box", JSON.stringify({ x: 1, y: "a" }));
-    storage.set("oculus-tasks-dock-threads", "not json");
+    storage.set("morfius-tasks-dock-box", JSON.stringify({ x: 1, y: "a" }));
+    storage.set("morfius-tasks-dock-threads", "not json");
     expect(rig(new Set()).getState()).toMatchObject({ box: null, threads: [] });
   });
 

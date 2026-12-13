@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 15-auto-no-unsandbox.jsonl, lines 3-239, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "Auto with allowUnsandboxedCommands off: the classifier approves a command and a Write outside, nobody is asked",
   "frames": 237,
-  "sha256": "faf3403e237ef75d4e145b3934a7c9aef9d22f5ae9c01072f8b946cc164eeefb",
+  "sha256": "9178a21d15588565850516b42709607a84123956a9256e8d2bf57ac0822283be",
   "expected_outbound": [
     {
       "frame": {

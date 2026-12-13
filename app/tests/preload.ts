@@ -19,13 +19,13 @@ Bun.plugin({
 // build's paths.
 (globalThis as { __INTERNAL_OKTA__?: boolean }).__INTERNAL_OKTA__ ??= false;
 
-const wasm = fileURLToPath(new URL("../math-core/pkg/oculus_math_bg.wasm", import.meta.url));
+const wasm = fileURLToPath(new URL("../math-core/pkg/morfius_math_bg.wasm", import.meta.url));
 if (!existsSync(wasm)) {
   throw new Error(`${wasm} is missing: run \`bun run math\` in app/ (\`bun run test\` does it first)`);
 }
 // bun keeps one module per file whatever its query, so the app's `?i=` copies
 // (`load.ts`) would share one instance here; each copy comes from a blob instead.
-const glueSource = await Bun.file(new URL("../math-core/pkg/oculus_math.js", import.meta.url)).text();
+const glueSource = await Bun.file(new URL("../math-core/pkg/morfius_math.js", import.meta.url)).text();
 const mathsWasm = await Bun.file(wasm).arrayBuffer();
 await installMaths(await WebAssembly.compile(mathsWasm), async () => {
   const url = URL.createObjectURL(new Blob([glueSource], { type: "text/javascript" }));

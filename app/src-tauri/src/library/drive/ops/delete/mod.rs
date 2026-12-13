@@ -159,7 +159,7 @@ pub fn bind(app: AppHandle) {
 fn final_event(id: u64) {
     if let Some(app) = APP.get() {
         if let Err(e) = app.emit(FINAL_EVENT, id) {
-            elog!("[oculus] drive: could not announce a final delete: {e}");
+            elog!("[morfius] drive: could not announce a final delete: {e}");
         }
     }
 }

@@ -35,7 +35,7 @@ pub fn extras_config(off: &ExtrasOff, configured: &CodexConfigured) -> Map<Strin
     let segment = |s: &str| {
         let ok = !s.contains('.') && !s.is_empty();
         if !ok {
-            elog!("[oculus] extras: codex cannot switch {s:?}: a dot in its name");
+            elog!("[morfius] extras: codex cannot switch {s:?}: a dot in its name");
         }
         ok
     };

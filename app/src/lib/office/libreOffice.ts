@@ -4,7 +4,7 @@ import { useParseStore } from "@/stores/sync/parseStore";
 
 /**
  * LibreOffice, which makes an Office file's PDF: where it is and the copy
- * Oculus downloads on request (`sync/office/commands.rs`). One store, so the
+ * Morfius downloads on request (`sync/office/commands.rs`). One store, so the
  * viewer's card and Settings → Parsing show the same download, and two
  * viewers waiting on it share it. Status is asked when one of them mounts
  * (`useLibreOffice`), never at start; it runs `soffice --version` locally and
@@ -15,7 +15,7 @@ import { useParseStore } from "@/stores/sync/parseStore";
 export const LIBREOFFICE_PROGRESS_EVENT = "libreoffice-progress";
 
 /** LibreOffice's own download page, which picks the build for the OS: where
- *  Oculus downloads no copy of its own (Windows, Linux). */
+ *  Morfius downloads no copy of its own (Windows, Linux). */
 export const LIBREOFFICE_DOWNLOAD = "https://www.libreoffice.org/download/download-libreoffice/";
 
 export interface LibreOfficeProgress {
@@ -31,10 +31,10 @@ export interface LibreOfficeStatus {
   path: string | null;
   /** `26.8.3.2`, from `soffice --version`. */
   version: string | null;
-  /** The copy Oculus downloaded, which Settings can remove. */
+  /** The copy Morfius downloaded, which Settings can remove. */
   managed: boolean;
   downloading: LibreOfficeProgress | null;
-  /** The download's size; null where Oculus downloads none. */
+  /** The download's size; null where Morfius downloads none. */
   downloadBytes: number | null;
 }
 

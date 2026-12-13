@@ -10,7 +10,7 @@ export interface WhiteboardToolPreferences {
   eraserSize: EraserSize;
 }
 
-const STORAGE_KEY = 'oculus-whiteboard-tool-preferences-v1';
+const STORAGE_KEY = 'morfius-whiteboard-tool-preferences-v1';
 export const DEFAULT_TOOL_PREFERENCES: WhiteboardToolPreferences = { eraserAutoReturn: false, eraserMode: 'stroke', eraserSize: 'medium' };
 
 /** Each field is read on its own, so a value saved before a field existed, or a corrupt one, falls back to its default. */

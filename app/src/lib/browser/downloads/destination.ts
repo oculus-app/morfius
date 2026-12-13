@@ -33,7 +33,7 @@ export async function settleDestination(
 }
 
 /** Why a download may not land in `dir`, or null: a folder in `courses/` of
- *  no subject Oculus knows has no home, so the file would get no row. */
+ *  no subject Morfius knows has no home, so the file would get no row. */
 export function landingProblem(dir: string, subjects: readonly Subject[]): string | null {
-  return homeOf(dir, subjects) ? null : "That folder belongs to no subject Oculus knows.";
+  return homeOf(dir, subjects) ? null : "That folder belongs to no subject Morfius knows.";
 }

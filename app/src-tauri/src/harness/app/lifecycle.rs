@@ -95,7 +95,7 @@ impl ConsumerIo for AppIo {
                         HarnessEvent::ThreadTitled { title },
                     ));
                 }
-                Err(e) => elog!("[oculus] harness title: {e}"),
+                Err(e) => elog!("[morfius] harness title: {e}"),
             }
         });
     }
@@ -128,7 +128,7 @@ pub fn sweep_strays() {
     let killed = opencode::sweep();
     if !killed.is_empty() {
         elog!(
-            "[oculus] harness: killed {} stray opencode server(s): {killed:?}",
+            "[morfius] harness: killed {} stray opencode server(s): {killed:?}",
             killed.len()
         );
     }
@@ -159,10 +159,10 @@ async fn forget_antigravity_rules() {
             .await;
     match cleaned {
         Ok(crate::harness::antigravity::cleanup::Cleaned::Removed(n)) => {
-            elog!("[oculus] antigravity: took {n} rule(s) Oculus wrote out of agy's settings");
+            elog!("[morfius] antigravity: took {n} rule(s) Morfius wrote out of agy's settings");
         }
         Ok(_) => {}
-        Err(e) => elog!("[oculus] antigravity: its old rules stay for now: {e}"),
+        Err(e) => elog!("[morfius] antigravity: its old rules stay for now: {e}"),
     }
     if crate::db::store::db_path().exists() {
         let forgot = match crate::db::store::open_pool().await {
@@ -170,7 +170,7 @@ async fn forget_antigravity_rules() {
             Err(e) => Err(e),
         };
         if let Err(e) = forgot {
-            elog!("[oculus] antigravity: its approvals row stays for now: {e}");
+            elog!("[morfius] antigravity: its approvals row stays for now: {e}");
         }
     }
 }

@@ -69,7 +69,10 @@ pub async fn send_with(
     };
     for older in take_all_in(data_dir) {
         if let Err(e) = finish::finish(pool, older).await {
-            elog!("[oculus] drive: finishing an earlier delete: {}", e.message);
+            elog!(
+                "[morfius] drive: finishing an earlier delete: {}",
+                e.message
+            );
         }
     }
     let count = removed.len() + usize::from(!extras.others.is_empty());
@@ -109,7 +112,7 @@ pub fn put_back(others: &[Other]) {
     for other in others.iter().filter(|o| !o.trashed.as_os_str().is_empty()) {
         if let Err(e) = std::fs::rename(&other.trashed, &other.path) {
             elog!(
-                "[oculus] drive: {} stays in the Trash: {e}",
+                "[morfius] drive: {} stays in the Trash: {e}",
                 other.path.display()
             );
         }
@@ -184,7 +187,7 @@ fn to_trash(entries: &[Entry], bin: &dyn Bin) -> DriveResult<Vec<Option<PathBuf>
                         .map(|at| std::fs::rename(at, &sent.path))
                         .unwrap_or_else(|| Err(std::io::ErrorKind::NotFound.into()));
                     if let Err(e) = back {
-                        elog!("[oculus] drive: {} stays in the Trash: {e}", sent.rel);
+                        elog!("[morfius] drive: {} stays in the Trash: {e}", sent.rel);
                     }
                 }
                 return Err(DriveError::io(message));

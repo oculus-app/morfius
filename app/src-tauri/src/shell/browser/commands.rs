@@ -67,7 +67,7 @@ pub fn browser_focus_app(app: AppHandle) {
     #[cfg(target_os = "windows")]
     if let Some(main) = tauri::Manager::get_webview(&app, super::MAIN) {
         if let Err(e) = main.set_focus() {
-            elog!("[oculus] browser: could not focus the app: {e}");
+            elog!("[morfius] browser: could not focus the app: {e}");
         }
     }
     #[cfg(not(target_os = "windows"))]

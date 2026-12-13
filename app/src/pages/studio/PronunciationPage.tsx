@@ -77,9 +77,9 @@ export default function PronunciationPage() {
 
   useEffect(() => {
     void useHarnessStore.getState().loadSubjects();
-    document.title = "Pronunciation · Oculus";
+    document.title = "Pronunciation · Morfius";
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, []);
 

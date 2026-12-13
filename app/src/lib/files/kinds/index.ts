@@ -59,7 +59,7 @@ export function fileKindOf(name: string): FileKind {
  *  button is the way out to another app: a kind the table gives no viewer.
  *  An extension no kind claims may read as text, so it is not counted; a
  *  row asks this of the kind alone, never of Rust. */
-export function leavesOculus(name: string): boolean {
+export function leavesMorfius(name: string): boolean {
   const kind = fileKindOf(name);
   return kind.viewer === null && kind.id !== UNKNOWN.id;
 }

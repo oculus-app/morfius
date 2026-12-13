@@ -5,7 +5,7 @@ import { SWITCH_COLUMNS } from "./columns";
 import type { CalendarSourceSpec } from "./sources";
 
 /** One source's calendars under its mark and name, with a ⋯ when the source
- *  can disconnect. Oculus's own calendars are listed apart (`OculusCalendars`). */
+ *  can disconnect. Morfius's own calendars are listed apart (`MorfiusCalendars`). */
 export function CalendarGroup({ spec, calendars, onChange, onRemove, onError }: {
   spec: CalendarSourceSpec;
   calendars: DbExternalCalendar[];

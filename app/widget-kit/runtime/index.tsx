@@ -6,8 +6,8 @@
  * reports. `stream` boots a frame for a reply still streaming, which draws
  * the programs the parent posts (`stream.tsx`). Errors outside React (event
  * handlers, timers, rejections) are the guard's. The parent's `pause`/`resume`
- * go to the visibility store `oculus/3d` reads, and its `reply`s to the
- * requests `oculus/ask` is waiting on.
+ * go to the visibility store `morfius/3d` reads, and its `reply`s to the
+ * requests `morfius/ask` is waiting on.
  */
 import type { ComponentType } from "react";
 import { flushSync } from "react-dom";
@@ -30,7 +30,7 @@ export { pendingPart } from "./Pending";
 (window as unknown as Record<string, unknown>)[KIT_FLAG] = true;
 
 function seed(): State {
-  const text = document.getElementById("oculus-state")?.textContent;
+  const text = document.getElementById("morfius-state")?.textContent;
   if (!text) return {};
   try {
     const value: unknown = JSON.parse(text);

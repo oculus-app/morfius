@@ -105,7 +105,7 @@ jobs:
           (cd keyd/core && cargo fmt --check)
           if [ -d whiteboard-core ]; then (cd whiteboard-core && cargo fmt --check); fi
           # The vendored katex/ keeps upstream's formatting.
-          (cd math-core && cargo fmt --check -p oculus-math -p oculus-math-edit -p oracle)
+          (cd math-core && cargo fmt --check -p morfius-math -p morfius-math-edit -p oracle)
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
       - name: Frontend and script tests
@@ -130,8 +130,8 @@ jobs:
             (cd whiteboard-core && cargo clippy --locked --all-targets -- -D warnings)
             (cd whiteboard-core && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings)
           fi
-          (cd math-core && cargo clippy --locked --all-targets --no-deps -p oculus-math -p oculus-math-edit -p oracle -- -D warnings)
-          (cd math-core && cargo clippy --locked --no-deps -p oculus-math --target wasm32-unknown-unknown -- -D warnings)
+          (cd math-core && cargo clippy --locked --all-targets --no-deps -p morfius-math -p morfius-math-edit -p oracle -- -D warnings)
+          (cd math-core && cargo clippy --locked --no-deps -p morfius-math --target wasm32-unknown-unknown -- -D warnings)
       - name: Whiteboard engine tests
         if: hashFiles('app/whiteboard-core/Cargo.toml') != ''
         working-directory: app/whiteboard-core
@@ -181,11 +181,11 @@ jobs:
         run: bun run ffmpeg && bun run speech && bun run whisper && bun run llama
       # keyd's helper app, built for real: the release policy, signed and
       # verified, as the bundle would carry it.
-      - name: Build, sign and stage oculus-keyd
+      - name: Build, sign and stage morfius-keyd
         run: bun run stage-keyd
       # tauri-build refuses to compile anything until every externalBin exists;
-      # stage-cli is what bootstraps the oculus sidecar on a fresh checkout.
-      - name: Build and stage the oculus CLI
+      # stage-cli is what bootstraps the morfius sidecar on a fresh checkout.
+      - name: Build and stage the morfius CLI
         run: bun run stage-cli
       # The published build first; then the internal one (`internal-okta`,
       # keyd core's `okta`), so the Okta sign-in no release carries still
@@ -274,7 +274,7 @@ jobs:
           bun run ffmpeg
       - name: Build and stage the Windows credential broker
         run: bun run stage-keyd
-      - name: Build and stage the oculus CLI
+      - name: Build and stage the morfius CLI
         run: bun run stage-cli
       # One run lists every failing test, not only the first test binary's.
       - name: Rust tests
@@ -349,7 +349,7 @@ jobs:
       - name: Clippy, oracle binary and wasm bridge included
         run: |
           cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-          cargo clippy --locked -p oculus-editor-core-wasm --target wasm32-unknown-unknown -- -D warnings
+          cargo clippy --locked -p morfius-editor-core-wasm --target wasm32-unknown-unknown -- -D warnings
       - name: Unit, property and spec tests
         run: cargo test --locked --workspace
       # The glue generator must be the version wasm/Cargo.toml pins.

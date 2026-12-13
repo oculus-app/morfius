@@ -137,7 +137,7 @@ jobs:
           path: smoke
       # Only a draft is ever created or replaced. Once a maintainer publishes
       # the release its assets are fixed: changing the build means raising
-      # OCULUS_BUILD in build.sh, which names a new tag.
+      # MORFIUS_BUILD in build.sh, which names a new tag.
       - name: Create or update the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -156,7 +156,7 @@ jobs:
           done
           (cd assets && sha256sum * > SHA256SUMS)
           {
-            echo "FFmpeg for Oculus on Windows x64 and macOS arm64, built from commit $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+            echo "FFmpeg for Morfius on Windows x64 and macOS arm64, built from commit $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
             echo
             echo "\`ffmpeg-windows-x64.exe\` and \`ffmpeg-macos-arm64\` are FFmpeg under the GNU LGPL version 3 or later, statically linked with libopus (BSD-3-Clause) and dav1d (BSD-2-Clause); the Mac build also uses Apple's VideoToolbox, the Windows one Windows' Media Foundation."
             echo "This release is their complete corresponding source: the unmodified upstream tarballs, the build script \`build.sh\` with \`configure-flags.txt\`, the full configure lines, \`config.log\` files and the toolchain versions."
@@ -168,7 +168,7 @@ jobs:
           } > notes.md
           if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
             if [ "$draft" != true ]; then
-              echo "::error::$tag is already published; raise OCULUS_BUILD in app/scripts/ffmpeg/build.sh to stage a new build"
+              echo "::error::$tag is already published; raise MORFIUS_BUILD in app/scripts/ffmpeg/build.sh to stage a new build"
               exit 1
             fi
             gh release edit "$tag" --draft --target "$GITHUB_SHA" --notes-file notes.md

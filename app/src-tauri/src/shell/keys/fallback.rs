@@ -2,7 +2,7 @@
 //!
 //! WebKit's own fall-through (re-sending an unhandled key equivalent through
 //! `NSApp sendEvent:`) never comes, so `fallback.js` reports each ⌘-keydown
-//! the page didn't cancel over the `oculusKeys` WKScriptMessageHandler, and
+//! the page didn't cancel over the `morfiusKeys` WKScriptMessageHandler, and
 //! the event `mod.rs` sent that page goes to the main menu. A message only
 //! replays the key the user just sent that same page, once, within
 //! `MAX_AGE`, so a page can't fire menu items on its own.
@@ -21,7 +21,7 @@ use tauri::webview::Webview;
 /// Injected into every frame of every browser page.
 pub(crate) const SCRIPT: &str = include_str!("fallback.js");
 
-const HANDLER: &str = "oculusKeys";
+const HANDLER: &str = "morfiusKeys";
 
 /// Longer than a page's keydown handlers take, short enough that a late
 /// message can't replay a key the user has moved on from.
@@ -51,7 +51,7 @@ pub(super) fn remember(event: &NSEvent, page: &NSResponder) {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "OculusKeyFallback"]
+    #[name = "MorfiusKeyFallback"]
     struct KeyFallback;
 
     unsafe impl NSObjectProtocol for KeyFallback {}

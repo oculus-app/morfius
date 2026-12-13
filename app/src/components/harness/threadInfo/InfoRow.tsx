@@ -20,7 +20,7 @@ export function InfoRow({
   icon: ReactNode;
   label: ReactNode;
   /** A glyph after the label that stays when the label truncates (↗,
-   *  `LeavesOculus`). */
+   *  `LeavesMorfius`). */
   mark?: ReactNode;
   trailing?: ReactNode;
   title?: string;

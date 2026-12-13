@@ -1,4 +1,4 @@
-//! The session half of `Ed`: authenticated requests through oculus-keyd, token
+//! The session half of `Ed`: authenticated requests through morfius-keyd, token
 //! renewal, and saving a pasted token.
 
 use super::pacer::{Pacer, Refusal};
@@ -17,11 +17,11 @@ use crate::sync::trace::{self, ReqRecord};
 /// Why an Ed request has no answer, in words for the log and the CLI.
 pub(super) fn keyd_failure(error: KeydError) -> String {
     match error {
-        KeydError::Absent => "oculus-keyd is not running or not installed, and Ed is reached \
-                              only through it (`oculus keyd status`)."
+        KeydError::Absent => "morfius-keyd is not running or not installed, and Ed is reached \
+                              only through it (`morfius keyd status`)."
             .to_string(),
         KeydError::Missing(_) | KeydError::NoSession(..) => {
-            "No saved Ed token — run `oculus auth ed <TOKEN>`, or sync a course with an Ed \
+            "No saved Ed token — run `morfius auth ed <TOKEN>`, or sync a course with an Ed \
              Discussion tool."
                 .to_string()
         }
@@ -30,7 +30,7 @@ pub(super) fn keyd_failure(error: KeydError) -> String {
 }
 
 impl Ed {
-    /// A client of the oculus-keyd serving `data_dir`.
+    /// A client of the morfius-keyd serving `data_dir`.
     pub fn open(data_dir: &Path) -> Self {
         #[cfg(not(test))]
         let pacer = Pacer::shared();
@@ -64,12 +64,12 @@ impl Ed {
         self.cancel.as_ref().is_some_and(|c| c())
     }
 
-    /// Whether oculus-keyd holds an Ed token right now.
+    /// Whether morfius-keyd holds an Ed token right now.
     pub fn has_session(&self) -> bool {
         self.keyd.session_status().is_ok_and(|s| s.ed)
     }
 
-    /// Validate a pasted token against `/api/user`, hand it to oculus-keyd,
+    /// Validate a pasted token against `/api/user`, hand it to morfius-keyd,
     /// return the name. The check is a direct request: the token is not
     /// stored yet, and a bad paste must not replace a working session.
     pub fn set_token(data_dir: &Path, token: &str) -> Result<String, String> {
@@ -84,7 +84,7 @@ impl Ed {
             .to_string())
     }
 
-    /// GET `/api{path}` with oculus-keyd attaching the token.
+    /// GET `/api{path}` with morfius-keyd attaching the token.
     pub(super) fn get(&self, path: &str) -> Result<serde_json::Value, String> {
         let (status, body) = self.send_paced("GET", path, &[], b"")?;
         json_reply(status, &body, path)
@@ -100,7 +100,7 @@ impl Ed {
         Err(status_error(status, path))
     }
 
-    /// POST `body` as JSON to `/api{path}` with oculus-keyd attaching the token.
+    /// POST `body` as JSON to `/api{path}` with morfius-keyd attaching the token.
     pub(super) fn post(
         &self,
         path: &str,
@@ -208,7 +208,7 @@ impl Ed {
             limits.join(", ")
         };
         elog!(
-            "[oculus] ed answered 429; every ed request pauses {:.1}s, burst now {} \
+            "[morfius] ed answered 429; every ed request pauses {:.1}s, burst now {} \
              (rate-limit headers: {limits})",
             refusal.pause.as_secs_f64(),
             refusal.burst
@@ -232,7 +232,7 @@ impl Ed {
             return;
         };
         if let Err(e) = self.keyd.session_put(SessionKind::Ed, &new) {
-            elog!("[oculus] ed token was not saved: {e}");
+            elog!("[morfius] ed token was not saved: {e}");
         }
     }
 }
@@ -260,13 +260,13 @@ fn json_reply(status: u16, body: &[u8], path: &str) -> Result<serde_json::Value,
 
 fn status_error(status: u16, path: &str) -> String {
     match status {
-        401 => "Ed rejected the token (401) — run `oculus auth ed <TOKEN>` with a fresh one"
+        401 => "Ed rejected the token (401) — run `morfius auth ed <TOKEN>` with a fresh one"
             .to_string(),
         code => format!("HTTP {code} for {path}"),
     }
 }
 
-/// Check `token` against `base`/user directly, then give it to oculus-keyd.
+/// Check `token` against `base`/user directly, then give it to morfius-keyd.
 pub(super) fn store_token(keyd: &Credentialed, base: &str, token: &str) -> Result<String, String> {
     let token = token.trim();
     if token.is_empty() {

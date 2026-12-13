@@ -28,7 +28,7 @@ fn both_commands_take_only_what_file_view_takes() {
     }
     let memory = format!("{}/{MEMORIES_DIR}/m.md", agents_rel());
     let refused = [
-        ".oculus/vault.bin",
+        ".morfius/vault.bin",
         memory.as_str(),
         "../deck.key",
         "courses/../../deck.key",
@@ -79,7 +79,7 @@ fn a_view_cache_file_never_leaves_the_app() {
 fn a_link_out_of_the_outputs_is_refused() {
     let dir = data("links");
     let outputs = agents_dir(&dir).join(OUTPUTS_DIR);
-    std::os::unix::fs::symlink(dir.join(".oculus/vault.bin"), outputs.join("v.zip")).unwrap();
+    std::os::unix::fs::symlink(dir.join(".morfius/vault.bin"), outputs.join("v.zip")).unwrap();
     let rel = format!("{}/{OUTPUTS_DIR}/v.zip", agents_rel());
     assert_eq!(target(&dir, &rel), Err("outside-library".to_string()));
 }

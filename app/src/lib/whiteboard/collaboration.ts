@@ -61,7 +61,7 @@ function validateTransaction(value: unknown): asserts value is WhiteboardTransac
     for (const element of [edit.before, edit.after]) {
       if (element === null) continue;
       if (element?.id !== edit.id) throw new Error('Element edit IDs do not match.');
-      parseWhiteboardDocument(JSON.stringify({ type: 'oculus-whiteboard', version: 1, elements: [element], viewport: { x: 0, y: 0, zoom: 1 }, background: '#fff' }));
+      parseWhiteboardDocument(JSON.stringify({ type: 'morfius-whiteboard', version: 1, elements: [element], viewport: { x: 0, y: 0, zoom: 1 }, background: '#fff' }));
     }
   }
   if (tx.order) {

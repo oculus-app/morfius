@@ -121,7 +121,7 @@ impl Consumer {
         io: &mut impl ConsumerIo,
     ) {
         if self.asking.get(&thread_id).map(|a| a.command.id.as_str()) != Some(command) {
-            elog!("[oculus] harness thread {thread_id}: an answer for {command}, which is not waiting");
+            elog!("[morfius] harness thread {thread_id}: an answer for {command}, which is not waiting");
             return;
         }
         let Some(asking) = self.asking.remove(&thread_id) else {
@@ -402,7 +402,7 @@ impl Consumer {
                 self.command(stop, reply, io);
             }
             Ok(None) => {}
-            Err(e) => elog!("[oculus] harness thread {parent}: stopping subagent {child}: {e}"),
+            Err(e) => elog!("[morfius] harness thread {parent}: stopping subagent {child}: {e}"),
         }
     }
 
@@ -443,7 +443,7 @@ impl Consumer {
             text: None,
         };
         if let Err(e) = self.commit(None, Some(thread_id), provider, hold, io) {
-            elog!("[oculus] harness thread {thread_id}: hold: {e}");
+            elog!("[morfius] harness thread {thread_id}: hold: {e}");
         }
     }
 
@@ -463,7 +463,7 @@ impl Consumer {
                 let queue = HarnessEvent::Queue { messages };
                 self.event(thread_id, provider, From::App, queue, None, io);
             }
-            Err(e) => elog!("[oculus] harness thread {thread_id}: queue: {e}"),
+            Err(e) => elog!("[morfius] harness thread {thread_id}: queue: {e}"),
         }
     }
 
@@ -526,7 +526,7 @@ impl Consumer {
             let saved = match self.rt.block_on(driver::read(&pool, thread_id)) {
                 Ok(saved) => saved,
                 Err(e) => {
-                    elog!("[oculus] harness thread {thread_id}: driver: {e}");
+                    elog!("[morfius] harness thread {thread_id}: driver: {e}");
                     return;
                 }
             };
@@ -577,8 +577,8 @@ impl Consumer {
         };
         let lost = refused == store::NOT_CLAIMED;
         if !lost {
-            let error = format!("Oculus could not start a waiting message: {}", refused);
-            elog!("[oculus] harness thread {thread_id}: {error}");
+            let error = format!("Morfius could not start a waiting message: {}", refused);
+            elog!("[morfius] harness thread {thread_id}: {error}");
             self.event(
                 thread_id,
                 provider,
@@ -624,7 +624,7 @@ impl Consumer {
                 self.event(thread_id, provider, From::App, told, None, io);
             }
             Ok(None) => {}
-            Err(e) => elog!("[oculus] harness run {run_id}: handoff: {e}"),
+            Err(e) => elog!("[morfius] harness run {run_id}: handoff: {e}"),
         }
     }
 
@@ -645,7 +645,7 @@ impl Consumer {
         let run_id = run.run_id;
         if self.gone(&run) {
             elog!(
-                "[oculus] harness run {run_id}: its start ended ({outcome:?}) after its rows went"
+                "[morfius] harness run {run_id}: its start ended ({outcome:?}) after its rows went"
             );
             return;
         }
@@ -668,7 +668,7 @@ impl Consumer {
                 None
             }
             _ if !open => {
-                elog!("[oculus] harness run {run_id}: its start ended ({outcome:?}) after the run did");
+                elog!("[morfius] harness run {run_id}: its start ended ({outcome:?}) after the run did");
                 None
             }
             Sent::Withdrawn => Some("interrupted"),

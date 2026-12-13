@@ -36,7 +36,7 @@ pub fn recap(videos: &Path, series: &str, part: &str) -> Result<Recap, String> {
         Ok(number) => {
             return Err(format!(
                 "series `{series}` has no part {number}: it has {} parts; run \
-                 `oculus studio series show {series}` for them",
+                 `morfius studio series show {series}` for them",
                 status.parts.len()
             ))
         }
@@ -47,7 +47,7 @@ pub fn recap(videos: &Path, series: &str, part: &str) -> Result<Recap, String> {
             .ok_or_else(|| {
                 format!(
                     "series `{series}` has no part `{part}`; run \
-                     `oculus studio series show {series}` for its parts"
+                     `morfius studio series show {series}` for its parts"
                 )
             })?,
     };

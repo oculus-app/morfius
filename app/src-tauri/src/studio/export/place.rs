@@ -1,6 +1,6 @@
 //! Where a first export is suggested to go: `Videos` in the video's subject
 //! (`courses/<subject>/Videos`), or `Videos` at Drive's top level for a video
-//! with no subject Oculus knows, named after the video's title.
+//! with no subject Morfius knows, named after the video's title.
 
 use std::path::Path;
 

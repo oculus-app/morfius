@@ -1,6 +1,6 @@
 //! `GET /api/s/<id>/snapshot` and `GET /api/s/<id>/changes?from=<rev>`.
 //! A snapshot is the whiteboard file text, serialized once by the authority and
-//! streamed from that one buffer with its exact length; `x-oculus-kind` says
+//! streamed from that one buffer with its exact length; `x-morfius-kind` says
 //! whether the file is a whiteboard or a notebook. Catch-up joins the
 //! log's stored entries into a JSON array.
 
@@ -46,13 +46,13 @@ pub async fn snapshot(core: &Arc<Core>, share: &Arc<Share>) -> Reply {
     let mut reply = no_store(respond(StatusCode::OK, "text/plain; charset=utf-8", body));
     let headers = reply.headers_mut();
     for (name, value) in [
-        ("x-oculus-epoch", snapshot.epoch),
-        ("x-oculus-revision", snapshot.revision.to_string()),
+        ("x-morfius-epoch", snapshot.epoch),
+        ("x-morfius-revision", snapshot.revision.to_string()),
         (
-            "x-oculus-phase",
+            "x-morfius-phase",
             if snapshot.paused { "paused" } else { "live" }.into(),
         ),
-        ("x-oculus-kind", kind.file_type().into()),
+        ("x-morfius-kind", kind.file_type().into()),
     ] {
         if let Ok(value) = HeaderValue::from_str(&value) {
             headers.insert(name, value);
@@ -106,9 +106,9 @@ pub fn changes(share: &Share, query: Option<&str>) -> Reply {
     if let Some((epoch, revision)) = share.head() {
         let headers = reply.headers_mut();
         if let Ok(value) = HeaderValue::from_str(&epoch) {
-            headers.insert("x-oculus-epoch", value);
+            headers.insert("x-morfius-epoch", value);
         }
-        headers.insert("x-oculus-revision", HeaderValue::from(revision));
+        headers.insert("x-morfius-revision", HeaderValue::from(revision));
     }
     reply
 }

@@ -9,13 +9,13 @@ import { fetchNative } from "./native-binary.mjs";
 
 // The tag and hashes the ffmpeg workflow's run summary reports; they change
 // with the notices in src-tauri/ffmpeg-notices/.
-const OCULUS = "https://github.com/Tchanwangsa/oculus/releases/download/ffmpeg-8.1.3-oculus2";
+const MORFIUS = "https://github.com/Tchanwangsa/oculus/releases/download/ffmpeg-8.1.3-oculus2";
 const MACOS = {
-  url: `${OCULUS}/ffmpeg-macos-arm64`,
+  url: `${MORFIUS}/ffmpeg-macos-arm64`,
   sha256: "202a0f68c33ca4ce89dd35ae80542484e9cfadf3363a7dde2a49616f25172906",
 };
 const WINDOWS = {
-  url: `${OCULUS}/ffmpeg-windows-x64.exe`,
+  url: `${MORFIUS}/ffmpeg-windows-x64.exe`,
   sha256: "2f63039b98cb1afbb5d071933195f3e2e83dac1b80fd1d39b4407a534d1aaecb",
 };
 const ASSETS = {

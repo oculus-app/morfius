@@ -5,15 +5,15 @@ for (const name of ["window", "document"]) {
     documentElement: { style: {} },
   });
 }
-const { generateOculusUiPrompt, OCULUS_UI_SKILL_FRONTMATTER } = await import(
+const { generateMorfiusUiPrompt, MORFIUS_UI_SKILL_FRONTMATTER } = await import(
   "../src/components/markdown/openui/prompt.ts"
 );
 const path = new URL(
-  "../src-tauri/templates/skills/oculus-ui/SKILL.md",
+  "../src-tauri/templates/skills/morfius-ui/SKILL.md",
   import.meta.url,
 );
 writeFileSync(
   path,
-  `${OCULUS_UI_SKILL_FRONTMATTER}\n\n# Chat widgets and proposal cards\n\n${generateOculusUiPrompt()}\n`,
+  `${MORFIUS_UI_SKILL_FRONTMATTER}\n\n# Chat widgets and proposal cards\n\n${generateMorfiusUiPrompt()}\n`,
 );
-console.log("[docs] refreshed oculus-ui signatures and examples");
+console.log("[docs] refreshed morfius-ui signatures and examples");

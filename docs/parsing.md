@@ -3,7 +3,7 @@
 Every PDF (and every Office document, as its LibreOffice-converted PDF) is
 read by **MinerU** — its cloud service, or a MinerU server the
 user runs on their own Mac over loopback — chosen in Settings → Parsing. Both
-are HTTP calls made in-process from Rust; Oculus never starts or supervises
+are HTTP calls made in-process from Rust; Morfius never starts or supervises
 either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 18% of formulas failing to render in the maths engine on the benchmark deck.
 
@@ -28,7 +28,7 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Skipping a file: the `parse_skip` command and its marks | `app/src-tauri/src/sync/scrape/mod.rs`, `app/src-tauri/src/parse/skips.rs` (`Skips`) |
 | Prioritising a waiting file: `parse_prioritise` and `parse_set_viewed`, the two-tier ranks, the local engine's gate | `app/src-tauri/src/sync/scrape/mod.rs`, `app/src-tauri/src/parse/priority.rs` (`Priority`), `app/src-tauri/src/parse/mineru/local/gate.rs`, `app/src/hooks/sync/useViewedPriority.ts` |
 | Artifact names and purging | `app/src-tauri/src/library/layout/derived.rs`, `app/src-tauri/src/library/paths/course.rs` |
-| MinerU token commands (through `oculus-keyd`, else the keychain) + the pre-store token probe | `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/credentials/` (`CloudKey`) |
+| MinerU token commands (through `morfius-keyd`, else the keychain) + the pre-store token probe | `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/credentials/` (`CloudKey`) |
 | Engine selection, endpoint override, local probe | `app/src-tauri/src/parse/commands.rs` |
 | Failure vocabulary, rendered | `app/src/lib/pipeline/parseState.ts` |
 | Live job state, per-file failures, the app-wide latch | `app/src/stores/sync/parseStore.ts` |
@@ -85,10 +85,10 @@ must say so. `ParseError` keeps the answers distinguishable:
   `parseState.ts` matches `/credential|token/i` on `kind` to decide whether to
   point at Settings, which is why every credential variant carries that word.
 - **`UnreadableCredentials` is not a missing token**: the keychain refused to
-  hand one over (a denied prompt, or `oculus` inside an agent sandbox), so
-  retrying can work once the prompt is allowed. `Broker` is `oculus-keyd`
+  hand one over (a denied prompt, or `morfius` inside an agent sandbox), so
+  retrying can work once the prompt is allowed. `Broker` is `morfius-keyd`
   refusing this process or failing to use its vault
-  ([below](#with-oculus-keyd-installed-no-oculus-process-holds-the-mineru-token)).
+  ([below](#with-morfius-keyd-installed-no-morfius-process-holds-the-mineru-token)).
 - **`latching` separates "this file is broken" from "parsing is down for
   everything"**. Both discriminants are optional — a failure from a previous
   session is only `error` in the DB — and unknown is never coerced into either.
@@ -115,10 +115,10 @@ must say so. `ParseError` keeps the answers distinguishable:
 - **`Offline` names its cause**: `providers::ratelimit::transport_detail` keeps ureq's
   source chain ("certificate expired", "connection refused") and drops the URL,
   and the sentence shows it. Every failure is also printed to stderr as
-  `[oculus] parse failed: <path>: <sentence>`, since the DB keeps only `error`.
+  `[morfius] parse failed: <path>: <sentence>`, since the DB keeps only `error`.
 - **`Cancelled` is a skip, not a failure**: it reaches the UI as the terminal
   status `skipped` with no error fields, and stderr says
-  `[oculus] parse skipped: <path>`. See below.
+  `[morfius] parse skipped: <path>`. See below.
 
 ## A parse takes minutes, and only the engine bounds it
 
@@ -192,7 +192,7 @@ without one, and the sync converts each such file again alone
   still says "Converting…". `OFFICE_CONVERT_TIMEOUT` (180 s) per document
   covers the run, not the wait: a batch of N gets N times that.
 - **Which LibreOffice** (`find.rs`), looked for when the turn comes: the copy
-  Oculus manages, then `OCULUS_SOFFICE`, then the places installers use
+  Morfius manages, then `MORFIUS_SOFFICE`, then the places installers use
   (`/Applications` and `~/Applications/LibreOffice.app`, Homebrew's
   `/opt/homebrew/bin` and `/usr/local/bin`; `Program Files\LibreOffice` on
   Windows; `/usr/bin`, `/usr/lib/libreoffice/program`,
@@ -204,7 +204,7 @@ without one, and the sync converts each such file again alone
   viewer's `no-libreoffice`, the parse's `NO_LIBREOFFICE`, a sync's warning, an
   import's "added, but not converted". Nothing falls back to another converter.
 
-### The copy Oculus manages
+### The copy Morfius manages
 
 Where none is installed, Settings → Parsing and the viewer's card offer a
 download, and nothing is fetched until the student presses it
@@ -240,7 +240,7 @@ on disk; a `.docx` then converted in 1.3 s. The copy is signed by The
 Document Foundation's Developer ID, notarised and hardened, and a file our own
 HTTP client writes carries no quarantine attribute, so Gatekeeper does not
 assess it on first launch on the dev machine. **Unverified**: that a signed,
-hardened-runtime Oculus launches it on a clean macOS account the same way.
+hardened-runtime Morfius launches it on a clean macOS account the same way.
 
 Windows and Linux find an installed copy only; [windows.md](./windows.md)
 says why Windows has no download.
@@ -287,7 +287,7 @@ carried by the library move — gets a row from `reconcile_own_files` but no
 `<name>.docx.pdf`. So `run_parse` converts a missing PDF itself
 (`sync::doc_pdf::convert_due`), under the file's `InFlight` claim and
 after the Trash hold and the skip check, before anything else; every caller
-(the reconcile's kick, the sweep, Retry, `oculus index`) is covered.
+(the reconcile's kick, the sweep, Retry, `morfius index`) is covered.
 
 - **A failure is `CONVERSION_FAILED`**, or `NO_LIBREOFFICE` when there was
   none to run (`doc_pdf::conversion_failure` tells them apart by the
@@ -320,7 +320,7 @@ after the Trash hold and the skip check, before anything else; every caller
   embed statuses cleared (`resetFilePipeline`), then `parse_file`, whose
   `quality` queues the embed. A file with no row is left to the reconcile
   that rows it; a skipped one stays skipped. The CLI has no frontend, so an
-  `oculus index` that converts a stale PDF re-parses it but leaves the
+  `morfius index` that converts a stale PDF re-parses it but leaves the
   file's page rows to that parse's upsert.
 - **The viewer converts without parsing** (`file_view`, below): it tries the
   same claim without waiting, and while a parse holds it, looks for the PDF
@@ -335,7 +335,7 @@ file, with a `files` row or without one
 (`app/src-tauri/src/library/files/view/`). The path is model output (a chat
 cites it), so `guard` checks it by its spelling and again once the disk has
 resolved its links: the library (`layout::in_library`, but not a subject's
-hidden `.oculus/`), the agents' workspace's `outputs/` and `attachments/`
+hidden `.morfius/`), the agents' workspace's `outputs/` and `attachments/`
 (`agents::OUTPUTS_DIR`, `agents::ATTACHMENTS_DIR`), with no dot-name below
 them, and what the viewers wrote into the view cache, with no link on the
 way ([viewers.md](./viewers.md#archives-and-e-books-are-read-in-rust)).
@@ -377,7 +377,7 @@ keyed like `InFlight` (`sync::parse::parse_key`), and emits `skipped` at once, s
 row settles whether or not a parse is running. `skip: false` clears the mark
 and emits nothing; the frontend then calls `parse_file`. The mark lives only in
 memory; across restarts the skip is the row's `files.parse_status = 'skipped'`,
-which the frontend writes, and which `oculus index` (`db::store::pdf_files`) and
+which the frontend writes, and which `morfius index` (`db::store::pdf_files`) and
 the background sweep both pass over.
 
 Every engine ends a marked file as `Cancelled`, without billed work where it
@@ -435,10 +435,10 @@ assume the cloud. Where each artifact lives is `library::layout::derived`'s
   [{page_no, markdown, blocks?}]}`, keyed by 1-based `page_no`: **the join key
   retrieval rests on** ([retrieval.md](./retrieval.md)). `blocks` is below.
   It is a machine record, so it sits in the subject's hidden
-  `.oculus/derived/`, at the PDF's own folder path
-  (`courses/<code>/.oculus/derived/Course/Files/<stem>.pages.json`); a
+  `.morfius/derived/`, at the PDF's own folder path
+  (`courses/<code>/.morfius/derived/Course/Files/<stem>.pages.json`); a
   top-level PDF's sits in the data folder's own
-  (`.oculus/derived/Videos/<stem>.pages.json`), and a PDF under a dot-name
+  (`.morfius/derived/Videos/<stem>.pages.json`), and a PDF under a dot-name
   keeps it beside itself.
 - `<stem>_images/` — beside the PDF; its *name* is the link prefix written
   into the markdown, so both are computed in `parse/record.rs`, never by a
@@ -453,7 +453,7 @@ The `.md` is derived from the record: the already-parsed path rebuilds a
 missing one (`ParseOutput::restore_markdown`) before it emits `quality`, with
 no re-parse.
 
-`oculus index` reconciles `files.parse_status` with the disk
+`morfius index` reconciles `files.parse_status` with the disk
 (`db::store::reconcile_parse_status`): a record means `quality`; without one a
 stale `queued`/`running`/`quality` is cleared, but `error` and `skipped` stay.
 
@@ -462,7 +462,7 @@ stale `queued`/`running`/`quality` is cleared, but `error` and `skipped` stay.
 `Health` handshake, which refuses a backend with another version, naming both.
 Older records keep reading: every field added since is optional.
 
-`oculus index --reparse` is the one way to bring old records up to date. A
+`morfius index --reparse` is the one way to bring old records up to date. A
 file whose record is `quality` but whose `parser_version` is missing or below
 `PARSER_VERSION` (`parse::is_outdated`, an untyped read like `parse_mode`) skips
 the already-parsed short-circuit and runs the ordinary parse path; every other
@@ -593,12 +593,12 @@ The window is **5 s or 20 files**, with **8 batches in flight**.
 
 **The ledger (`mineru-usage.json`) guesses what is left**, because MinerU has no
 endpoint that says. Files over 200 MB or 200 pages are refused before upload;
-Oculus's own budgets are 50 submits/min, 1000 polls/min and 5000 files/day.
+Morfius's own budgets are 50 submits/min, 1000 polls/min and 5000 files/day.
 Reservations are taken before the network call and **never given back** — a
 rollback drifts the count optimistic, toward server-side rejections. MinerU's
 `-60018` latches the ledger until the day rolls over (assumed UTC+8).
 
-**The token lives in `oculus-keyd`'s vault, or in the keychain without keyd**
+**The token lives in `morfius-keyd`'s vault, or in the keychain without keyd**
 — never SQLite, the WebView, a payload or a log. `mineru_set_api_key` checks it
 first, in the app with the token just typed, by GETting a non-existent task:
 401/403 is a refusal (`A0202` invalid, `A0211` expired), anything else passed,
@@ -609,12 +609,12 @@ through keyd when keyd is installed. The client keeps no rejection latch;
 `parse_settings` reports a refused check as `credentials_error`, which Settings
 shows in place of "no token".
 
-## With `oculus-keyd` installed, no Oculus process holds the MinerU token
+## With `morfius-keyd` installed, no Morfius process holds the MinerU token
 
 `MinerUCloud::with_config` picks the route once per client, sharing one
 `Credentialed` broker per library folder (`shared_broker`) so concurrent parses
-reuse pooled `oculus-keyd` connections, as Voyage's does
-([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-oculus-process-holds-the-voyage-key)).
+reuse pooled `morfius-keyd` connections, as Voyage's does
+([retrieval.md](./retrieval.md#with-morfius-keyd-installed-no-morfius-process-holds-the-voyage-key)).
 If the API root is MinerU's own (`https://mineru.net/api/v4`) and keyd answers
 `has mineru`, the two token-bearing calls (the batch submit and the poll) are
 keyd `forward`s under `/api/v4/`. Only an absent keyd means the direct path
@@ -665,7 +665,7 @@ It has no formulas or merges, so it is only the table.
   with a formula of their own are listed there.
 
 - **Each worksheet is one `pages` row**, page 1 the first sheet, so
-  `oculus read --pages`, `oculus grep` and the lexical index see it.
+  `morfius read --pages`, `morfius grep` and the lexical index see it.
   `pages::sheets::record` replaces the file's rows outright (`db::store::replace_pages`),
   sets `parse_status = 'quality'` and clears the embed columns.
 - **It ends in the events a parse ends in** (`quality`, or `error` as a
@@ -681,7 +681,7 @@ It has no formulas or merges, so it is only the table.
   upsert fills in the rest.
 - **PDF-route files of a sheet are swept**: a `.xlsx.pdf` or
   `.xlsx_images/` beside it, or a `.xlsx.pages.json` or `.xlsx.emb.json` in
-  `.oculus/derived/`, makes
+  `.morfius/derived/`, makes
   `needs_conversion` true, and the conversion deletes them
   (`library::paths::purge_parse_artifacts`) before writing its text.
 

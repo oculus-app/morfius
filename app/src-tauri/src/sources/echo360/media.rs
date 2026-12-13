@@ -146,7 +146,7 @@ pub fn cleanup_partial_downloads(data_dir: &Path) {
             let name = name.to_string_lossy();
             if is_partial_download(&name) {
                 elog!(
-                    "[oculus] cleanup: removing orphaned {}",
+                    "[morfius] cleanup: removing orphaned {}",
                     file.path().display()
                 );
                 std::fs::remove_file(file.path()).ok();

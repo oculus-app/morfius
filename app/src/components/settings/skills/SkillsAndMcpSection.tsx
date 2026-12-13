@@ -16,7 +16,7 @@ import { useExtras } from "./useExtras";
 import type { Installs, Switching } from "./parts";
 
 type View = "skills" | "mcp" | "plugins";
-const VIEW_KEY = "oculus-settings-skills-view";
+const VIEW_KEY = "morfius-settings-skills-view";
 
 const VIEWS = [
   { value: "skills", label: "Skills" },
@@ -33,7 +33,7 @@ function readView(stored: string | null): View {
  *  switches the view instead of scrolling. */
 const JUMPS: Record<string, { view: View; scope?: SkillScope }> = {
   Skills: { view: "skills", scope: "all" },
-  "Oculus skills": { view: "skills", scope: "oculus" },
+  "Morfius skills": { view: "skills", scope: "morfius" },
   "Personal skills": { view: "skills", scope: "personal" },
   Plugins: { view: "plugins" },
   "MCP servers": { view: "mcp" },
@@ -44,7 +44,7 @@ const JUMPS: Record<string, { view: View; scope?: SkillScope }> = {
 /**
  * Settings → Skills and MCP: what each installed agent loads into a chat, as
  * three tables over `harness_extras` (skills, MCP servers, and the plugins
- * that bundle some of both), each row with a switch for Oculus chats
+ * that bundle some of both), each row with a switch for Morfius chats
  * (`harness_extras_set`), or, for what a plugin brings, a button to the
  * plugin's own row. The last answer shows at once on a return visit
  * while a fresh one is read behind it.
@@ -117,7 +117,7 @@ export function SkillsAndMcpView({
       <div className="shrink-0 px-5 pt-6">
         <h2 className="text-[15px] font-semibold text-foreground">Skills and MCP</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          What your agents load in an Oculus chat, read from their own folders and config.
+          What your agents load in a Morfius chat, read from their own folders and config.
         </p>
       </div>
 

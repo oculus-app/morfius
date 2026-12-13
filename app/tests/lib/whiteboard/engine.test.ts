@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { initSync } from '../../../whiteboard-core/pkg/oculus_whiteboard_core';
+import { initSync } from '../../../whiteboard-core/pkg/morfius_whiteboard_core';
 import { getWhiteboardEngineStatus, hitTest, loadWhiteboardEngine, simplifyPoints, visibleElements } from '../../../src/lib/whiteboard/engine';
 import { boundsIntersect, elementBounds, elementHitTest, simplifyPolyline } from '../../../src/lib/whiteboard/geometry';
 import { arrowPath } from '../../../src/lib/whiteboard/arrow/path';
 import type { WhiteboardArrowhead, WhiteboardArrowType, WhiteboardElement } from '../../../src/lib/whiteboard/model';
 
 beforeAll(async () => {
-  initSync({ module: await Bun.file(new URL('../../../whiteboard-core/pkg/oculus_whiteboard_core_bg.wasm', import.meta.url)).arrayBuffer() });
+  initSync({ module: await Bun.file(new URL('../../../whiteboard-core/pkg/morfius_whiteboard_core_bg.wasm', import.meta.url)).arrayBuffer() });
   await loadWhiteboardEngine();
 });
 

@@ -9,7 +9,7 @@
 //!   condemn the batch. See `Scope`.
 //! * **Progress is counted**: per-task page counts are summed, never inferred.
 //!
-//! The two API calls go through `oculus-keyd` when it is installed and the
+//! The two API calls go through `morfius-keyd` when it is installed and the
 //! API root is MinerU's own, so this process never holds the token; otherwise
 //! straight to the API root with the keychain's token (`with_config`). Both
 //! routes hand `api_json` the same `RawResponse`. The signed upload PUT and
@@ -63,7 +63,7 @@ const MAX_POLL_DELAY: Duration = Duration::from_secs(10);
 const UPLOAD_REPORT_EVERY: Duration = Duration::from_millis(500);
 
 /// One shared `Credentialed` client per `data_dir` so concurrent parse threads
-/// reuse pooled `oculus-keyd` connections instead of opening one socket per PDF.
+/// reuse pooled `morfius-keyd` connections instead of opening one socket per PDF.
 pub(super) fn shared_broker(data_dir: &Path) -> Arc<Credentialed> {
     static BROKERS: Mutex<Option<BTreeMap<PathBuf, Arc<Credentialed>>>> = Mutex::new(None);
     let mut guard = BROKERS.lock().unwrap_or_else(|p| p.into_inner());

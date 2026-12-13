@@ -75,7 +75,7 @@ pub enum TaskScope {
     Unfiled,
 }
 
-/// Every task across projects — `oculus task list` without `-p`. Ordered
+/// Every task across projects — `morfius task list` without `-p`. Ordered
 /// unfiled-first, then by project, then `position`, because the caller prints
 /// one board per project (not the app's due-date `UNIVERSAL_ORDER`).
 pub async fn all_tasks(pool: &SqlitePool, scope: TaskScope) -> Result<Vec<Task>, String> {

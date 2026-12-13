@@ -21,10 +21,10 @@ export function isMacOS(): boolean {
 export const MAC_PRIVACY_CALENDARS_URL =
   "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars";
 
-export const MAC_DENIED_MESSAGE = "Oculus can't read your calendars";
+export const MAC_DENIED_MESSAGE = "Morfius can't read your calendars";
 
 /** Fired when `connectMacCalendar` or a status check observes a new EventKit status. */
-export const MAC_CALENDAR_STATUS_EVENT = "oculus:mac-calendar-status";
+export const MAC_CALENDAR_STATUS_EVENT = "morfius:mac-calendar-status";
 
 /** Mirrors `MacCalendarStatus` in `app/src-tauri/src/sources/mac_calendar/mod.rs`. */
 export type MacCalendarStatus =
@@ -85,8 +85,8 @@ export function isMacAccessDenied(status: MacCalendarStatus | null): boolean {
 /**
  * Pure reconciliation between stored `mac` rows and the live EventKit list.
  * New calendars arrive as `off`; vanished ones are removed (unless the list
- * is empty); a calendar owned by a `role = 'export'` row (Oculus, Oculus
- * Classes, Oculus Deadlines) is never offered for import and never removed here.
+ * is empty); a calendar owned by a `role = 'export'` row (Morfius, Morfius
+ * Classes, Morfius Deadlines) is never offered for import and never removed here.
  */
 export function planMacCalendarSync(
   existing: readonly DbExternalCalendar[],
@@ -204,7 +204,7 @@ let macRowsTurn: Promise<unknown> = Promise.resolve();
 /**
  * Runs `step` alone among the steps that list Mac calendars and write `mac`
  * rows from it, and the export's making and claiming of its calendars: a
- * listing between EventKit making an Oculus calendar and its identifier
+ * listing between EventKit making a Morfius calendar and its identifier
  * reaching its export row would add it as an Off row with the same identifier.
  */
 export function exclusiveMacRows<T>(step: () => Promise<T>): Promise<T> {
@@ -214,7 +214,7 @@ export function exclusiveMacRows<T>(step: () => Promise<T>): Promise<T> {
 }
 
 /** Asks macOS for full Calendar access (the prompt shows only while it is
- *  undetermined) and says what access Oculus has now. */
+ *  undetermined) and says what access Morfius has now. */
 export async function requestMacCalendarAccess(): Promise<MacCalendarStatus> {
   const status = await invoke<MacCalendarStatus>("mac_calendar_connect");
   notifyStatus(status);

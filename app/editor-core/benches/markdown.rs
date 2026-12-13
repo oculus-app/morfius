@@ -5,8 +5,8 @@
 //! middle of a 30 KB note cut from it. Results: `BENCHMARKS.md`.
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use oculus_editor_core::markdown::{Tree, parse, reparse};
-use oculus_editor_core::text::{ChangeSet, ChangeSpec, Text};
+use morfius_editor_core::markdown::{Tree, parse, reparse};
+use morfius_editor_core::text::{ChangeSet, ChangeSpec, Text};
 
 const NOTE: &str = include_str!("synthetic-note.md");
 

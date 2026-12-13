@@ -45,12 +45,12 @@ export interface ModuleInput {
 export function moduleCode({ js, pending, id, final, runtime }: ModuleInput): string {
   const from = JSON.stringify(runtime);
   const head = final
-    ? `import { commit as __oculusCommit } from ${from};\n__oculusCommit(${id});\n`
+    ? `import { commit as __morfiusCommit } from ${from};\n__morfiusCommit(${id});\n`
     : [
-        `import { pendingPart as __oculusPending, previewScope as __oculusScope } from ${from};`,
-        `const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame } = __oculusScope(${id});`,
-        ...pending.filter((name) => IDENT.test(name)).map((name) => `const ${name} = __oculusPending(${JSON.stringify(name)});`),
+        `import { pendingPart as __morfiusPending, previewScope as __morfiusScope } from ${from};`,
+        `const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame } = __morfiusScope(${id});`,
+        ...pending.filter((name) => IDENT.test(name)).map((name) => `const ${name} = __morfiusPending(${JSON.stringify(name)});`),
         "",
       ].join("\n");
-  return `${head}${js}\nimport { update as __oculusUpdate } from ${from};\n__oculusUpdate(${DEFAULT_BINDING}, ${id});\n`;
+  return `${head}${js}\nimport { update as __morfiusUpdate } from ${from};\n__morfiusUpdate(${DEFAULT_BINDING}, ${id});\n`;
 }

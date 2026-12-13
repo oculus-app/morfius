@@ -28,7 +28,7 @@ export interface AskControls {
 const newRequestId = () => Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
 
 /**
- * One widget's `oculus/ask` requests, from its inline frame and its expanded
+ * One widget's `morfius/ask` requests, from its inline frame and its expanded
  * copy alike: `gate` decides, the grant and use count live in its
  * `widgetStore` entry (so a changed source asks again), `ask` runs through
  * `widget_ask` and `send` through the thread's `send`. No timeout: Stop or

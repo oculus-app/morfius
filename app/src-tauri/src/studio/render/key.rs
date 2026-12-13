@@ -18,7 +18,7 @@ use super::settings::Settings;
 
 /// Bumped when how a segment is made changes in a way its inputs do not
 /// show, so every segment renders again.
-const SCHEME: &str = "oculus-render-segment-1";
+const SCHEME: &str = "morfius-render-segment-1";
 
 /// The renderer's and encoder's sources, fonts, themes and locked
 /// dependencies, hashed by build.rs.

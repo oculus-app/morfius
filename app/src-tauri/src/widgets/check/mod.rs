@@ -1,4 +1,4 @@
-//! `oculus widget check`: a widget's TSX through the same gate as the chat
+//! `morfius widget check`: a widget's TSX through the same gate as the chat
 //! and `artifact save` (`transpile`), then a lint on its oxc AST for what
 //! the frame would refuse or the theme would lose. One file per rule family;
 //! `docs/widgets.md` ("Checking a widget before it is sent") states each rule.

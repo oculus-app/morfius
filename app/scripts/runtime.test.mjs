@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 // A dependency-free Cargo crate makes this exercise the real config lookup
 // and binary handling without building the desktop app or requiring sidecars.
 test("CLI builds read the crate's Cargo config and reject a stale binary on failure", async () => {
-  const fixture = mkdtempSync(join(tmpdir(), "oculus-cli-build-"));
+  const fixture = mkdtempSync(join(tmpdir(), "morfius-cli-build-"));
   try {
     const script = join(fixture, "scripts", "runtime.mjs");
     const rust = join(fixture, "src-tauri");
@@ -18,19 +18,19 @@ test("CLI builds read the crate's Cargo config and reject a stale binary on fail
     copyFileSync(new URL("./runtime.mjs", import.meta.url), script);
     writeFileSync(join(rust, "Cargo.toml"), `
 [package]
-name = "oculus-build-fixture"
+name = "morfius-build-fixture"
 version = "0.0.0"
 edition = "2021"
 [[bin]]
-name = "oculus"
+name = "morfius"
 path = "src/main.rs"
 `);
     writeFileSync(join(rust, ".cargo/config.toml"), `
 [env]
-OCULUS_BUILD_FIXTURE_CONFIG = { value = "crate-config", force = true }
+MORFIUS_BUILD_FIXTURE_CONFIG = { value = "crate-config", force = true }
 `);
     const source = join(rust, "src/main.rs");
-    writeFileSync(source, 'fn main() { println!("{}", env!("OCULUS_BUILD_FIXTURE_CONFIG")); }\n');
+    writeFileSync(source, 'fn main() { println!("{}", env!("MORFIUS_BUILD_FIXTURE_CONFIG")); }\n');
     const { buildCli, cliPath } = await import(pathToFileURL(script).href);
     const binary = buildCli("debug");
     expect(binary).toBe(cliPath("debug"));

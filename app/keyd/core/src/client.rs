@@ -1,4 +1,4 @@
-//! The client side of `oculus-keyd`: `has`, `store`, `delete` and `forward`
+//! The client side of `morfius-keyd`: `has`, `store`, `delete` and `forward`
 //! (buffered with `send`, streamed with `send_stream`), `okta_*` and
 //! `ensure_signed_in` for the Okta sign-in (`okta`, only in a build with the
 //! `okta` feature), `session_*` for the login
@@ -6,7 +6,7 @@
 //! every credential call passes first (`bound`),
 //! `webcrypto_key` for WebKit's master key (`webcrypto`), pooling idle
 //! connections across calls, and the `ping` that
-//! `oculus keyd status` sends. The app re-exports it as
+//! `morfius keyd status` sends. The app re-exports it as
 //! `credentials::Credentialed`.
 //!
 //! `KeydError::Absent` (nothing at the endpoint, or nothing listening on it)
@@ -138,21 +138,21 @@ pub enum KeydError {
 impl fmt::Display for KeydError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            KeydError::Absent => f.write_str("oculus-keyd is not installed"),
-            KeydError::Keychain(d) => write!(f, "the keychain refused oculus-keyd ({d})"),
-            KeydError::Missing(d) => write!(f, "oculus-keyd holds no such key ({d})"),
+            KeydError::Absent => f.write_str("morfius-keyd is not installed"),
+            KeydError::Keychain(d) => write!(f, "the keychain refused morfius-keyd ({d})"),
+            KeydError::Missing(d) => write!(f, "morfius-keyd holds no such key ({d})"),
             KeydError::NoSession(d, why) => {
                 write!(
                     f,
-                    "oculus-keyd has no session to use ({d}) and could not sign in: {why}"
+                    "morfius-keyd has no session to use ({d}) and could not sign in: {why}"
                 )
             }
-            KeydError::Upstream(d) => write!(f, "oculus-keyd got no answer ({d})"),
-            KeydError::Request(d) => write!(f, "oculus-keyd refused the request ({d})"),
-            KeydError::Caller(d) => write!(f, "oculus-keyd refused this program ({d})"),
-            KeydError::Vault(d) => write!(f, "oculus-keyd could not use its vault ({d})"),
+            KeydError::Upstream(d) => write!(f, "morfius-keyd got no answer ({d})"),
+            KeydError::Request(d) => write!(f, "morfius-keyd refused the request ({d})"),
+            KeydError::Caller(d) => write!(f, "morfius-keyd refused this program ({d})"),
+            KeydError::Vault(d) => write!(f, "morfius-keyd could not use its vault ({d})"),
             KeydError::Site(d) => f.write_str(d),
-            KeydError::Broken(d) => write!(f, "oculus-keyd: {d}"),
+            KeydError::Broken(d) => write!(f, "morfius-keyd: {d}"),
         }
     }
 }
@@ -325,7 +325,7 @@ impl Client {
     }
 
     /// keyd's `ping` reply (version, source hash, pid), or why there is none,
-    /// in words for `oculus keyd status`. Connecting starts keyd where the
+    /// in words for `morfius keyd status`. Connecting starts keyd where the
     /// OS has it registered; keyd answers without opening the vault.
     pub fn ping(&self) -> Result<Value, String> {
         let conn = (self.connect)().map_err(|e| format!("{}: {e}", self.endpoint.display()))?;
@@ -897,7 +897,7 @@ mod tests {
 
         let (broker, _) = fake_keyd(|_, _| {
             (
-                json!({"error": "caller", "detail": "this op is for the Oculus app only"}),
+                json!({"error": "caller", "detail": "this op is for the Morfius app only"}),
                 vec![],
             )
         });
@@ -1453,7 +1453,7 @@ mod against_keyd {
         // The text tells the person where to fix it.
         let text = paused.to_string();
         assert!(
-            text.contains("Settings → Canvas") && text.contains("oculus auth setup"),
+            text.contains("Settings → Canvas") && text.contains("morfius auth setup"),
             "{text}"
         );
         assert!(fake.hits().is_empty());

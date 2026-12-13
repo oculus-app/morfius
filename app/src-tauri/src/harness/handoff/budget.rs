@@ -20,7 +20,7 @@ pub(in crate::harness) struct Budget<'a> {
     pub cap: usize,
     /// The message the handoff rides in front of.
     pub user_text: &'a str,
-    /// Attachments sent inside the prompt itself. Oculus sends paths the
+    /// Attachments sent inside the prompt itself. Morfius sends paths the
     /// agent reads with its own tools, so the app passes none.
     pub images: usize,
     pub files: usize,

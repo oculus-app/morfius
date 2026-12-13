@@ -1,5 +1,5 @@
-//! Which LibreOffice a conversion runs: the copy Oculus manages, then
-//! `OCULUS_SOFFICE`, then the places installers put it, then `PATH`. Its
+//! Which LibreOffice a conversion runs: the copy Morfius manages, then
+//! `MORFIUS_SOFFICE`, then the places installers put it, then `PATH`. Its
 //! version comes from `soffice --version`, run once per binary and cached.
 
 use std::collections::HashMap;
@@ -21,7 +21,7 @@ pub struct LibreOffice {
     pub path: Option<String>,
     /// `26.8.3.2`, from `soffice --version`; `None` when it printed none.
     pub version: Option<String>,
-    /// The copy Oculus downloaded, which Settings can remove.
+    /// The copy Morfius downloaded, which Settings can remove.
     pub managed: bool,
 }
 
@@ -38,7 +38,7 @@ impl Candidates {
     pub fn here(data_dir: &Path) -> Self {
         Self {
             managed: super::managed::soffice(data_dir),
-            env: std::env::var_os("OCULUS_SOFFICE").map(PathBuf::from),
+            env: std::env::var_os("MORFIUS_SOFFICE").map(PathBuf::from),
             known: known_paths(),
             path_dirs: std::env::var_os("PATH")
                 .map(|p| std::env::split_paths(&p).collect())

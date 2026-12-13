@@ -9,15 +9,15 @@ export const rust = join(app, "src-tauri");
 export const manifest = join(rust, "Cargo.toml");
 export const binaries = join(rust, "binaries");
 export const exe = process.platform === "win32" ? ".exe" : "";
-export const cliPath = (profile = "release") => join(rust, "target", profile, `oculus${exe}`);
+export const cliPath = (profile = "release") => join(rust, "target", profile, `morfius${exe}`);
 /** An internal team build with Okta automated sign-in (`bun run
  *  dev:internal`); never in CI. */
-export const internalOkta = () => process.env.OCULUS_INTERNAL_OKTA === "1" && !process.env.CI;
+export const internalOkta = () => process.env.MORFIUS_INTERNAL_OKTA === "1" && !process.env.CI;
 
 /** An ad-hoc local internal `.app` bundle (`bun run build:internal`); refused
  *  in CI and under any release signing identity so public bundles stay clear. */
 export const internalBundle = (env = process.env) =>
-  env.OCULUS_INTERNAL_BUNDLE === "1"
+  env.MORFIUS_INTERNAL_BUNDLE === "1"
   && !env.CI
   && (!env.APPLE_SIGNING_IDENTITY || env.APPLE_SIGNING_IDENTITY === "-");
 
@@ -25,7 +25,7 @@ export const internalBundle = (env = process.env) =>
  *  takes it only for an ad-hoc local `build:internal` bundle. */
 export const cliBuildArgs = (profile = "release", env = process.env) => [
   "build", ...(profile === "release" ? ["--release"] : []),
-  "--manifest-path", manifest, "--bin", "oculus",
+  "--manifest-path", manifest, "--bin", "morfius",
   ...((profile !== "release" ? internalOkta() : internalBundle(env))
     ? ["--features", "internal-okta"]
     : []),
@@ -42,11 +42,11 @@ export function buildCli(profile = "release") {
 }
 
 /** The `externalBin` copy of the CLI under `binaries/`. */
-export const cliSidecar = () => join(binaries, `oculus-${hostTriple()}${exe}`);
+export const cliSidecar = () => join(binaries, `morfius-${hostTriple()}${exe}`);
 
 /**
  * Copy a built CLI over the sidecar. tauri-build copies the sidecar to
- * `target/<profile>/oculus` whenever the app's build script runs, so a stale
+ * `target/<profile>/morfius` whenever the app's build script runs, so a stale
  * sidecar overwrites the CLI that was just built.
  */
 export function stageCli(binary) {
@@ -61,7 +61,7 @@ export function stageCli(binary) {
 }
 
 /** keyd's helper app, the name macOS shows for it (`keyd_core::paths::HELPER`). */
-export const keydHelperApp = "Oculus Helper.app";
+export const keydHelperApp = "Morfius Helper.app";
 
 /**
  * keyd's executable inside a helper app, named like the app
@@ -69,8 +69,8 @@ export const keydHelperApp = "Oculus Helper.app";
  * helper to `Contents/Helpers/` (`bundle.macOS.files` in tauri.macos.conf.json).
  */
 export const helperProgram = (helper) => process.platform === "win32"
-  ? join(helper, "oculus-keyd.exe")
-  : join(helper, "Contents", "MacOS", "Oculus Helper");
+  ? join(helper, "morfius-keyd.exe")
+  : join(helper, "Contents", "MacOS", "Morfius Helper");
 
 /**
  * Copy a signed helper app to `dir` (`binaries/` unless a script is pointed
@@ -79,7 +79,7 @@ export const helperProgram = (helper) => process.platform === "win32"
  */
 export function stageKeyd(helper, dir = binaries) {
   if (process.platform === "win32") {
-    const dest = join(dir, `oculus-keyd-${hostTriple()}.exe`);
+    const dest = join(dir, `morfius-keyd-${hostTriple()}.exe`);
     mkdirSync(dir, { recursive: true });
     copyFileSync(helperProgram(helper), dest);
     return dest;

@@ -1,7 +1,7 @@
 //! The renderer's inline half: spans, links, images, and the text between
 //! nodes.
 
-use oculus_editor_core::markdown::{Node, NodeType as T};
+use morfius_editor_core::markdown::{Node, NodeType as T};
 
 use super::Renderer;
 use crate::text::{decode_entity, encode_url, escape_html, normalize_label, unescape};

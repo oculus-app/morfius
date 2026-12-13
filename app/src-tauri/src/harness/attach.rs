@@ -124,7 +124,7 @@ fn attachments_root(data_dir: &Path) -> Result<PathBuf, String> {
     verified_dir(data_dir)
 }
 
-/// `.oculus/agents/attachments/`, the folder as a data-dir-relative path
+/// `.morfius/agents/attachments/`, the folder as a data-dir-relative path
 /// spells it.
 fn attachments_rel() -> String {
     format!(
@@ -137,7 +137,7 @@ fn attachments_rel() -> String {
 /// The folder's spelling before the state folder, which old chats still hold.
 const OLD_ATTACHMENTS_REL: &str = "agents/attachments/";
 
-/// The file a `.oculus/agents/attachments/<name>` path names, inside `root`
+/// The file a `.morfius/agents/attachments/<name>` path names, inside `root`
 /// (a [`verified_dir`]). Refused: an absolute path, any other folder, a `..`
 /// or empty name, and a link that resolves out of `root`.
 fn resolve_attachment(root: &Path, rel: &str) -> Result<PathBuf, String> {
@@ -295,7 +295,7 @@ pub async fn harness_attachments_exist(paths: Vec<String>) -> Result<Vec<bool>, 
     .await
 }
 
-/// The attachments a message names, as `.oculus/agents/attachments/<name>`, in first
+/// The attachments a message names, as `.morfius/agents/attachments/<name>`, in first
 /// mention order. Only this app's stamped names ([`filename`]) count, so a
 /// file the agent wrote into the folder under a name of its own is never
 /// taken for something the student attached.
@@ -313,7 +313,7 @@ pub fn attachment_paths(text: &str) -> Vec<String> {
     paths
 }
 
-/// Delete each `.oculus/agents/attachments/<name>` file, returning the paths it
+/// Delete each `.morfius/agents/attachments/<name>` file, returning the paths it
 /// removed. A path [`resolve_attachment`] refuses, or one already gone, is
 /// skipped; any other failure stops and surfaces.
 pub fn remove_attachments(data_dir: &Path, paths: &[String]) -> Result<Vec<String>, String> {
@@ -350,8 +350,8 @@ mod tests {
         assert_eq!(
             attachment_paths(text),
             vec![
-                ".oculus/agents/attachments/20261120-063301-0a1b2c3d.png".to_string(),
-                ".oculus/agents/attachments/20261120-063302-00ff00ff.pdf".to_string(),
+                ".morfius/agents/attachments/20261120-063301-0a1b2c3d.png".to_string(),
+                ".morfius/agents/attachments/20261120-063302-00ff00ff.pdf".to_string(),
             ]
         );
     }
@@ -365,23 +365,23 @@ mod tests {
         let removed = remove_attachments(
             &data,
             &[
-                ".oculus/agents/attachments/a.png".into(),
-                ".oculus/agents/attachments/gone.png".into(),
-                ".oculus/agents/attachments/../keep.txt".into(),
-                ".oculus/agents/keep.txt".into(),
+                ".morfius/agents/attachments/a.png".into(),
+                ".morfius/agents/attachments/gone.png".into(),
+                ".morfius/agents/attachments/../keep.txt".into(),
+                ".morfius/agents/keep.txt".into(),
             ],
         )
         .unwrap();
         assert_eq!(
             removed,
-            vec![".oculus/agents/attachments/a.png".to_string()]
+            vec![".morfius/agents/attachments/a.png".to_string()]
         );
         assert!(!root.join("a.png").exists());
         assert!(crate::agents::agents_dir(&data).join("keep.txt").exists());
 
         let empty = crate::test_support::Scratch::new("attach-remove-none");
         assert_eq!(
-            remove_attachments(&empty, &[".oculus/agents/attachments/a.png".into()]).unwrap(),
+            remove_attachments(&empty, &[".morfius/agents/attachments/a.png".into()]).unwrap(),
             Vec::<String>::new()
         );
     }
@@ -477,14 +477,14 @@ mod tests {
         std::fs::write(crate::agents::agents_dir(&data).join("secret.txt"), b"s").unwrap();
         std::fs::write(data.join("outside.txt"), b"o").unwrap();
         let paths = [
-            format!(".oculus/agents/attachments/{name}"),
-            ".oculus/agents/attachments/gone.png".to_string(),
-            ".oculus/agents/attachments/../secret.txt".to_string(),
-            ".oculus/agents/attachments/..".to_string(),
-            ".oculus/agents/secret.txt".to_string(),
+            format!(".morfius/agents/attachments/{name}"),
+            ".morfius/agents/attachments/gone.png".to_string(),
+            ".morfius/agents/attachments/../secret.txt".to_string(),
+            ".morfius/agents/attachments/..".to_string(),
+            ".morfius/agents/secret.txt".to_string(),
             data.join("outside.txt").to_string_lossy().into_owned(),
             "../outside.txt".to_string(),
-            ".oculus/agents/attachments/".to_string(),
+            ".morfius/agents/attachments/".to_string(),
         ];
         assert_eq!(
             attachments_exist(&data, &paths),
@@ -508,9 +508,9 @@ mod tests {
         std::fs::write(elsewhere.join("secret.txt"), b"s").unwrap();
         let root = attachments_root(&data).unwrap();
         std::os::unix::fs::symlink(elsewhere.join("secret.txt"), root.join("leak.txt")).unwrap();
-        assert!(resolve_attachment(&root, ".oculus/agents/attachments/leak.txt").is_err());
+        assert!(resolve_attachment(&root, ".morfius/agents/attachments/leak.txt").is_err());
         assert_eq!(
-            attachments_exist(&data, &[".oculus/agents/attachments/leak.txt".into()]),
+            attachments_exist(&data, &[".morfius/agents/attachments/leak.txt".into()]),
             vec![false]
         );
 
@@ -524,7 +524,7 @@ mod tests {
         .unwrap();
         assert!(attachments_root(&linked).is_err());
         assert_eq!(
-            attachments_exist(&linked, &[".oculus/agents/attachments/secret.txt".into()]),
+            attachments_exist(&linked, &[".morfius/agents/attachments/secret.txt".into()]),
             vec![false]
         );
     }

@@ -1,4 +1,4 @@
-# The `oculus` CLI
+# The `morfius` CLI
 
 A second binary in `app/src-tauri` that drives the same engine as the app with
 no window: terminal syncs and the tool surface a coding
@@ -9,23 +9,23 @@ agent queries and plans through. Flags are in
 
 | Piece | Location |
 | --- | --- |
-| The binary (`main.rs` dispatches, `args/` is the clap tree, `commands/` the handlers) | `app/src-tauri/src/bin/oculus/` |
-| Query commands, category filter, file lookup | `app/src-tauri/src/bin/oculus/commands/query/` (`subjects.rs` for scope and `filter_categories`, `files.rs`), `app/src-tauri/src/bin/oculus/args/query.rs` |
-| `project`, `task` and `tag` | `app/src-tauri/src/bin/oculus/commands/planning/`, `app/src-tauri/src/bin/oculus/args/planning.rs`, `app/src-tauri/src/db/projects/` |
-| `lecture` | `app/src-tauri/src/bin/oculus/commands/lecture.rs`, `app/src-tauri/src/bin/oculus/args/lecture.rs`; `search` and `read` in `commands/lecture_text.rs` over `app/src-tauri/src/lectures/search/` (`library.rs` loads the windows and shapes the hits); `spans` in `commands/lecture_spans.rs` over `app/src-tauri/src/lectures/spans/` |
-| `transcribe` | `app/src-tauri/src/bin/oculus/commands/transcribe.rs`, `app/src-tauri/src/transcribe/` |
-| `studio` | `app/src-tauri/src/bin/oculus/commands/studio/` (`mod.rs` resolves a slug and dispatches; `videos.rs` for `new` and `list`, `lint.rs`, `brief.rs`, `beats.rs`, `components.rs`, `themes.rs`, `gallery.rs`, `render.rs`, `narrate.rs` for `narrate` and `tts`, `aligner.rs`, `slide.rs` for `slide` and `blocks`), `app/src-tauri/src/bin/oculus/args/studio.rs`, `app/studio-core/`, `app/src-tauri/src/studio/` (`videos/`, `libraries/`, `brief/`) |
-| `widget check` | `app/src-tauri/src/bin/oculus/commands/widget.rs`, `app/src-tauri/src/bin/oculus/args/widget.rs`, `app/src-tauri/src/widgets/check/` ([widgets.md](./widgets.md#checking-a-widget-before-it-is-sent)) |
-| `docs`: help rendering; agent docs, stubs and links | `app/src-tauri/src/bin/oculus/commands/docs.rs`, `app/src-tauri/src/agents/` (`docs.rs`, `links.rs`) |
-| The memory store | `app/src-tauri/src/agents/memory/`, `app/src-tauri/src/bin/oculus/commands/memory.rs` |
-| `keyd` and the app's startup install | `app/src-tauri/src/bin/oculus/commands/keyd.rs`, `app/src-tauri/src/auth/keyd/`; the platform registrations in `app/keyd/core/src/platform/macos/registrar.rs` and `app/keyd/core/src/platform/windows/registrar.rs` |
+| The binary (`main.rs` dispatches, `args/` is the clap tree, `commands/` the handlers) | `app/src-tauri/src/bin/morfius/` |
+| Query commands, category filter, file lookup | `app/src-tauri/src/bin/morfius/commands/query/` (`subjects.rs` for scope and `filter_categories`, `files.rs`), `app/src-tauri/src/bin/morfius/args/query.rs` |
+| `project`, `task` and `tag` | `app/src-tauri/src/bin/morfius/commands/planning/`, `app/src-tauri/src/bin/morfius/args/planning.rs`, `app/src-tauri/src/db/projects/` |
+| `lecture` | `app/src-tauri/src/bin/morfius/commands/lecture.rs`, `app/src-tauri/src/bin/morfius/args/lecture.rs`; `search` and `read` in `commands/lecture_text.rs` over `app/src-tauri/src/lectures/search/` (`library.rs` loads the windows and shapes the hits); `spans` in `commands/lecture_spans.rs` over `app/src-tauri/src/lectures/spans/` |
+| `transcribe` | `app/src-tauri/src/bin/morfius/commands/transcribe.rs`, `app/src-tauri/src/transcribe/` |
+| `studio` | `app/src-tauri/src/bin/morfius/commands/studio/` (`mod.rs` resolves a slug and dispatches; `videos.rs` for `new` and `list`, `lint.rs`, `brief.rs`, `beats.rs`, `components.rs`, `themes.rs`, `gallery.rs`, `render.rs`, `narrate.rs` for `narrate` and `tts`, `aligner.rs`, `slide.rs` for `slide` and `blocks`), `app/src-tauri/src/bin/morfius/args/studio.rs`, `app/studio-core/`, `app/src-tauri/src/studio/` (`videos/`, `libraries/`, `brief/`) |
+| `widget check` | `app/src-tauri/src/bin/morfius/commands/widget.rs`, `app/src-tauri/src/bin/morfius/args/widget.rs`, `app/src-tauri/src/widgets/check/` ([widgets.md](./widgets.md#checking-a-widget-before-it-is-sent)) |
+| `docs`: help rendering; agent docs, stubs and links | `app/src-tauri/src/bin/morfius/commands/docs.rs`, `app/src-tauri/src/agents/` (`docs.rs`, `links.rs`) |
+| The memory store | `app/src-tauri/src/agents/memory/`, `app/src-tauri/src/bin/morfius/commands/memory.rs` |
+| `keyd` and the app's startup install | `app/src-tauri/src/bin/morfius/commands/keyd.rs`, `app/src-tauri/src/auth/keyd/`; the platform registrations in `app/keyd/core/src/platform/macos/registrar.rs` and `app/keyd/core/src/platform/windows/registrar.rs` |
 | Headless writes to the scrape tables | `app/src-tauri/src/db/store/` |
 | Repo copy of the reference | `app/scripts/gen-cli-docs.mjs` |
-| Chat row coverage check | `app/scripts/check-cli-rows.ts`, `app/tests/repo/oculusCliRows.test.ts` |
+| Chat row coverage check | `app/scripts/check-cli-rows.ts`, `app/tests/repo/morfiusCliRows.test.ts` |
 
 ## Every command gets a chat row
 
-A new command path gets its own entry in `app/src/lib/harness/oculusCli.ts`,
+A new command path gets its own entry in `app/src/lib/harness/morfiusCli.ts`,
 which words its row in chat, or a place in that file's `cliExclusions` with the
 reason it never runs from chat. Nested verbs need exact entries too: a
 family's entry (`studio voices`, `memory`) covers only its own path, and must be
@@ -35,8 +35,8 @@ would borrow the family's wording.
 `app/scripts/check-cli-rows.ts` reads the paths from the generated
 [cli-reference.md](./cli-reference.md) and prints one warning block naming
 missing rows, stale keys, stale exclusions and wrong `group` flags. Dev
-preflight runs it after regenerating the reference; `tests/repo/oculusCliRows.test.ts`
-runs it in CI, where the block is a warning annotation on `oculusCli.ts`.
+preflight runs it after regenerating the reference; `tests/repo/morfiusCliRows.test.ts`
+runs it in CI, where the block is a warning annotation on `morfiusCli.ts`.
 A gap never fails either. A missing reference, one that doesn't parse as clap
 help, or one with fewer than 110 command paths fails the test; preflight
 reports it and carries on. How chat uses the registry is in
@@ -49,7 +49,7 @@ reports it and carries on. How chat uses the registry is in
 | `run`, `index`, `auth` | Copies of what the university has | A bad run is repaired by running it again |
 | `search`, `grep`, `read`, `files`, `calendar`, `list`, `status` | Nothing | Safe for any caller |
 | `project`, `task`, `tag` | The student's own plans | No upstream copy: unknown columns are refused, batches are one transaction, `task rm` and `tag rm` say in `--help` there is no undo |
-| `memory` | Agents' notes in `.oculus/agents/memories/` | A bucket keeps 12 pages. `write` protects existing text, and `append` and `fold` let agents work within the cap ([harness.md](./harness.md#memory)) |
+| `memory` | Agents' notes in `.morfius/agents/memories/` | A bucket keeps 12 pages. `write` protects existing text, and `append` and `fold` let agents work within the cap ([harness.md](./harness.md#memory)) |
 | `lecture search`, `lecture read` | Nothing | Read the transcripts on disk; `search` ranks them in memory, every call |
 | `lecture chapters`, `lecture end` | Derived rows, regenerable from the recording | They spend model quota, so an existing result is kept unless `--force` |
 | `lecture spans` | `lecture_spans` rows and `span-frames/`, regenerable from the recording | Cutting is local; only `--embed` sends frames (billed, Voyage). Existing spans are kept unless `--recut` ([retrieval.md](./retrieval.md#lecture-moments-rank-beside-pages)) |
@@ -72,7 +72,7 @@ reports it and carries on. How chat uses the registry is in
 | `studio aligner download`, `studio aligner delete` | The aligner model in `<app data>/models/align/` (378 MB) | Checked against its pinned sha256 before it gets its name; `status` writes nothing |
 | `widget check` | Nothing | Reads one TSX file or stdin; exits 1 on any finding ([widgets.md](./widgets.md#checking-a-widget-before-it-is-sent)) |
 | `library migrate` | Moves an old library into the Drive tree and rewrites its paths; `--dry-run` writes nothing | Every command that reads or writes the library runs the same move first when it finds the old layout (not `keyd` or `docs`), and exits 1 if it fails ([library-move.md](./library-move.md)) |
-| `docs` | The library's `.oculus/agents/` folder | [Below](#oculus-docs-writes-the-agents-folder) |
+| `docs` | The library's `.morfius/agents/` folder | [Below](#morfius-docs-writes-the-agents-folder) |
 | `keyd install`, `keyd uninstall` | macOS: the LaunchAgent, copied helper app and stamp; Windows: uninstall stops the verified resident broker and removes its registration and stamp, while CLI install cannot start it | Keeps the vault and its master key ([below](#keyd-lifetime-follows-the-platform)) |
 | `keyd status` | Nothing | Pings keyd; macOS launchd can activate it, while Windows only checks an existing broker. Prints no secret |
 | `agent` | Nothing recorded | One turn through the app's own bridges; `--subject` appends the picker's scope ([harness.md](./harness.md)) |
@@ -131,7 +131,7 @@ which brings an existing database's schema up before rewriting its paths
 - Subject codes match on prefix (`MULT20015` finds `MULT20015_2026_SM2`),
   with space, `-` and `_` alike (`paths::fold_code`), so `cs-101` finds
   `CS 101 Fall 2026` and its `CS_101_Fall_2026` folder; lecture ids match on a
-  unique prefix as `oculus list -l` prints them.
+  unique prefix as `morfius list -l` prints them.
 - `list -l` and `lecture list` name each lecture's recording folder
   (`lectures.folder_rel`, `courses/<code>/Course/Recordings/<date>-<slug>`,
   `folder` in `--json`) once anything of it is on disk; it is how an agent
@@ -140,12 +140,12 @@ which brings an existing database's schema up before rewriting its paths
 ## keyd lifetime follows the platform
 
 On macOS, `keyd install` registers a LaunchAgent. A keyd whose signed helper
-app is nested in Oculus runs in place; any other has its whole helper app
-copied to `.oculus/bin/Oculus Helper.app` in the data dir and swapped in with one
+app is nested in Morfius runs in place; any other has its whole helper app
+copied to `.morfius/bin/Morfius Helper.app` in the data dir and swapped in with one
 rename. `--from` takes the helper app or the keyd inside it, and refuses a
 keyd outside a helper app. Without `--from` it takes the keyd in the CLI's
 bundle, or in a debug CLI the output of `bun run keyd` in its checkout
-([development.md](./development.md#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
+([development.md](./development.md#morfius-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
 
 - macOS install and uninstall wait until `launchctl print` stops finding the
   old label before proceeding; `bootout` returns before launchd releases it.
@@ -155,7 +155,7 @@ bundle, or in a debug CLI the output of `bun run keyd` in its checkout
 
 On Windows, the GUI starts the bundled resident broker and updates its
 registration and stamp. `keyd install` cannot start it from the CLI: open
-Oculus. `keyd status` only connects to an existing broker and never activates
+Morfius. `keyd status` only connects to an existing broker and never activates
 one. `keyd uninstall` stops the verified broker before removing its
 registration; the vault and DPAPI-protected master key remain. The release
 broker requires the MSIX installation ([windows.md](./windows.md)).
@@ -203,7 +203,7 @@ rewriting itself in place is how a long run is told from a stuck one.
 
 - `search` embeds the query with the same cloud model as the pages, so it
   needs a Voyage key and a network, and spends a few tokens. With no vectors in
-  the current model's space it exits 1 and names `oculus index` — separately
+  the current model's space it exits 1 and names `morfius index` — separately
   for "nothing indexed" and "indexed by a retired model" — because a caller
   given an empty result concludes the library has no answer. `status` prints
   the same split as `index` and `stale` lines. It takes a *set* of subject ids,
@@ -241,7 +241,7 @@ rewriting itself in place is how a long run is told from a stuck one.
   is refused with a sentence that says to upgrade it in Jupyter.
 - `read` on a notebook (a `notebook` row) prints page-picture paths, not text:
   `commands/query/notebook.rs` reads the manifest the app writes under
-  `.oculus/whiteboard-pages/<file id>/` (`library::paths::notebook`) and lists each page's
+  `.morfius/whiteboard-pages/<file id>/` (`library::paths::notebook`) and lists each page's
   PNG with its age. A page whose picture is missing from disk is left out; with
   none left, or none ever written, it fails and says how to get them. A
   `whiteboard` row is not text and has no pictures, and `read` says so.
@@ -294,7 +294,7 @@ rewriting itself in place is how a long run is told from a stuck one.
 
 ## Terminal writes and chat proposals share the board
 
-The app's board reads these rows live, so no agent opens `oculus.db`. Chat
+The app's board reads these rows live, so no agent opens `morfius.db`. Chat
 agents propose editable confirmation cards; the student's terminal retains
 the write commands below. The rules
 are in [projects.md](./projects.md); the CLI-shaped parts:
@@ -328,10 +328,10 @@ are in [projects.md](./projects.md); the CLI-shaped parts:
   ignoring case, and creates a name the registry lacks in the default colour,
   so an agent needs no separate step; on `task update` it replaces the set and
   `""` clears it. `--file PATH` / `--attach` / `--detach` link library files
-  by the `relative_path` `oculus files` prints; a path matching no file, or
+  by the `relative_path` `morfius files` prints; a path matching no file, or
   several subjects' files, is refused and a batch with one rolls back whole.
   `task list` prints `#Tag` names after a title, `N files` as a count, and
-  `--tag NAME` filters. `oculus tag` edits the shared registry (add, rename,
+  `--tag NAME` filters. `morfius tag` edits the shared registry (add, rename,
   recolour with a palette key, rm).
 - `task show ID` reads the full notes, properties, effective tags, subtasks
   and related library paths. Its JSON has `task`, `tags`, `files` and
@@ -347,7 +347,7 @@ are in [projects.md](./projects.md); the CLI-shaped parts:
   Only `local_<id>` events can be changed by a proposal. Timed events filter
   by their instant; an all-day local event stays visible on its local day.
 
-Chat provider children carry `OCULUS_AGENT=1`. Before opening the database,
+Chat provider children carry `MORFIUS_AGENT=1`. Before opening the database,
 the CLI refuses project create/update; task add/update/move/refile/rm; tag
 add/rename/color/rm; run, index, transcribe; lecture chapters/end; and Studio
 voice/aligner downloads. Its error names the corresponding card. Auth and
@@ -358,9 +358,9 @@ how shared provider servers propagate it.
 
 ## Memory writes protect existing text
 
-`oculus memory append` adds a line, or changes the line identified by
+`morfius memory append` adds a line, or changes the line identified by
 `--replace <fragment>`. A whole-page rewrite uses
-`oculus memory write NAME --replace --body FILE` with the complete body. Use
+`morfius memory write NAME --replace --body FILE` with the complete body. Use
 `-s CODE` on either command to work in a subject's bucket.
 
 `write` compares the final body after adding `--why`, `--how`, and
@@ -391,24 +391,24 @@ the commands for adding a line or replacing the whole body. With `--json`
 it writes one object to stderr.
 
 ```json
-{"error":"This memory already has text. Use `oculus memory append` to add a line or `oculus memory write --replace` to rewrite the whole body.","code":"body_replacement_required","current_body":"- Existing line.\n"}
+{"error":"This memory already has text. Use `morfius memory append` to add a line or `morfius memory write --replace` to rewrite the whole body.","code":"body_replacement_required","current_body":"- Existing line.\n"}
 ```
 
 A malformed or invalid UTF-8 file is refused even with `--replace`.
 The JSON error contains `error`, `code: "invalid_existing_memory"`, and
 `path`. Other errors use the CLI's `{"error":"..."}` shape.
 
-## `oculus docs` writes the agents folder
+## `morfius docs` writes the agents folder
 
-It fills `.oculus/agents/` in the data directory, the workspace every chat
+It fills `.morfius/agents/` in the data directory, the workspace every chat
 thread runs in and where a terminal agent starts, so an agent there needs
-no explanation of Oculus. Like every command it runs the launch moves first
+no explanation of Morfius. Like every command it runs the launch moves first
 ([library-move.md](./library-move.md#they-run-before-anything-touches-the-data-dir)). Everything but the CLI reference is written by
 `app/src-tauri/src/agents/`, which every sync also calls ([sync.md](./sync.md)).
 
 ```
-<data>/.oculus/agents/
-  AGENTS.md  OCULUS-CLI.md  OCULUS.md  TASTE.md
+<data>/.morfius/agents/
+  AGENTS.md  MORFIUS-CLI.md  MORFIUS.md  TASTE.md
   memories/MEMORY.md             cross-subject bucket
   memories/<code>/MEMORY.md      one subject's bucket
   skills/<name>/SKILL.md          and any other files the skill ships
@@ -418,17 +418,17 @@ no explanation of Oculus. Like every command it runs the launch moves first
   .agents/skills/<name> → ../../skills/<name>   none for a skill switched off
   .agents/skills.json            Antigravity's exclude list; the app writes it
 <data>/courses/<code>/
-  .oculus/agents/INSTRUCTIONS.md hand-written; nothing writes it
-  .oculus/agents/memories → ../../../../.oculus/agents/memories/<code>
+  .morfius/agents/INSTRUCTIONS.md hand-written; nothing writes it
+  .morfius/agents/memories → ../../../../.morfius/agents/memories/<code>
 ```
 
 Each file has one of four lifetimes:
 
-- **Generated, always overwritten**: `OCULUS-CLI.md` (walked from clap's tree,
+- **Generated, always overwritten**: `MORFIUS-CLI.md` (walked from clap's tree,
   with a test asserting coverage), `AGENTS.md` and `skills/`, where a file a
   skill does not ship is deleted. An agent trusts these over `--help` and
   follows a skill as a procedure, so a stale one is worse than none.
-- **Stubbed once**: `OCULUS.md`, which a human authors.
+- **Stubbed once**: `MORFIUS.md`, which a human authors.
 - **Merged**: `TASTE.md`'s guidance is re-rendered with the user's bullets
   carried under their headings, and each `MEMORY.md` is rebuilt from the
   memories beside it. Prose under a heading, or missing headings, is reported
@@ -445,22 +445,22 @@ Each file has one of four lifetimes:
   link of the student's.
 
 Skills are two folders (the built-ins and those installed from a link,
-which `oculus docs` relinks but never writes) reached three ways: Claude Code scans
+which `morfius docs` relinks but never writes) reached three ways: Claude Code scans
 `.claude/skills` and Codex and Antigravity `.agents/skills`, walking up from
 the working directory, and opencode reads a `skills.paths` config key. A
 built-in skill switched off in Settings → Skills and MCP (the `agent_extras`
-row in the library's database) is written but not linked, by `oculus docs`
+row in the library's database) is written but not linked, by `morfius docs`
 as by a sync ([harness.md](./harness.md#every-thread-runs-from-agents-it-writes-there-and-in-the-students-own-files)). Nothing is written
 to a home directory. Both memory buckets sit under the workspace because a chat
-thread may write it, and a subject's `.oculus/` is protected
+thread may write it, and a subject's `.morfius/` is protected
 ([harness.md](./harness.md)).
 
-Generated docs and skills are rewritten by every sync, `oculus docs` and each
+Generated docs and skills are rewritten by every sync, `morfius docs` and each
 chat thread's start (`manager/session.rs`), so a thread reads this build's
-skills. A sync links only the course folders it scraped (`link_course`); `oculus docs`
-sweeps them all (`link_all`) and is the only writer of `OCULUS-CLI.md`. Help is rendered at 88 columns with colour off (clap's `wrap_help`), so output
+skills. A sync links only the course folders it scraped (`link_course`); `morfius docs`
+sweeps them all (`link_all`) and is the only writer of `MORFIUS-CLI.md`. Help is rendered at 88 columns with colour off (clap's `wrap_help`), so output
 depends on the binary, not the terminal; the global `--json` is hidden below
-the root so it is not repeated under every subcommand. `OCULUS-CLI.md` is a
+the root so it is not repeated under every subcommand. `MORFIUS-CLI.md` is a
 pull document that `AGENTS.md` says when to open.
 [cli-reference.md](./cli-reference.md) is the same rendering, written by
 `app/scripts/gen-cli-docs.mjs` only when the help changed
@@ -469,10 +469,10 @@ pull document that `AGENTS.md` says when to open.
 ## Gotchas
 
 - An empty `search` result would read as "no answer" — keep failing loudly with the next command to run.
-- Ripgrep over `courses/` misses PDF text — use `oculus grep`.
-- A stale `oculus` documents and runs the wrong build — `bun run cli` deletes the binary before building ([development.md](./development.md#the-dev-cli-is-built-by-the-preflight-not-by-tauri-dev)).
+- Ripgrep over `courses/` misses PDF text — use `morfius grep`.
+- A stale `morfius` documents and runs the wrong build — `bun run cli` deletes the binary before building ([development.md](./development.md#the-dev-cli-is-built-by-the-preflight-not-by-tauri-dev)).
 
-The app and CLI share `%USERPROFILE%/Oculus` on Windows. Database and IPC
+The app and CLI share `%USERPROFILE%/Morfius` on Windows. Database and IPC
 relative paths use `/`, filenames avoid Windows device names and trailing
 dots, and authentication prompts use hidden terminal input on both platforms.
 

@@ -3,13 +3,13 @@ import { library } from "./library";
 
 /**
  * What the generated prompt says beyond the library's signatures. The stock
- * preamble demands a reply that is nothing but OpenUI Lang; Oculus replies
+ * preamble demands a reply that is nothing but OpenUI Lang; Morfius replies
  * are markdown, and a widget is one fenced block inside one.
  */
 
-export const OCULUS_UI_SKILL_FRONTMATTER = `---
-name: oculus-ui
-description: Draws interactive study cards, live student-data views and editable proposal cards in an Oculus chat using fenced OpenUI programs. Use for formula sliders (Explorer), live Query summaries, intuition reveals, flashcards, quizzes, worked problems, creating or changing tasks, projects, tags, calendar events or notes, confirming sync, parse, transcription, lecture or download jobs, and handing a self-contained task to a subagent.
+export const MORFIUS_UI_SKILL_FRONTMATTER = `---
+name: morfius-ui
+description: Draws interactive study cards, live student-data views and editable proposal cards in a Morfius chat using fenced OpenUI programs. Use for formula sliders (Explorer), live Query summaries, intuition reveals, flashcards, quizzes, worked problems, creating or changing tasks, projects, tags, calendar events or notes, confirming sync, parse, transcription, lecture or download jobs, and handing a self-contained task to a subagent.
 ---`;
 
 /** Registered in `library.ts` so stored fences still validate and render,
@@ -35,7 +35,7 @@ const TAUGHT_STACK_BLOCKS = "Text | Slider | Value | Toggle | Select | Input | B
 const TAUGHT_EXPLORER_ITEMS = `${TAUGHT_STACK_BLOCKS} | Line | Bar | Histogram | Scatter | Distribution`;
 const UNTAUGHT_SIGNATURE_LINE = new RegExp(`\\n(?:${UNTAUGHT_COMPONENTS.join("|")})\\([^\\n]*`, "g");
 
-const PREAMBLE = `Oculus draws a fenced code block tagged \`openui\` in your reply as a card: a proposal or app job the student reviews and confirms, live student data (\`Query\` and live components), recall and worked practice (\`Flashcards\`, \`Quiz\`, \`Question\`, \`Steps\`), or a formula explorer (\`Explorer\` with bound controls, computed charts and seeded functions). Inline explanation — figures, comparisons, fixed-data charts and derivations — belongs in a \`ui\` fence (see the brief); 3D, simulations and typed-input programs belong in a \`widget\` fence (\`oculus-widgets\`). Always use a proposal before creating, changing or deleting the student's tasks, projects, tags, calendar events or notes, or starting a long or billed job. Nothing is written until the student clicks. Everything else in the reply stays ordinary markdown. Each proposal or job needs its own fence; study widgets may share a Stack. The UI draws while the fence streams. Write root first, then $variables, then child components in reading order, then leaf data so the shell appears before its content. Follow the grammar below exactly; a malformed final program shows a failure card.
+const PREAMBLE = `Morfius draws a fenced code block tagged \`openui\` in your reply as a card: a proposal or app job the student reviews and confirms, live student data (\`Query\` and live components), recall and worked practice (\`Flashcards\`, \`Quiz\`, \`Question\`, \`Steps\`), or a formula explorer (\`Explorer\` with bound controls, computed charts and seeded functions). Inline explanation — figures, comparisons, fixed-data charts and derivations — belongs in a \`ui\` fence (see the brief); 3D, simulations and typed-input programs belong in a \`widget\` fence (\`morfius-widgets\`). Always use a proposal before creating, changing or deleting the student's tasks, projects, tags, calendar events or notes, or starting a long or billed job. Nothing is written until the student clicks. Everything else in the reply stays ordinary markdown. Each proposal or job needs its own fence; study widgets may share a Stack. The UI draws while the fence streams. Write root first, then $variables, then child components in reading order, then leaf data so the shell appears before its content. Follow the grammar below exactly; a malformed final program shows a failure card.
 
 The block holds a program in OpenUI Lang:`;
 
@@ -112,7 +112,7 @@ export const PROMPT_EXAMPLES = { FLASHCARDS, QUIZ, STEPS, EXPLORER, SIMULATION, 
  * slots as omittable, and prints every registered component. Runtime
  * validation enforces the exact signatures while untaught layout components,
  * Donut and legacy Chart are stripped from the prompt. */
-export function generateOculusUiPrompt(): string {
+export function generateMorfiusUiPrompt(): string {
   return library.prompt(PROMPT_OPTIONS)
     .replace("NewTasks(project?: number,", "NewTasks(project: number | null,")
     .replace("NewProject(name: string, subject?: string,", "NewProject(name: string, subject: string | null,")

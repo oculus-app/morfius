@@ -5,10 +5,10 @@
   "model": "gpt-6.1-sol",
   "capture_date": "2026-11-15",
   "source": "stage 2 Codex probe 22-permissions-tool-accept.jsonl, frames 16-108 (turn 1)",
-  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Oculus bridge's for this permission mode.",
+  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Morfius bridge's for this permission mode.",
   "scenario": "a permissions request granted for the turn",
   "frames": 77,
-  "sha256": "4e884d9e3fae70ea95128dea8822b62d4eb38adb29b728e3c3254ab8d3752722",
+  "sha256": "259837f998ad2bd14d2abc7d2207a2ae8e3f3207e24a363b75e189538598d03b",
   "expected_outbound": [
     {
       "frame": {
@@ -51,13 +51,13 @@
             "fileSystem": {
               "read": null,
               "write": [
-                "/private/tmp/oculus-codex-outside"
+                "/private/tmp/morfius-codex-outside"
               ],
               "entries": [
                 {
                   "path": {
                     "type": "path",
-                    "path": "/private/tmp/oculus-codex-outside"
+                    "path": "/private/tmp/morfius-codex-outside"
                   },
                   "access": "write"
                 }

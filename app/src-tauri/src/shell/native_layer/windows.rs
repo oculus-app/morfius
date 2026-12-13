@@ -118,13 +118,13 @@ fn with_container(
                 .ParentWindow(&mut container as *mut _ as _)
         };
         if got.is_err() || container.is_null() {
-            elog!("[oculus] native layer: {label}: no container window");
+            elog!("[morfius] native layer: {label}: no container window");
             return;
         }
         f(&app, container);
     });
     if let Err(e) = queued {
-        elog!("[oculus] native layer: {e}");
+        elog!("[morfius] native layer: {e}");
     }
 }
 
@@ -145,12 +145,12 @@ fn apply(app: &AppHandle, container: HWND) {
         return;
     }
     let Some(rgn) = gdi::build(&region) else {
-        elog!("[oculus] native layer: could not build a page region");
+        elog!("[morfius] native layer: could not build a page region");
         return;
     };
     // SAFETY: a live window and region; redraws at once.
     if unsafe { SetWindowRgn(container, rgn.handle(), 1) } == 0 {
-        elog!("[oculus] native layer: SetWindowRgn failed");
+        elog!("[morfius] native layer: SetWindowRgn failed");
         return;
     }
     rgn.give_away();

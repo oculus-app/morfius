@@ -25,7 +25,7 @@ const NAMED_ELSEWHERE: &str = "SELECT EXISTS(
        WHERE instr(queued_text, ?1) > 0 AND (?2 IS NULL OR thread_id != ?2))";
 
 /// The attachments `thread_id` names that no other chat does, as
-/// `.oculus/agents/attachments/<name>`, whether or not each is still on disk.
+/// `.morfius/agents/attachments/<name>`, whether or not each is still on disk.
 pub(crate) async fn own_attachments(
     pool: &SqlitePool,
     thread_id: i64,
@@ -127,8 +127,8 @@ mod tests {
             .unwrap();
     }
 
-    const MINE: &str = ".oculus/agents/attachments/20261120-063301-0a1b2c3d.png";
-    const SHARED: &str = ".oculus/agents/attachments/20261120-063302-00ff00ff.pdf";
+    const MINE: &str = ".morfius/agents/attachments/20261120-063301-0a1b2c3d.png";
+    const SHARED: &str = ".morfius/agents/attachments/20261120-063302-00ff00ff.pdf";
 
     #[tokio::test]
     async fn a_chat_owns_only_what_no_other_chat_names() {

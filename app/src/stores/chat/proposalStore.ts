@@ -70,13 +70,13 @@ export function createProposalStore(api: ProposalApi = proposalApi, delay = 300)
           return { rows: { ...s.rows, [row.id]: row }, drafts };
         });
         if (previous?.status !== row.status && (["created", "undone"].includes(row.status) || undone) && typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("oculus:projects-updated"));
-          window.dispatchEvent(new CustomEvent("oculus:calendar-updated"));
+          window.dispatchEvent(new CustomEvent("morfius:projects-updated"));
+          window.dispatchEvent(new CustomEvent("morfius:calendar-updated"));
           if (row.kind === "NewEvents" || row.kind === "EventChanges" || row.kind === "DeleteEvents") {
-            window.dispatchEvent(new CustomEvent("oculus:local-event-written"));
+            window.dispatchEvent(new CustomEvent("morfius:local-event-written"));
           }
-          if (row.kind === "NewCheatNotes" || row.kind === "EditItems") window.dispatchEvent(new CustomEvent("oculus:revision-updated"));
-          if (row.kind === "NewNote") window.dispatchEvent(new CustomEvent("oculus:documents-changed"));
+          if (row.kind === "NewCheatNotes" || row.kind === "EditItems") window.dispatchEvent(new CustomEvent("morfius:revision-updated"));
+          if (row.kind === "NewNote") window.dispatchEvent(new CustomEvent("morfius:documents-changed"));
         }
       },
       open: (thread, item, block, kind, state, amends) => {

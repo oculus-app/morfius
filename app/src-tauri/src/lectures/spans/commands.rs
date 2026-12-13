@@ -1,6 +1,6 @@
 //! The index run's lecture half: what waits, and embedding one lecture. Only
 //! lectures already cut reach the queue (`app/src/stores/sync/indexStore.ts`):
-//! by the app after a download (`auto`), or by `oculus lecture spans`. Also
+//! by the app after a download (`auto`), or by `morfius lecture spans`. Also
 //! the local cut's own commands: Settings' count and button for lectures
 //! downloaded before the app cut, and the player's retry. None of them embed.
 

@@ -10,7 +10,7 @@ import { onTranscribeProgress, transcribe, type TranscribeEngine } from "@/lib/l
 
 /** Window event (detail: `{ path, vtt }`): a run's transcript is on disk and
  *  its `after` step has run. */
-export const TRANSCRIBED_EVENT = "oculus:transcribed";
+export const TRANSCRIBED_EVENT = "morfius:transcribed";
 
 export interface TranscribedDetail {
   path: string;

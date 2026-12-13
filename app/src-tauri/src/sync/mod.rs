@@ -156,7 +156,7 @@ pub trait Reporter: Send + Sync {
     fn cancelled(&self) -> bool {
         false
     }
-    /// The run stopped because Canvas rejected the session and oculus-keyd
+    /// The run stopped because Canvas rejected the session and morfius-keyd
     /// could not sign in again; `message` says why.
     fn canvas_expired(&self, _message: &str) {}
     /// Flush any buffered file events to storage before a follow-up reads them.
@@ -333,8 +333,8 @@ impl Course {
             "name": self.name,
             "workflow_state": self.workflow_state,
             "term": self.term.as_ref().map(|t| serde_json::json!({ "name": t })),
-            "_oculus_term_sort": self.term_sort,
-            "_oculus_is_current": self.is_current,
+            "_morfius_term_sort": self.term_sort,
+            "_morfius_is_current": self.is_current,
         })
     }
 }

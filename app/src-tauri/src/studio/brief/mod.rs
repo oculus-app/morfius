@@ -1,9 +1,9 @@
-//! `oculus studio brief`: the scene, what its neighbours hand on and expect,
+//! `morfius studio brief`: the scene, what its neighbours hand on and expect,
 //! its storyboard entry
 //! (`storyboard`), the notes it names, its words at the times `word()`
 //! returns, and the commands that check it. `--json` gives all of it;
 //! `text` prints it less what the agent wrote itself (docs/studio.md,
-//! "`oculus studio` renders and lints from the terminal").
+//! "`morfius studio` renders and lints from the terminal").
 
 mod storyboard;
 #[cfg(test)]
@@ -183,17 +183,20 @@ pub fn build(project: &Project, index: usize, dir: &Path, target: &str) -> Brief
         storyboard_missing,
         narration,
         commands: vec![
-            format!("oculus studio lint {target} --scene {index}"),
-            format!("oculus studio beats {target} --scene {index}"),
+            format!("morfius studio lint {target} --scene {index}"),
+            format!("morfius studio beats {target} --scene {index}"),
             format!(
-                "oculus studio strip {target} --scene {index} --n 16 --cols 4 -o {}",
+                "morfius studio strip {target} --scene {index} --n 16 --cols 4 -o {}",
                 png("strip")
             ),
             format!(
-                "oculus studio frame {target} --scene {index} --at {middle:.1} --scale 0.5 -o {}",
+                "morfius studio frame {target} --scene {index} --at {middle:.1} --scale 0.5 -o {}",
                 png("frame")
             ),
-            format!("oculus studio gallery {target} {} --sheet", scene.component),
+            format!(
+                "morfius studio gallery {target} {} --sheet",
+                scene.component
+            ),
         ],
     }
 }

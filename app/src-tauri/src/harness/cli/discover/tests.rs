@@ -1,4 +1,4 @@
-use super::oculus_bin::{dev_checkout_src, newest_rs_mtime};
+use super::morfius_bin::{dev_checkout_src, newest_rs_mtime};
 use crate::test_support::Scratch;
 use std::path::Path;
 
@@ -12,18 +12,20 @@ fn only_a_checkout_has_sources_to_be_behind() {
     std::fs::create_dir_all(root.join("src")).unwrap();
     for profile in ["debug", "release"] {
         std::fs::create_dir_all(root.join("target").join(profile)).unwrap();
-        let bin = root.join("target").join(profile).join("oculus");
+        let bin = root.join("target").join(profile).join("morfius");
         assert_eq!(dev_checkout_src(&bin), Some(root.join("src")));
     }
 
     // A bundle's sidecar, and a cargo layout with no sources beside it.
     assert_eq!(
-        dev_checkout_src(Path::new("/Applications/Oculus.app/Contents/MacOS/oculus")),
+        dev_checkout_src(Path::new(
+            "/Applications/Morfius.app/Contents/MacOS/morfius"
+        )),
         None
     );
     let bare = scratch("bare");
     std::fs::create_dir_all(bare.join("target/debug")).unwrap();
-    assert_eq!(dev_checkout_src(&bare.join("target/debug/oculus")), None);
+    assert_eq!(dev_checkout_src(&bare.join("target/debug/morfius")), None);
 }
 
 #[test]
@@ -31,7 +33,7 @@ fn a_touched_source_is_newer_than_the_binary() {
     let root = scratch("mtime");
     std::fs::create_dir_all(root.join("src/harness")).unwrap();
     std::fs::create_dir_all(root.join("target/debug")).unwrap();
-    let bin = root.join("target/debug/oculus");
+    let bin = root.join("target/debug/morfius");
     std::fs::write(&bin, b"binary").unwrap();
     let built = std::fs::metadata(&bin).unwrap().modified().unwrap();
 

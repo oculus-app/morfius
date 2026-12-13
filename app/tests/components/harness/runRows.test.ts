@@ -350,14 +350,14 @@ describe("the stream never rebuilds history", () => {
 });
 
 describe("a card's continuation run", () => {
-  test("heads its run with Oculus's line, folds its work and offers no Retry", () => {
+  test("heads its run with Morfius's line, folds its work and offers no Retry", () => {
     const env = (itemId: number | null, event: HarnessEnvelope["event"]): HarnessEnvelope =>
       ({ threadId: THREAD, provider: "codex", itemId, runId: 9, event });
     const apply = useHarnessStore.getState().apply;
     apply(env(40, { type: "continued", text: "Sync finished — continuing", proposal: "12.0" }));
     expect(useHarnessStore.getState().live[THREAD]?.running).toBe(true);
     apply(env(41, { type: "assistant_message", text: "Looking at the new threads." }));
-    apply(env(42, { type: "tool_started", id: "t1", kind: "oculus_cli", name: "Bash", title: "oculus ed list", input: {} }));
+    apply(env(42, { type: "tool_started", id: "t1", kind: "morfius_cli", name: "Bash", title: "morfius ed list", input: {} }));
     apply(env(43, { type: "assistant_message", text: "Two threads ask for extensions." }));
     apply(env(null, { type: "run_settled", answer_item_id: 43, work_item_ids: [41], delivery: "complete", status: "completed" }));
     useHarnessStore.getState().flushLive();

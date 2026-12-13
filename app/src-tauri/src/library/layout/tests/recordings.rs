@@ -87,7 +87,7 @@ fn only_a_recording_folder_resolves() {
         "lectures/abc",
         "courses/X/Course/Recordings",
         "courses/X/Course/Recordings/a/b",
-        "courses/X/Course/Recordings/../../../oculus.db",
+        "courses/X/Course/Recordings/../../../morfius.db",
         "courses/X/Course/Files/a.pdf",
     ] {
         assert!(recording_dir(Path::new("/d"), rel).is_err(), "{rel:?}");

@@ -4,7 +4,7 @@ import { useStoredSet } from "@/hooks/ui/useStoredState";
 import type { StudioSeries } from "@/lib/studio/videos";
 
 /** The Videos grid's open folders, by series slug, kept across visits. */
-export const OPEN_SERIES_KEY = "oculus-studio-open-series";
+export const OPEN_SERIES_KEY = "morfius-studio-open-series";
 
 /** `open` without the slugs no series has any more; the same set when nothing goes. */
 export function keepListedSeries(open: Set<string>, series: StudioSeries[]): Set<string> {

@@ -1,7 +1,7 @@
 // title: Following a vector field
-import { Row, Select, Value, Widget } from "oculus/ui";
-import { useWidgetState } from "oculus/state";
-import { MovablePoint, Plane, Plot, Vector } from "oculus/2d";
+import { Row, Select, Value, Widget } from "morfius/ui";
+import { useWidgetState } from "morfius/state";
+import { MovablePoint, Plane, Plot, Vector } from "morfius/2d";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 const FIELDS = {
 	rotation: {
@@ -110,4 +110,4 @@ function local(at, [x, y]) {
 	};
 }
 
-const __oculusWidget = VectorField;
+const __morfiusWidget = VectorField;

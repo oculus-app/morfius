@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 13-subagent-foreground.jsonl, lines 3-187, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "a foreground subagent's escape, named by agent_id, approved",
   "frames": 184,
-  "sha256": "74e3016bf85706165fe354cf5ee235f2b08889ddb196b7945aa86e5cc46d8241",
+  "sha256": "83a68b8ef56d0f2d086b28be15d113b01cb32d4f9204bf3a63ffe401b10eb696",
   "expected_outbound": [
     {
       "frame": {
@@ -31,7 +31,7 @@
           "response": {
             "behavior": "allow",
             "updatedInput": {
-              "command": "touch /private/tmp/oculus-claude-external.XXXXXX/child-foreground",
+              "command": "touch /private/tmp/morfius-claude-external.XXXXXX/child-foreground",
               "description": "Create empty child-foreground marker file outside sandbox",
               "dangerouslyDisableSandbox": true
             }

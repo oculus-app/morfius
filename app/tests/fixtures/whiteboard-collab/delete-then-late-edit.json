@@ -1,7 +1,7 @@
 {
   "name": "delete then late edit",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [
       {

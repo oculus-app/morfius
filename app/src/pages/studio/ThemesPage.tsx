@@ -34,7 +34,7 @@ export default function ThemesPage() {
   const themes = useThemes(code);
   const defaults = useThemeDefaults(code);
   const components = useComponents(code);
-  const panel = useInspectorPanel("oculus-studio-themes-inspector");
+  const panel = useInspectorPanel("morfius-studio-themes-inspector");
   const [revision, setRevision] = useState(0);
   const [draft, setDraft] = useState<Tokens | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
@@ -53,9 +53,9 @@ export default function ThemesPage() {
   const selected = name ? (themes.themes.find((t) => t.name === name) ?? null) : null;
   const names = themes.themes.map((t) => t.name);
   useEffect(() => {
-    document.title = name ? `${name} · Oculus` : "Themes · Oculus";
+    document.title = name ? `${name} · Morfius` : "Themes · Morfius";
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [name]);
 

@@ -78,7 +78,7 @@ pub async fn echo360_embed_download(
         Ok(_) => emit(&app, &link_id, 100, "complete"),
         Err(e) if e == crate::runtime::stream::CANCELLED => emit(&app, &link_id, 0, "cancelled"),
         Err(e) => {
-            elog!("[oculus] echo embed {link_id}: {e}");
+            elog!("[morfius] echo embed {link_id}: {e}");
             emit(&app, &link_id, 0, "error");
         }
     }

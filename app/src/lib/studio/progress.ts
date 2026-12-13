@@ -127,7 +127,7 @@ export function videoProgress({ detail, running, working = false, render, readEr
   if (!running) {
     if (readError) return { label: "Can't read the video", tone: "bad", fraction: null, sweeping: false, steps };
     const failure = failed
-      ? { at: stepOf(failed), message: failed.output?.trim() || `oculus studio ${failed.action} failed` }
+      ? { at: stepOf(failed), message: failed.output?.trim() || `morfius studio ${failed.action} failed` }
       : renderFailure
         ? { at: renderFailure.preset === "final" ? FINAL : DRAFT, message: renderFailure.message }
         : null;

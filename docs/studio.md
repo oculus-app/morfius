@@ -4,11 +4,11 @@ Studio makes lecture videos from scenes written as TSX components.
 `app/studio-core/` is its renderer: a video folder plus a time in, one RGBA
 frame out, the same pixels on every machine, scene transitions included.
 A narrated scene lasts as long as its narration and can cue elements to its
-words, from clips and timings the Studio video page or `oculus studio
+words, from clips and timings the Studio video page or `morfius studio
 narrate` makes with Kokoro or a TTS server and a local aligner.
-`oculus studio render`, or the app's `studio_render`
+`morfius studio render`, or the app's `studio_render`
 command, encodes a video to an mp4 with ffmpeg, one cached segment per
-scene. `oculus studio` also renders single
+scene. `morfius studio` also renders single
 frames and contact sheets, lints (errors, and warnings about how a
 scene looks over time), prints a scene's timeline of changes (`beats`),
 crops library PDF pages into slides (`slide`), and narrates.
@@ -17,7 +17,7 @@ crops library PDF pages into slides (`slide`), and narrates.
 
 | Piece | Location |
 | --- | --- |
-| The crate (`oculus-studio-core`, lib `studio_core`), its own cargo root | `app/studio-core/` |
+| The crate (`morfius-studio-core`, lib `studio_core`), its own cargo root | `app/studio-core/` |
 | Public API: `Renderer`, `Engine`, `Frame`, `Time`; motion blur | `app/studio-core/src/render/` (`blur/`) |
 | Contact sheets (`strip`): parallel frames, the tiled sheet and its labels | `app/studio-core/src/strip/` |
 | Video folder, component lookup, the whole-frame timeline, scene fingerprints, lint | `app/studio-core/src/project/` (`timeline.rs`, `frames.rs`, `fingerprint.rs`, `lint/`) |
@@ -47,14 +47,14 @@ crops library PDF pages into slides (`slide`), and narrates.
 | The pronunciation review: suggestions stored one file each, the lexicon writer, the history log, finding a word in a video's narration; its Tauri commands (the review's, the saved lexicons' and the history's) and wrappers | `app/src-tauri/src/studio/voice/review/` (`key.rs`, `lexicon.rs`, `locate.rs`), `app/src-tauri/src/studio/commands/`, `app/src/lib/studio/pronunciations.ts`, `app/src/lib/studio/lexicon.ts` |
 | The Studio -> Pronunciation page over them | [studio-page.md](./studio-page.md#pronunciation) |
 | Settings -> Studio (Narration, Word timing): the `voice` row and its engine, the server's model list, Kokoro's packs, voices and sample, the aligner download; its Tauri commands | `app/src/pages/settings/studio/`, `app/src/components/settings/voice/` (`voices/`), `app/src/lib/studio/` (`voice.ts`, `voicePacks.ts`, `kokoroVoices.ts`, `aligner.ts`), `app/src-tauri/src/studio/commands/` (`voice.rs`, `kokoro.rs`, `voice_files.rs`, `aligner.rs`, `progress.rs`), `app/src-tauri/src/studio/tts/models.rs` |
-| Rendering a video: the export presets, ffmpeg's toolkit and the encoder choice, plan, workers and the reorder buffer, ffmpeg, the segment cache, the narration track, mux, the `.vtt` beside each narrated render, each preset's status, one render per folder | `app/src-tauri/src/studio/render/` (`preset.rs`, `toolkit.rs`, `settings.rs`, `export.rs`, `status.rs`), `app/src-tauri/crates/oculus-core/build.rs` (`STUDIO_RENDER_BUILD`) |
+| Rendering a video: the export presets, ffmpeg's toolkit and the encoder choice, plan, workers and the reorder buffer, ffmpeg, the segment cache, the narration track, mux, the `.vtt` beside each narrated render, each preset's status, one render per folder | `app/src-tauri/src/studio/render/` (`preset.rs`, `toolkit.rs`, `settings.rs`, `export.rs`, `status.rs`), `app/src-tauri/crates/morfius-core/build.rs` (`STUDIO_RENDER_BUILD`) |
 | A Final or Small render into Drive: the suggested folder and name, the first copy and its rows, replacing the linked file, the link table | `app/src-tauri/src/studio/export/` (`place.rs`, `rows.rs`, `disk.rs`), `app/src-tauri/src/db/store/studio_exports.rs` |
 | Rendering from the app: `studio_render`, `studio_render_cancel`, `studio_exports`, the `studio-render-progress` event and their wrappers; the page over them is [studio-page.md](./studio-page.md) | `app/src-tauri/src/studio/commands/render.rs`, `app/src/lib/studio/render.ts` |
 | The Studio page's commands: the video list, a video's detail, settings, narration, stills and thumbnails; the `studio_videos` link table; a video thread's brief | `app/src-tauri/src/studio/commands/videos/`, `app/src-tauri/src/db/store/studio_videos.rs`, `app/src-tauri/src/harness/manager/studio.rs`, `app/src/lib/studio/videos.ts` |
 | The playground's and Themes page's commands: the theme and component lists, source, frame, validated write, history, restore and removal, each library's default theme; the shared snapshot listing; a new video's default theme | `app/src-tauri/src/studio/commands/components/`, `commands/themes/`, `commands/levels.rs`, `commands/history.rs`, `app/src-tauri/src/studio/libraries/defaults.rs`, `app/src/lib/studio/components.ts`, `app/src/lib/studio/themes.ts` |
-| The agent flow: the `oculus-studio` skill and the prelude's globals, typed | `app/src-tauri/templates/skills/oculus-studio/` (`SKILL.md`, `reference.md`), `app/studio-core/studio.d.ts` (its test: `src/host/tests/globals.rs`) |
+| The agent flow: the `morfius-studio` skill and the prelude's globals, typed | `app/src-tauri/templates/skills/morfius-studio/` (`SKILL.md`, `reference.md`), `app/studio-core/studio.d.ts` (its test: `src/host/tests/globals.rs`) |
 | Slides: a region of a library PDF page as a video asset, the blocks to pick it by, edges moved off ink, the sidecar and its lint; the bundled sample crop | `app/src-tauri/src/studio/slides/` (`blocks.rs`, `geometry.rs`, `snap.rs`, `raster.rs`, `sidecar.rs`, `preview.rs`), `app/studio-core/library/components/Slide.tsx`, `app/studio-core/src/images/`, `app/studio-core/library/assets/` |
-| `oculus studio` | `app/src-tauri/src/bin/oculus/commands/studio/` (`mod.rs`, `videos.rs`, `lint.rs`, `brief.rs`, `beats.rs`, `render.rs`, `narrate.rs`, `voices.rs`, `g2p.rs`, `pronounce.rs`, `aligner.rs`, `gallery.rs`, `components.rs`, `themes.rs`, `slide.rs`), `app/src-tauri/src/bin/oculus/args/studio.rs` |
+| `morfius studio` | `app/src-tauri/src/bin/morfius/commands/studio/` (`mod.rs`, `videos.rs`, `lint.rs`, `brief.rs`, `beats.rs`, `render.rs`, `narrate.rs`, `voices.rs`, `g2p.rs`, `pronounce.rs`, `aligner.rs`, `gallery.rs`, `components.rs`, `themes.rs`, `slide.rs`), `app/src-tauri/src/bin/morfius/args/studio.rs` |
 
 ## A video is a folder, and a frame is a pure function of it and `t`
 
@@ -106,7 +106,7 @@ narration/    manifest.json and the clips it names
   one.
 - `captions` (optional, default `false`) burns word-highlight captions into
   every frame of a render (see "Captions are burned in from the word
-  timings"). `oculus studio new` writes no `captions` key, so a new video
+  timings"). `morfius studio new` writes no `captions` key, so a new video
   burns none in; the player's CC reads the `.vtt` every narrated render
   writes.
 - `long` (optional, default `false`) says the student asked for a long
@@ -138,7 +138,7 @@ transitions) reads that one timeline.
   before the video's end, never at it; a `k` past it is
   `StudioError::FrameOutOfRange`.
 - A global `t` on the frame grid (`k / fps`) locates to exactly
-  `frame_time(k)`, so `oculus studio frame --t` at a frame's time is that
+  `frame_time(k)`, so `morfius studio frame --t` at a frame's time is that
   frame of the video. A `t` between frames renders as given.
 - `Project::scene_fingerprint(i)` is what in the folder scene `i`'s frames
   depend on, as canonical JSON bytes (keys sorted, so key order in a file
@@ -204,11 +204,11 @@ Everything Studio keeps is under `<app data>/studio/`
 "The student reviews the agent's suggested readings").
 `courses/` stays read-only to agents, so no library lives there. `studio/`
 sits beside `agents/` in the state folder (`library::paths::studio_dir`,
-`<data>/.oculus/studio`), and is the
+`<data>/.morfius/studio`), and is the
 one folder besides `agents/` and the database an agent thread may write
 ([harness.md](./harness.md#every-thread-runs-from-agents-it-writes-there-and-in-the-students-own-files)).
 
-- `oculus studio new <slug> [--subject CODE] [--title T] [--theme NAME] [--portrait] [--scratch]`
+- `morfius studio new <slug> [--subject CODE] [--title T] [--theme NAME] [--portrait] [--scratch]`
   (`studio::export::create_video` over `studio::videos::create_in`) makes `videos/<slug>/`: `video.json` with
   `--title` as its `title` (none without it; an empty one is refused), at
   1920x1080 (1080x1920 with `--portrait`), 30 fps, the default theme, the
@@ -223,14 +223,14 @@ one folder besides `agents/` and the database an agent thread may write
   unless `--scratch`: a scratch video checks a component or theme, is never
   narrated, and is never linked to the chat that made it. It prints the
   folder (`--json`: `{dir, slug}`).
-- `oculus studio list [--subject CODE]` prints each video's slug, subject,
+- `morfius studio list [--subject CODE]` prints each video's slug, subject,
   scene count, whether `narration/manifest.json` exists (`narrated`; `lint`
   says whether it is current), the files in `renders/`, the newest change
   to video.json, script.md or `components/`, its title and any series and part number. A folder whose
   video.json does not parse is listed with the reason. `--json` gives
   `[{slug, title, dir, subject, series, part, scenes, narrated, renders, modified,
   problem}]`.
-- `oculus studio title <slug> <title>` (`videos::set_title`) renames a
+- `morfius studio title <slug> <title>` (`videos::set_title`) renames a
   video: it sets video.json's `title`, trimmed, and nothing else. The
   folder and its slug, which the thread's link names, never change.
 - Every command that takes a video folder (`frame`, `strip`, `lint`,
@@ -258,7 +258,7 @@ one folder besides `agents/` and the database an agent thread may write
 ## A series keeps its parts in order
 
 A request with several questions can have one small video per question.
-`oculus studio series new <slug> --title TITLE [--subject CODE] [--theme NAME]`
+`morfius studio series new <slug> --title TITLE [--subject CODE] [--theme NAME]`
 creates `<data>/studio/series/<slug>/series.json` with a title, subject,
 theme and an empty `parts` array. The theme defaults the same way as a video's.
 Series and video slugs use the same alphabet and may share a name.
@@ -269,18 +269,18 @@ given. With `--at N`, the entry takes position N, counting from one.
 The array is the sole source of part numbers. Inserting a question moves
 later parts in the list, detail and thread brief without changing any videos.
 
-`oculus studio new <slug> --series <series>` creates the outlined video
+`morfius studio new <slug> --series <series>` creates the outlined video
 with the series' subject and theme. Its title comes from the entry unless
 `--title` is given. The only link in video.json is `series`. Lint reports
 a missing outline or an outline that omits the video's slug. To reuse a
 component, copy it into the part or promote it to the subject library.
 
-`oculus studio series show <series>` lists every question in order. A part
+`morfius studio series show <series>` lists every question in order. A part
 is made when its matching video has an MP4 in `renders/`. A scaffold with
 no render shows as “not made, folder exists”. Deleting the video leaves the
 outline entry available to make again.
 
-`oculus studio series recap <series> <part>` (`series::recap`, in
+`morfius studio series recap <series> <part>` (`series::recap`, in
 `series/recap.rs`) is what a part's own chat reads before making the part,
 since that chat has seen none of the others. `<part>` is a part number, or
 else a slug. It prints the series' title, subject and theme, every part's
@@ -293,14 +293,14 @@ so. `--json` gives the same as one object: the `show` fields, `part`, and
 `before` (null for the first part, its `script` null when there is none to
 print). An unknown series or part is an error naming it.
 
-## Agent flow: a chat agent makes a video with the `oculus-studio` skill
+## Agent flow: a chat agent makes a video with the `morfius-studio` skill
 
 A video is made in a Chat thread by the student's own CLI agent, through
-the `oculus` CLI and its file tools. The thread shows the video's card and
+the `morfius` CLI and its file tools. The thread shows the video's card and
 plays it ([harness.md](./harness.md#a-studio-thread-carries-its-video)); the
 Studio page's New video opens a new thread with the skill chip in its box
 ([studio-page.md](./studio-page.md#new-video-starts-a-chat)).
-The `oculus-studio` skill ([harness.md](./harness.md#the-brief-is-appended-except-on-opencode))
+The `morfius-studio` skill ([harness.md](./harness.md#the-brief-is-appended-except-on-opencode))
 is the whole brief, and `AGENTS.md` points at it. The thread's agent
 writes the script and scenes, then renders a draft.
 
@@ -327,13 +327,13 @@ into the new part's folder or promoted to the subject library.
 **The steps** (`SKILL.md`'s checklist):
 
 1. Scope, as above.
-2. Name the video: `oculus studio new --title` with what a student would
+2. Name the video: `morfius studio new --title` with what a student would
    search for, naming what the viewer gets rather than a fact on the way,
    in words with no formula (the title card and the app set it as plain
    text), the slug derived from it (a series part: `new --series`, which
    takes the series' theme and subject).
 3. Read the one slide page or transcript slice the idea lives in, found
-   with `oculus list`, the recording's `outline.md` and `oculus files`.
+   with `morfius list`, the recording's `outline.md` and `morfius files`.
 4. Write a five-line plan in the reply (the question; the hook, the
    obvious answer that fails or a concrete scenario; the one picture
    everything happens to; three beats; the payoff) and carry straight on.
@@ -341,7 +341,7 @@ into the new part's folder or promoted to the subject library.
    prop, `narrated`, set on narrated scenes), do the gap pass (below),
    lint until only the missing components and narration are left, and
    narrate, so the scenes cue to real word times.
-6. Write each scene: `oculus studio brief <slug> --scene <id>` for the word
+6. Write each scene: `morfius studio brief <slug> --scene <id>` for the word
    times and the check calls, the components cued with `word()` and landed
    before `pause()`, checked as text with `lint --scene` and `beats --scene`.
 7. Lint the whole video until no errors, take one strip of the whole video,
@@ -379,7 +379,7 @@ starters are primitives to copy when the picture is one, never templates.
 When `narrate` fails for want of a voice or the aligner, the agent stops and
 tells the student what to set in Settings -> Studio; it never downloads the
 aligner or the voice packs. After narrating with Kokoro it judges each
-guessed-word note, suggests a reading for each doubtful word with `oculus
+guessed-word note, suggests a reading for each doubtful word with `morfius
 studio pronounce suggest` (it never edits a lexicon), tells the student to
 review them in Studio -> Pronunciation, and carries on: a decision applies at the
 next narrate, and a suggestion marked wrong comes back in the notes with
@@ -470,12 +470,12 @@ copy stays, edited or not, and its `.seeded` line stays as it was, so a
 video that uses it keeps rendering. Such a copy
 named like a prelude element (`Steps.tsx`) shadows nothing: each
 component is its own module and is called only by name from video.json,
-so inside every component `<Steps>` is still the element. `oculus studio
+so inside every component `<Steps>` is still the element. `morfius studio
 components seed --reset` writes the starter text over every file that
 differs or is missing, recording the hashes it writes. Every write
 to a library file first copies the previous text to `.history/` beside it
 (`<Name>.<unix-ms>.tsx` or `.json`, the millisecond moved on past any
-snapshot already there); nothing prunes `.history`. `oculus studio
+snapshot already there); nothing prunes `.history`. `morfius studio
 components list <DIR>` prints each name with the level it resolves from, and
 `components show <DIR> <Name>` its source.
 
@@ -483,7 +483,7 @@ components list <DIR>` prints each name with the level it resolves from, and
 (`<app data>/studio/library/library.json`, `<app data>/studio/subjects/<CODE>/library.json`),
 `{"defaultTheme": "<name>"}` and nothing else (`studio_core::LibrarySettings`,
 `deny_unknown_fields`); a library without the file has no default. A new
-video that names no theme (`oculus studio new` without `--theme`, as when
+video that names no theme (`morfius studio new` without `--theme`, as when
 the style chip's theme is left on its default) takes its subject library's default, else the global
 library's, else the bundled `default`
 (`studio::libraries::default_theme`), and video.json gets that name. A
@@ -497,11 +497,11 @@ library write, a promote and a lookup.
 
 A library grows through a video: a component is written and tuned in the
 video's own `components/`, where it wins the cascade, checked with
-`gallery` and `strip`, then copied into a library with `oculus studio
+`gallery` and `strip`, then copied into a library with `morfius studio
 components promote <DIR> <Name> --to global|subject`
 (`studio::libraries::promote_component`). Only a component the video itself
 has (level `project`) can be promoted; `--to subject` writes to the subject
-in video.json and fails when there is none. `oculus studio themes promote
+in video.json and fails when there is none. `morfius studio themes promote
 <DIR> <FILE> --to global|subject` does the same for a theme file inside the
 video (a `.json` path such as `themes/chalk.json`, checked to load as a
 theme) as `themes/<stem>.json`, the stem following the theme name rule, so
@@ -608,7 +608,7 @@ We follow the *gradient* downhill, one small step at a time.
   text whose manifest entry is missing or was made for other text makes
   `Project::timeline`, `Renderer::new` and `strip` fail with
   `StudioError::Narration` (kind `narration`): ``scene `steps`: no
-  narration for its current text (…); run `oculus studio narrate <dir>` ``.
+  narration for its current text (…); run `morfius studio narrate <dir>` ``.
   `Project::load` still succeeds, so lint reports it with everything else.
 - **Word cues.** `word(phrase, nth = 1)` is the scene time (lead included)
   at which the nth occurrence of `phrase` starts, and `wordEnd(phrase, nth
@@ -634,12 +634,12 @@ We follow the *gradient* downhill, one small step at a time.
 
 ## Narration timing is forced alignment on the CPU
 
-`oculus-core` times a clip's words (`app/src-tauri/src/studio/timing/`):
+`morfius-core` times a clip's words (`app/src-tauri/src/studio/timing/`):
 CTC forced alignment of the script against wav2vec2's letter emissions, run
 by ONNX Runtime on the CPU (`app/src-tauri/src/runtime/onnx/`). The model
 is Xenova's fp32 ONNX export of `facebook/wav2vec2-base-960h` (Apache-2.0,
 credit facebook/wav2vec2-base-960h), pinned to one commit, 378 MB. It is
-downloaded on request (Settings -> Studio -> Word timing, or `oculus studio aligner
+downloaded on request (Settings -> Studio -> Word timing, or `morfius studio aligner
 download`) to
 `<app data>/models/align/` and never bundled; the download is checked
 against its pinned size and sha256 before it gets its name. ONNX Runtime
@@ -700,7 +700,7 @@ aligner at a copy elsewhere instead, for development and the parity tests.
 `narrate` (`app/src-tauri/src/studio/narrate/`) turns each scene's
 `script.md` section into a clip and its word times, and writes the
 manifest. Scenes run one at a time, in video order. The Studio video page
-runs narration on an explicit request, and `oculus studio narrate` runs it
+runs narration on an explicit request, and `morfius studio narrate` runs it
 from the terminal.
 
 - **Voice.** Each of engine, voice and speed, and for the server engine
@@ -746,7 +746,7 @@ from the terminal.
   is empty, is not a WAV, or is digitally silent (see "Input" above) is a
   failure, never a pause: Kokoro-FastAPI answers an unknown voice with 200
   and nothing.
-- **Cache.** A clip's `key` is the sha256 hex of `oculus-narration-2`, the
+- **Cache.** A clip's `key` is the sha256 hex of `morfius-narration-2`, the
   section's `clip_text` (its text with its readings, and each pause and
   breath at its length), the
   speaker's key parts and the aligner's `MODEL_ID`, each length-prefixed
@@ -797,7 +797,7 @@ from the terminal.
   shorter than they are. The speaker and the aligner
   model are checked before the first clip, so a missing one costs no
   synthesis; the aligner fails with ``download it in Settings -> Studio -> Word timing or
-  run `oculus studio aligner download` ``.
+  run `morfius studio aligner download` ``.
 - **Guessed words.** With Kokoro, each word the guesser read in the scenes
   the run keyed is printed after the scenes as ``note: scene 1 `momentum`
   script.md:9: check pronunciation: "Nesterov" is guessed as
@@ -828,11 +828,11 @@ from the terminal.
   `voice` being `{ engine: "server", server, model, voice, speed }` or `{
   engine: "kokoro", voice, speed }`, and each note also has `review`
   (`null`, or `{ status, reading, note }`).
-- `oculus studio tts "<text>"` makes one clip the same way and writes it
+- `morfius studio tts "<text>"` makes one clip the same way and writes it
   (`tts.wav` unless `-o`), for hearing a voice; with Kokoro it reads the
-  global library's lexicon only. `oculus studio g2p "<text>"` shows how
-  Kokoro reads text without synthesising. `oculus studio voices` and
-  `oculus studio aligner status|download|delete` manage the downloaded
+  global library's lexicon only. `morfius studio g2p "<text>"` shows how
+  Kokoro reads text without synthesising. `morfius studio voices` and
+  `morfius studio aligner status|download|delete` manage the downloaded
   models and voices.
 - **Measured** on the server engine (mlx-audio Kokoro, `af_heart`,
   M-series Mac, debug build): three scenes of 4 to 8 s narrated in 1.8 s
@@ -848,7 +848,7 @@ Kokoro-82M on the ONNX Runtime the aligner uses, with no server and no
 side process. It needs two packs and a voice, downloaded on request to
 `<app data>/models/voice/`, checked against their pinned sizes and sha256
 before they get their names, and never bundled. The two packs download
-together (Settings -> Studio -> Narration, or `oculus studio voices
+together (Settings -> Studio -> Narration, or `morfius studio voices
 download`; one download at a time, and a cancel between the packs stops
 the second); each voice downloads on its own:
 
@@ -869,7 +869,7 @@ The model is int8: fp16 and q4f16 exports come out silent with no error.
   data's quality and quantity, not how it sounds), URL, size and sha256.
   A voice is its own one-file pack, so it downloads, cancels and deletes
   alone and two can download at once. `af_heart` and `am_michael` are the
-  starters, the two a bare `oculus studio voices download` fetches. A voice
+  starters, the two a bare `morfius studio voices download` fetches. A voice
   counts as downloaded when `<id>.bin` is in the folder at 522,240 bytes.
   An unlisted `<id>.bin` at that size can also narrate with `--voice`.
 - **One speaker per run.** `KokoroSpeaker::ready` checks the model, the
@@ -986,7 +986,7 @@ note with its scene and script.md line. The agent suggests a reading for
 the doubtful ones and the student decides (next section); only the scenes
 whose phonemes a decision changed are made again at the next narrate.
 
-`oculus studio g2p "<text>"` prints each word, its phonemes and its
+`morfius studio g2p "<text>"` prints each word, its phonemes and its
 source, marking guesses and, beside a word with other readings, the mark
 for each (`or [records](verb) /ɹəkˈɔɹdz/`), then the phoneme string;
 `--json` gives `{ text, phonemes, subject, lexicon: [<files>], words: [{
@@ -1015,7 +1015,7 @@ suggested for words it doubts, until the student decides on each.
   `pending` or `wrong`, the student's note (or `null`) and the UTC time
   (`YYYY-MM-DDTHH:MM:SS`). A new suggestion for the same subject and word
   replaces the file, back to `pending`.
-- **`oculus studio pronounce suggest <DIR> <WORD> <READING>`** checks the
+- **`morfius studio pronounce suggest <DIR> <WORD> <READING>`** checks the
   reading as a lexicon value (`review::check`, the lexicon's own
   validation and wording, naming `the reading` as its file), then reads
   the video's narrated sections with the reader `narrate` would use and
@@ -1026,7 +1026,7 @@ suggested for words it doubts, until the student decides on each.
   phonemes it reads with now. It prints the reading's phonemes, how the
   word reads now, the scene, line and sentence, and that the student
   reviews it in Studio -> Pronunciation (`--json`: the item plus `phonemes`).
-- **`oculus studio pronounce list [--video DIR]`** prints each item,
+- **`morfius studio pronounce list [--video DIR]`** prints each item,
   newest first: its status, word, reading, subject, video, scene and line,
   and under a wrong one the student's note (`--json`: `[{ id, ...the
   file's fields }]`). A file that does not parse is skipped and logged.
@@ -1189,7 +1189,7 @@ URL (`useVoiceSample`), released on Stop, at the clip's end, or when the
 page goes. Measured on a debug build: about 6.5 s of audio in 3.6 to 4.5 s,
 model load included.
 
-There is no narrate command in the app yet: narration runs from `oculus
+There is no narrate command in the app yet: narration runs from `morfius
 studio narrate`.
 
 ## Four primitives and a closed set of style keys
@@ -1614,7 +1614,7 @@ scene with a caption: the phrase being said on a rounded plate, the word
 being said highlighted, the words still to come faded (`src/captions/`).
 `renderer.without_captions()` leaves them out; `strip` and the app's stills
 (thumbnails, a scene's still) use it, and `gallery`, lint and the
-playground draw through `Engine` and never have them. `oculus studio frame`
+playground draw through `Engine` and never have them. `morfius studio frame`
 shows them, so a builder can check what a frame will look like.
 
 - **Phrases** (`phrase.rs`) come from one scene's words (`cued_words`, the
@@ -1691,7 +1691,7 @@ by default (`None`); `Engine` renders single calls and ignores it.
   `Project::motion_blur(Purpose::Final | Purpose::Draft)` resolves it into
   the `RenderOptions` value at the video's fps; a `--final` render asks
   for `Final` and a `--draft` one for `Draft`. A bad value is an error naming its level
-  (`video.json motion.motionBlur`), and lint reports it. `oculus studio
+  (`video.json motion.motionBlur`), and lint reports it. `morfius studio
   frame` and `strip` are inspection tools and blur only with
   `--motion-blur`, whatever the token says.
 - At the default shutter, sharp edges moving fast show as N copies about 6
@@ -1861,7 +1861,7 @@ an error is reported once even if several renders hit it.
 
 Each `LintIssue` has a level: `Error` (everything below unless it says
 otherwise, the slide look and the length checks included; any error makes
-`oculus studio lint` exit 1), `Warning` (the rest of how a scene looks over
+`morfius studio lint` exit 1), `Warning` (the rest of how a scene looks over
 time, below) or `Note`. Notes carry a noun and a short
 form (`group`) so the CLI prints a scene's repeats as one line; warnings
 print one per line in full, since their quoted words say where to fix
@@ -1964,7 +1964,7 @@ server engine has nothing to check):
   sentence too long for Kokoro with no comma to cut at (kind `script`, at
   the section's line).
 
-All of these but the unsure words are errors: any of them makes `oculus
+All of these but the unsure words are errors: any of them makes `morfius
 studio lint` exit 1. A voice that does not resolve is left to `narrate` to
 report. Each word Kokoro's guesser reads is a note: ``note: scene N `id`:
 script.md:<line>: check pronunciation: ...``, with the state of the word's
@@ -2125,7 +2125,7 @@ error before any frame renders.
   (`scene_fingerprint`, which covers the scene before it), a hash of every
   file under `components/` and `assets/`, the render settings (quality,
   scale, size, fps, blur, filter, codec and tag arguments) and
-  `STUDIO_RENDER_BUILD`, which `app/src-tauri/crates/oculus-core/build.rs` hashes from
+  `STUDIO_RENDER_BUILD`, which `app/src-tauri/crates/morfius-core/build.rs` hashes from
   studio-core's `src/`, `fonts/`, `themes/` and `library/assets/` (the
   bundled `starter:` images), the KaTeX port's `src/`,
   `data/` and `build.rs` (`app/math-core/katex/`), `src/studio/render/` and
@@ -2213,14 +2213,14 @@ error before any frame renders.
 - **Measured** (debug build, 18-core M-series Mac, a 15.5 s narrated
   three-scene 1080p video at 30 fps, 465 frames, 9 render threads; the
   spread is other load on the machine): `draft` (960×540) in 1.7 to 1.8 s
-  wall, 390 to 700 frames/s, 0.2 GB peak for oculus and ffmpeg together;
-  `final` in 2.3 to 3.8 s, 135 to 220 frames/s, 1.2 GB peak (oculus 0.49
+  wall, 390 to 700 frames/s, 0.2 GB peak for morfius and ffmpeg together;
+  `final` in 2.3 to 3.8 s, 135 to 220 frames/s, 1.2 GB peak (morfius 0.49
   GB, x264 0.75 GB; x264's default threads held 1.1 GB on their own).
   After one paragraph edit (and its narration), `final` re-rendered that
   one scene and reused the other two. The mixed track put each clip on its
   exact sample (cross-correlated against the clip), and a card cued to a
   word appeared on the first frame at or after the word, matching the frame
-  `oculus studio frame` draws at that frame's time (41 to 48 dB PSNR, 23 dB
+  `morfius studio frame` draws at that frame's time (41 to 48 dB PSNR, 23 dB
   against its neighbour). The scenes were mostly still; motion-blurred
   motion costs up to 32 sub-frames a frame.
 
@@ -2228,7 +2228,7 @@ error before any frame renders.
 
 A Final or Small render is the student's video, so it is kept in Drive
 (`studio::export::to_drive`, called at the render's success point by
-`studio_render` and `oculus studio render`). A Draft never goes there, and a
+`studio_render` and `morfius studio render`). A Draft never goes there, and a
 failed or cancelled render never reaches the call, so it changes nothing in
 Drive. `renders/` is still written: the page's player and the out-of-date
 check read it.
@@ -2246,7 +2246,7 @@ check read it.
   CASCADE` and by hand beside it
   ([architecture.md](./architecture.md#the-database-has-one-schema-owner-and-two-writers)). Deleting a video in Studio removes its links and leaves
   the files: they are the student's exports. A folder deleted outside Studio
-  leaves its links, so `oculus studio new` makes a video through
+  leaves its links, so `morfius studio new` makes a video through
   `export::create_video`, which drops any links its slug still has: a new
   video never replaces an older one's file.
 - **Where it goes.** With a destination (`{targetDir, name}`, the picker's
@@ -2261,7 +2261,7 @@ check read it.
   (`guard::drive_target`): `Course/`, app state and the folder of subjects
   are refused.
 - **A first copy** is written beside its destination under a hidden
-  temporary name, the link's own (`.oculus-export-<slug>-<preset>.mp4`, and
+  temporary name, the link's own (`.morfius-export-<slug>-<preset>.mp4`, and
   `.vtt` for captions, `disk::temp_name`), and renamed into place (an APFS
   clone where the volume allows). One a crash left is replaced by the
   link's next export into that folder; a dot-name, Drive never lists or
@@ -2343,10 +2343,10 @@ The list reads both the video folders and the series outlines. Commands on one v
 - **A frame is of the video as narrated.** `at` is `{scene, t}` (seconds into
   a scene, counting from 0) or `{global}`. Stale or missing narration makes
   `Renderer::new` fail, and the command rejects with studio-core's message
-  (``run `oculus studio narrate` ``); it never falls back to a silent frame.
+  (``run `morfius studio narrate` ``); it never falls back to a silent frame.
 - **A render plays from the media server.** `lectures/media.rs` serves
   files under `studio/videos/` (Range requests, so a seek works), and the
-  asset protocol's scope in `tauri.conf.json` names `$APPDATA/.oculus/studio/videos/**`;
+  asset protocol's scope in `tauri.conf.json` names `$APPDATA/.morfius/studio/videos/**`;
   the page reaches `renders/draft.mp4` with `mediaSrc(path)`, and the chat
   card a scene's narration clip (`audio/wav`) the same way.
 - **Stills share render slots**, half the cores (`slot.rs`, as the PDF
@@ -2366,7 +2366,7 @@ The list reads both the video folders and the series outlines. Commands on one v
 
 ### A video has a thread
 
-A video is made from an ordinary Chat thread. The agent runs `oculus studio
+A video is made from an ordinary Chat thread. The agent runs `morfius studio
 new` only for a video request; choosing the skill while asking a question
 makes no folder. The successful shell completion links its printed folder
 under `studio/videos/` to the thread, including a request without a chip or
@@ -2504,11 +2504,11 @@ there. Nothing is cached.
 
 ## Slides crop a library PDF page
 
-A scene shows "page 12, Figure 3" as the real thing: `oculus studio slide`
+A scene shows "page 12, Figure 3" as the real thing: `morfius studio slide`
 crops a region of a library PDF page into the video's `assets/`, once, and
 the `Slide` starter animates it in. Rendering never opens a PDF.
 
-- **Picking the region.** FILE resolves as for `oculus read` (an Office
+- **Picking the region.** FILE resolves as for `morfius read` (an Office
   document means its converted PDF). `--find TEXT` matches, in any case,
   the text of each block in the parse record's `blocks`
   ([parsing.md](./parsing.md#blocks-where-each-rendered-item-sits)), on
@@ -2541,7 +2541,7 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   `edges` says what each did (`pad`, `trim`, `extend`, `cut`); an edge
   left at its pad keeps the exact padded value. `--bbox` follows the same
   rule, with no picked blocks, so only a cut line moves its edge out.
-- **`oculus studio blocks FILE [--page N] [--png OUT]`** lists each page's
+- **`morfius studio blocks FILE [--page N] [--png OUT]`** lists each page's
   size in points and its blocks: index, kind, box, and the block's text on
   one line (`blocks::plain`: an image's `![caption](...)` as its caption,
   tags and heading marks dropped, cut to 80 characters). `--png` writes
@@ -2574,10 +2574,10 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   kind, box as fractions of the crop, text) and `props`, the `Slide`
   props for the crop (`src`, `aspect`, `page`, `pageAspect`, `bbox`, and a
   `source` label from the file name), which the command also prints.
-- **Lint.** `oculus studio lint` reads every sidecar under
+- **Lint.** `morfius studio lint` reads every sidecar under
   `assets/slides/` and warns when the PDF at `source` has a different
   SHA-256 hash from the sidecar's, naming the scene whose props hold the crop's `src`
-  (else the video) and the `oculus studio slide` call that makes it again.
+  (else the video) and the `morfius studio slide` call that makes it again.
   A PDF it cannot read is not checked (`slides::lint`).
 - **`Slide`** (`library/components/Slide.tsx`) draws the crop on a paper
   card as large as the frame allows, a caption beside a crop that would
@@ -2596,13 +2596,13 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   lecture slide the app's tests build with lopdf; the ignored test
   `slides::tests::make::write_the_starter_sample` remakes them.
 
-## `oculus studio` renders and lints from the terminal
+## `morfius studio` renders and lints from the terminal
 
-- `oculus studio frame <DIR>` writes one PNG, by default to
+- `morfius studio frame <DIR>` writes one PNG, by default to
   `<DIR>/out/frame-<t>.png` with `t` global; `--t S` or `--scene N --at S`
   pick the moment. It prints the path, the scene, its component, the
   scene-relative `t`, the size and the render time, then any component logs.
-- `oculus studio strip <DIR>` writes a contact sheet, by default the whole
+- `morfius studio strip <DIR>` writes a contact sheet, by default the whole
   video in 12 frames, 4 a row, at quarter scale, to
   `<DIR>/out/strip-<from>-<to>.png`; `--from`/`--to` (global seconds) or
   `--scene N` pick the stretch, `--n`, `--cols`, `--scale` and `--threads`
@@ -2613,7 +2613,7 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
 - `frame` and `strip` take `--motion-blur` (a 180° shutter at the video's
   fps); `frame` then reports the sub-frames it averaged. `-o` is relative
   to the working directory, and its folder is made.
-- `oculus studio brief <DIR> --scene <ID|N>` prints a scene's context,
+- `morfius studio brief <DIR> --scene <ID|N>` prints a scene's context,
   word times and check commands (`app/src-tauri/src/studio/brief/`): the scene's index,
   component and props and the folder; for the scenes before and after it,
   their component, whether it resolves yet, and their storyboard entries'
@@ -2642,15 +2642,15 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
 - `frame` and `strip` read `script.md` and the narration manifest; stale or
   missing narration stops them with the `Narration` error, while `lint`
   lists it with the rest.
-- `oculus studio narrate <DIR>` makes the narration (`--scene ID`,
+- `morfius studio narrate <DIR>` makes the narration (`--scene ID`,
   `--force`, and `--engine`, `--voice`, `--speed`, `--server`, `--model`
-  over the video's and Settings' voice); `oculus studio tts` makes one
-  clip; `oculus studio g2p` shows how Kokoro reads text; `oculus studio
+  over the video's and Settings' voice); `morfius studio tts` makes one
+  clip; `morfius studio g2p` shows how Kokoro reads text; `morfius studio
   pronounce suggest|list` puts a reading up for the student's review and
   lists the waiting ones (see "The student reviews the agent's suggested
-  readings"); `oculus studio aligner` manages the aligner model. See
+  readings"); `morfius studio aligner` manages the aligner model. See
   [how narration makes clips](#narration-makes-clips-and-word-times).
-- `oculus studio voices` lists each Kokoro pack's status and size and each
+- `morfius studio voices` lists each Kokoro pack's status and size and each
   of the 20 voices with its accent, gender, grade and status, marking the
   one Settings -> Studio -> Narration names. `voices download` with no
   argument fetches the model, the pronunciation pack and the starter
@@ -2662,7 +2662,7 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   bytes }], voices: [{ id, name, accent, gender, grade, bytes, status,
   chosen }] }`, `{ dir, downloaded: [ids], seconds }` and `{ deleted_bytes
   }`.
-- `oculus studio render <DIR>` writes one export preset's mp4:
+- `morfius studio render <DIR>` writes one export preset's mp4:
   `--preset draft|final|small`, with `--draft` (the
   default) and `--final` for the first two; `-o`, `--threads` for the frame
   renderers, not the encoder. A final or small render of a video in
@@ -2686,7 +2686,7 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   audio, threads, segments: [{scene, id, outcome, frames, ms, fps}],
   sidecars, pruned, ms}, drive}`, `drive` the export (`{file: {fileId, rel},
   path, captions, replaced}`) or null. See "Rendering a video".
-- `oculus studio lint <DIR>` (`--scene <ID|N>` for `lint_scene`; the
+- `morfius studio lint <DIR>` (`--scene <ID|N>` for `lint_scene`; the
   voice checks are cut to that scene too) prints the errors, then the
   warnings, then the notes, one problem a line (where, what, the fix), and
   exits 1 if there is any error. A scene's notes of one kind (`unsure
@@ -2710,7 +2710,7 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   changed), then each
   guessed word as `{level: "note", scene, id, line, kind: "guessed",
   message, word, phonemes, guessed, review}`.
-- `oculus studio beats <DIR> --scene <ID|N>` prints a summary of the
+- `morfius studio beats <DIR> --scene <ID|N>` prints a summary of the
   scene's timeline (see "`beats` is the same samples as a timeline") in at
   most 20 lines (`Beat::summary`): one per moment, the beats that start
   at one sample, and while there are more than 20, the two neighbouring
@@ -2727,7 +2727,7 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   as `{index, id, component, length, beats: [{t, end, event, who, detail,
   words}]}`.
 
-- `oculus studio gallery <DIR> <Component>` renders each example of a
+- `morfius studio gallery <DIR> <Component>` renders each example of a
   component as `<DIR>/out/gallery/<Component>-<example>.png` (`--out`),
   at `--t` seconds of the component's scene (default: the middle of its
   silent scene's hold, or 3 s of a 6 s preview), and with `--sheet` a
@@ -2735,15 +2735,15 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   so it runs before `narrate`. `--subject` and `--theme` replace video.json's
   for the load; `--threads` sets the render threads. See "Galleries render
   every example as a still".
-- `oculus studio components list <DIR>` and `components show <DIR>
+- `morfius studio components list <DIR>` and `components show <DIR>
   <Component>` read through the cascade (see "Libraries cascade"),
   `components promote` and `themes promote` copy a video's own file into a
   library, and `components seed [--reset]` copies the starter set into the
   global library.
-- `oculus studio slide <DIR> <FILE>` crops a region of a library PDF page
-  into the video's `assets/slides/`, and `oculus studio blocks <FILE>`
+- `morfius studio slide <DIR> <FILE>` crops a region of a library PDF page
+  into the video's `assets/slides/`, and `morfius studio blocks <FILE>`
   lists the blocks to pick it by (see "Slides crop a library PDF page").
-- `oculus studio new`, `list` and `title` make, list and rename the videos
+- `morfius studio new`, `list` and `title` make, list and rename the videos
   in the data directory, and every command above takes a video's slug in place of its
   folder (see "Videos live in the data directory").
 
@@ -2756,7 +2756,7 @@ two a scene): `lint` under 2 KB with its errors first, `beats --scene` under
 (when an ffmpeg is found). The `--json` forms are the app's and are not
 cut.
 
-Flags are in [cli-reference.md](./cli-reference.md#oculus-studio).
+Flags are in [cli-reference.md](./cli-reference.md#morfius-studio).
 
 ## Galleries render every example as a still
 
@@ -2810,7 +2810,7 @@ its exact pixels when moved behind the same scene.
 `tests/narration.rs` covers scene lengths, stale and missing narration, the
 load errors, `word`/`wordEnd` (hyphenated words, and the nearest phrase on
 every miss) and a gallery of a narrated video with no manifest; the `narrated` fixture (a hand-written
-manifest, no audio) pins a card entering at its word. In `oculus-core`, `cargo test -p oculus-core --lib studio::` covers the TTS client
+manifest, no audio) pins a card entering at its word. In `morfius-core`, `cargo test -p morfius-core --lib studio::` covers the TTS client
 against a loopback fake server (WAV, empty, non-WAV, silent, 404, 429),
 the `/v1/models` listing (parsing, 404, non-JSON, unreachable), the Settings
 row's validation (`studio::commands`),
@@ -2833,7 +2833,7 @@ end-to-end narrate (`STUDIO_KOKORO`, `STUDIO_G2P_GUESSER`,
 `STUDIO_ALIGN_MODEL`), which prints its real-time factor and peak memory,
 and the review's two samples differing (`STUDIO_KOKORO`,
 `STUDIO_G2P_GUESSER`).
-`cargo test -p oculus-core --lib studio::render` covers the presets' sizes and names,
+`cargo test -p morfius-core --lib studio::render` covers the presets' sizes and names,
 the encoder choice from canned `-encoders` lists (macOS's build, the
 Windows LGPL build before and after Studio's additions, VideoToolbox or
 x264 alone), the render plan, segment keys and tree hashes, the audio
@@ -2867,7 +2867,7 @@ warnings`, `cargo fmt`. CI runs these in the `studio-core` job on macOS.
 
 - Each call starts from clean state: a top-level `let` resets every frame, so a counter or cache in module scope never accumulates — derive everything from `t`. A top-level `console.log` shows in every frame's logs, since the module runs again.
 - Goldens are rendered on Apple Silicon; bless them on one, and keep the CI job on macOS.
-- The crate's `[profile]` sections apply only to its own `cargo test`; built into `oculus`, src-tauri's profiles win.
+- The crate's `[profile]` sections apply only to its own `cargo test`; built into `morfius`, src-tauri's profiles win.
 - `flexDirection` defaults to `row`; a `Box` of lines lays them side by side.
 - The JSX factory is `__studio_h`, so a component's own `h` variable is safe.
 - A component element is not a host node until it resolves: `<Text>` still

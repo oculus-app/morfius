@@ -1,5 +1,5 @@
 //! File-type rules, and Office documents converted to PDF with LibreOffice:
-//! finding it (`find`), the copy Oculus downloads and manages (`managed`),
+//! finding it (`find`), the copy Morfius downloads and manages (`managed`),
 //! the conversion itself, one run at a time (`convert`), and the commands
 //! Settings and the viewer's card call (`commands`). See docs/parsing.md,
 //! "Office documents and LibreOffice".

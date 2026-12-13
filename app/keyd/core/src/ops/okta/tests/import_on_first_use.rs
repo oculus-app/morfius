@@ -1,6 +1,6 @@
 use super::*;
 
-const SERVICE: &str = "com.oculus.unimelb-sso";
+const SERVICE: &str = "com.morfius.unimelb-sso";
 
 fn old_items(password: Result<Option<String>, KeyError>) -> (Box<OldItems>, Reads) {
     let reads = Reads::default();

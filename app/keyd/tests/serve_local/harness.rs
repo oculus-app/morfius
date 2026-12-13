@@ -14,9 +14,9 @@ pub(crate) const DEADLINE: Duration = Duration::from_secs(60);
 
 /// Transferred cross-compiled tests use the daemon's path on the guest.
 pub(crate) fn keyd_binary() -> PathBuf {
-    std::env::var_os("OCULUS_TEST_KEYD")
+    std::env::var_os("MORFIUS_TEST_KEYD")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_oculus-keyd")))
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_morfius-keyd")))
 }
 
 /// A connection whose reads and writes give up after `DEADLINE`.
@@ -38,7 +38,7 @@ impl Keyd {
     }
 
     /// `origins` sets each `(variable, origin)`, e.g. a fake Voyage under
-    /// `OCULUS_KEYD_VOYAGE_ORIGIN`. This process is the CLI to the daemon, as
+    /// `MORFIUS_KEYD_VOYAGE_ORIGIN`. This process is the CLI to the daemon, as
     /// every op but `ping` needs a role.
     pub(crate) fn start_with(idle_secs: u64, origins: &[(&str, &str)]) -> Keyd {
         Keyd::spawn(idle_secs, origins, Some("cli"))
@@ -72,12 +72,12 @@ impl Keyd {
         let mut cmd = Command::new(keyd_binary());
         cmd.arg("serve-local")
             .arg(sock)
-            .env("OCULUS_KEYD_DATA_DIR", dir)
-            .env("OCULUS_KEYD_TEST_KEY", "11".repeat(32))
-            .env("OCULUS_KEYD_IDLE_SECS", idle_secs.to_string())
+            .env("MORFIUS_KEYD_DATA_DIR", dir)
+            .env("MORFIUS_KEYD_TEST_KEY", "11".repeat(32))
+            .env("MORFIUS_KEYD_IDLE_SECS", idle_secs.to_string())
             .stderr(Stdio::piped());
         if let Some(role) = role {
-            cmd.env("OCULUS_KEYD_TEST_ROLE", role);
+            cmd.env("MORFIUS_KEYD_TEST_ROLE", role);
         }
         for (var, origin) in origins {
             cmd.env(var, origin);

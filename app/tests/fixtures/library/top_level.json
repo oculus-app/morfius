@@ -3,7 +3,7 @@
   "id": -100,
   "code": "My Drive",
   "own": ["Videos", "Videos/Raw/talk.mp4", "timetable.png", "lectures/abc/x.mp4", "Course/Files/a.pdf"],
-  "not_own": [".oculus", ".oculus/agents/x.md", ".library-move/done", ".DS_Store", "courses", "courses/loose.pdf", ""],
+  "not_own": [".morfius", ".morfius/agents/x.md", ".library-move/done", ".DS_Store", "courses", "courses/loose.pdf", ""],
   "categories": [
     ["timetable.png", "upload"],
     ["Videos/talk.mp4", "upload"],
@@ -14,14 +14,14 @@
     ["Course/home.md", "document"],
     ["courses/X/Course/Files/a.pdf", "file"],
     ["courses/X/notes.md", "document"],
-    [".oculus/agents/x.md", "other"],
+    [".morfius/agents/x.md", "other"],
     ["courses", "other"]
   ],
   "records": [
-    ["Videos/Raw/talk.pdf", ".oculus/derived/Videos/Raw/talk.pages.json"],
-    ["scan.pdf", ".oculus/derived/scan.pages.json"],
-    ["courses/X/scan.pdf", "courses/X/.oculus/derived/scan.pages.json"],
-    [".oculus/agents/a.pdf", ".oculus/agents/a.pages.json"],
+    ["Videos/Raw/talk.pdf", ".morfius/derived/Videos/Raw/talk.pages.json"],
+    ["scan.pdf", ".morfius/derived/scan.pages.json"],
+    ["courses/X/scan.pdf", "courses/X/.morfius/derived/scan.pages.json"],
+    [".morfius/agents/a.pdf", ".morfius/agents/a.pages.json"],
     ["courses/loose.pdf", "courses/loose.pages.json"]
   ]
 }

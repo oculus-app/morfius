@@ -455,13 +455,13 @@ fn an_mcp_tool_names_its_server_its_tool_and_its_arguments() {
 
 #[test]
 fn any_other_tool_is_asked_by_name_with_its_arguments() {
-    let other = tool_request("Skill", json!({ "skill": "oculus-plan" }), json!({}));
+    let other = tool_request("Skill", json!({ "skill": "morfius-plan" }), json!({}));
     assert_eq!(
         other.payload,
         json!({
             "name": "Skill",
             "kind": "other",
-            "arguments": { "skill": "oculus-plan" },
+            "arguments": { "skill": "morfius-plan" },
             "tool": "toolu_t",
         })
     );
@@ -767,7 +767,7 @@ fn a_turn_the_cli_started_itself_takes_no_steer() {
 fn a_one_off_turn_names_its_model_and_level_and_still_has_no_tools() {
     let base = crate::harness::child::ThreadSpawn {
         bin: "claude".into(),
-        cwd: "/tmp/oculus-one-off-1-0".into(),
+        cwd: "/tmp/morfius-one-off-1-0".into(),
         library: "/lib".into(),
         resume: None,
         model: Some("claude-opus-5-5".into()),

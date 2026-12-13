@@ -28,16 +28,16 @@ pub(super) const K_SEC_CS_DEFAULT_FLAGS: u32 = 0;
 const K_SEC_CS_SIGNING_INFORMATION: u32 = 1 << 1;
 
 /// The app's and the CLI's signing identifiers under a Developer ID. Tauri
-/// signs the bundle as its `CFBundleIdentifier` and `Contents/MacOS/oculus`
+/// signs the bundle as its `CFBundleIdentifier` and `Contents/MacOS/morfius`
 /// without `-i`, which codesign names after the file; the prefixed form is
 /// accepted too, for a signer that adds one.
 #[cfg_attr(not(feature = "server"), allow(dead_code))]
 const APP_IDENTIFIER: &str = crate::paths::IDENTIFIER;
 #[cfg_attr(not(feature = "server"), allow(dead_code))]
-const CLI_IDENTIFIERS: [&str; 2] = ["com.tchan.oculus.oculus", "oculus"];
+const CLI_IDENTIFIERS: [&str; 2] = ["com.tchan.morfius.morfius", "morfius"];
 
 /// keyd's signing identifier: `keyd-build.mjs` signs the helper with `-i`.
-pub(super) const KEYD_IDENTIFIER: &str = "com.tchan.oculus.keyd";
+pub(super) const KEYD_IDENTIFIER: &str = "com.tchan.morfius.keyd";
 
 // security-framework lacks the guest, static-code, requirement and
 // signing-information calls.
@@ -150,7 +150,7 @@ fn any_identifier(ids: &[&str]) -> String {
 /// signature, bundle membership and the seal) carry the decision.
 const AD_HOC: &str = "always";
 
-/// What the outer app keyd is nested in must satisfy: Oculus.app signed by
+/// What the outer app keyd is nested in must satisfy: Morfius.app signed by
 /// keyd's own team, or anything when keyd itself is ad-hoc.
 #[cfg_attr(not(feature = "server"), allow(dead_code))]
 pub(super) fn bundle_requirement(team: Option<&str>) -> Result<String, String> {
@@ -389,18 +389,18 @@ mod tests {
         let anchor = "anchor apple generic and certificate leaf[subject.OU] = \"ABCDE12345\"";
         assert_eq!(
             bundle_requirement(Some(TEAM)).unwrap(),
-            format!("{anchor} and identifier \"com.tchan.oculus\"")
+            format!("{anchor} and identifier \"com.tchan.morfius\"")
         );
         assert_eq!(
             caller_requirement(Some(TEAM)).unwrap(),
             format!(
-                "{anchor} and (identifier \"com.tchan.oculus\" or identifier \
-                 \"com.tchan.oculus.oculus\" or identifier \"oculus\")"
+                "{anchor} and (identifier \"com.tchan.morfius\" or identifier \
+                 \"com.tchan.morfius.morfius\" or identifier \"morfius\")"
             )
         );
         assert_eq!(
             keyd_requirement(Some(TEAM)).unwrap(),
-            format!("{anchor} and identifier \"com.tchan.oculus.keyd\"")
+            format!("{anchor} and identifier \"com.tchan.morfius.keyd\"")
         );
     }
 

@@ -140,11 +140,11 @@ fn first_of_each(events: &[ExternalEvent]) -> Vec<ExternalEvent> {
     kept
 }
 
-/// One `calendar_exports` row (migration 78): an exported Oculus item and the
+/// One `calendar_exports` row (migration 78): an exported Morfius item and the
 /// Calendar event it was written to.
 #[derive(serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq)]
 pub struct CalendarExport {
-    pub oculus_id: String,
+    pub morfius_id: String,
     /// `calendarItemIdentifier`, tab, `calendarItemExternalIdentifier`; empty
     /// while the event is only planned (written before its Calendar save).
     pub external_id: String,
@@ -172,15 +172,15 @@ pub async fn write_calendar_exports(
     for r in rows {
         sqlx::query(
             "INSERT INTO calendar_exports
-               (calendar_id, oculus_id, external_id, fingerprint, remote_modified_at)
+               (calendar_id, morfius_id, external_id, fingerprint, remote_modified_at)
              VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT(calendar_id, oculus_id) DO UPDATE SET
+             ON CONFLICT(calendar_id, morfius_id) DO UPDATE SET
                external_id = excluded.external_id,
                fingerprint = excluded.fingerprint,
                remote_modified_at = excluded.remote_modified_at",
         )
         .bind(calendar_id)
-        .bind(&r.oculus_id)
+        .bind(&r.morfius_id)
         .bind(&r.external_id)
         .bind(&r.fingerprint)
         .bind(&r.remote_modified_at)
@@ -189,7 +189,7 @@ pub async fn write_calendar_exports(
         .map_err(|e| e.to_string())?;
     }
     for id in deletes {
-        sqlx::query("DELETE FROM calendar_exports WHERE calendar_id = ?1 AND oculus_id = ?2")
+        sqlx::query("DELETE FROM calendar_exports WHERE calendar_id = ?1 AND morfius_id = ?2")
             .bind(calendar_id)
             .bind(id)
             .execute(&mut *tx)

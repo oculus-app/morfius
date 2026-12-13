@@ -22,7 +22,7 @@ fn synced_folders_sit_at_the_root_and_own_kinds_have_folders() {
         ("courses/X/agents/INSTRUCTIONS.md", Zone::Hidden),
         ("courses/X/Agents/x.md", Zone::Hidden),
         ("agents/memories/x.md", Zone::Hidden),
-        ("courses/X/uploads/../../../oculus.db", Zone::Outside),
+        ("courses/X/uploads/../../../morfius.db", Zone::Outside),
     ];
     for (rel, zone) in cases {
         assert_eq!(LEGACY.zone_of(rel), zone, "{rel}");

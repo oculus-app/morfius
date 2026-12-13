@@ -11,7 +11,7 @@ import { SaveToDriveAction } from "./SaveToDriveAction";
 /**
  * Save to Drive… in a question's hover row, for what the student attached:
  * the one control for a single file, or a menu naming each when there are
- * several. `paths` are `.oculus/agents/attachments/…`.
+ * several. `paths` are `.morfius/agents/attachments/…`.
  */
 export function AttachmentSaves({ paths }: { paths: string[] }) {
   if (paths.length === 0) return null;

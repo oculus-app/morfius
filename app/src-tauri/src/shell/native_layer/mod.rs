@@ -79,7 +79,7 @@ pub fn init(app: &AppHandle) {
     use super::browser::MAIN;
 
     let Some(webview) = app.get_webview(MAIN) else {
-        elog!("[oculus] native layer: no main webview at setup; pages will cover the app");
+        elog!("[morfius] native layer: no main webview at setup; pages will cover the app");
         return;
     };
     if let Err(e) = crate::shell::wk::with_view(&webview, |view| unsafe {
@@ -88,7 +88,7 @@ pub fn init(app: &AppHandle) {
         glass::install(view);
         focus_guard::install(objc2::msg_send![view, window]);
     }) {
-        elog!("[oculus] native layer: {e}");
+        elog!("[morfius] native layer: {e}");
     }
 }
 

@@ -100,7 +100,7 @@ export function buildOracle(): string {
 
 /** Every note under the app's data directory, read at run time, never stored. */
 export async function corpus(): Promise<{ name: string; source: string }[]> {
-  const root = join(homedir(), "Library/Application Support/com.tchan.oculus/courses");
+  const root = join(homedir(), "Library/Application Support/com.tchan.morfius/courses");
   const out: { name: string; source: string }[] = [];
   let courses: string[];
   try {

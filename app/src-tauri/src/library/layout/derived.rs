@@ -2,7 +2,7 @@
 //! live is one function's decision. The parsed text and its pictures sit
 //! beside the PDF, named off its stem, so the Markdown's image links stay
 //! relative to it; the parse record and the page vectors are machine records
-//! kept in the hidden `.oculus/derived/` of the PDF's home (its subject, or
+//! kept in the hidden `.morfius/derived/` of the PDF's home (its subject, or
 //! the data dir for a top-level file), under the PDF's own folder path.
 
 use std::path::{Component, Path, PathBuf};

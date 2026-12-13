@@ -4,5 +4,5 @@ export const DRIVE_NAV_PANEL = {
   minWidth: 168,
   maxWidth: 360,
   collapsedWidth: 0,
-  storageKey: "oculus-drive-nav-width",
+  storageKey: "morfius-drive-nav-width",
 };

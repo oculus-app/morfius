@@ -67,7 +67,7 @@ pub(super) async fn require_event(conn: &mut SqliteConnection, id: &str) -> Resu
     .map_err(|e| e.to_string())?;
     if !exists {
         return Err(format!(
-            "no linkable calendar event has id \"{id}\" (oculus project events lists them)"
+            "no linkable calendar event has id \"{id}\" (morfius project events lists them)"
         ));
     }
     Ok(())

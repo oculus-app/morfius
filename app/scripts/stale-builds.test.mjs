@@ -13,11 +13,11 @@ import {
 // these fixtures are POSIX paths and `ps` output.
 const test = bunTest.skipIf(process.platform === "win32");
 
-const app = "/u/gh/oculus/app";
-const tree = "/u/gh/oculus/.claude/worktrees/w1/app";
+const app = "/u/gh/morfius/app";
+const tree = "/u/gh/morfius/.claude/worktrees/w1/app";
 const paths = checkoutPaths([app]);
 const tc = "/u/.rustup/toolchains/stable-aarch64-apple-darwin/bin";
-const cliBuild = (a) => `${tc}/cargo build --manifest-path ${a}/src-tauri/Cargo.toml --bin oculus`;
+const cliBuild = (a) => `${tc}/cargo build --manifest-path ${a}/src-tauri/Cargo.toml --bin morfius`;
 const keydBuild = (a) =>
   `${tc}/cargo build --release --locked --features dev --config build.rustflags=["--remap-path-prefix=${a}/keyd=/keyd", "--remap-path-prefix=/u/.cargo=/cargo"]`;
 const rustc = (name) => `${tc}/rustc --crate-name ${name} --edition=2021 src/lib.rs`;
@@ -26,7 +26,7 @@ const rustc = (name) => `${tc}/rustc --crate-name ${name} --edition=2021 src/lib
 const ours = `
     1     0 /sbin/launchd
   400   300 bun run tauri dev
-  450   400 /bin/sh -c OCULUS_CLI_WATCH=1 bun run dev
+  450   400 /bin/sh -c MORFIUS_CLI_WATCH=1 bun run dev
   480   450 bun run dev
   500   480 node scripts/predev.mjs
 `;
@@ -58,7 +58,7 @@ test("an orphaned CLI build of this checkout is picked with its rustc children",
 test("an orphaned keyd build of this checkout is picked", () => {
   const { roots, pids } = plan(`
   910     1 ${keydBuild(app)}
-  911   910 ${rustc("oculus_keyd")}
+  911   910 ${rustc("morfius_keyd")}
   `);
   expect(roots.map((r) => r.pid)).toEqual([910]);
   expect(pids).toEqual([910, 911]);
@@ -87,7 +87,7 @@ test("rust-analyzer's cargo check is never picked, even orphaned", () => {
   const { roots } = plan(`
   600   590 /Users/u/Library/Application Support/Zed/languages/rust-analyzer/rust-analyzer-2026-10-05
   601   600 ${tc}/cargo check --workspace --message-format=json --manifest-path ${app}/src-tauri/Cargo.toml --all-targets
-  602     1 ${tc}/cargo check --manifest-path ${app}/src-tauri/Cargo.toml --bin oculus
+  602     1 ${tc}/cargo check --manifest-path ${app}/src-tauri/Cargo.toml --bin morfius
   `);
   expect(roots).toEqual([]);
 });
@@ -115,10 +115,10 @@ test("the pidfile's stale predev is ended with its whole tree, watcher included"
   210   200 node scripts/predev.mjs
   211   210 ${cliBuild(app)}
   212   211 ${rustc("app_lib")}
-  213   211 /u/gh/oculus/app/src-tauri/target/debug/build/libsqlite3-sys-1/build-script-build
+  213   211 /u/gh/morfius/app/src-tauri/target/debug/build/libsqlite3-sys-1/build-script-build
   214   213 cc -c sqlite3.c
-  215   210 node /u/gh/oculus/app/scripts/build-math.mjs
-  216   210 node /u/gh/oculus/app/scripts/watch-cli.mjs
+  215   210 node /u/gh/morfius/app/scripts/build-math.mjs
+  216   210 node /u/gh/morfius/app/scripts/watch-cli.mjs
   217   216 ${cliBuild(app)}
   `, { stalePid: 210 });
   expect(roots.map((r) => r.pid)).toEqual([210, 216]);

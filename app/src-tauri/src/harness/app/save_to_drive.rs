@@ -24,7 +24,7 @@ pub struct SavedCopy {
     pub stamp: SourceStamp,
 }
 
-/// For each data-dir-relative path (`.oculus/agents/…`), its stamp when the
+/// For each data-dir-relative path (`.morfius/agents/…`), its stamp when the
 /// student may save it, else null: one call for every path a chat shows.
 #[tauri::command]
 pub async fn drive_savable(paths: Vec<String>) -> Result<Vec<Option<SourceStamp>>, String> {
@@ -58,13 +58,13 @@ pub async fn drive_save_copy(
 }
 
 /// Refuses a folder whose home has no row before anything is written: a
-/// folder in `courses/` of no subject Oculus knows would take the copy, and
+/// folder in `courses/` of no subject Morfius knows would take the copy, and
 /// the copy would never get a row.
 async fn known_home(data_dir: &Path, pool: &SqlitePool, target_dir: &str) -> Result<(), String> {
     let target = drive_target(data_dir, target_dir)?;
     match home_id(pool, target.home()).await.map_err(|e| e.message)? {
         Some(_) => Ok(()),
-        None => Err("That folder belongs to no subject Oculus knows.".to_string()),
+        None => Err("That folder belongs to no subject Morfius knows.".to_string()),
     }
 }
 

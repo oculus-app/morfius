@@ -60,9 +60,9 @@ export default function VideoPage() {
   }, [running, modified, made, reload]);
 
   useEffect(() => {
-    document.title = `${title} · Oculus`;
+    document.title = `${title} · Morfius`;
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [title]);
 

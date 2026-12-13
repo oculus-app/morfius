@@ -6,8 +6,8 @@ mod inlines;
 
 use std::collections::HashMap;
 
-use oculus_editor_core::markdown::{Node, NodeType as T, Tree, parse};
-use oculus_editor_core::text::Text;
+use morfius_editor_core::markdown::{Node, NodeType as T, Tree, parse};
+use morfius_editor_core::text::Text;
 
 use crate::text::{encode_url, normalize_label, unescape};
 struct Renderer<'t> {

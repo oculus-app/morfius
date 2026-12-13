@@ -69,12 +69,12 @@ test("voice counts pointing words and persons per 100 words, from the script as 
 });
 
 test("studio commands count runs, not prose that names them", () => {
-  const c = studioCommands("oculus studio lint x && ~/bin/oculus studio render y\ncat <<EOF\nthen run `oculus studio narrate`\nEOF", {});
+  const c = studioCommands("morfius studio lint x && ~/bin/morfius studio render y\ncat <<EOF\nthen run `morfius studio narrate`\nEOF", {});
   expect(c).toEqual({ lint: 1, render: 1 });
-  expect(studioCommands('tools.exec_command({cmd:"oculus studio strip v"})', {})).toEqual({ strip: 1 });
+  expect(studioCommands('tools.exec_command({cmd:"morfius studio strip v"})', {})).toEqual({ strip: 1 });
 });
 
-test("antigravity token reader handles native transcripts and Oculus ACP thread logs", () => {
+test("antigravity token reader handles native transcripts and Morfius ACP thread logs", () => {
   const transcript = [
     JSON.stringify({ step_index: 0, type: "USER_INPUT", created_at: "2026-11-21T03:00:00Z", content: "make a video" }),
     JSON.stringify({
@@ -86,8 +86,8 @@ test("antigravity token reader handles native transcripts and Oculus ACP thread 
       cache_read_tokens: 0,
       output_tokens: 400,
       tool_calls: [
-        { name: "run_command", args: { CommandLine: '"oculus studio series new demo --title \\"Demo\\""' } },
-        { name: "run_command", args: { CommandLine: '"oculus studio narrate demo-1"' } },
+        { name: "run_command", args: { CommandLine: '"morfius studio series new demo --title \\"Demo\\""' } },
+        { name: "run_command", args: { CommandLine: '"morfius studio narrate demo-1"' } },
       ],
     }),
     JSON.stringify({
@@ -124,12 +124,12 @@ test("antigravity token reader handles native transcripts and Oculus ACP thread 
     JSON.stringify({
       jsonrpc: "2.0",
       method: "session/update",
-      params: { update: { sessionUpdate: "tool_call", toolCallId: "c1", name: "run_command", rawInput: { CommandLine: "oculus studio render demo-1" } } },
+      params: { update: { sessionUpdate: "tool_call", toolCallId: "c1", name: "run_command", rawInput: { CommandLine: "morfius studio render demo-1" } } },
     }),
     JSON.stringify({
       jsonrpc: "2.0",
       method: "session/update",
-      params: { update: { sessionUpdate: "tool_call_update", toolCallId: "c1", name: "run_command", status: "completed", rawInput: { CommandLine: "oculus studio render demo-1" } } },
+      params: { update: { sessionUpdate: "tool_call_update", toolCallId: "c1", name: "run_command", status: "completed", rawInput: { CommandLine: "morfius studio render demo-1" } } },
     }),
     JSON.stringify({
       jsonrpc: "2.0",
@@ -147,7 +147,7 @@ test("antigravity token reader handles native transcripts and Oculus ACP thread 
   expect(a.commands).toEqual({ render: 1 });
 });
 
-test("an Oculus ACP thread log is found behind its long initialize reply, and other providers' logs are not", () => {
+test("a Morfius ACP thread log is found behind its long initialize reply, and other providers' logs are not", () => {
   const data = mkdtempSync(join(tmpdir(), "studio-eval-"));
   const threads = join(data, "agents", "threads");
   mkdirSync(threads, { recursive: true });
@@ -155,7 +155,7 @@ test("an Oculus ACP thread log is found behind its long initialize reply, and ot
   const call = JSON.stringify({
     jsonrpc: "2.0",
     method: "session/update",
-    params: { update: { sessionUpdate: "tool_call", toolCallId: "c1", name: "run_command", rawInput: { CommandLine: "oculus studio lint demo" } } },
+    params: { update: { sessionUpdate: "tool_call", toolCallId: "c1", name: "run_command", rawInput: { CommandLine: "morfius studio lint demo" } } },
   });
   const reply = JSON.stringify({ jsonrpc: "2.0", id: 4, result: { stopReason: "end_turn", usage: { inputTokens: 5, cachedReadTokens: 7, outputTokens: 2 } } });
   writeFileSync(join(threads, "7.ndjson"), [initialize, call, reply].join("\n") + "\n");

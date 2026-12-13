@@ -28,14 +28,14 @@ fn load_with(
         Ok(raw) => match serde_json::from_str(&raw) {
             Ok(inst) => Some(inst),
             Err(e) => {
-                elog!("[oculus] institution.json is unreadable: {e}");
+                elog!("[morfius] institution.json is unreadable: {e}");
                 None
             }
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound && predates_profile(data_dir) => {
             let inst = unimelb();
             if let Err(e) = save(data_dir, &inst) {
-                elog!("[oculus] could not write institution.json: {e}");
+                elog!("[morfius] could not write institution.json: {e}");
             }
             Some(inst)
         }
@@ -162,7 +162,7 @@ pub fn host_of(base: &str) -> Option<String> {
         .and_then(|u| u.host_str().map(str::to_string))
 }
 
-/// Record a fact a launch discovered. oculus-keyd hears first when it moves
+/// Record a fact a launch discovered. morfius-keyd hears first when it moves
 /// an origin keyd sends to, so the two never disagree. Whether the profile
 /// now holds the fact: false with no profile, when keyd refused the move, or
 /// when the file could not be written (each logged).
@@ -183,14 +183,14 @@ pub fn learn(data_dir: &Path, update: impl FnOnce(&mut Institution)) -> bool {
             Ok(())
         } else {
             super::keyd::tell_held(told, data_dir, &inst)
-                .map_err(|e| format!("oculus-keyd did not take the new site: {e}"))
+                .map_err(|e| format!("morfius-keyd did not take the new site: {e}"))
         }
         .and_then(|()| {
             save_held(data_dir, &inst)
                 .map_err(|e| format!("could not update institution.json: {e}"))
         });
         if let Err(e) = saved {
-            elog!("[oculus] {e}");
+            elog!("[morfius] {e}");
             return false;
         }
         true

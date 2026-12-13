@@ -19,9 +19,9 @@ export interface AppearancePrefs {
   codeFont: string;
 }
 
-export const APPEARANCE_KEY = "oculus-appearance";
+export const APPEARANCE_KEY = "morfius-appearance";
 /** The pre-themes key, holding only "light" | "dark" | "system". */
-export const LEGACY_THEME_KEY = "oculus-theme";
+export const LEGACY_THEME_KEY = "morfius-theme";
 
 const MODES: readonly AppearanceMode[] = ["light", "dark", "system"];
 const FRAMES: readonly Frame[] = ["solid", "frosted", "clear"];

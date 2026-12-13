@@ -2,7 +2,7 @@
 //! Matrices typed as in MATLAB: Space, `;`, Backspace and the closing
 //! bracket in a grid, `&` in an array.
 
-use oculus_math_edit::{Command, Field};
+use morfius_math_edit::{Command, Field};
 
 use super::harness::{Case, check_all, field, press};
 

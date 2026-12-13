@@ -10,7 +10,7 @@ import { useStoredState } from "@/hooks/ui/useStoredState";
 import type { VideoPlayback } from "@/hooks/studio/useVideoPlayback";
 import type { VideoDetail } from "@/lib/studio/videos";
 
-const TAB_KEY = "oculus-studio-video-dock-tab";
+const TAB_KEY = "morfius-studio-video-dock-tab";
 
 /**
  * The detail page's video: the player with the Script and Scenes in its dock,

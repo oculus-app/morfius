@@ -1,7 +1,7 @@
 {
   "name": "order empty id",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [
       {

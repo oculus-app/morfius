@@ -27,7 +27,7 @@ export const SUBJECT_NAV_PANEL = {
   minWidth: 168,
   maxWidth: 320,
   collapsedWidth: 0,
-  storageKey: "oculus-subject-nav-width",
+  storageKey: "morfius-subject-nav-width",
 };
 
 type Panel = ReturnType<typeof useSideNavPanel>;

@@ -7,7 +7,7 @@ use crate::studio::voice::ServerVoice;
 
 /// Bumped when what goes into a clip changes in a way the inputs below do
 /// not show, so every clip is made again.
-const SCHEME: &str = "oculus-narration-2";
+const SCHEME: &str = "morfius-narration-2";
 
 /// sha256 hex of the section text, the parts the speaker makes it from
 /// ([`super::Speaker::key`]) and the aligner model, each length-prefixed so

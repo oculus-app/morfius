@@ -1,6 +1,6 @@
-//! Where a notebook's page images live, for chat agents: `.oculus/whiteboard-pages/<file id>/`
+//! Where a notebook's page images live, for chat agents: `.morfius/whiteboard-pages/<file id>/`
 //! holds one PNG per page and a `pages.json` manifest naming them. The app writes
-//! them as the student writes (`library::files::whiteboards::snapshots`); `oculus read`
+//! them as the student writes (`library::files::whiteboards::snapshots`); `morfius read`
 //! and the agents read them. Keyed by the `files` row, so a rename moves nothing.
 
 use serde::{Deserialize, Serialize};

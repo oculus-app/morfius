@@ -15,7 +15,7 @@ import { filePagePath, filePreviewPath } from "./labels";
 export { filePagePath, fileTitle, folderTitle } from "./labels";
 
 /** Fired after a file's last_accessed_at is stamped, so open lists refresh. */
-export const FILE_ACCESSED_EVENT = "oculus:file-accessed";
+export const FILE_ACCESSED_EVENT = "morfius:file-accessed";
 
 export function recordFileAccess(file: Pick<DbFile, "id"> & Partial<Pick<DbFile, "subject_id">>): void {
   markFileAccessed(file.id)
@@ -146,7 +146,7 @@ export function openNoteLink(href: string, files: DbFile[]): void {
 let locateSeq = 0;
 
 /** Opens a citation by `openPath`'s rule, at the spot it cites
- *  (`citationLocate`). Pictures under `.oculus/agents/` are the caller's to
+ *  (`citationLocate`). Pictures under `.morfius/agents/` are the caller's to
  *  show on a plain click (the lightbox in `components/markdown/Citation.tsx`). */
 export function openCitation(cite: Citation, newTab = false): void {
   openAsync(cite, newTab).catch(console.error);

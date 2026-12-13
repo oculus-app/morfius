@@ -250,7 +250,7 @@ impl AcpSession {
             || self.closing.load(Ordering::SeqCst)
         {
             if let Err(e) = self.rpc.answer(id, decline()) {
-                elog!("[oculus] agy: declining a question: {e}");
+                elog!("[morfius] agy: declining a question: {e}");
             }
             return;
         }
@@ -261,7 +261,7 @@ impl AcpSession {
                 let message =
                     format!("Unsupported Antigravity question shape (expected agy 1.5.9): {e}");
                 if let Err(e) = self.rpc.refuse(id, -32602, &message) {
-                    elog!("[oculus] agy: refusing a question: {e}");
+                    elog!("[morfius] agy: refusing a question: {e}");
                 }
                 (self.sink)(HarnessEvent::error(message));
                 return;

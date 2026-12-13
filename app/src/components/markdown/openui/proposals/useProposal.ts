@@ -60,14 +60,14 @@ export function useProposalLive(kind: string, state: Row) {
     };
     void load();
     const refresh = () => void load();
-    window.addEventListener("oculus:projects-updated", refresh);
-    window.addEventListener("oculus:calendar-updated", refresh);
-    window.addEventListener("oculus:revision-updated", refresh);
+    window.addEventListener("morfius:projects-updated", refresh);
+    window.addEventListener("morfius:calendar-updated", refresh);
+    window.addEventListener("morfius:revision-updated", refresh);
     return () => {
       active = false;
-      window.removeEventListener("oculus:projects-updated", refresh);
-      window.removeEventListener("oculus:calendar-updated", refresh);
-      window.removeEventListener("oculus:revision-updated", refresh);
+      window.removeEventListener("morfius:projects-updated", refresh);
+      window.removeEventListener("morfius:calendar-updated", refresh);
+      window.removeEventListener("morfius:revision-updated", refresh);
     };
   }, [request]);
   return data.request === request ? { ...data, loaded: true } : { live: {} as Record<string, Row | null>, project: null, topics: [] as RevisionTopic[], error: undefined, loaded: false };

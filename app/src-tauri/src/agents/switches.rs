@@ -1,7 +1,7 @@
 //! Which built-in and installed skills the student switched off in Settings
 //! → Skills and MCP. The `agent_extras` settings row holds what is off (the harness owns
 //! its full shape); this reads only its skill names, so linking can leave an
-//! off skill unlinked on every call (sync, thread start, `oculus docs`). A
+//! off skill unlinked on every call (sync, thread start, `morfius docs`). A
 //! skill the brief names in every turn is locked on.
 
 use std::path::Path;
@@ -16,7 +16,7 @@ const BRIEF: &str = include_str!("../../templates/HARNESS.template.md");
 
 /// The features that start a chat with a built-in skill, and what the row
 /// says about it.
-pub const USED_BY: &[(&str, &str)] = &[("oculus-studio", "Studio's New video uses this")];
+pub const USED_BY: &[(&str, &str)] = &[("morfius-studio", "Studio's New video uses this")];
 
 /// Every built-in skill's name.
 pub fn builtin_skills() -> impl Iterator<Item = &'static str> {
@@ -83,21 +83,21 @@ mod tests {
         assert_eq!(
             locked,
             vec![
-                "oculus-plan",
-                "oculus-revision",
-                "oculus-tutor",
-                "oculus-ui",
-                "oculus-widgets"
+                "morfius-plan",
+                "morfius-revision",
+                "morfius-tutor",
+                "morfius-ui",
+                "morfius-widgets"
             ]
         );
         assert_eq!(
             switchable_off(&[
-                "oculus-plan".into(),
-                "oculus-studio".into(),
+                "morfius-plan".into(),
+                "morfius-studio".into(),
                 "notes-kit".into(),
-                "oculus-studio".into()
+                "morfius-studio".into()
             ]),
-            vec!["oculus-studio"],
+            vec!["morfius-studio"],
             "a locked or personal name never unlinks anything"
         );
         assert!(USED_BY

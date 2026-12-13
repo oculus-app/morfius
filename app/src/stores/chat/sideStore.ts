@@ -66,8 +66,8 @@ interface Store {
   stop: (chat: SideChat) => Promise<void>;
 }
 
-const KEY = "oculus.chatSideWindows";
-const PLACES_KEY = "oculus.chatSidePlaces";
+const KEY = "morfius.chatSideWindows";
+const PLACES_KEY = "morfius.chatSidePlaces";
 
 /** By thread, then by a question's `since`: where its window last was. */
 type Places = Record<number, Record<string, Box>>;

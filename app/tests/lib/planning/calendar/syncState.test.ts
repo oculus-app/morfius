@@ -17,6 +17,7 @@ sqlite.exec("CREATE TABLE local_events (id INTEGER PRIMARY KEY)");
 sqlite.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')))");
 sqlite.exec(migration(78));
 sqlite.exec(migration(79));
+sqlite.exec(migration(82));
 
 const previous = Object.getOwnPropertyDescriptors(globalThis);
 const restores: (() => void)[] = [];

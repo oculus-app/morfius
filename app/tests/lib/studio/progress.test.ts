@@ -51,24 +51,24 @@ const render = (preset: "draft" | "final") => ({ preset, path: `/x/v/renders/${p
 
 describe("studioAction", () => {
   test("reads the action, the slug from a folder and the preset in every spelling", () => {
-    expect(studioAction(tool("oculus studio render /data/studio/videos/bayes/ --final"))).toMatchObject({ action: "render", slug: "bayes", preset: "final" });
-    expect(studioAction(tool("cd agents && oculus --json studio render --preset small bayes"))).toMatchObject({ slug: "bayes", preset: "small" });
-    expect(studioAction(tool("zsh -lc 'OCULUS_AGENT=1 oculus studio narrate bayes --scene intro'"))).toMatchObject({ action: "narrate", slug: "bayes" });
-    expect(studioAction(tool("oculus task list"))).toBeNull();
+    expect(studioAction(tool("morfius studio render /data/studio/videos/bayes/ --final"))).toMatchObject({ action: "render", slug: "bayes", preset: "final" });
+    expect(studioAction(tool("cd agents && morfius --json studio render --preset small bayes"))).toMatchObject({ slug: "bayes", preset: "small" });
+    expect(studioAction(tool("zsh -lc 'MORFIUS_AGENT=1 morfius studio narrate bayes --scene intro'"))).toMatchObject({ action: "narrate", slug: "bayes" });
+    expect(studioAction(tool("morfius task list"))).toBeNull();
   });
 
   test("the latest call on the video is live only while it is the running tool", () => {
-    const narrate = tool("oculus studio narrate v");
-    expect(lastStudioAction([tool("oculus studio new v"), narrate], "v", true)).toMatchObject({ live: true, action: { action: "narrate" } });
+    const narrate = tool("morfius studio narrate v");
+    expect(lastStudioAction([tool("morfius studio new v"), narrate], "v", true)).toMatchObject({ live: true, action: { action: "narrate" } });
     expect(lastStudioAction([narrate, tool("ls", true)], "v", true)?.live).toBe(false);
-    expect(lastStudioAction([tool("oculus studio render other", true)], "v", false)).toBeNull();
+    expect(lastStudioAction([tool("morfius studio render other", true)], "v", false)).toBeNull();
   });
 
   test("a run touches the video through a Studio call or a path in its folder", () => {
     const run = { run_id: 3 };
     expect(touchesVideo([tool("cat /data/studio/videos/v/script.md", true, run)], "v")).toBe(true);
-    expect(touchesVideo([tool("oculus studio lint v", true, run)], "v")).toBe(true);
-    expect(touchesVideo([tool("oculus studio lint v", true, { run_id: 2 }), tool("ls", true, run)], "v")).toBe(false);
+    expect(touchesVideo([tool("morfius studio lint v", true, run)], "v")).toBe(true);
+    expect(touchesVideo([tool("morfius studio lint v", true, { run_id: 2 }), tool("ls", true, run)], "v")).toBe(false);
     expect(touchesVideo([tool("cat /data/studio/videos/vv/script.md", true, run)], "v")).toBe(false);
   });
 });
@@ -93,9 +93,9 @@ describe("videoProgress", () => {
 
   test("a live narrate call and a live render say so; a render with no fraction sweeps", () => {
     const d = detail({ scenes: [scene()] });
-    const narrate = tool("oculus studio narrate v");
+    const narrate = tool("morfius studio narrate v");
     expect(videoProgress({ detail: d, running: true, last: { action: studioAction(narrate)!, live: true } }).label).toBe("Narrating");
-    const draft = tool("oculus studio render v");
+    const draft = tool("morfius studio render v");
     const p = videoProgress({ detail: d, running: true, last: { action: studioAction(draft)!, live: true } });
     expect(p).toMatchObject({ label: "Rendering draft", sweeping: true });
     const app = videoProgress({ detail: d, running: false, render: { slug: "v", preset: "final", fraction: 0.64, phase: "rendering" } });
@@ -122,7 +122,7 @@ describe("videoProgress", () => {
 
   test("a failed call shows once the agent stops, on its step, with its words", () => {
     const d = detail({ scenes: [scene()] });
-    const failed = studioAction(tool("oculus studio narrate v", false))!;
+    const failed = studioAction(tool("morfius studio narrate v", false))!;
     const last = { action: failed, live: false };
     expect(videoProgress({ detail: d, running: true, working: true, last, failed }).tone).toBe("busy");
     const p = videoProgress({ detail: d, running: false, last, failed });
@@ -142,10 +142,10 @@ describe("videoProgress", () => {
 describe("studioAction on Windows", () => {
   test("PowerShell and cmd wrappers unwrap, backslash paths included", () => {
     for (const line of [
-      `powershell.exe -NoProfile -Command "oculus studio render v --preset final"`,
-      String.raw`pwsh -c 'C:\Users\me\AppData\Local\Oculus\oculus.exe studio render v --preset final'`,
-      String.raw`powershell -Command "& 'C:\Program Files\Oculus\OCULUS.EXE' studio render C:\Users\me\videos\v --preset final"`,
-      `cmd /c oculus.exe studio render v --preset final`,
+      `powershell.exe -NoProfile -Command "morfius studio render v --preset final"`,
+      String.raw`pwsh -c 'C:\Users\me\AppData\Local\Morfius\morfius.exe studio render v --preset final'`,
+      String.raw`powershell -Command "& 'C:\Program Files\Morfius\MORFIUS.EXE' studio render C:\Users\me\videos\v --preset final"`,
+      `cmd /c morfius.exe studio render v --preset final`,
     ]) {
       expect(studioAction(tool(line, true)), line).toMatchObject({ action: "render", slug: "v", preset: "final" });
     }
@@ -154,13 +154,13 @@ describe("studioAction on Windows", () => {
 
 describe("failedStep", () => {
   test("a failed check never fails the video; a step's own retry clears it", () => {
-    expect(failedStep([tool("oculus studio lint v", false)], "v")).toBeNull();
-    expect(failedStep([tool("oculus studio narrate v", false), tool("oculus studio lint v", true)], "v")?.action).toBe("narrate");
-    expect(failedStep([tool("oculus studio narrate v", false), tool("oculus studio narrate v", true)], "v")).toBeNull();
+    expect(failedStep([tool("morfius studio lint v", false)], "v")).toBeNull();
+    expect(failedStep([tool("morfius studio narrate v", false), tool("morfius studio lint v", true)], "v")?.action).toBe("narrate");
+    expect(failedStep([tool("morfius studio narrate v", false), tool("morfius studio narrate v", true)], "v")).toBeNull();
     // A draft that failed stays failed when narration then succeeds.
-    expect(failedStep([tool("oculus studio render v", false), tool("oculus studio narrate v", true)], "v")?.preset).toBe("draft");
-    expect(failedStep([tool("oculus studio render other", false)], "v")).toBeNull();
-    expect(failedStep([tool("oculus studio render v", false)], "v")?.ok).toBe(false);
+    expect(failedStep([tool("morfius studio render v", false), tool("morfius studio narrate v", true)], "v")?.preset).toBe("draft");
+    expect(failedStep([tool("morfius studio render other", false)], "v")).toBeNull();
+    expect(failedStep([tool("morfius studio render v", false)], "v")?.ok).toBe(false);
   });
 });
 
@@ -170,9 +170,9 @@ describe("render tiles", () => {
     const at = { run_id: 5 };
     const items: HarnessItem[] = [
       { ...tool("q"), kind: "user", meta: null, ...at },
-      tool("oculus studio render v", true, at),
-      tool("oculus studio render v", true, at),
-      tool("oculus studio render v --final", false, at),
+      tool("morfius studio render v", true, at),
+      tool("morfius studio render v", true, at),
+      tool("morfius studio render v --final", false, at),
       { ...tool("Done."), kind: "assistant", meta: null, display_role: "answer", ...at },
     ];
     const rows = buildRows(items, false, { runs: { 5: run } });
@@ -193,16 +193,16 @@ describe("the thread's video card", () => {
     buildRows(items, false, { runs: { 5: run(5), 6: run(6) }, video: { slug } }).map((r) => r.kind);
 
   test("sits under its run's fold, before the answer, and its own renders get no tile", () => {
-    const items = turn(5, tool("oculus studio new v"), tool("oculus studio render v", true), tool("oculus studio render other", true));
+    const items = turn(5, tool("morfius studio new v"), tool("morfius studio render v", true), tool("morfius studio render other", true));
     expect(kinds(items, "v")).toEqual(["item", "work", "render", "video", "item"]);
     expect(buildRows(items, false, { runs: { 5: run(5) } }).map((r) => r.kind)).toEqual(["item", "work", "render", "render", "item"]);
   });
 
   test("moves to the latest run that worked on the video, under one row id", () => {
-    const first = turn(5, tool("oculus studio new v"));
+    const first = turn(5, tool("morfius studio new v"));
     const items = [...first, ...turn(6, tool("ls")), ];
     expect(kinds(items, "v")).toEqual(["item", "work", "video", "item", "item", "work", "item"]);
-    const later = [...first, ...turn(6, tool("oculus studio lint v"))];
+    const later = [...first, ...turn(6, tool("morfius studio lint v"))];
     expect(kinds(later, "v")).toEqual(["item", "work", "item", "item", "work", "video", "item"]);
     const ids = [first, later].map((list) => buildRows(list, false, { runs: { 5: run(5), 6: run(6) }, video: { slug: "v" } }).find((r) => r.kind === "video")?.id);
     expect(ids[0]).toBe(ids[1]!);
@@ -210,6 +210,6 @@ describe("the thread's video card", () => {
 
   test("has no row until a run has made a Studio call", () => {
     expect(kinds(turn(5, tool("ls")), null)).toEqual(["item", "work", "item"]);
-    expect(kinds(turn(5, tool("oculus studio new v")), null)).toEqual(["item", "work", "video", "item"]);
+    expect(kinds(turn(5, tool("morfius studio new v")), null)).toEqual(["item", "work", "video", "item"]);
   });
 });

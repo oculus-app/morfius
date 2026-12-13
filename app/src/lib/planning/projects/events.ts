@@ -1,6 +1,6 @@
 /** Fired after any write here so open boards re-read — a window event,
  *  since these writes start in the frontend. */
-export const PROJECTS_UPDATED_EVENT = "oculus:projects-updated";
+export const PROJECTS_UPDATED_EVENT = "morfius:projects-updated";
 
 let held = 0;
 let pending = false;

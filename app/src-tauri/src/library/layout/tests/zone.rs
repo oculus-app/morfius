@@ -23,21 +23,21 @@ fn every_path_shape_has_its_zone() {
         ("courses/X/Exam prep/deep/er/notes.md", Zone::Own),
         ("courses/X/board.whiteboard", Zone::Own),
         ("courses/X/.assets/p.png", Zone::Own),
-        ("courses/X/.oculus/agents/INSTRUCTIONS.md", Zone::Hidden),
-        ("courses/X/.oculus/agents/memories/m.md", Zone::Hidden),
+        ("courses/X/.morfius/agents/INSTRUCTIONS.md", Zone::Hidden),
+        ("courses/X/.morfius/agents/memories/m.md", Zone::Hidden),
         (
-            "courses/X/.oculus/derived/Course/Files/a.pages.json",
+            "courses/X/.morfius/derived/Course/Files/a.pages.json",
             Zone::Hidden,
         ),
         ("Videos", Zone::Own),
         ("Videos/Raw/talk.mp4", Zone::Own),
         ("timetable.png", Zone::Own),
         ("Course/a.pdf", Zone::Own),
-        (".oculus", Zone::Hidden),
-        (".oculus/agents/memories/x.md", Zone::Hidden),
-        (".oculus/studio/videos/a/video.json", Zone::Hidden),
-        (".oculus/oculus.db", Zone::Hidden),
-        (".oculus/derived/Videos/a.pages.json", Zone::Hidden),
+        (".morfius", Zone::Hidden),
+        (".morfius/agents/memories/x.md", Zone::Hidden),
+        (".morfius/studio/videos/a/video.json", Zone::Hidden),
+        (".morfius/morfius.db", Zone::Hidden),
+        (".morfius/derived/Videos/a.pages.json", Zone::Hidden),
         (".library-move/done", Zone::Hidden),
         (".assets/p.png", Zone::Own),
         (".Assets", Zone::Own),
@@ -53,19 +53,19 @@ fn every_path_shape_has_its_zone() {
 fn folder_names_ignore_case_as_the_filesystem_does() {
     assert_eq!(zone_of("courses/X/course/files/a.pdf"), Zone::Synced);
     assert_eq!(zone_of("Courses/X/COURSE/home.md"), Zone::Synced);
-    assert_eq!(zone_of("courses/X/.OCULUS/agents/x.md"), Zone::Hidden);
+    assert_eq!(zone_of("courses/X/.MORFIUS/agents/x.md"), Zone::Hidden);
     assert_eq!(zone_of("courses/X/Courses/a.pdf"), Zone::Own);
 }
 
 #[test]
-fn course_and_oculus_are_reserved_at_a_subjects_root() {
-    for name in ["Course", "course", "COURSE", ".oculus", ".Oculus"] {
+fn course_and_morfius_are_reserved_at_a_subjects_root() {
+    for name in ["Course", "course", "COURSE", ".morfius", ".Morfius"] {
         assert!(reserved_name(name), "{name}");
     }
-    for name in ["Courses", "My Course", "oculus", "Exam prep"] {
+    for name in ["Courses", "My Course", "morfius", "Exam prep"] {
         assert!(!reserved_name(name), "{name}");
     }
-    assert_eq!(reserved_names(), ["Course", ".oculus"]);
+    assert_eq!(reserved_names(), ["Course", ".morfius"]);
     for name in reserved_names() {
         assert_ne!(
             zone_of(&format!("courses/X/{name}/a")),
@@ -81,15 +81,15 @@ fn any_spelling_that_could_leave_the_data_dir_is_outside() {
         "",
         "/etc/passwd",
         "..",
-        "../oculus.db",
+        "../morfius.db",
         "./courses/X/Course/Files/a.pdf",
-        "courses/../oculus.db",
-        "courses/X/Exam prep/../../../oculus.db",
+        "courses/../morfius.db",
+        "courses/X/Exam prep/../../../morfius.db",
         "courses/X/Exam prep/..",
         "courses//Exam prep/x",
         "courses/X/Course/Files/",
         r"courses\X\Course\Files\a.pdf",
-        r"courses/X/Exam prep/..\..\oculus.db",
+        r"courses/X/Exam prep/..\..\morfius.db",
         "C:/Windows/win.ini",
         "C:x",
         "courses/X/Exam prep/a\0.pdf",
@@ -112,12 +112,12 @@ fn unicode_names_are_ordinary_names() {
 #[test]
 fn nothing_at_the_top_level_is_hidden_by_its_name() {
     for name in [
-        "agents", "studio", "models", "lectures", "bin", "Oculus", "tmp",
+        "agents", "studio", "models", "lectures", "bin", "Morfius", "tmp",
     ] {
         assert_eq!(zone_of(name), Zone::Own, "{name}");
         assert_eq!(zone_of(&format!("{name}/x")), Zone::Own, "{name}");
     }
-    for name in ["models", "bin", "Oculus", "tmp", "agents2", "my studio"] {
+    for name in ["models", "bin", "Morfius", "tmp", "agents2", "my studio"] {
         assert!(!reserved_top_name(name), "{name}");
     }
     for name in ["courses", "Courses", "COURSES"] {
@@ -144,8 +144,8 @@ fn a_path_is_in_a_subject_or_at_the_top_level() {
     assert_eq!(home_of("Courses/X/Notes/a.md"), Some(Home::Subject("X")));
     for rel in [
         "courses",
-        ".oculus",
-        ".oculus/agents",
+        ".morfius",
+        ".morfius/agents",
         "courses/.x/a.md",
         "../x",
         "/abs",
@@ -169,8 +169,8 @@ fn the_library_is_the_subjects_and_the_students_top_level() {
     }
     for rel in [
         "",
-        ".oculus/oculus.db",
-        ".oculus/agents/a.pdf",
+        ".morfius/morfius.db",
+        ".morfius/agents/a.pdf",
         "../a.pdf",
         "/etc/passwd",
     ] {

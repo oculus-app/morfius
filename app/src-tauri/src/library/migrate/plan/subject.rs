@@ -1,7 +1,7 @@
 //! One subject's folder: the synced folders into `Course/`, videos out of
 //! `Files/` into `Media/`, the student's folders flattened to the root, the
 //! agent folder sorted, then each parse record filed under
-//! `.oculus/derived/` and each markdown file listed for re-pointing.
+//! `.morfius/derived/` and each markdown file listed for re-pointing.
 
 use super::walk::{find, record_home};
 use super::{join, list, Builder, Entry};
@@ -77,7 +77,7 @@ pub(super) fn plan(b: &mut Builder, name: &str) {
 }
 
 /// A folder or file the student keeps at the root under a name the layout
-/// now takes (`Course`, `.oculus`, any case) steps aside first, as
+/// now takes (`Course`, `.morfius`, any case) steps aside first, as
 /// `Course (mine)`, before anything is moved in under that name.
 fn reserved_aside(b: &mut Builder, root: &str) {
     for (name, kind) in list(&b.data_dir.join(root)) {

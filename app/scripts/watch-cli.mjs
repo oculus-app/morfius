@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { app, cliBuildArgs, cliPath, rust, stageCli } from "./runtime.mjs";
 
 const cli = cliPath("debug");
-const pidFile = join(rust, "target", ".oculus-cli-watch.pid");
+const pidFile = join(rust, "target", ".morfius-cli-watch.pid");
 
 /** Long enough that tauri's own rebuild reaches the package lock first. */
 const DEBOUNCE_MS = 5000;
@@ -85,9 +85,9 @@ function build() {
         // As in predev: the next app build copies the sidecar over this one.
         try {
           stageCli(cli);
-          log(`oculus rebuilt in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+          log(`morfius rebuilt in ${((Date.now() - started) / 1000).toFixed(1)}s`);
         } catch (e) {
-          log(`oculus rebuilt but not staged as the sidecar: ${e.message}`);
+          log(`morfius rebuilt but not staged as the sidecar: ${e.message}`);
         }
       }
       if (again) {
@@ -106,7 +106,7 @@ function schedule(file) {
 
 // `templates/` is watched with `src/`: the agent-facing docs are `include_str!`
 // into the same library the CLI links, so a template edit changes what
-// `oculus docs` writes.
+// `morfius docs` writes.
 for (const dir of ["src", "templates"]) {
   try {
     watch(join(app, "src-tauri", dir), { recursive: true }, (_e, file) => schedule(file));

@@ -25,9 +25,9 @@ const PROBE_DEADLINE: Duration = Duration::from_secs(30);
 /// How long an answer is reused before the probe runs again.
 const CACHE_FOR: Duration = Duration::from_secs(60);
 
-const INITIALIZE: &str = "oculus-extras-init";
-const DIALOG: &str = "oculus-extras-skills";
-const PLUGINS: &str = "oculus-extras-plugins";
+const INITIALIZE: &str = "morfius-extras-init";
+const DIALOG: &str = "morfius-extras-skills";
+const PLUGINS: &str = "morfius-extras-plugins";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -83,7 +83,7 @@ pub fn cached_probe(bin: &Path, cwd: &Path, refresh: bool) -> ClaudeAnswer {
         return c.answer.clone();
     }
     if let Err(e) = std::fs::create_dir_all(cwd) {
-        elog!("[oculus] extras: cannot create {}: {e}", cwd.display());
+        elog!("[morfius] extras: cannot create {}: {e}", cwd.display());
         return ClaudeAnswer::default();
     }
     let answer = probe(bin, cwd, &crate::harness::discover::child_env());
@@ -111,7 +111,7 @@ pub fn probe(bin: &Path, cwd: &Path, env: &[(String, String)]) -> ClaudeAnswer {
         "list its skills",
     );
     if let Some(why) = &probe.short {
-        elog!("[oculus] extras: claude probe stopped short: {why}");
+        elog!("[morfius] extras: claude probe stopped short: {why}");
     }
     let answer = |id: &str| probe.answers.get(id).map(answer_of);
     from_answers(answer(INITIALIZE), answer(DIALOG), answer(PLUGINS))
@@ -424,7 +424,7 @@ fn cli_skill(ctx: &Ctx, s: &ClaudeSkill) -> AgentSkill {
             name: s.name.clone(),
             description: s.description.clone(),
             path: None,
-            oculus: false,
+            morfius: false,
             installed: false,
             user_invocable: true,
             account: s.kind == Kind::Account,

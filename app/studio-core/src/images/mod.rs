@@ -14,7 +14,7 @@ use vello_cpu::{PixelMetadata, Pixmap};
 pub const BUNDLED_PREFIX: &str = "starter:";
 
 /// `(src, PNG)` for each bundled image, in `library/assets/`: the `Slide`
-/// starter's sample crop and its page (made by `oculus studio slide` from
+/// starter's sample crop and its page (made by `morfius studio slide` from
 /// the app's test fixture; see docs/studio.md, "Slides crop a library PDF page").
 pub const BUNDLED: &[(&str, &[u8])] = &[
     (

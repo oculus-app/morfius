@@ -31,7 +31,7 @@ pub(crate) fn registrar() -> &'static dyn super::Registrar {
 
 pub fn pipe_name() -> std::io::Result<std::path::PathBuf> {
     Ok(format!(
-        r"\\.\pipe\com.tchan.oculus.keyd.{}",
+        r"\\.\pipe\com.tchan.morfius.keyd.{}",
         security::current_sid()?
     )
     .into())

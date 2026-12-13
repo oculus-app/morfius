@@ -57,7 +57,7 @@ export function nextPageHeight(state: PageHeight, report: PageHeightReport): Pag
   return { height, ...measured, delta, growthSteps, held: false };
 }
 
-export const HEIGHT_MESSAGE = "oculus-embed-height";
+export const HEIGHT_MESSAGE = "morfius-embed-height";
 
 /** Expanded copies and other embeds share the message type, never the source. */
 export function readPageHeight(

@@ -9,7 +9,7 @@
  * copy is kept imported in reserve: on a trap the spare is instantiated synchronously from the kept
  * module, the call fails as a render error, and another spare is imported.
  */
-export type Glue = typeof import("../../../math-core/pkg/oculus_math.js");
+export type Glue = typeof import("../../../math-core/pkg/morfius_math.js");
 
 /** Imports a copy of the glue that shares no module state with any other. */
 export type GlueImporter = () => Promise<Glue>;

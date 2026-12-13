@@ -1,4 +1,4 @@
-//! WebKit's WebCrypto master key from oculus-keyd (`docs/auth.md`), handed
+//! WebKit's WebCrypto master key from morfius-keyd (`docs/auth.md`), handed
 //! to WebKit by a website data store delegate (`delegate.rs`) installed on
 //! the default store shared by the app's webviews, at setup. `fetch` blocks on
 //! keyd, which can wait on a keychain prompt, so the delegate calls it off the
@@ -31,7 +31,7 @@ pub fn install_default(app: &AppHandle) {
         install(&handle, &store, mtm);
     });
     if let Err(e) = queued {
-        elog!("[oculus] webcrypto: could not reach the main thread: {e}; WebKit reads its own keychain item");
+        elog!("[morfius] webcrypto: could not reach the main thread: {e}; WebKit reads its own keychain item");
     }
 }
 
@@ -59,18 +59,18 @@ fn answer(app: &str, served: Result<ServedKey, KeydError>) -> Option<[u8; 16]> {
         Ok(served) => {
             if served.source != "vault" {
                 elog!(
-                    "[oculus] webcrypto: keyd now holds {app}'s master key (source={})",
+                    "[morfius] webcrypto: keyd now holds {app}'s master key (source={})",
                     served.source
                 );
             }
             Some(*served.key.bytes())
         }
         Err(KeydError::Absent) => {
-            elog!("[oculus] webcrypto: oculus-keyd is not running; WebKit reads its own keychain item");
+            elog!("[morfius] webcrypto: morfius-keyd is not running; WebKit reads its own keychain item");
             None
         }
         Err(e) => {
-            elog!("[oculus] webcrypto: {e}; WebKit reads its own keychain item");
+            elog!("[morfius] webcrypto: {e}; WebKit reads its own keychain item");
             None
         }
     }

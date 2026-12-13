@@ -2,9 +2,9 @@ import type { ThemeSpec } from "./types";
 
 /** `colors.css` as a spec. Applying it writes nothing; keep these values in
  *  step with the stylesheet so a preview draws what the app shows. */
-export const OCULUS_LIGHT: ThemeSpec = {
-  id: "oculus-light",
-  name: "Oculus Light",
+export const MORFIUS_LIGHT: ThemeSpec = {
+  id: "morfius-light",
+  name: "Morfius Light",
   mode: "light",
   builtin: true,
   palette: {
@@ -32,10 +32,10 @@ export const OCULUS_LIGHT: ThemeSpec = {
   },
 };
 
-/** `dark.css` as a spec, on the same terms as `OCULUS_LIGHT`. */
-export const OCULUS_DARK: ThemeSpec = {
-  id: "oculus-dark",
-  name: "Oculus Dark",
+/** `dark.css` as a spec, on the same terms as `MORFIUS_LIGHT`. */
+export const MORFIUS_DARK: ThemeSpec = {
+  id: "morfius-dark",
+  name: "Morfius Dark",
   mode: "dark",
   builtin: true,
   palette: {

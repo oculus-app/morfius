@@ -2,7 +2,7 @@ import { inNotebookPagesDir, stateRel } from "@/lib/files/statePaths";
 import { isImagePath } from "@/lib/harness/attachments";
 
 /** The steps up from the agents' cwd to the data dir: `../../` from
- *  `.oculus/agents/`, `../` in older chats, from `agents/` (as citations
+ *  `.morfius/agents/`, `../` in older chats, from `agents/` (as citations
  *  read them, `lib/citations/parse.ts`). */
 const UP = /^(?:\.\.\/){1,2}/;
 

@@ -7,7 +7,7 @@ use crate::vault::Vault;
 use crate::webcrypto::WebCryptoKey;
 
 const DEV: &str = "com.apple.WebKit.WebCrypto.master+app";
-const BUNDLED: &str = "com.apple.WebKit.WebCrypto.master+com.tchan.oculus";
+const BUNDLED: &str = "com.apple.WebKit.WebCrypto.master+com.tchan.morfius";
 /// What WebKit's items hold: the base64 of 16 bytes, as text.
 const WEBKIT_DEV: &str = "Zm9vYmFyZm9vYmFyZm9vYg==";
 const WEBKIT_BUNDLED: &str = "/////////////////////w==";
@@ -206,16 +206,16 @@ fn neither_build_can_have_the_others_key() {
         .webkit_item(BUNDLED, item(WEBKIT_BUNDLED));
     let reads = items.webkit_reads();
     let state = state_over(&dir, items);
-    let (dev, bundle) = (app_named("app"), app_named("com.tchan.oculus"));
+    let (dev, bundle) = (app_named("app"), app_named("com.tchan.morfius"));
 
-    for (caller, app) in [(&dev, "com.tchan.oculus"), (&bundle, "app")] {
+    for (caller, app) in [(&dev, "com.tchan.morfius"), (&bundle, "app")] {
         assert_eq!(ask(&state, caller, app).unwrap_err().kind, "caller");
     }
     assert_eq!(reads.load(Ordering::SeqCst), 0);
 
     assert_eq!(ask(&state, &dev, "app").unwrap().header["key"], WEBKIT_DEV);
     assert_eq!(
-        ask(&state, &bundle, "com.tchan.oculus").unwrap().header["key"],
+        ask(&state, &bundle, "com.tchan.morfius").unwrap().header["key"],
         WEBKIT_BUNDLED
     );
     let vault = vault_of(&dir);
@@ -231,7 +231,7 @@ fn neither_build_can_have_the_others_key() {
     // A build with no item gets a key of its own, not the other's.
     let dir = Scratch::new("webcrypto-builds-mint");
     let state = state_over(&dir, no_items().webkit_item(DEV, item(WEBKIT_DEV)));
-    let minted = ask(&state, &bundle, "com.tchan.oculus").unwrap().header;
+    let minted = ask(&state, &bundle, "com.tchan.morfius").unwrap().header;
     assert_eq!(minted["source"], "minted");
     assert_ne!(minted["key"], WEBKIT_DEV);
     assert_eq!(dev_key(&state), (WEBKIT_DEV.into(), "keychain".into()));
@@ -241,7 +241,7 @@ fn neither_build_can_have_the_others_key() {
 fn an_unknown_or_missing_application_is_a_bad_request() {
     let dir = Scratch::new("webcrypto-request");
     let state = state_over(&dir, no_items());
-    for app in ["", "App", "Oculus", "com.tchan.oculus.keyd", "safari"] {
+    for app in ["", "App", "Morfius", "com.tchan.morfius.keyd", "safari"] {
         let err = ask(&state, &app_named(app), app).unwrap_err();
         assert_eq!(err.kind, "request", "{app:?}");
     }

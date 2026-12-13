@@ -59,14 +59,14 @@ describe("the listing's one line", () => {
 
 describe("an opened entry knows its archive", () => {
   test("by its cache folder, for this run", () => {
-    const cached = ".oculus/view-cache/archives/9f2c-aa01/src/dfa.py";
+    const cached = ".morfius/view-cache/archives/9f2c-aa01/src/dfa.py";
     expect(archiveEntryOf(cached)).toEqual({ entry: "src/dfa.py", archive: null });
     rememberEntry(cached, "courses/COMP30026/Labs/lab2-starter.zip");
-    expect(archiveEntryOf(".oculus/view-cache/archives/9f2c-aa01/README.md")).toEqual({
+    expect(archiveEntryOf(".morfius/view-cache/archives/9f2c-aa01/README.md")).toEqual({
       entry: "README.md",
       archive: "courses/COMP30026/Labs/lab2-starter.zip",
     });
     expect(archiveEntryOf("courses/COMP30026/Labs/dfa.py")).toBeNull();
-    expect(archiveEntryOf(".oculus/view-cache/abc.pdf")).toBeNull();
+    expect(archiveEntryOf(".morfius/view-cache/abc.pdf")).toBeNull();
   });
 });

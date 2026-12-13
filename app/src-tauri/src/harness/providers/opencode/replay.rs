@@ -34,7 +34,7 @@ pub(in crate::harness) fn bridge(outbound: Outbound, sink: Sink, id: &str, root:
         id,
         SessionRoute {
             sink,
-            agent: "oculus",
+            agent: "morfius",
             model: Mutex::new(None),
             variant: None,
             state: Mutex::new(SessionState::default()),
@@ -74,7 +74,7 @@ mod tests {
             model: None,
             variant: None,
             brief: String::new(),
-            agent: "oculus",
+            agent: "morfius",
         };
         server.attach_session("ses_saved", &opts, Arc::new(|_| {}))
     }

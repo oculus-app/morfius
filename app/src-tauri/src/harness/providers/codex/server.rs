@@ -173,7 +173,7 @@ impl CodexServer {
         self.request(
             "initialize",
             json!({
-                "clientInfo": { "name": "oculus", "title": "Oculus", "version": env!("CARGO_PKG_VERSION") },
+                "clientInfo": { "name": "morfius", "title": "Morfius", "version": env!("CARGO_PKG_VERSION") },
                 "capabilities": { "experimentalApi": true },
             }),
         )?;
@@ -257,7 +257,7 @@ impl CodexServer {
     pub(super) fn thread_params(opts: &CodexThreadOpts) -> Value {
         let mut config = json!({
             "features.default_mode_request_user_input": !opts.ephemeral,
-            "shell_environment_policy.set": {"OCULUS_AGENT":"1"},
+            "shell_environment_policy.set": {"MORFIUS_AGENT":"1"},
         });
         if opts.ephemeral {
             one_off_config(&mut config);
@@ -562,7 +562,7 @@ pub(super) fn without_mcp_servers(overrides: &mut Value, config: &Value) {
     {
         if name.contains('.') {
             elog!(
-                "[oculus] codex: the MCP server {name:?} cannot be turned off for a one-off turn"
+                "[morfius] codex: the MCP server {name:?} cannot be turned off for a one-off turn"
             );
             continue;
         }

@@ -4,10 +4,10 @@ import type { Subject } from "@/lib/db";
 export const MAX_ROWS = 400;
 export const limit = z.number().int().positive().max(Number.MAX_SAFE_INTEGER).default(100).transform(n => Math.min(n, MAX_ROWS));
 export const subject = z.union([z.number().int().positive(), z.string().trim().min(1).max(200)]).optional();
-export const projectEvent = "oculus:projects-updated";
-export const calendarEvent = "oculus:calendar-updated";
-export const revisionEvent = "oculus:revision-updated";
-export const subjectEvents = ["oculus:subjects-updated", calendarEvent, "oculus:file-scraped"];
+export const projectEvent = "morfius:projects-updated";
+export const calendarEvent = "morfius:calendar-updated";
+export const revisionEvent = "morfius:revision-updated";
+export const subjectEvents = ["morfius:subjects-updated", calendarEvent, "morfius:file-scraped"];
 export type QueryTool = { events: readonly string[]; run: (args: Record<string, unknown>) => Promise<unknown[]> };
 
 export function tool<S extends z.ZodRawShape>(schema: z.ZodObject<S>, events: readonly string[], read: (args: z.infer<z.ZodObject<S>>) => Promise<unknown[]>): QueryTool {

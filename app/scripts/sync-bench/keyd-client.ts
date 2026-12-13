@@ -11,7 +11,7 @@ export interface KeydSite {
 }
 
 export function keydSocketPath(dataDir: string): string {
-  const inside = join(dataDir, ".oculus", "keyd.sock");
+  const inside = join(dataDir, ".morfius", "keyd.sock");
   if (Buffer.byteLength(inside, "utf8") < SUN_PATH_LIMIT) {
     return inside;
   }
@@ -83,7 +83,7 @@ export async function waitForKeyd(
   let lastErr: unknown = null;
   while (Date.now() < deadline) {
     if (!isAlive()) {
-      throw new Error("debug oculus-keyd exited before accepting connections");
+      throw new Error("debug morfius-keyd exited before accepting connections");
     }
     try {
       const reply = await callKeyd(socketPath, { op: "ping" }, 1000);
@@ -97,7 +97,7 @@ export async function waitForKeyd(
       await new Promise((r) => setTimeout(r, 50));
     }
   }
-  throw new Error(`timed out waiting for debug oculus-keyd at ${socketPath}: ${String(lastErr)}`);
+  throw new Error(`timed out waiting for debug morfius-keyd at ${socketPath}: ${String(lastErr)}`);
 }
 
 export async function seedKeyd(socketPath: string, site: KeydSite): Promise<void> {

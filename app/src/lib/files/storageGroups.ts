@@ -18,7 +18,7 @@ export function storageType(path: string): string {
 }
 
 /** Whose a file is: its subject's, by the subject's folder, or the app's for
- *  `.oculus/` and anything else outside a subject. A `lectures/<id>` folder
+ *  `.morfius/` and anything else outside a subject. A `lectures/<id>` folder
  *  at the top of the data dir is its lecture's subject's. */
 export function storageOwner(
   path: string,

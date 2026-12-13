@@ -105,7 +105,7 @@ pub fn read_json(path: &Path) -> Option<Value> {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
         Err(_) => {
-            elog!("[oculus] extras: cannot read {}", path.display());
+            elog!("[morfius] extras: cannot read {}", path.display());
             return None;
         }
     };
@@ -115,7 +115,7 @@ pub fn read_json(path: &Path) -> Option<Value> {
     match serde_json::from_str(&strip_jsonc(&text)) {
         Ok(v) => Some(v),
         Err(_) => {
-            elog!("[oculus] extras: {} is not valid JSON", path.display());
+            elog!("[morfius] extras: {} is not valid JSON", path.display());
             None
         }
     }

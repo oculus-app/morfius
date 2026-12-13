@@ -1,4 +1,4 @@
-//! Telling oculus-keyd which university's origins to send the session to
+//! Telling morfius-keyd which university's origins to send the session to
 //! (`keyd_core::site`), and refusing every credential call until it has
 //! taken them. keyd drops what it held for an origin that moved, so it hears
 //! before the profile is saved: if it refuses, nothing changes.
@@ -82,7 +82,7 @@ pub(super) fn tell_held(
         Ok(change) => {
             if !change.cleared.is_empty() || change.forgot_okta {
                 elog!(
-                    "[oculus] oculus-keyd moved to {}: dropped {} session(s){}",
+                    "[morfius] morfius-keyd moved to {}: dropped {} session(s){}",
                     inst.canvas,
                     change.cleared.len(),
                     if change.forgot_okta {
@@ -114,10 +114,10 @@ pub(super) fn tell_held(
 
 fn outdated(canvas: &str) -> String {
     format!(
-        "oculus-keyd is too old to be told your university, so Oculus will not \
+        "morfius-keyd is too old to be told your university, so Morfius will not \
          give it your {canvas} session: it would send it to the University of \
-         Melbourne. Update oculus-keyd (a release reinstalls it at launch; a dev \
-         build needs `bun run keyd`) and restart Oculus."
+         Melbourne. Update morfius-keyd (a release reinstalls it at launch; a dev \
+         build needs `bun run keyd`) and restart Morfius."
     )
 }
 
@@ -133,7 +133,7 @@ pub fn bound() -> Result<String, KeydError> {
     let mut told = told();
     if told.moving {
         return Err(KeydError::Site(
-            "Oculus is changing university; try again once Settings → Canvas has saved it."
+            "Morfius is changing university; try again once Settings → Canvas has saved it."
                 .to_string(),
         ));
     }
@@ -156,6 +156,6 @@ pub fn tell_keyd() {
         return;
     };
     if let Err(e) = tell(&dir, &inst) {
-        elog!("[oculus] oculus-keyd did not take the site: {e}");
+        elog!("[morfius] morfius-keyd did not take the site: {e}");
     }
 }

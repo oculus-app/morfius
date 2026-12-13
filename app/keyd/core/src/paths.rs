@@ -8,19 +8,19 @@ use std::path::{Path, PathBuf};
 
 /// The app's bundle identifier (`identifier` in tauri.conf.json; the app's
 /// tests hold the two together).
-pub const IDENTIFIER: &str = "com.tchan.oculus";
+pub const IDENTIFIER: &str = "com.tchan.morfius";
 
 /// The name cargo builds keyd under, and of the bare binary an earlier
 /// install left in `bin/`.
-pub const BINARY: &str = "oculus-keyd";
+pub const BINARY: &str = "morfius-keyd";
 
 /// The helper app keyd runs as, and its executable's name inside it: the
 /// name macOS shows for keyd in a keychain prompt, the background-activity
 /// notice and Login Items, which some read from the executable rather than the
 /// bundle. Its bundle identifier is `<IDENTIFIER>.keyd`.
-pub const HELPER: &str = "Oculus Helper";
+pub const HELPER: &str = "Morfius Helper";
 
-const STAMP: &str = "oculus-keyd.stamp";
+const STAMP: &str = "morfius-keyd.stamp";
 
 /// The OS's per-user data dir plus the identifier: Tauri's `app_data_dir()`.
 pub fn data_dir() -> PathBuf {
@@ -28,7 +28,7 @@ pub fn data_dir() -> PathBuf {
     {
         return dirs::home_dir()
             .expect("Windows user profile directory is unavailable")
-            .join("Oculus");
+            .join("Morfius");
     }
     #[cfg(not(windows))]
     dirs::data_dir()
@@ -39,7 +39,7 @@ pub fn data_dir() -> PathBuf {
 /// The hidden folder at the data dir's top that holds the app's own state
 /// (docs/architecture.md, "The data directory"). The rest of the top level
 /// is the library.
-pub const STATE_DIR: &str = ".oculus";
+pub const STATE_DIR: &str = ".morfius";
 
 pub fn state_dir(data_dir: &Path) -> PathBuf {
     data_dir.join(STATE_DIR)
@@ -62,7 +62,7 @@ pub const SUN_PATH: usize = 104;
 /// would not fit `sun_path`.
 const SHALLOW_SOCKET: &str = ".keyd.sock";
 
-/// keyd's endpoint: `.oculus/keyd.sock`, or `.keyd.sock` at the top when the
+/// keyd's endpoint: `.morfius/keyd.sock`, or `.keyd.sock` at the top when the
 /// data dir is too deep for that to fit a `sun_path`. keyd, the registrar and
 /// the client all ask here, so they agree.
 pub fn socket(data_dir: &Path) -> PathBuf {
@@ -209,7 +209,7 @@ pub fn helper_app_name() -> String {
 pub fn helper_program(helper: &Path) -> PathBuf {
     #[cfg(windows)]
     {
-        return helper.join("oculus-keyd.exe");
+        return helper.join("morfius-keyd.exe");
     }
     #[cfg(not(windows))]
     helper.join("Contents/MacOS").join(HELPER)
@@ -233,7 +233,7 @@ pub fn helper_of(program: &Path) -> Option<PathBuf> {
 pub fn bundled_program(exe: &Path) -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        return Some(exe.parent()?.join("oculus-keyd.exe"));
+        return Some(exe.parent()?.join("morfius-keyd.exe"));
     }
     #[cfg(not(windows))]
     {
@@ -279,37 +279,37 @@ mod tests {
     #[test]
     fn everything_sits_in_the_state_folder() {
         let d = Path::new("/d");
-        assert_eq!(socket(d), Path::new("/d/.oculus/keyd.sock"));
-        assert_eq!(vault(d), Path::new("/d/.oculus/vault.bin"));
+        assert_eq!(socket(d), Path::new("/d/.morfius/keyd.sock"));
+        assert_eq!(vault(d), Path::new("/d/.morfius/vault.bin"));
         assert_eq!(
             vault_lock(&vault(d)),
-            Path::new("/d/.oculus/vault.bin.lock")
+            Path::new("/d/.morfius/vault.bin.lock")
         );
-        assert_eq!(session_dir(d), Path::new("/d/.oculus/canvas-session"));
-        assert_eq!(sign_in_log(d), Path::new("/d/.oculus/okta-sign-in.log"));
+        assert_eq!(session_dir(d), Path::new("/d/.morfius/canvas-session"));
+        assert_eq!(sign_in_log(d), Path::new("/d/.morfius/okta-sign-in.log"));
         assert_eq!(
             installed_bin(d),
-            Path::new("/d/.oculus/bin/Oculus Helper.app/Contents/MacOS/Oculus Helper")
+            Path::new("/d/.morfius/bin/Morfius Helper.app/Contents/MacOS/Morfius Helper")
         );
         assert_eq!(
             bare_installed_bin(d),
-            Path::new("/d/.oculus/bin/oculus-keyd")
+            Path::new("/d/.morfius/bin/morfius-keyd")
         );
-        assert_eq!(stamp(d), Path::new("/d/.oculus/bin/oculus-keyd.stamp"));
+        assert_eq!(stamp(d), Path::new("/d/.morfius/bin/morfius-keyd.stamp"));
         assert_eq!(unmoved_vault(d), Path::new("/d/vault.bin"));
         assert!(data_dir().ends_with(IDENTIFIER));
     }
 
-    /// The socket's name inside the state folder costs 18 bytes after the
+    /// The socket's name inside the state folder costs 19 bytes after the
     /// data dir and the shallow one 11, against a 104-byte `sun_path`.
     #[test]
     fn a_socket_too_long_for_the_state_folder_sits_at_the_top() {
         let data = |len: usize| PathBuf::from(format!("/{}", "d".repeat(len - 1)));
-        let fits = data(SUN_PATH - 1 - 18);
-        assert_eq!(socket(&fits), fits.join(".oculus/keyd.sock"));
+        let fits = data(SUN_PATH - 1 - 19);
+        assert_eq!(socket(&fits), fits.join(".morfius/keyd.sock"));
         assert_eq!(socket(&fits).as_os_str().len(), SUN_PATH - 1);
 
-        let deep = data(SUN_PATH - 18);
+        let deep = data(SUN_PATH - 19);
         assert_eq!(socket(&deep), deep.join(".keyd.sock"));
         assert!(socket(&deep).as_os_str().len() < SUN_PATH);
 
@@ -321,16 +321,16 @@ mod tests {
 
     #[test]
     fn keyd_is_the_executable_of_its_helper_app() {
-        let helper = Path::new("/d/bin/Oculus Helper.app");
+        let helper = Path::new("/d/bin/Morfius Helper.app");
         assert_eq!(helper_of(&helper_program(helper)).as_deref(), Some(helper));
-        assert_eq!(helper_of(Path::new("/d/bin/oculus-keyd")), None);
+        assert_eq!(helper_of(Path::new("/d/bin/morfius-keyd")), None);
         assert_eq!(
             helper_of(Path::new("/d/X.app/Contents/MacOS/other")),
             None,
             "another executable is not keyd"
         );
         assert_eq!(
-            helper_of(Path::new("/d/X/Contents/MacOS/Oculus Helper")),
+            helper_of(Path::new("/d/X/Contents/MacOS/Morfius Helper")),
             None
         );
     }
@@ -338,12 +338,18 @@ mod tests {
     #[test]
     fn a_bundle_ships_keyd_as_a_nested_helper() {
         assert_eq!(
-            bundled_program(Path::new("/A/Oculus.app/Contents/MacOS/app")).unwrap(),
+            bundled_program(Path::new("/A/Morfius.app/Contents/MacOS/app")).unwrap(),
             Path::new(
-                "/A/Oculus.app/Contents/Helpers/Oculus Helper.app/Contents/MacOS/Oculus Helper"
+                "/A/Morfius.app/Contents/Helpers/Morfius Helper.app/Contents/MacOS/Morfius Helper"
             )
         );
-        assert_eq!(bundled_program(Path::new("/x/target/release/oculus")), None);
-        assert_eq!(bundled_program(Path::new("/x/Contents/MacOS/oculus")), None);
+        assert_eq!(
+            bundled_program(Path::new("/x/target/release/morfius")),
+            None
+        );
+        assert_eq!(
+            bundled_program(Path::new("/x/Contents/MacOS/morfius")),
+            None
+        );
     }
 }

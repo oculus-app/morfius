@@ -181,13 +181,13 @@ pub(super) fn link(data_dir: &Path, name: &str) -> Result<(), String> {
             Ok(meta)
                 if meta.is_dir()
                     && link
-                        .join(format!("{SKILL_DOC_NAME}.oculus-managed"))
+                        .join(format!("{SKILL_DOC_NAME}.morfius-managed"))
                         .is_file() =>
             {
                 continue;
             }
             Ok(_) => {
-                elog!("[oculus] {} is not ours — left alone", link.display());
+                elog!("[morfius] {} is not ours — left alone", link.display());
                 continue;
             }
             Err(_) => {}
@@ -199,7 +199,7 @@ pub(super) fn link(data_dir: &Path, name: &str) -> Result<(), String> {
         {
             copy_dir(&installed_dir(data_dir).join(name), &link)?;
             std::fs::write(
-                link.join(format!("{SKILL_DOC_NAME}.oculus-managed")),
+                link.join(format!("{SKILL_DOC_NAME}.morfius-managed")),
                 lock::folder_hash(&link)?,
             )
             .map_err(|e| format!("cannot link {name}: {e}"))?;

@@ -82,6 +82,6 @@ pub(super) fn lookup(
         (false, true) => "cache write failed",
         (false, false) => return entry.icon,
     };
-    elog!("[oculus] site icon for {site}: {failure}");
+    elog!("[morfius] site icon for {site}: {failure}");
     entry.icon
 }

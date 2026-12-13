@@ -129,7 +129,7 @@ impl History {
             match serde_json::from_str::<Event>(line) {
                 Ok(event) => events.push(event),
                 Err(e) => elog!(
-                    "[oculus] pronunciation history {}:{}: {e}",
+                    "[morfius] pronunciation history {}:{}: {e}",
                     self.path.display(),
                     n + 1
                 ),
@@ -154,7 +154,7 @@ impl History {
     /// is already made.
     pub fn record(&self, event: &Event) {
         if let Err(e) = self.append(event) {
-            elog!("[oculus] pronunciation history: {e}");
+            elog!("[morfius] pronunciation history: {e}");
         }
     }
 }
@@ -163,7 +163,7 @@ impl History {
 fn new_id() -> String {
     use ring::rand::SecureRandom;
     let mut b = [0u8; 4];
-    // The system's random source does not fail on the platforms Oculus runs.
+    // The system's random source does not fail on the platforms Morfius runs.
     let _ = ring::rand::SystemRandom::new().fill(&mut b);
     let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
     format!("{}-{hex}", clock::now_nanos() / 1_000_000)

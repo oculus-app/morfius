@@ -2,7 +2,7 @@
 //!
 //! Where each artifact lives is `library::layout::derived`'s: the text and
 //! its pictures beside the PDF, the record in the subject's
-//! `.oculus/derived/`. The image directory's name is also the link prefix
+//! `.morfius/derived/`. The image directory's name is also the link prefix
 //! written into the markdown (`![](<stem>_images/x.jpg)`), so a backend never
 //! computes either.
 
@@ -42,7 +42,7 @@ pub fn parse_mode(pdf: &Path) -> Option<&'static str> {
 }
 
 /// A parsed record written by an older `PARSER_VERSION`, or with none: what
-/// `oculus index --reparse` parses again. Untyped, so any old shape reads.
+/// `morfius index --reparse` parses again. Untyped, so any old shape reads.
 pub fn is_outdated(pdf: &Path) -> bool {
     let Some(record) = record_value(pdf) else {
         return false;

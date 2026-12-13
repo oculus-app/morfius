@@ -26,7 +26,7 @@ test("a top-level file's category is its extension's", () => {
   for (const [path, category] of fixture.categories) expect(categoryOfPath(path), path).toBe(category);
 });
 
-test("a top-level PDF's parse record sits under the top level's .oculus/derived", () => {
+test("a top-level PDF's parse record sits under the top level's .morfius/derived", () => {
   for (const [pdf, record] of fixture.records) {
     expect(pagesRecordOf(pdf.replace(/\.pdf$/, ".md")), pdf).toBe(record);
   }

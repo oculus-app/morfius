@@ -167,7 +167,7 @@ pub(crate) fn rename_case_safe(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::rename(&between, to).inspect_err(|_| {
         if let Err(e) = std::fs::rename(&between, from) {
             elog!(
-                "[oculus] files: {} stays at {}: {e}",
+                "[morfius] files: {} stays at {}: {e}",
                 from.display(),
                 between.display()
             );

@@ -33,7 +33,7 @@ const STARTUP: Duration = Duration::from_secs(60);
 const STOP_GRACE: Duration = Duration::from_secs(3);
 
 /// The model's name in the API, and how [`super::strays`] knows our servers.
-pub(super) const ALIAS: &str = "oculus-s1-mini";
+pub(super) const ALIAS: &str = "morfius-s1-mini";
 
 /// Runs the server (`$0` and its arguments) with no stdin, prints its pid,
 /// and kills it once this shell's stdin — the app's pipe — reaches EOF. The
@@ -187,7 +187,7 @@ fn watch_idle(generation: u64) {
             let running = held.take();
             drop(held);
             if let Some(running) = running {
-                elog!("[oculus] S1-mini idle for 5 minutes, stopping its server");
+                elog!("[morfius] S1-mini idle for 5 minutes, stopping its server");
                 shut(running);
             }
             return;
@@ -243,7 +243,7 @@ fn start(launch: &Launch) -> Result<Running, String> {
         }
         if healthy(port) {
             elog!(
-                "[oculus] S1-mini's server is up on port {port} in {} ms",
+                "[morfius] S1-mini's server is up on port {port} in {} ms",
                 started.elapsed().as_millis()
             );
             return Ok(running);

@@ -1,7 +1,7 @@
 import { isProvider } from "./providers";
 import type { ErrorMeta, HarnessItem, SteerDelivery, SteerMeta, ThreadUsage, HarnessThread, ToolMeta } from "./types";
 
-const TOOL_KINDS = ["read", "edit", "write", "bash", "search", "oculus_cli", "task", "web", "plan", "other"] as const;
+const TOOL_KINDS = ["read", "edit", "write", "bash", "search", "morfius_cli", "task", "web", "plan", "other"] as const;
 export type ToolKind = (typeof TOOL_KINDS)[number];
 
 /** "Ran", "Read", "Edited" — past tense once done. Shared with the chapter
@@ -15,7 +15,7 @@ export function toolVerb(kind: ToolKind, done: boolean, name?: string | null): s
     case "write": return done ? "Wrote" : "Writing";
     case "bash": return done ? "Ran" : "Running";
     case "search": return done ? "Searched" : "Searching";
-    case "oculus_cli": return done ? "Looked up" : "Looking up";
+    case "morfius_cli": return done ? "Looked up" : "Looking up";
     case "task": return done ? "Ran subagent" : "Running subagent";
     case "web": return done ? "Fetched" : "Fetching";
     case "plan": return done ? "Updated plan" : "Updating plan";

@@ -5,10 +5,10 @@
   "model": "gpt-6.1-sol",
   "capture_date": "2026-11-15",
   "source": "stage 2 Codex probe 28-durable-child-request.jsonl, frames 15-154 (turn 1)",
-  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Oculus bridge's for this permission mode.",
+  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Morfius bridge's for this permission mode.",
   "scenario": "a spawned child agent's command request, declined; it names the child's thread",
   "frames": 113,
-  "sha256": "37c7c6ab2bd8be0d99d3ca254d10deb7c5b93baa21aba7d539fa42b713b4b4fe",
+  "sha256": "8154ebc2eb1e69edc339e8add337e2a7f18ff3b6c47872295d5ebe975c84ba68",
   "expected_outbound": [
     {
       "frame": {

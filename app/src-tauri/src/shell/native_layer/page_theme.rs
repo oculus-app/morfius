@@ -77,7 +77,7 @@ pub(crate) fn apply(page: &Webview<tauri::Wry>) {
         }
     });
     if let Err(e) = result {
-        elog!("[oculus] native layer: page theme: {e}");
+        elog!("[morfius] native layer: page theme: {e}");
     }
 }
 

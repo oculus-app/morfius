@@ -3,13 +3,13 @@ import { isSortKey, type TaskSort } from "../tasks/taskSort";
 
 /**
  * How the Tasks page draws its list: one object, kept as JSON in localStorage
- * (`oculus-tasks-display-v3`) and read back field by field, so an old or edited
+ * (`morfius-tasks-display-v3`) and read back field by field, so an old or edited
  * value costs only the field it spoils. The key is versioned because a stored
  * object overrides every default: a changed default reaches existing installs
  * only under a new key.
  */
 
-export const DISPLAY_KEY = "oculus-tasks-display-v3";
+export const DISPLAY_KEY = "morfius-tasks-display-v3";
 
 /** Every optional task property, in the order the panel lists hidden ones. */
 export const PROPERTIES = ["tags", "project", "subject", "due", "updated", "created"] as const;
@@ -63,7 +63,7 @@ export const PROJECT_DISPLAY: TasksDisplay = {
   properties: ["tags", "due", "updated"],
 };
 
-export const PROJECT_DISPLAY_KEY = "oculus-project-tasks-display-v2";
+export const PROJECT_DISPLAY_KEY = "morfius-project-tasks-display-v2";
 
 export function isPropertyId(value: unknown): value is PropertyId {
   return (PROPERTIES as readonly unknown[]).includes(value);

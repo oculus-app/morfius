@@ -5,18 +5,18 @@ import { checkablePaths, missingReferences, type ReferenceLookups } from "@/stor
 const message =
   "compare `./attachments/a.png` with `agents/attachments/gone.pdf`, see `courses/MAST20004/Course/Files/w1.pdf`, " +
   "`courses/MAST20004/Course/Files/deleted.pdf`, `courses/MAST20004/Course/Pages/` and `lectures/abc/transcript.vtt`, " +
-  "then `.oculus/agents/attachments/kept.pdf`\n\n`./attachments/b.png`";
+  "then `.morfius/agents/attachments/kept.pdf`\n\n`./attachments/b.png`";
 
 describe("checkablePaths", () => {
   test("names each attachment and `@` library path once, data-directory-relative, and nothing else", () => {
     expect(checkablePaths(`${message} again \`./attachments/a.png\``)).toEqual([
-      ".oculus/agents/attachments/a.png",
-      ".oculus/agents/attachments/gone.pdf",
+      ".morfius/agents/attachments/a.png",
+      ".morfius/agents/attachments/gone.pdf",
       "courses/MAST20004/Course/Files/w1.pdf",
       "courses/MAST20004/Course/Files/deleted.pdf",
       "courses/MAST20004/Course/Pages/",
-      ".oculus/agents/attachments/kept.pdf",
-      ".oculus/agents/attachments/b.png",
+      ".morfius/agents/attachments/kept.pdf",
+      ".morfius/agents/attachments/b.png",
     ]);
   });
 });
@@ -37,10 +37,10 @@ describe("missingReferences", () => {
   test("marks a gone attachment and a gone `@` file, in one call per kind", async () => {
     const found = await missingReferences(checkablePaths(message), lookups);
     expect(Object.fromEntries(found)).toEqual({
-      ".oculus/agents/attachments/a.png": false,
-      ".oculus/agents/attachments/gone.pdf": true,
-      ".oculus/agents/attachments/kept.pdf": false,
-      ".oculus/agents/attachments/b.png": false,
+      ".morfius/agents/attachments/a.png": false,
+      ".morfius/agents/attachments/gone.pdf": true,
+      ".morfius/agents/attachments/kept.pdf": false,
+      ".morfius/agents/attachments/b.png": false,
       "courses/MAST20004/Course/Files/w1.pdf": false,
       "courses/MAST20004/Course/Files/deleted.pdf": true,
       "courses/MAST20004/Course/Pages/": false,

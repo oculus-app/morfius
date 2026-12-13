@@ -84,7 +84,7 @@ test("a pick is a draft in the store, so it survives a chat switch and a reload"
   expect(f.ready).toBe(false);
   f.pick("Blue");
   expect(draftOf("colour")).toEqual({ selected: ["Blue"], text: "", dismissed: false });
-  expect(JSON.parse(storage.get("oculus.questionDrafts")!)[THREAD][5].colour.selected).toEqual(["Blue"]);
+  expect(JSON.parse(storage.get("morfius.questionDrafts")!)[THREAD][5].colour.selected).toEqual(["Blue"]);
   expect(flow()!.ready).toBe(true);
 });
 

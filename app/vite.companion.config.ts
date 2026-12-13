@@ -20,7 +20,7 @@ const diagnostics = process.env.VITE_COMPANION_DIAGNOSTICS === "1";
 /** The server answers `/c/` with `index.html`; the entry is `companion.html` beside `index.html`. */
 function companionIndex(): Plugin {
   return {
-    name: "oculus:companion-index",
+    name: "morfius:companion-index",
     apply: "build",
     enforce: "post",
     generateBundle(_options, bundle) {

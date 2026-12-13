@@ -1,4 +1,4 @@
-//! Installs and inspects `oculus-keyd`, the credential broker (its own crate
+//! Installs and inspects `morfius-keyd`, the credential broker (its own crate
 //! in `app/keyd/`; see docs/architecture.md and docs/development.md).
 //!
 //! An install registers keyd with the OS through `keyd_core`'s registrar,

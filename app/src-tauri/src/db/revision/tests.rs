@@ -366,7 +366,7 @@ async fn every_entry_and_topic_names_a_subject() {
 }
 
 const WIDGET: &str =
-    "// title: Phase\nimport { Widget } from \"oculus/ui\";\nexport default () => <Widget />;\n";
+    "// title: Phase\nimport { Widget } from \"morfius/ui\";\nexport default () => <Widget />;\n";
 
 #[tokio::test]
 async fn format_migration_keeps_existing_artifacts_openui() {

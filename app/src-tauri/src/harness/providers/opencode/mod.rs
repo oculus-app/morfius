@@ -11,7 +11,7 @@
 //! (`templates/OPENCODE.template.json`, rule shapes in docs/harness.md), and
 //! `bash` is a glob over the command string — a speed bump, not a boundary.
 //! An agent's `prompt` replaces the whole system prompt, so the rendered
-//! harness brief is the `oculus` agent's prompt and the per-thread part rides
+//! harness brief is the `morfius` agent's prompt and the per-thread part rides
 //! the session's first message.
 
 mod auth;
@@ -45,15 +45,15 @@ pub use types::{
 };
 
 /// The agent id the sessions run as, defined in the rendered config.
-pub const AGENT: &str = "oculus";
+pub const AGENT: &str = "morfius";
 /// The hidden agents the one-off turns run as (`Harness::one_off`): no tools,
 /// and the turn's brief as the whole prompt.
-pub const NAMING_AGENT: &str = "oculus-namer";
-pub const REVISION_AGENT: &str = "oculus-revision-marker";
-pub const LECTURE_END_AGENT: &str = "oculus-lecture-end";
-pub const WIDGET_AGENT: &str = "oculus-widget";
-pub const TRANSLATE_AGENT: &str = "oculus-translator";
-pub const SIDE_AGENT: &str = "oculus-side-window";
+pub const NAMING_AGENT: &str = "morfius-namer";
+pub const REVISION_AGENT: &str = "morfius-revision-marker";
+pub const LECTURE_END_AGENT: &str = "morfius-lecture-end";
+pub const WIDGET_AGENT: &str = "morfius-widget";
+pub const TRANSLATE_AGENT: &str = "morfius-translator";
+pub const SIDE_AGENT: &str = "morfius-side-window";
 
 pub const CONFIG_NAME: &str = crate::agents::OPENCODE_CONFIG_NAME;
 

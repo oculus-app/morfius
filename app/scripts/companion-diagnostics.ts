@@ -52,7 +52,7 @@ if (import.meta.main) {
   let writes = Promise.resolve();
   let pending = 0;
   const server = Bun.serve({
-    hostname: '::', port: Number(process.env.OCULUS_DIAGNOSTICS_PORT ?? 43841), maxRequestBodySize: MAX_BODY, idleTimeout: 5,
+    hostname: '::', port: Number(process.env.MORFIUS_DIAGNOSTICS_PORT ?? 43841), maxRequestBodySize: MAX_BODY, idleTimeout: 5,
     async fetch(request) {
       const origin = allowedOrigin(request.headers.get('origin'), request.headers.get('host'));
       const headers = { 'Access-Control-Allow-Origin': origin ?? 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Private-Network': 'true', 'Cache-Control': 'no-store', Vary: 'Origin' };

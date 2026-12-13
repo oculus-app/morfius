@@ -42,7 +42,7 @@ const scoped = [
   join(app, "src-tauri", "src", "providers", "credentials"),
   join(app, "src-tauri", "src", "auth", "okta"),
   join(app, "src-tauri", "src", "auth", "keyd"),
-  join(app, "src-tauri", "src", "bin", "oculus", "commands", "keyd.rs"),
+  join(app, "src-tauri", "src", "bin", "morfius", "commands", "keyd.rs"),
 ].flatMap(rustFiles);
 
 test("the scope covers keyd's main, core's logic and the app's keyd code", () => {

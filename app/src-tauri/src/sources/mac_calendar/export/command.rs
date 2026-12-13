@@ -18,7 +18,7 @@ fn require_full_access() -> Result<(), String> {
     if authorization_status() == MacCalendarStatus::Full {
         Ok(())
     } else {
-        Err("Oculus doesn't have full access to Calendar".into())
+        Err("Morfius doesn't have full access to Calendar".into())
     }
 }
 

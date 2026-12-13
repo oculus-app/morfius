@@ -70,7 +70,7 @@ fn the_binary_forwards_to_its_test_origin_and_never_logs_the_key() {
         return;
     }
     let (origin, seen) = fake_origin();
-    let mut keyd = Keyd::start_with(60, &[("OCULUS_KEYD_VOYAGE_ORIGIN", &origin)]);
+    let mut keyd = Keyd::start_with(60, &[("MORFIUS_KEYD_VOYAGE_ORIGIN", &origin)]);
     assert_eq!(
         keyd.call(json!({"op": "store", "secret": "voyage", "value": "pa-SECRET"}))["stored"],
         true
@@ -149,8 +149,8 @@ fn mineru_and_groq_forward_to_their_own_test_origins() {
     let keyd = Keyd::start_with(
         60,
         &[
-            ("OCULUS_KEYD_MINERU_ORIGIN", &mineru),
-            ("OCULUS_KEYD_GROQ_ORIGIN", &groq),
+            ("MORFIUS_KEYD_MINERU_ORIGIN", &mineru),
+            ("MORFIUS_KEYD_GROQ_ORIGIN", &groq),
         ],
     );
     for (secret, value) in [("mineru", "mineru-SECRET"), ("groq", "gsk_SECRET")] {
@@ -210,8 +210,8 @@ fn the_binary_attaches_the_canvas_cookie_and_ed_token_and_streams_a_body() {
     let mut keyd = Keyd::start_with(
         60,
         &[
-            ("OCULUS_KEYD_CANVAS_ORIGIN", &canvas),
-            ("OCULUS_KEYD_ED_ORIGIN", &ed),
+            ("MORFIUS_KEYD_CANVAS_ORIGIN", &canvas),
+            ("MORFIUS_KEYD_ED_ORIGIN", &ed),
         ],
     );
     let put = |kind: &str, value: &str| {

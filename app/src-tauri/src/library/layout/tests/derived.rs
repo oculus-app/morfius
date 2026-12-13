@@ -4,16 +4,16 @@ use crate::library::layout::{derived, derived_rel, is_derived_text, DerivedKind}
 use crate::test_support::Scratch;
 
 #[test]
-fn text_and_pictures_sit_beside_the_records_in_oculus() {
+fn text_and_pictures_sit_beside_the_records_in_morfius() {
     let cases = [
         (DerivedKind::Markdown, "courses/X/Course/Files/week 1.md"),
         (
             DerivedKind::Pages,
-            "courses/X/.oculus/derived/Course/Files/week 1.pages.json",
+            "courses/X/.morfius/derived/Course/Files/week 1.pages.json",
         ),
         (
             DerivedKind::Embeddings,
-            "courses/X/.oculus/derived/Course/Files/week 1.emb.json",
+            "courses/X/.morfius/derived/Course/Files/week 1.emb.json",
         ),
         (DerivedKind::Images, "courses/X/Course/Files/week 1_images"),
     ];
@@ -26,11 +26,11 @@ fn text_and_pictures_sit_beside_the_records_in_oculus() {
 fn an_own_pdf_mirrors_its_folder_under_derived() {
     assert_eq!(
         derived_rel("courses/X/scan.pdf", DerivedKind::Pages),
-        "courses/X/.oculus/derived/scan.pages.json"
+        "courses/X/.morfius/derived/scan.pages.json"
     );
     assert_eq!(
         derived_rel("courses/X/Exam prep/Ü.pdf", DerivedKind::Embeddings),
-        "courses/X/.oculus/derived/Exam prep/Ü.emb.json"
+        "courses/X/.morfius/derived/Exam prep/Ü.emb.json"
     );
 }
 
@@ -58,7 +58,7 @@ fn an_absolute_path_finds_its_subject() {
             &lib.join("courses/X/Course/Files/SCAN.PDF"),
             DerivedKind::Pages
         ),
-        lib.join("courses/X/.oculus/derived/Course/Files/SCAN.pages.json")
+        lib.join("courses/X/.morfius/derived/Course/Files/SCAN.pages.json")
     );
     // Outside any subject, everything stays beside the PDF.
     assert_eq!(
@@ -81,7 +81,7 @@ fn parsed_and_sheet_text_is_not_a_note() {
     };
     write("courses/X/scan.pdf");
     write("courses/X/scan.md");
-    write("courses/X/.oculus/derived/scan.pages.json");
+    write("courses/X/.morfius/derived/scan.pages.json");
     write("courses/X/marks.xlsx");
     write("courses/X/marks.xlsx.md");
     write("courses/X/draft.pdf");
@@ -99,11 +99,11 @@ fn a_top_level_files_records_sit_under_the_top_levels_hidden_folder() {
     use crate::library::layout::derived_at;
     assert_eq!(
         derived_rel("Videos/Raw/talk.pdf", DerivedKind::Pages),
-        ".oculus/derived/Videos/Raw/talk.pages.json"
+        ".morfius/derived/Videos/Raw/talk.pages.json"
     );
     assert_eq!(
         derived_rel("scan.pdf", DerivedKind::Embeddings),
-        ".oculus/derived/scan.emb.json"
+        ".morfius/derived/scan.emb.json"
     );
     // The text and its pictures stay beside the file.
     assert_eq!(
@@ -117,12 +117,12 @@ fn a_top_level_files_records_sit_under_the_top_levels_hidden_folder() {
     // A folder of the student's that holds its own `courses` is not a subject.
     assert_eq!(
         derived_rel("Old/courses/X/a.pdf", DerivedKind::Pages),
-        ".oculus/derived/Old/courses/X/a.pages.json"
+        ".morfius/derived/Old/courses/X/a.pages.json"
     );
     // App state and a loose file among the subjects keep theirs beside them.
     assert_eq!(
-        derived_rel(".oculus/agents/outputs/a.pdf", DerivedKind::Pages),
-        ".oculus/agents/outputs/a.pages.json"
+        derived_rel(".morfius/agents/outputs/a.pdf", DerivedKind::Pages),
+        ".morfius/agents/outputs/a.pages.json"
     );
     assert_eq!(
         derived_rel("courses/loose.pdf", DerivedKind::Pages),
@@ -130,7 +130,7 @@ fn a_top_level_files_records_sit_under_the_top_levels_hidden_folder() {
     );
     assert_eq!(
         derived_at(Path::new("/lib"), "Videos/talk.pdf", DerivedKind::Pages),
-        Path::new("/lib/.oculus/derived/Videos/talk.pages.json")
+        Path::new("/lib/.morfius/derived/Videos/talk.pages.json")
     );
 }
 
@@ -141,19 +141,19 @@ fn an_absolute_top_level_path_is_read_against_the_data_dir() {
     let data_dir = crate::library::paths::data_dir();
     assert_eq!(
         derived(&data_dir.join("Videos/talk.pdf"), DerivedKind::Pages),
-        data_dir.join(".oculus/derived/Videos/talk.pages.json")
+        data_dir.join(".morfius/derived/Videos/talk.pages.json")
     );
     assert_eq!(
         derived(&data_dir.join("courses/X/a.pdf"), DerivedKind::Pages),
-        data_dir.join("courses/X/.oculus/derived/a.pages.json")
+        data_dir.join("courses/X/.morfius/derived/a.pages.json")
     );
     assert_eq!(
-        derived(&data_dir.join(".oculus/agents/a.pdf"), DerivedKind::Pages),
-        data_dir.join(".oculus/agents/a.pages.json")
+        derived(&data_dir.join(".morfius/agents/a.pdf"), DerivedKind::Pages),
+        data_dir.join(".morfius/agents/a.pages.json")
     );
 }
 
-/// Every `.oculus` the layout spells is the state folder's name: a subject's
+/// Every `.morfius` the layout spells is the state folder's name: a subject's
 /// hidden folder, its agents and derived records, and the top level's derived
 /// records, which sit in the data dir's state folder itself.
 #[test]

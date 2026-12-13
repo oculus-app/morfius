@@ -87,7 +87,7 @@ async fn nothing_is_copied_into_course() {
     let error = copy_to_own_at(
         &lib.dir,
         &lib.pool,
-        &rels(&[&own(CODE, ".oculus/agents")]),
+        &rels(&[&own(CODE, ".morfius/agents")]),
         &root(CODE),
     )
     .await

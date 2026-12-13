@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { useStoredState } from "@/hooks/ui/useStoredState";
 import { threadInfoFloats } from "./layout";
 
-const SHOWN_KEY = "oculus-thread-info-shown";
+const SHOWN_KEY = "morfius-thread-info-shown";
 const readShown = (raw: string | null) => raw === "true";
 
 export interface ThreadInfoState {

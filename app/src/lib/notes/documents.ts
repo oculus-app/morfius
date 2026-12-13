@@ -25,7 +25,7 @@ import type { ImportedFile } from "@/lib/files/uploads";
 
 /** Fired when a document is created, renamed, deleted or found on disk — not
  *  on save, which changes nothing a list shows. */
-export const DOCUMENTS_CHANGED_EVENT = "oculus:documents-changed";
+export const DOCUMENTS_CHANGED_EVENT = "morfius:documents-changed";
 
 const announce = (subjectId: number) =>
   window.dispatchEvent(new CustomEvent(DOCUMENTS_CHANGED_EVENT, { detail: { subjectId } }));
@@ -76,7 +76,7 @@ export function quickHash(text: string): string {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-const writtenKey = (fileId: number) => `oculus:note-written:${fileId}`;
+const writtenKey = (fileId: number) => `morfius:note-written:${fileId}`;
 
 /** The {@link quickHash} of the text this app last sent to the note's file;
  *  null when it never has (or storage is unavailable). */
@@ -121,7 +121,7 @@ export async function renameDocument(file: DbFile, title: string): Promise<strin
 
 /**
  * Write a pasted picture beside the note, returning `.assets/<stamp>.png`
- * relative to it. Beside the note, not in `.oculus/agents/attachments/`, so the
+ * relative to it. Beside the note, not in `.morfius/agents/attachments/`, so the
  * relative link resolves for anything handed the folder. Written on arrival,
  * since a link cannot point at a file not yet written.
  */

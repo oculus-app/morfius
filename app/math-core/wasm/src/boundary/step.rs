@@ -1,6 +1,6 @@
 //! What a command did, for JS: `FieldStep`'s JSON.
 
-use oculus_math_edit::{Change, Direction, Effect, Field, Outcome, utf16::Units};
+use morfius_math_edit::{Change, Direction, Effect, Field, Outcome, utf16::Units};
 use serde::Serialize;
 
 #[derive(Serialize)]

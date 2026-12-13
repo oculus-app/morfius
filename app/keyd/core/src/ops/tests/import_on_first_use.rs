@@ -15,7 +15,7 @@ fn with_items(dir: &Scratch, items: OldItemList) -> (State, Reads) {
 
 /// One old Voyage item.
 fn with_old(dir: &Scratch, old: Result<Option<String>, KeyError>) -> (State, Reads) {
-    with_items(dir, vec![(("com.tchan.oculus.voyage", "voyage"), old)])
+    with_items(dir, vec![(("com.tchan.morfius.voyage", "voyage"), old)])
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn a_refused_old_item_is_a_keychain_error_and_is_tried_again() {
     let (state, reads) = with_old(
         &dir,
         Err(KeyError::Refused(
-            "reading com.tchan.oculus.voyage/voyage: OSStatus -128".into(),
+            "reading com.tchan.morfius.voyage/voyage: OSStatus -128".into(),
         )),
     );
     let err = call(&state, "has", json!({"secret": "voyage"})).unwrap_err();
@@ -140,11 +140,11 @@ fn mineru_and_groqs_old_items_are_imported_once() {
         &dir,
         vec![
             (
-                ("com.tchan.oculus.mineru", "mineru"),
+                ("com.tchan.morfius.mineru", "mineru"),
                 Ok(Some("mineru-old".into())),
             ),
             (
-                ("com.tchan.oculus.groq", "groq"),
+                ("com.tchan.morfius.groq", "groq"),
                 Ok(Some("gsk_old".into())),
             ),
         ],

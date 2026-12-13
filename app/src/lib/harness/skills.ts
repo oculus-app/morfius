@@ -2,10 +2,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { scoreQueryMatch } from "@/lib/search/ranking";
 
 /** Where a skill was found: the library's own skills (`.claude/skills` and
- *  `.agents/skills` in `.oculus/agents/`), one installed from a link
+ *  `.agents/skills` in `.morfius/agents/`), one installed from a link
  *  (`agents/skills-installed/`), or the student's home folders
  *  (`~/.claude/skills`, `~/.agents/skills`). */
-export type SkillSource = "oculus" | "installed" | "personal";
+export type SkillSource = "morfius" | "installed" | "personal";
 
 /** One installed skill, as `harness_skills` reads it off its `SKILL.md`. */
 export interface Skill {
@@ -20,12 +20,12 @@ export interface Skill {
 
 /** The badge a menu row shows for a source. */
 export const SKILL_SOURCE_LABEL: Record<SkillSource, string> = {
-  oculus: "Oculus",
+  morfius: "Morfius",
   installed: "Installed",
   personal: "Personal",
 };
 
-/** Every skill the composer can offer, Oculus's first, one per name. Scans
+/** Every skill the composer can offer, Morfius's first, one per name. Scans
  *  four folders on disk; no network, no model. */
 export async function harnessSkills(): Promise<Skill[]> {
   const found = await invoke<Skill[]>("harness_skills");
@@ -47,7 +47,7 @@ export function skillFiles(skillPath: string): Promise<SkillFile[]> {
   return invoke<SkillFile[]>("harness_skill_files", { skill: skillPath });
 }
 
-/** The first skill of each name, in the order given (Rust lists Oculus's first). */
+/** The first skill of each name, in the order given (Rust lists Morfius's first). */
 export function dedupeSkillsByName(skills: readonly Skill[]): Skill[] {
   const seen = new Set<string>();
   return skills.filter((s) => {

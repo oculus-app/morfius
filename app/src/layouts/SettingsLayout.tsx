@@ -19,7 +19,7 @@ const JUMP_OFFSET = 16;
 /** Everything under /settings: the settings nav column beside the page. */
 export default function SettingsLayout() {
   const location = useLocation();
-  const panel = useSideNavPanel({ defaultWidth: 208, minWidth: 208, maxWidth: 208, storageKey: "oculus-settings-nav-width" });
+  const panel = useSideNavPanel({ defaultWidth: 208, minWidth: 208, maxWidth: 208, storageKey: "morfius-settings-nav-width" });
   const scrollerRef = useRef<HTMLDivElement>(null);
   const lastPath = useRef(location.pathname);
   const segment = location.pathname.split("/").filter(Boolean).pop();

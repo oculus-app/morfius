@@ -47,9 +47,9 @@ export function cargoSubcommand(command) {
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** `cargo build --manifest-path <ours> --bin oculus` (`runtime.mjs` `cliBuildArgs`). */
+/** `cargo build --manifest-path <ours> --bin morfius` (`runtime.mjs` `cliBuildArgs`). */
 export function isOurCliBuild(command, paths) {
-  if (cargoSubcommand(command) !== "build" || !/\s--bin[\s=]oculus(\s|$)/.test(command)) return false;
+  if (cargoSubcommand(command) !== "build" || !/\s--bin[\s=]morfius(\s|$)/.test(command)) return false;
   return paths.manifests.some((m) => new RegExp(`\\s--manifest-path[\\s=]${escape(m)}(\\s|$)`).test(command));
 }
 
@@ -155,9 +155,9 @@ export function planCleanup({ procs, paths, selfPid, stalePid = null, cwdOf = ()
       const root = orphanedViteRoot(procs, p);
       if (root != null && !protectedPids.has(root)) roots.push({ pid: root, what: "an orphaned dev server" });
     } else if (p.ppid === 1 && isOurCliBuild(p.command, paths)) {
-      roots.push({ pid: p.pid, what: "an orphaned cargo build of oculus" });
+      roots.push({ pid: p.pid, what: "an orphaned cargo build of morfius" });
     } else if (p.ppid === 1 && isOurKeydBuild(p.command, paths)) {
-      roots.push({ pid: p.pid, what: "an orphaned cargo build of oculus-keyd" });
+      roots.push({ pid: p.pid, what: "an orphaned cargo build of morfius-keyd" });
     }
   }
   const pids = treeOf(procs, roots.map((r) => r.pid)).filter((pid) => !protectedPids.has(pid));

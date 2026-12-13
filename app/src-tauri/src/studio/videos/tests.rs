@@ -284,7 +284,7 @@ fn a_bare_slug_resolves_under_videos_and_an_existing_dir_wins() {
     assert_eq!(resolve_in(&videos, &dir).unwrap(), dir);
     let err = resolve_in(&videos, Path::new("week-5")).unwrap_err();
     assert!(
-        err.contains("no video `week-5`") && err.contains("oculus studio list"),
+        err.contains("no video `week-5`") && err.contains("morfius studio list"),
         "{err}"
     );
     let err = resolve_in(&videos, Path::new("no/such/dir")).unwrap_err();

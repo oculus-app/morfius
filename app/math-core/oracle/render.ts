@@ -30,12 +30,12 @@
 //          b) would, with `sourceMap` off and on, and counts the failures per
 //          check and kind (report default: $TMPDIR/katex-sourcemap-report.json).
 // --stops  the edit field's corpus check instead: the native bin lays out
-//          every formula's caret stops (oculus_math_edit) and checks their
+//          every formula's caret stops (morfius_math_edit) and checks their
 //          invariants, and times the parse (report default:
 //          $TMPDIR/katex-stops-report.json).
 // --commands  the edit field's command run instead: the native bin applies
 //          a fixed pseudo-random sequence of editing commands to every
-//          formula and checks each step (oculus_math_edit::check::commands);
+//          formula and checks each step (morfius_math_edit::check::commands);
 //          counts only on stdout, the first few failing fixture or spec
 //          formulas cut short on stderr (report default:
 //          $TMPDIR/katex-commands-report.json).
@@ -70,7 +70,7 @@ function arg(name: string): string | undefined {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 ? argv[i + 1] : undefined;
 }
-const notesDir = arg("notes") ?? join(homedir(), "Library/Application Support/com.tchan.oculus");
+const notesDir = arg("notes") ?? join(homedir(), "Library/Application Support/com.tchan.morfius");
 /** Where README.md's commands clone KaTeX (gitignored `target/`). */
 const KATEX_CHECKOUT = join(CORE, "target/katex");
 const katexDir = arg("katex") ?? (existsSync(join(KATEX_CHECKOUT, "test")) ? KATEX_CHECKOUT : undefined);

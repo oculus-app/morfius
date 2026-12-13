@@ -20,7 +20,7 @@ test("a closed side item keeps its tab only while that tab is restored", () => {
   });
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
-    value: { getItem: (key: string) => (key === "oculus-tabs" ? raw : null), setItem: () => {} },
+    value: { getItem: (key: string) => (key === "morfius-tabs" ? raw : null), setItem: () => {} },
   });
   expect(restore().closed.map((e) => e.beside)).toEqual([4, null, null]);
 });

@@ -121,7 +121,7 @@ impl Visitor for Unpacker<'_> {
         };
         match item.kind {
             Kind::File => {}
-            Kind::Link => return self.skip(item, "It is a link, which Oculus doesn't follow."),
+            Kind::Link => return self.skip(item, "It is a link, which Morfius doesn't follow."),
             Kind::Other => return self.skip(item, "It isn't a file."),
             Kind::Dir => {
                 if let Some(dir) = self.single.is_none().then(|| self.target(&path)).flatten() {
@@ -293,7 +293,7 @@ pub(super) async fn reconcile(
         Ok(None) => return (Vec::new(), Vec::new()),
         Err(e) => {
             elog!(
-                "[oculus] extract here: no subject for {made}: {}",
+                "[morfius] extract here: no subject for {made}: {}",
                 e.message
             );
             return (Vec::new(), Vec::new());
@@ -302,7 +302,7 @@ pub(super) async fn reconcile(
     match reconcile_own_files_at(data_dir, pool, &code).await {
         Ok((_, inserted, moved)) => (inserted, moved),
         Err(e) => {
-            elog!("[oculus] extract here: reconcile {code}: {}", e.message);
+            elog!("[morfius] extract here: reconcile {code}: {}", e.message);
             (Vec::new(), Vec::new())
         }
     }

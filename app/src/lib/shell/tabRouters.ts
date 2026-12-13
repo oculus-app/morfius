@@ -236,7 +236,7 @@ export async function openUrlInFocusedPane(url: string): Promise<void> {
   try {
     pageId = await browser.open(url);
   } catch (e) {
-    console.error(`[oculus] in-app tab failed for ${url}`, e);
+    console.error(`[morfius] in-app tab failed for ${url}`, e);
     await openExternal(url, true);
     return;
   }
@@ -277,7 +277,7 @@ export async function openLink(url: string, newTab = false): Promise<void> {
   try {
     pageId = await browser.open(url);
   } catch (e) {
-    console.error(`[oculus] in-app tab failed for ${url}`, e);
+    console.error(`[morfius] in-app tab failed for ${url}`, e);
     await openExternal(url, true);
     return;
   }
@@ -301,6 +301,6 @@ export async function reopenPageBeside(tabId: number, url: string): Promise<void
   try {
     placeBeside(await browser.open(url), tabId);
   } catch (e) {
-    console.error(`[oculus] reopening ${url} failed`, e);
+    console.error(`[morfius] reopening ${url} failed`, e);
   }
 }

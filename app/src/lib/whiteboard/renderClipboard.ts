@@ -2,7 +2,7 @@ import { bindingKey, withoutBinding } from './bindings';
 import { secureId } from './ids';
 import { createWhiteboardDocument, parseWhiteboardDocument, serializeWhiteboardDocument, type WhiteboardElement, type Point } from './model';
 
-export const WHITEBOARD_CLIPBOARD_MIME = 'application/vnd.oculus.whiteboard+json';
+export const WHITEBOARD_CLIPBOARD_MIME = 'application/vnd.morfius.whiteboard+json';
 
 /** Plain text carries the same portable document envelope as the custom MIME. */
 export function serializeWhiteboardClipboard(elements: WhiteboardElement[]): string {

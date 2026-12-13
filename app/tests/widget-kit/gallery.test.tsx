@@ -12,10 +12,10 @@ import * as Maths from "../../widget-kit/math";
 import * as Space from "../../widget-kit/3d";
 import * as Ask from "../../widget-kit/ask";
 
-// The oculus-widgets skill's gallery (src-tauri/templates/skills/), and each
+// The morfius-widgets skill's gallery (src-tauri/templates/skills/), and each
 // example's real transpile output, which a Rust test keeps equal
 // (agents/tests.rs, `widget_gallery_fixtures_are_the_transpile_output`).
-const GALLERY = join(import.meta.dir, "../../src-tauri/templates/skills/oculus-widgets");
+const GALLERY = join(import.meta.dir, "../../src-tauri/templates/skills/morfius-widgets");
 const FIXTURES = join(import.meta.dir, "../fixtures/widget-gallery");
 const KIT = "http://127.0.0.1:4321/widget-kit/";
 const examples = readdirSync(GALLERY)
@@ -24,15 +24,15 @@ const examples = readdirSync(GALLERY)
 
 // The examples import the kit by its import-map names, as a frame does.
 const kit: Record<string, object> = {
-  "oculus/ui": UI,
-  "oculus/state": State,
-  "oculus/2d": Plane2d,
-  "oculus/math": Maths,
-  "oculus/3d": Space,
-  "oculus/ask": Ask,
+  "morfius/ui": UI,
+  "morfius/state": State,
+  "morfius/2d": Plane2d,
+  "morfius/math": Maths,
+  "morfius/3d": Space,
+  "morfius/ask": Ask,
 };
 Bun.plugin({
-  name: "oculus-kit-names",
+  name: "morfius-kit-names",
   setup(build) {
     for (const [name, exports] of Object.entries(kit)) {
       build.module(name, () => ({ exports: { ...exports }, loader: "object" }));
@@ -57,9 +57,9 @@ describe.each(examples)("%s", (file) => {
   test("its transpiled module builds a frame document that mounts it", () => {
     const doc = buildSrcdoc({ kitBase: KIT, nonce: "n", js, state: {}, tokens: {}, dark: false });
     expect(doc).toContain(escapeScript(js));
-    expect(js).toContain("const __oculusWidget = ");
+    expect(js).toContain("const __morfiusWidget = ");
     expect(js).not.toContain("export default");
-    expect(doc).toContain("__oculusMount(__oculusWidget);");
+    expect(doc).toContain("__morfiusMount(__morfiusWidget);");
     const imported = [...js.matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
     expect(imported.length).toBeGreaterThan(0);
     for (const name of imported) expect(Object.keys(importMap(KIT).imports)).toContain(name);

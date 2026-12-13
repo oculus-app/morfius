@@ -1,19 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { fullCitation, parseCitation, remarkProsePaths } from "@/lib/citations";
 
-const DATA = "/Users/x/Library/Application Support/com.tchan.oculus";
+const DATA = "/Users/x/Library/Application Support/com.tchan.morfius";
 const path = (raw: string) => fullCitation(raw)?.path ?? null;
 
 // Stored chats are never rewritten, so every spelling an agent wrote in
 // either layout parses, to the data-dir-relative path the file is at.
 
 describe("a path from the agents' cwd", () => {
-  test("is in .oculus/agents/", () => {
-    expect(path("./x.md")).toBe(".oculus/agents/x.md");
-    expect(path("./notes/x.md")).toBe(".oculus/agents/notes/x.md");
-    expect(path("attachments/x.png")).toBe(".oculus/agents/attachments/x.png");
-    expect(path("outputs/x.svg")).toBe(".oculus/agents/outputs/x.svg");
-    expect(path("./outputs/x.svg")).toBe(".oculus/agents/outputs/x.svg");
+  test("is in .morfius/agents/", () => {
+    expect(path("./x.md")).toBe(".morfius/agents/x.md");
+    expect(path("./notes/x.md")).toBe(".morfius/agents/notes/x.md");
+    expect(path("attachments/x.png")).toBe(".morfius/agents/attachments/x.png");
+    expect(path("outputs/x.svg")).toBe(".morfius/agents/outputs/x.svg");
+    expect(path("./outputs/x.svg")).toBe(".morfius/agents/outputs/x.svg");
   });
 });
 
@@ -40,35 +40,35 @@ describe("a course path", () => {
 
 describe("the agents' folder", () => {
   test("data-dir-relative, in the spelling it has and the one older chats hold", () => {
-    expect(path(".oculus/agents/outputs/plot.png")).toBe(".oculus/agents/outputs/plot.png");
-    expect(path("agents/outputs/plot.png")).toBe(".oculus/agents/outputs/plot.png");
-    expect(path("agents/memories/COMP30024/exam-tips.md")).toBe(".oculus/agents/memories/COMP30024/exam-tips.md");
-    expect(path("agents/outputs/what?.md")).toBe(".oculus/agents/outputs/what?.md");
+    expect(path(".morfius/agents/outputs/plot.png")).toBe(".morfius/agents/outputs/plot.png");
+    expect(path("agents/outputs/plot.png")).toBe(".morfius/agents/outputs/plot.png");
+    expect(path("agents/memories/COMP30024/exam-tips.md")).toBe(".morfius/agents/memories/COMP30024/exam-tips.md");
+    expect(path("agents/outputs/what?.md")).toBe(".morfius/agents/outputs/what?.md");
   });
 
   test("up from the cwd, in either layout", () => {
-    expect(path("../agents/outputs/plot.png")).toBe(".oculus/agents/outputs/plot.png");
-    expect(path("../../.oculus/agents/outputs/plot.png")).toBe(".oculus/agents/outputs/plot.png");
+    expect(path("../agents/outputs/plot.png")).toBe(".morfius/agents/outputs/plot.png");
+    expect(path("../../.morfius/agents/outputs/plot.png")).toBe(".morfius/agents/outputs/plot.png");
   });
 
   test("absolute, in either layout", () => {
-    expect(path(`${DATA}/.oculus/agents/outputs/plot.png`)).toBe(".oculus/agents/outputs/plot.png");
-    expect(path(`${DATA}/agents/outputs/plot.png`)).toBe(".oculus/agents/outputs/plot.png");
+    expect(path(`${DATA}/.morfius/agents/outputs/plot.png`)).toBe(".morfius/agents/outputs/plot.png");
+    expect(path(`${DATA}/agents/outputs/plot.png`)).toBe(".morfius/agents/outputs/plot.png");
     expect(fullCitation(`${DATA}/agents/outputs/notes.md:L12`)).toMatchObject({
-      path: ".oculus/agents/outputs/notes.md",
+      path: ".morfius/agents/outputs/notes.md",
       line: { from: 12, to: 12 },
     });
   });
 
-  test("a subject's own .oculus/agents/ is a course path", () => {
-    const own = "courses/X/.oculus/agents/INSTRUCTIONS.md";
+  test("a subject's own .morfius/agents/ is a course path", () => {
+    const own = "courses/X/.morfius/agents/INSTRUCTIONS.md";
     expect(path(own)).toBe(own);
     expect(path(`${DATA}/${own}`)).toBe(own);
   });
 
   test("an agents/ folder outside the data dir is not the library's", () => {
     expect(path("/Users/x/code/agents/outputs/plot.png")).toBeNull();
-    expect(path("/Users/x/code/.oculus/agents/outputs/plot.png")).toBeNull();
+    expect(path("/Users/x/code/.morfius/agents/outputs/plot.png")).toBeNull();
   });
 });
 
@@ -85,8 +85,8 @@ describe("a path bare in prose", () => {
       "../courses/X/b.md:12",
       "courses/X/c.pdf",
     ]);
-    expect(chips(`Wrote ${DATA}/.oculus/agents/outputs/a.md and ${DATA}/agents/outputs/b.md.`)).toEqual([
-      `${DATA}/.oculus/agents/outputs/a.md`,
+    expect(chips(`Wrote ${DATA}/.morfius/agents/outputs/a.md and ${DATA}/agents/outputs/b.md.`)).toEqual([
+      `${DATA}/.morfius/agents/outputs/a.md`,
       `${DATA}/agents/outputs/b.md`,
     ]);
   });
@@ -110,7 +110,7 @@ describe("a student's own path at the data dir's top", () => {
     expect(mention("Receipts/")).toBe("Receipts/");
     expect(mention("timetable.png")).toBe("timetable.png");
     expect(path("Receipts/march.pdf")).toBeNull();
-    for (const code of ["x", "len(x)", "numpy.array", ".oculus/oculus.db", ".library-move/done", "outputs/a.png"])
+    for (const code of ["x", "len(x)", "numpy.array", ".morfius/morfius.db", ".library-move/done", "outputs/a.png"])
       expect(mention(code)).not.toBe(code);
   });
 
@@ -135,10 +135,10 @@ describe("refused", () => {
   test("a step up that lands outside the roots", () => {
     for (const raw of [
       "../secrets.md",
-      "../../.oculus/oculus.db",
+      "../../.morfius/morfius.db",
       "../../.library-move/done",
-      "../../.oculus/vault/keys.md",
-      "../oculus.db",
+      "../../.morfius/vault/keys.md",
+      "../morfius.db",
       "../studio/videos/x/script.md",
       "../../../courses/X/a.pdf",
       "../../../../etc/passwd.md",
@@ -151,15 +151,15 @@ describe("refused", () => {
     for (const raw of [
       "courses/X/../../secrets.md",
       "../courses/../secrets.md",
-      "../../courses/X/../../.oculus/oculus.db",
+      "../../courses/X/../../.morfius/morfius.db",
       "./../x.md",
       "./outputs/../../x.md",
       "outputs/../x.svg",
-      "agents/../oculus.db",
-      ".oculus/agents/../oculus.db",
-      ".oculus/agents/outputs/..",
-      `${DATA}/courses/X/../../.oculus/oculus.db`,
-      `${DATA}/.oculus/agents/../oculus.db`,
+      "agents/../morfius.db",
+      ".morfius/agents/../morfius.db",
+      ".morfius/agents/outputs/..",
+      `${DATA}/courses/X/../../.morfius/morfius.db`,
+      `${DATA}/.morfius/agents/../morfius.db`,
       "courses/X/%2e%2e/%2e%2e/secrets.md",
     ]) {
       expect(parseCitation(raw)).toBeNull();
@@ -174,12 +174,12 @@ describe("refused", () => {
 
   test("state folders that are not a citation root", () => {
     for (const raw of [
-      ".oculus/oculus.db",
-      ".oculus/studio/videos/x/script.md",
+      ".morfius/morfius.db",
+      ".morfius/studio/videos/x/script.md",
       "studio/videos/x/script.md",
-      ".oculus/whiteboard-pages/7/page-004.png",
-      `${DATA}/.oculus/studio/videos/x/script.md`,
-      `${DATA}/.oculus/oculus.db`,
+      ".morfius/whiteboard-pages/7/page-004.png",
+      `${DATA}/.morfius/studio/videos/x/script.md`,
+      `${DATA}/.morfius/morfius.db`,
     ]) {
       expect(parseCitation(raw, { tails: false })).toBeNull();
     }

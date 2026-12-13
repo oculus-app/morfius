@@ -1,5 +1,5 @@
 //! Settings → Skills and MCP: every skill, plugin and MCP server each
-//! installed agent loads in an Oculus chat, as rows (`harness_extras`).
+//! installed agent loads in a Morfius chat, as rows (`harness_extras`).
 //!
 //! Each agent is asked the way that costs nothing and starts nothing:
 //! Claude Code through an inert `claude -p` that answers control requests
@@ -89,7 +89,7 @@ pub struct ExtraAgentState {
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "lowercase")]
 pub enum SkillGroup {
-    Oculus,
+    Morfius,
     Installed,
     Personal,
 }
@@ -277,7 +277,7 @@ pub(super) struct AgentSkill {
     pub name: String,
     pub description: String,
     pub path: Option<PathBuf>,
-    pub oculus: bool,
+    pub morfius: bool,
     /// In `agents/skills-installed/`.
     pub installed: bool,
     pub user_invocable: bool,
@@ -291,7 +291,7 @@ impl AgentSkill {
             name: skill.name.clone(),
             description: skill.description.clone(),
             path: Some(skill.path.clone()),
-            oculus: skill.source == SkillSource::Oculus,
+            morfius: skill.source == SkillSource::Morfius,
             installed: skill.source == SkillSource::Installed,
             user_invocable: skill.user_invocable,
             account: false,
@@ -444,7 +444,7 @@ pub(super) fn gather(state: &crate::harness::Harness, seen: seen::Seen, refresh:
 }
 
 /// Every skill, plugin and MCP server each installed agent loads in an
-/// Oculus chat. Starts no MCP server, no opencode and no `agy`, and sends no
+/// Morfius chat. Starts no MCP server, no opencode and no `agy`, and sends no
 /// model request. Claude's answer is kept a minute; `refresh` asks again.
 #[tauri::command]
 pub async fn harness_extras(

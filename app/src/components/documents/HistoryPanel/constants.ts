@@ -7,7 +7,7 @@ export const PANEL = {
   side: "right",
   // Hiding is the header's button or the bar's Versions toggle, never a drag.
   collapseThreshold: 0,
-  storageKey: "oculus-document-history",
+  storageKey: "morfius-document-history",
 } as const;
 
 /** The most of History's width the sidebar may take, so the page keeps room. */

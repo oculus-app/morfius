@@ -24,7 +24,7 @@ pub(super) struct Expected {
 /// What every recording sent as its request.
 pub(super) const REQUEST: &str = "Replay request";
 
-/// Where a recording wrote a steer's client id: Oculus mints a fresh one
+/// Where a recording wrote a steer's client id: Morfius mints a fresh one
 /// per steer, so any string matches.
 pub(super) const CLIENT: &str = "Replay client";
 

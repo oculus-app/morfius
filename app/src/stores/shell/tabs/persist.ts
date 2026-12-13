@@ -16,7 +16,7 @@ const FIRST = "/chat";
 
 /** The strip persists across reloads (a memory router restores nothing).
  *  `/browse/<id>` panes are reconciled against Rust by `useBrowserTabs`. */
-const STORE_KEY = "oculus-tabs";
+const STORE_KEY = "morfius-tabs";
 
 /** How far back ⇧⌘T reaches. */
 export const CLOSED_LIMIT = 10;

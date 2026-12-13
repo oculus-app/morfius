@@ -6,7 +6,7 @@ export interface QuestionDraft {
   dismissed: boolean;
 }
 export type QuestionDrafts = Record<number, Record<number, Record<string, QuestionDraft>>>;
-const KEY = "oculus.questionDrafts";
+const KEY = "morfius.questionDrafts";
 
 export function readQuestionDrafts(): QuestionDrafts {
   try {

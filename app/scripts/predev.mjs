@@ -1,6 +1,6 @@
 // Dev preflight: dependencies, native binaries, the companion page, the widget kit, the editor core's wasm, debug CLI, keyd and generated docs.
-// OCULUS_CLI_WATCH=1 also starts the CLI watcher; OCULUS_SKIP_PREDEV skips it.
-// OCULUS_INTERNAL_OKTA=1 (`bun run dev:internal`) builds keyd and the CLI with
+// MORFIUS_CLI_WATCH=1 also starts the CLI watcher; MORFIUS_SKIP_PREDEV skips it.
+// MORFIUS_INTERNAL_OKTA=1 (`bun run dev:internal`) builds keyd and the CLI with
 // Okta automated sign-in and leaves docs/cli-reference.md alone.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
@@ -11,17 +11,17 @@ import { endStaleBuilds, nameLockHolder } from "./stale-builds.mjs";
 
 const cli = cliPath("debug");
 
-const watch = process.argv.includes("--watch") || process.env.OCULUS_CLI_WATCH === "1";
+const watch = process.argv.includes("--watch") || process.env.MORFIUS_CLI_WATCH === "1";
 const log = (msg) => console.log(`[predev] ${msg}`);
 
-if (process.env.OCULUS_SKIP_PREDEV) {
-  log("OCULUS_SKIP_PREDEV is set — nothing built");
+if (process.env.MORFIUS_SKIP_PREDEV) {
+  log("MORFIUS_SKIP_PREDEV is set — nothing built");
   process.exit(0);
 }
 
 // One preflight per checkout: a stopped `tauri dev` leaves its preflight's
 // cargo builds running and holding the lock this one needs.
-endStaleBuilds({ app, pidFile: join(rust, "target", ".oculus-predev.pid"), log });
+endStaleBuilds({ app, pidFile: join(rust, "target", ".morfius-predev.pid"), log });
 
 function mtime(p) {
   try {
@@ -86,7 +86,7 @@ nameLockHolder(join(keydCrate, "target", "release"), "keyd's build lock", log);
 try {
   keyd = buildKeyd("dev");
 } catch (e) {
-  console.error(`[predev] oculus-keyd did not build: ${e.message}`);
+  console.error(`[predev] morfius-keyd did not build: ${e.message}`);
   process.exit(1);
 }
 
@@ -95,7 +95,7 @@ const started = Date.now();
 try {
   buildCli("debug");
 } catch (e) {
-  console.error(`[predev] the oculus CLI did not build: ${e.message}`);
+  console.error(`[predev] the morfius CLI did not build: ${e.message}`);
   process.exit(1);
 }
 
@@ -115,11 +115,11 @@ log(`${version} built in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 // has to be this build too.
 stageCli(cli);
 
-// Only the installed app moves a library's own files into `.oculus/` on its
+// Only the installed app moves a library's own files into `.morfius/` on its
 // own; any build from a checkout needs telling (docs/library-move.md), and
 // only the main checkout tells it: the CLI calls below then make the move,
 // before the app starts. A worktree's leave an unmoved library as it is.
-if (isMainCheckout()) process.env.OCULUS_STATE_MOVE = "1";
+if (isMainCheckout()) process.env.MORFIUS_STATE_MOVE = "1";
 
 // Installed only from the main checkout and only when its source changed.
 // Install runs the CLI built above.
@@ -127,7 +127,7 @@ if (keyd) {
   try {
     installFromMainCheckout(keyd.helper);
   } catch (e) {
-    console.error(`[predev] oculus-keyd did not install: ${e.message}`);
+    console.error(`[predev] morfius-keyd did not install: ${e.message}`);
     process.exit(1);
   }
 }
@@ -142,7 +142,7 @@ if (internalOkta()) {
   execFileSync(process.execPath, [join(app, "scripts", "gen-cli-docs.mjs")], {
     cwd: app,
     stdio: "inherit",
-    env: { ...process.env, OCULUS_BIN: cli },
+    env: { ...process.env, MORFIUS_BIN: cli },
   });
   regenerated = true;
 } catch {

@@ -19,11 +19,11 @@ fn the_guard_allows_the_library_and_the_workspace_outputs_only() {
     }
     let refused = [
         String::new(),
-        ".oculus/vault.bin".into(),
-        ".oculus/oculus.db".into(),
+        ".morfius/vault.bin".into(),
+        ".morfius/morfius.db".into(),
         ".library-move/journal.json".into(),
         format!("{ws}/memories/explain.md"),
-        format!("{ws}/skills/oculus/SKILL.md"),
+        format!("{ws}/skills/morfius/SKILL.md"),
         format!("{ws}/TASTE.md"),
         format!("{ws}/threads/1.ndjson"),
         format!("{ws}/.claude/settings.json"),
@@ -35,8 +35,8 @@ fn the_guard_allows_the_library_and_the_workspace_outputs_only() {
         format!("{ws}/./outputs/a.png"),
         format!("{ws}//outputs/a.png"),
         format!("{ws}/Outputs/a.png"),
-        "courses/X/.oculus/agents/memories/explain.md".into(),
-        "courses/X/.oculus/derived/a.pages.json".into(),
+        "courses/X/.morfius/agents/memories/explain.md".into(),
+        "courses/X/.morfius/derived/a.pages.json".into(),
         "../a.pdf".into(),
         "courses/../../a.pdf".into(),
         "/etc/passwd".into(),
@@ -61,9 +61,9 @@ fn every_allowed_place_resolves_and_the_rest_is_refused() {
     }
     let ws = crate::agents::agents_rel();
     for rel in [
-        ".oculus/vault.bin".to_string(),
+        ".morfius/vault.bin".to_string(),
         format!("{ws}/memories/explain.md"),
-        format!("{ws}/skills/oculus/SKILL.md"),
+        format!("{ws}/skills/morfius/SKILL.md"),
         "../a.txt".into(),
         "/etc/hosts".into(),
     ] {
@@ -82,11 +82,11 @@ fn a_link_out_of_an_allowed_folder_is_refused() {
     let dir = data("guard-links");
     let outputs = dir.join(output(""));
     let ws = crate::agents::agents_dir(&dir);
-    symlink(dir.join(".oculus/vault.bin"), outputs.join("vault.txt")).unwrap();
+    symlink(dir.join(".morfius/vault.bin"), outputs.join("vault.txt")).unwrap();
     symlink(ws.join("memories/explain.md"), outputs.join("memory.md")).unwrap();
     symlink("/etc/hosts", outputs.join("hosts.txt")).unwrap();
     symlink(ws.join("memories"), outputs.join("memories")).unwrap();
-    symlink(dir.join(".oculus/vault.bin"), dir.join("vault.txt")).unwrap();
+    symlink(dir.join(".morfius/vault.bin"), dir.join("vault.txt")).unwrap();
     for rel in [
         output("vault.txt"),
         output("memory.md"),
@@ -131,7 +131,7 @@ fn a_view_cache_file_opens_and_a_link_there_is_refused() {
     )
     .unwrap();
     symlink(&elsewhere, cache_dir.join("archives/k/folder")).unwrap();
-    symlink(dir.join(".oculus/vault.bin"), cache_dir.join("vault.txt")).unwrap();
+    symlink(dir.join(".morfius/vault.bin"), cache_dir.join("vault.txt")).unwrap();
     for rel in [
         format!("{cache}/archives/k/file.txt"),
         format!("{cache}/archives/k/folder/a.txt"),

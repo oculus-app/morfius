@@ -49,7 +49,7 @@ pub fn skill_folders(data_dir: &Path, homes: &Homes) -> Vec<SkillFolder> {
         menu,
         pinned: false,
     };
-    let oculus = |path: PathBuf, menu| folder(path, SkillSource::Oculus, ALL, menu);
+    let morfius = |path: PathBuf, menu| folder(path, SkillSource::Morfius, ALL, menu);
     // Both library links lead into `agents/skills/`, which every agent loads
     // (opencode through `skills.paths`), so all three name all four. The
     // folder itself keeps a switched-off built-in, which has no links, a
@@ -63,9 +63,9 @@ pub fn skill_folders(data_dir: &Path, homes: &Homes) -> Vec<SkillFolder> {
             ALL,
             true,
         ),
-        oculus(agents.join(".claude").join("skills"), true),
-        oculus(agents.join(".agents").join("skills"), true),
-        oculus(agents.join("skills"), false),
+        morfius(agents.join(".claude").join("skills"), true),
+        morfius(agents.join(".agents").join("skills"), true),
+        morfius(agents.join("skills"), false),
     ];
     let personal = |path: Option<PathBuf>, agents: &'static [Provider], menu: bool| {
         path.map(|p| folder(p, SkillSource::Personal, agents, menu))

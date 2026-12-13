@@ -99,7 +99,7 @@ impl Governor {
                 if pause.is_zero() && !bucket.is_zero() && !state.bucket_pause_logged {
                     state.bucket_pause_logged = true;
                     elog!(
-                        "[oculus] canvas governor pausing {:.1}s for bucket refill",
+                        "[morfius] canvas governor pausing {:.1}s for bucket refill",
                         bucket.as_secs_f64()
                     );
                 }
@@ -199,7 +199,7 @@ impl Permit {
         drop(state);
         if newly_paused {
             elog!(
-                "[oculus] canvas governor pausing {:.1}s",
+                "[morfius] canvas governor pausing {:.1}s",
                 wait.as_secs_f64()
             );
         }

@@ -26,7 +26,7 @@ pub fn init(app: &AppHandle) {
     super::downloads::sweep_incoming(&super::downloads::incoming_root());
     super::discard::start(app);
     let Some(window) = app.get_window(MAIN) else {
-        elog!("[oculus] browser: no main window at setup; pages will not follow resizes");
+        elog!("[morfius] browser: no main window at setup; pages will not follow resizes");
         return;
     };
     let events_app = app.clone();
@@ -204,7 +204,7 @@ pub(super) fn create_page(app: &AppHandle, id: u32, url: url::Url) -> Result<(),
         .on_new_window(move |url, _| {
             if !is_web_page(&url) {
                 elog!(
-                    "[oculus] browser: tab {id} asked for a {} popup; refused",
+                    "[morfius] browser: tab {id} asked for a {} popup; refused",
                     url.scheme()
                 );
                 return NewWindowResponse::Deny;
@@ -214,7 +214,7 @@ pub(super) fn create_page(app: &AppHandle, id: u32, url: url::Url) -> Result<(),
                 let open_app = app.clone();
                 let open = move || {
                     if let Err(e) = open_popup(&open_app, url, id) {
-                        elog!("[oculus] browser: could not open popup: {e}");
+                        elog!("[morfius] browser: could not open popup: {e}");
                     }
                 };
                 #[cfg(target_os = "windows")]
@@ -293,7 +293,7 @@ fn open(app: &AppHandle, url: url::Url, opener: Option<u32>) -> Result<u32, Stri
     // can carry a signed token.
     let from = opener.map(|t| format!(" for tab {t}")).unwrap_or_default();
     elog!(
-        "[oculus] browser: opening tab {id}{from} → {}",
+        "[morfius] browser: opening tab {id}{from} → {}",
         super::downloads::origin(&url)
     );
     if wants_sessions(&url) {
@@ -305,7 +305,7 @@ fn open(app: &AppHandle, url: url::Url, opener: Option<u32>) -> Result<u32, Stri
                 return;
             }
             if let Err(e) = create_page(&app, id, url) {
-                elog!("[oculus] browser: tab {id}: {e}");
+                elog!("[morfius] browser: tab {id}: {e}");
                 with_state(&app, |s| s.forget(id));
                 broadcast(&app);
             }

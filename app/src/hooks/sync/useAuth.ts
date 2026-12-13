@@ -77,7 +77,7 @@ export function useAuth() {
         setStatus("connected");
         return;
       } catch (err) {
-        console.warn("[oculus] headless sign-in unavailable:", err);
+        console.warn("[morfius] headless sign-in unavailable:", err);
       }
     }
     try {

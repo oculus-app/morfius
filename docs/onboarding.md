@@ -27,7 +27,7 @@ skipped through.
 ## Onboarding replaces the shell, not a tab
 
 `App` renders `Onboarding` instead of `AppLayout` while it is open, so the
-persisted tab strip (`oculus-tabs`) is never touched and no tab route exists
+persisted tab strip (`morfius-tabs`) is never touched and no tab route exists
 for it. `EventBridge` stays mounted either way: backend events, the quality
 sweep and the index queue run during setup. While the gate decides, `App`
 paints a blank `bg-background` window, so neither onboarding nor a
@@ -82,7 +82,7 @@ step fades in once on arrival, not under `prefers-reduced-motion`.
 `StepFrame` takes either an `icon` (a Phosphor glyph, drawn in an indigo tile
 beside the title — the setup steps pass theirs from `stepMeta.ts`) or a `hero`
 (art centred above a larger title, ringed by `HeroHalo`). The bookends use
-`hero`: Welcome shows the Oculus mark (`app/public/oculus-mark.svg`), tiles
+`hero`: Welcome shows the Morfius mark (`app/public/morfius-mark.svg`), tiles
 previewing the three steps (`SetupOverview`) and the four agents as
 `ProviderMark` chips; Done shows a check and the same tiles marked set up or
 skipped.
@@ -98,7 +98,7 @@ Skip adds the step to `skipped`; Next removes it. Next on Done writes
 ## Welcome asks for one acknowledgment before setup starts
 
 Welcome's *Get started* stays disabled until the student ticks
-`DataFlowConsent`. It states that Oculus has no server, account or telemetry
+`DataFlowConsent`. It states that Morfius has no server, account or telemetry
 and names every service the library can reach; *See what each receives*
 unfolds `DataFlowList`: the hosts, what each gets and when. Both read
 `DATA_FLOWS` (`app/src/lib/privacy/dataFlows.ts`), which Settings → About &

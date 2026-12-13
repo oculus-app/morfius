@@ -50,12 +50,12 @@ pub(in crate::sync) fn write_synced_atomic(
 /// deliberately unpooled: concurrency belongs to the batcher
 /// (`parse/mineru/batch.rs`), and a gate here would split its batches.
 pub(in crate::sync) fn spawn_parse(data_dir: std::path::PathBuf, rel: String, subject_id: i64) {
-    // Not worth failing a scrape over — `oculus index` re-runs the parse.
+    // Not worth failing a scrape over — `morfius index` re-runs the parse.
     let _ = std::thread::Builder::new()
-        .name("oculus-parse".into())
+        .name("morfius-parse".into())
         .spawn(move || match parse_pdf(&data_dir, &rel, subject_id) {
-            Ok(summary) => elog!("[oculus] parse-pdf {rel}: {summary}"),
-            Err(e) => elog!("[oculus] parse-pdf {rel}: {e}"),
+            Ok(summary) => elog!("[morfius] parse-pdf {rel}: {summary}"),
+            Err(e) => elog!("[morfius] parse-pdf {rel}: {e}"),
         });
 }
 

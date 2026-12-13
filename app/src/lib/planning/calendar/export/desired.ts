@@ -37,9 +37,9 @@ export function parseExportLayers(raw: string | null, slot: ExportSlot): ExportL
   return storedExportLayers(raw, slot).filter((l) => SLOT_LAYERS[slot].includes(l));
 }
 
-/** One event as Oculus wants it in its calendar. */
+/** One event as Morfius wants it in its calendar. */
 export interface DesiredEvent {
-  oculusId: string;
+  morfiusId: string;
   /** A `local_events` note: the only kind that syncs both ways. */
   twoWay: boolean;
   title: string;
@@ -138,7 +138,7 @@ export function fingerprint(f: FingerprintFields, twoWay: boolean): string {
   return digest(JSON.stringify(parts));
 }
 
-/** A Calendar event's fingerprint, its times read the way Oculus writes them. */
+/** A Calendar event's fingerprint, its times read the way Morfius writes them. */
 export function remoteFingerprint(r: MacExportEvent, twoWay: boolean): string {
   const start = new Date(r.startAt);
   const times = Number.isNaN(start.getTime())
@@ -158,7 +158,7 @@ export function toDesired(e: CalEvent): DesiredEvent {
     description: trimmed(e.description),
     url: trimmed(e.url),
   };
-  return { oculusId: e.id, twoWay, ...fields, fingerprint: fingerprint(fields, twoWay) };
+  return { morfiusId: e.id, twoWay, ...fields, fingerprint: fingerprint(fields, twoWay) };
 }
 
 /** What goes out: the chosen layers, 30 days back to 400 ahead, never an
@@ -178,7 +178,7 @@ export function desiredEvents(events: readonly CalEvent[], layers: readonly Expo
 
 /** The fingerprint of every one-way event in the window, in every layer,
  *  whichever calendars are on: an unmapped event that reads exactly as one is
- *  a lost copy of Oculus's own, never a new note. */
+ *  a lost copy of Morfius's own, never a new note. */
 export function oneWayFingerprints(events: readonly CalEvent[], nowMs: number): Set<string> {
   const all = desiredEvents(events, EXPORT_LAYERS, nowMs);
   return new Set(all.filter((d) => !d.twoWay).map((d) => d.fingerprint));
@@ -186,7 +186,7 @@ export function oneWayFingerprints(events: readonly CalEvent[], nowMs: number): 
 
 export function toWriteEvent(d: DesiredEvent): MacExportWriteEvent {
   return {
-    oculusId: d.oculusId,
+    morfiusId: d.morfiusId,
     title: d.title,
     startAt: d.startAt,
     endAt: d.endAt,

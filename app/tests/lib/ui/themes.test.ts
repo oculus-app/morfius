@@ -127,8 +127,8 @@ describe("appearance prefs", () => {
   test("defaults: light, built-ins, frosted only on macOS", () => {
     expect(defaultAppearance(true)).toEqual({
       mode: "light",
-      light: "oculus-light",
-      dark: "oculus-dark",
+      light: "morfius-light",
+      dark: "morfius-dark",
       accent: null,
       frame: "frosted",
       codeFont: "",

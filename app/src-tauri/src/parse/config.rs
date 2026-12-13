@@ -47,7 +47,7 @@ impl Engine {
 /// Where a backend's token comes from, if it needs one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CredentialSource {
-    /// `oculus-keyd` when it is installed and the API root is MinerU's own,
+    /// `morfius-keyd` when it is installed and the API root is MinerU's own,
     /// else the macOS keychain via `crate::providers::mineru`
     /// (`MinerUCloud::with_config`). The token never enters SQLite or the
     /// WebView.

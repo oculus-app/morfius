@@ -3,8 +3,8 @@
 //! Reads calendar lists and events from every account configured in macOS
 //! System Settings (iCloud, Google, Exchange, On My Mac) through one lazily
 //! created `EKEventStore` kept for the app's life. All blocking EventKit calls
-//! run via `runtime::blocking::run`. Never used by the unbundled `oculus` CLI.
-//! `export` writes Oculus's own calendar through the same store; `notice`
+//! run via `runtime::blocking::run`. Never used by the unbundled `morfius` CLI.
+//! `export` writes Morfius's own calendar through the same store; `notice`
 //! tells the frontend when Calendar's data changes.
 
 pub mod command;

@@ -1,7 +1,7 @@
 # Architecture
 
 Two processes — a React frontend in a WebView and a Rust core — sharing one
-data directory, plus `oculus-keyd`, a small credential broker launchd starts
+data directory, plus `morfius-keyd`, a small credential broker launchd starts
 on demand. PDF parsing and page embedding are HTTP calls made in-process
 from Rust, behind the seams in `app/src-tauri/src/parse/` and
 `app/src-tauri/src/embed/`.
@@ -24,7 +24,7 @@ from Rust, behind the seams in `app/src-tauri/src/parse/` and
 | Blocking-command adapter | `app/src-tauri/src/runtime/blocking.rs` |
 | Hand-built `multipart/form-data` (ureq 2 has none), shared by Groq and local MinerU | `app/src-tauri/src/runtime/multipart.rs` |
 | Crash-safe file/JSON ledger replace, wall clock, test scaffolding | `app/src-tauri/src/runtime/atomic_write.rs`, `app/src-tauri/src/runtime/clock.rs`, `app/src-tauri/src/test_support/` |
-| Credential broker `oculus-keyd`: its `main`, its core (vault, wire format, ops, server loop, client), its OS adapters, and its installer | `app/keyd/src/main.rs`, `app/keyd/core/src/`, `app/keyd/core/src/platform/`; `app/src-tauri/src/auth/keyd/` |
+| Credential broker `morfius-keyd`: its `main`, its core (vault, wire format, ops, server loop, client), its OS adapters, and its installer | `app/keyd/src/main.rs`, `app/keyd/core/src/`, `app/keyd/core/src/platform/`; `app/src-tauri/src/auth/keyd/` |
 | Credential storage (keychain, and `CloudKey` for the three cloud keys keyd holds), the keyd client; provider probes; the Okta calls, which keyd answers or the keychain does when it is absent | `app/src-tauri/src/providers/credentials/`, `app/keyd/core/src/client.rs`; `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/voyage.rs`, `app/src-tauri/src/providers/groq.rs`, `app/src-tauri/src/auth/okta/` |
 | Lecture video server | `app/src-tauri/src/lectures/media.rs` |
 | This machine's addresses, observed once for the process (device sharing subscribes) | `app/src-tauri/src/runtime/network/` |
@@ -42,7 +42,7 @@ from Rust, behind the seams in `app/src-tauri/src/parse/` and
 | App-usage ticker and its pinger | `app/src-tauri/src/shell/usage/`, `app/src/hooks/backend/useActivityPing.ts`, `app/src/lib/activity/usageContext.ts` |
 | File-pipeline event payload and bound channels | `app/src-tauri/src/runtime/pipeline_events.rs` |
 | Frontend DB access and event folding | `app/src/lib/db/`, `app/src/hooks/backend/useBackendEvents.ts` |
-| The CLI over the same engine | `app/src-tauri/src/bin/oculus/` |
+| The CLI over the same engine | `app/src-tauri/src/bin/morfius/` |
 
 ## Code layout: domain directories, folder modules, tests beside the code
 
@@ -61,12 +61,12 @@ from Rust, behind the seams in `app/src-tauri/src/parse/` and
 - Tests live beside the code in Rust (`tests.rs`) and mirror the tree under
   `app/tests/` in TypeScript.
 
-## Oculus starts no child process for parsing or embedding
+## Morfius starts no child process for parsing or embedding
 
 Both are HTTPS calls from inside the Rust process: MinerU for parsing, Voyage
 for embeddings. Parsing has a second engine, a MinerU server on
 `127.0.0.1:8000` — but that is a program the user installed and started, which
-Oculus never launches, supervises or ships. Same boundary as the cloud, different
+Morfius never launches, supervises or ships. Same boundary as the cloud, different
 hostname. Neither engine calls back into the app. The engine choice and
 its failure rules are in [parsing.md](./parsing.md).
 
@@ -86,21 +86,21 @@ its failure rules are in [parsing.md](./parsing.md).
   Upload batches serialize their name allocation.
 - Credentials go keychain → in-process client, except the Voyage, MinerU and
   Groq keys and the Okta sign-in credentials while keyd is installed
-  ([below](#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
+  ([below](#morfius-keyd-is-the-only-process-meant-to-read-its-key)).
   No key enters SQLite, the WebView, a health response or a progress event.
   The local engines need none.
-  A read the keychain refuses (a denied prompt, or `oculus` inside Claude's
+  A read the keychain refuses (a denied prompt, or `morfius` inside Claude's
   sandbox, which fails right after the prompt is approved) is reported as
   unreadable, never as a missing key (`Secret::fetch`, `Secret::has`).
 
-## `oculus-keyd` is the only process meant to read its key
+## `morfius-keyd` is the only process meant to read its key
 
 A separate binary from its own crate (`app/keyd/`), so its code signature only
 changes when its own source does and one keychain approval sticks
-([development.md](./development.md#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
-The binary is `main.rs` over `oculus-keyd-core` (`app/keyd/core/`), which the
+([development.md](./development.md#morfius-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
+The binary is `main.rs` over `morfius-keyd-core` (`app/keyd/core/`), which the
 app links too, for the client and the installer only. On macOS it runs as the
-helper app `Oculus Helper.app`, so the keychain prompt names "Oculus Helper"
+helper app `Morfius Helper.app`, so the keychain prompt names "Morfius Helper"
 with the app's icon.
 
 - **Every OS call is in an adapter.** `app/keyd/core/src/platform/mod.rs`
@@ -112,9 +112,9 @@ with the app's icon.
   the server loop and the client never name an OS
   ([development.md](./development.md#keyds-os-code-lives-in-one-adapter)).
 - **Started by the OS, not the app.** On macOS the LaunchAgent
-  `com.tchan.oculus.keyd` owns `.oculus/keyd.sock` (mode 0600) and starts keyd on the
-  first connect. Its `AssociatedBundleIdentifiers` names `com.tchan.oculus`,
-  so Login Items and the background-activity notice list it under Oculus
+  `com.tchan.morfius.keyd` owns `.morfius/keyd.sock` (mode 0600) and starts keyd on the
+  first connect. Its `AssociatedBundleIdentifiers` names `com.tchan.morfius`,
+  so Login Items and the background-activity notice list it under Morfius
   (`app/keyd/core/src/platform/macos/registrar.rs`). One thread accepts and decides to exit
   (`app/keyd/core/src/server.rs`): it waits a tick for a client on any
   listener, and only when none came does it exit after 60 s with no request
@@ -122,8 +122,8 @@ with the app's icon.
   a client that arrives then stays queued in launchd's socket for the next
   keyd instead of being dropped. An idle connection — silent or waiting
   between requests in a client's pool — does not keep keyd alive.
-- **One keychain item.** The master key, `com.tchan.oculus.keyd` / `master`,
-  labelled "Oculus keys" because the access prompt quotes the label. keyd
+- **One keychain item.** The master key, `com.tchan.morfius.keyd` / `master`,
+  labelled "Morfius keys" because the access prompt quotes the label. keyd
   creates it on the first op that needs the vault and never rewrites it; it
   is never read at start or for `ping`, so installing keyd prompts for
   nothing. Concurrent first requests wait on one read. Beside the old items
@@ -134,7 +134,7 @@ with the app's icon.
   (`app/keyd/core/src/vault.rs`): a fresh nonce per write, replaced by rename,
   read-modify-write under an exclusive lock. A file that fails to decrypt is never
   overwritten. A missing file is an empty vault, so while a vault from before
-  the state folder is still at the data dir's top and none is in `.oculus/`,
+  the state folder is still at the data dir's top and none is in `.morfius/`,
   every op that needs the vault is refused (`State::vault` in
   `app/keyd/core/src/ops.rs`) rather than start a second one beside it.
 - **The wire format** is one JSON line, then `body_len` raw bytes if the
@@ -218,7 +218,7 @@ with the app's icon.
   for `Accept-Encoding: identity`.
 - **The cloud keys' old keychain items are imported on first use.** The
   first `has` or `forward` for `voyage`, `mineru` or `groq` copies that
-  name's old item (`com.tchan.oculus.voyage`, `.mineru`, `.groq`) into the
+  name's old item (`com.tchan.morfius.voyage`, `.mineru`, `.groq`) into the
   vault unless the vault already holds a key, then records
   `keyd.imported.<name>` in the vault; `store` and `delete` record it too, so
   a deleted key never comes back from the old item. An import leaves the old
@@ -230,20 +230,20 @@ with the app's icon.
   `keyd.` are bookkeeping no op can name (`app/keyd/core/src/names.rs`).
 - **The caller check runs once per connection, before any request is read.** The peer's uid must
   be keyd's. A bundled keyd then admits only executables inside the outermost
-  app bundle above it — Oculus.app, which its helper is nested in — while
+  app bundle above it — Morfius.app, which its helper is nested in — while
   that bundle's seal, nested code included, verifies strictly
   (`app/keyd/core/src/platform/macos/peer.rs`); a copy of the helper outside
   any app is its own outermost bundle and serves no app or CLI. When keyd is
   signed with a Developer ID, its Team ID sets two code requirements
   (`app/keyd/core/src/platform/macos/code.rs`): the bundle must be
-  `com.tchan.oculus` and the caller the app or the CLI, both Apple-anchored to
+  `com.tchan.morfius` and the caller the app or the CLI, both Apple-anchored to
   that team. So a copy of the helper put into an app signed ad-hoc is refused,
   however intact that app's seal. An ad-hoc keyd's requirement is `always`,
   since ad-hoc identities can be copied, and bundle membership and the seal
   decide. A `dev` build
   admits any same-user caller. The adapter also gives each caller a role — `app` (the
-  bundle itself), `cli` (its `Contents/MacOS/oculus`) or `unknown`; a dev
-  build goes by file name, `app` or `oculus` — which the log records beside
+  bundle itself), `cli` (its `Contents/MacOS/morfius`) or `unknown`; a dev
+  build goes by file name, `app` or `morfius` — which the log records beside
   the signing identifier. For the `app` role it also names the application
   WebKit files data under (`Caller::application`: the bundle's identifier, or
   the dev executable's name), which `webcrypto_key` checks. Ops check the role,
@@ -257,7 +257,7 @@ with the app's icon.
   reads the listener's audit token and signature
   (`app/keyd/core/src/platform/macos/serving.rs`) and refuses, as `Broken`, a
   listener that is not keyd: one signed by the client's own team as
-  `com.tchan.oculus.keyd` when the app or CLI has a Team ID, else any
+  `com.tchan.morfius.keyd` when the app or CLI has a Team ID, else any
   same-user process with a valid signature (dev builds, `cargo test` and its
   fake keyds). Until keyd accepts, the socket's peer is launchd, which
   starts keyd on demand, so the check waits for the peer to change, up to
@@ -298,8 +298,8 @@ with the app's icon.
   keychain itself; every other error surfaces. The Voyage and MinerU clients,
   Groq transcription, the three keys' Settings commands
   (`credentials::CloudKey`) and the Okta calls (`auth/okta/`) use it
-  ([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-oculus-process-holds-the-voyage-key),
-  [parsing.md](./parsing.md#with-oculus-keyd-installed-no-oculus-process-holds-the-mineru-token),
+  ([retrieval.md](./retrieval.md#with-morfius-keyd-installed-no-morfius-process-holds-the-voyage-key),
+  [parsing.md](./parsing.md#with-morfius-keyd-installed-no-morfius-process-holds-the-mineru-token),
   [viewers.md](./viewers.md)). A request's timeout is the caller's own, and
   Groq's upload has none, and neither has `ensure_signed_in`; a session route
   takes `client::SESSION_TIMEOUT` (ten minutes per read), because a rejected
@@ -308,11 +308,11 @@ with the app's icon.
   restored (which asks keyd), and does nothing in a dev
   build; a dev install is the preflight's ([cli.md](./cli.md)). A release
   registers the keyd in its bundled helper,
-  `Contents/Helpers/Oculus Helper.app` (built without `dev`), in place, and
+  `Contents/Helpers/Morfius Helper.app` (built without `dev`), in place, and
   logs the failure when that file is missing or is not a keyd
-  ([development.md](./development.md#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
+  ([development.md](./development.md#morfius-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
 - **One data dir.** `keyd_core::paths::data_dir` (the OS data dir plus
-  `com.tchan.oculus` on macOS; the Windows profile folder is described in
+  `com.tchan.morfius` on macOS; the Windows profile folder is described in
   [windows.md](./windows.md)) is the only definition; the app's `paths::data_dir`
   and keyd's `main` both call it. Only a debug keyd reads an override.
 
@@ -366,7 +366,7 @@ Tauri embeds with the frontend. Paths are plain segments only
 ## One data directory, resolved without a Tauri handle
 
 `library::paths::data_dir()` computes the directory Tauri would
-(`~/Library/Application Support/com.tchan.oculus`) with no `AppHandle`, and is
+(`~/Library/Application Support/com.tchan.morfius`) with no `AppHandle`, and is
 the only way Rust reaches it — so the CLI and the app cannot disagree. Windows
 uses the shared profile folder described in [windows.md](./windows.md).
 
@@ -375,16 +375,16 @@ start with a dot:
 
 - `courses/<code>/…` — one folder per subject: `Course/` (what the sync
   writes, lecture recordings included), the student's own files beside it,
-  and the hidden `.oculus/` (the subject's agent folder and derived
+  and the hidden `.morfius/` (the subject's agent folder and derived
   records). Its shape is the layout module's
   ([below](#one-module-owns-every-path-shape-in-the-library)). The parser's
   `.md` and `<stem>_images/` sit beside each PDF; its `.pages.json` and the
-  embedder's `.emb.json` sit in `.oculus/derived/`.
+  embedder's `.emb.json` sit in `.morfius/derived/`.
 - The student's own folders and files, beside `courses/`: every top-level
   name that does not start with a dot. Drive lists them with the subjects
   ([frontend.md](./frontend.md#drive-is-one-folder-browser-over-the-disk)).
   Their PDFs' `.pages.json` and `.emb.json` sit in the top level's
-  `.oculus/derived/`.
+  `.morfius/derived/`.
 - `courses/<code>/Course/Recordings/<date>-<slug>/` — one Echo360 lecture:
   `source1.mp4`, optionally `source2.mp4`, and `transcript.vtt`, plus
   regenerable `frames/`, `outline.md` and `thumb.jpg` from the chapter jobs,
@@ -392,7 +392,7 @@ start with a dot:
   download ([retrieval.md](./retrieval.md#lecture-moments-rank-beside-pages)).
   Which source is the slides is measured, not assumed — see
   [chapters.md](./chapters.md).
-- `.oculus/` — the state folder: everything of the app's own
+- `.morfius/` — the state folder: everything of the app's own
   ([below](#the-apps-own-files-are-in-one-state-folder)).
 - `.library-move/` — the launch moves' journals, lock and markers
   ([library-move.md](./library-move.md)). It stays at the top because every
@@ -404,22 +404,22 @@ did not make is left alone by every move and by the path helpers.
 
 ### The app's own files are in one state folder
 
-`library::paths::state_dir` (`keyd_core::paths::STATE_DIR`, `.oculus`) is the
-one definition, shared with `oculus-keyd`; every helper in
+`library::paths::state_dir` (`keyd_core::paths::STATE_DIR`, `.morfius`) is the
+one definition, shared with `morfius-keyd`; every helper in
 `app/src-tauri/src/library/paths/` and `app/keyd/core/src/paths.rs` builds
 from it, and `state_rel` spells a state path the way rows and rules do
-(`.oculus/agents`). The folder is created at the start of every launch
+(`.morfius/agents`). The folder is created at the start of every launch
 (`library::at_launch`), a new install included, and is hidden from Explorer
 on Windows. Inside:
 
-- `oculus.db` — SQLite, everything structured. `db_url`
+- `morfius.db` — SQLite, everything structured. `db_url`
   (`app/src-tauri/src/library/paths/db.rs`) returns relative `DB_URL` on Unix
   and `sqlite:<abs>` on Windows; `app/src-tauri/src/lib.rs` registers
   `tauri-plugin-sql` migrations under that URL and exposes it through
   `get_db_url`, which `app/src/lib/db/connection.ts` loads
   (`app/tests/repo/dbUrl.test.ts`).
 - `agents/` — the docs, skills and memory layer a coding agent reads and
-  writes ([cli.md](./cli.md#oculus-docs-writes-the-agents-folder)); the
+  writes ([cli.md](./cli.md#morfius-docs-writes-the-agents-folder)); the
   working directory of every chat thread, which writes there and in the
   subjects' own files, with raw provider output in
   `agents/threads/<id>.ndjson` ([harness.md](./harness.md)). From there a
@@ -455,12 +455,12 @@ on Windows. Inside:
   sign-in attempt record, with `okta-sign-in.log` beside it
   ([auth.md](./auth.md)). The sessions themselves are in the vault.
 - `vault.bin` and its `vault.bin.lock`, `keyd.sock` (launchd's), and `bin/`
-  with a dev-installed `Oculus Helper.app` and keyd's `oculus-keyd.stamp`
-  ([above](#oculus-keyd-is-the-only-process-meant-to-read-its-key)), and
-  `bin/libreoffice/LibreOffice.app`, the LibreOffice the student asked Oculus
-  to download (macOS; [parsing.md](./parsing.md#the-copy-oculus-manages)),
+  with a dev-installed `Morfius Helper.app` and keyd's `morfius-keyd.stamp`
+  ([above](#morfius-keyd-is-the-only-process-meant-to-read-its-key)), and
+  `bin/libreoffice/LibreOffice.app`, the LibreOffice the student asked Morfius
+  to download (macOS; [parsing.md](./parsing.md#the-copy-morfius-manages)),
   made in `bin/libreoffice/.partial/` first. A data
-  dir too deep for `.oculus/keyd.sock` to fit a unix socket path (104 bytes)
+  dir too deep for `.morfius/keyd.sock` to fit a unix socket path (104 bytes)
   has its socket at the top as `.keyd.sock` instead; `keyd_core::paths::socket`
   decides, for keyd, the registrar and the client alike.
 - `start-over` — present only between Start over and the next launch, which
@@ -475,7 +475,7 @@ copy) names the library by its first character: `[!.]*` and `[!.]*/**` reach
 top-level notes' `.assets/**` and, in the state folder, `agents/**`,
 `whiteboard-pages/**`, `studio/videos/**` and `view-cache/**`. Never a `**`
 from the data dir's top: with `requireLiteralLeadingDot: false` it would match
-the database, the vault and the sessions in `.oculus/`.
+the database, the vault and the sessions in `.morfius/`.
 `the_asset_scope_reaches_the_library_and_never_the_rest_of_the_state_folder`
 (`app/src-tauri/src/library/paths/tests.rs`) matches the patterns as Tauri
 does and holds that boundary. The
@@ -501,13 +501,13 @@ layout changes the table, not the callers.
         home.md  syllabus.md    SyncedFile
         Recordings/<date>-<slug>/   one lecture recording (lectures.folder_rel)
       <the student's files and folders, any depth>   own: OwnKind by extension
-      .oculus/                  hidden: app state
+      .morfius/                  hidden: app state
         agents/                 the subject's agent folder
         derived/<folder>/<stem>.pages.json, .emb.json   a PDF's records
   <the student's files and folders, any depth>   own: OwnKind by extension
   .assets/                      own: the top-level notes' pictures
   .<any other dot-name>         hidden: app state
-    .oculus/derived/<folder>/<stem>.pages.json, .emb.json   a top-level PDF's records
+    .morfius/derived/<folder>/<stem>.pages.json, .emb.json   a top-level PDF's records
 ```
 
 `LEGACY` in `shape.rs` is the layout before this one (synced folders at the
@@ -520,7 +520,7 @@ folder with its new place; [library-move.md](./library-move.md)).
   path: `Synced`, `Own`, `Hidden` (inside the data dir, not a library file)
   or `Outside` (absolute, `..`, a backslash, a drive, an empty segment). Folder
   names compare ignoring ASCII case, as macOS and Windows volumes do.
-  `Course` and `.oculus` are reserved at a subject's root (`reserved_name`).
+  `Course` and `.morfius` are reserved at a subject's root (`reserved_name`).
 - **The top level's rule is one line.** A name that starts with a dot is
   `Hidden` but the top-level notes' pictures folder (`.assets/`, `Own` as in
   any folder), `courses` (and a subject's folder) is `Synced`, anything else
@@ -555,7 +555,7 @@ folder with its new place; [library-move.md](./library-move.md)).
   check with no code: any folder new entries may land in, the top level
   (`""`) included, with its subject or none as `Target::home`. `own_files`
   walks them all for the Documents and drawing listings, skipping `Course/`,
-  `.oculus/`, `courses/`, dot-names and symlinks.
+  `.morfius/`, `courses/`, dot-names and symlinks.
 - **The sync writes only into `Course/`.** Its one writer (`write_synced` in
   `app/src-tauri/src/sync/phases/output.rs`) refuses any path outside the
   synced zone, whatever a phase computes; `the_sync_writes_only_into_course`
@@ -586,7 +586,7 @@ folder with its new place; [library-move.md](./library-move.md)).
 - **`derived(pdf, kind)` names a PDF's parse and embed artifacts**: the
   `.md` and `<stem>_images/` beside the PDF (the markdown's image links stay
   relative to it), the `.pages.json` and `.emb.json` under the
-  `.oculus/derived/` of the PDF's home (its subject, or the data dir for a
+  `.morfius/derived/` of the PDF's home (its subject, or the data dir for a
   top-level file), at the PDF's own folder path. A PDF under a dot-name keeps
   them beside it. Parse, embed, the sheet converter and the purge all ask it;
   a caller holding the data dir and a relative path asks `derived_at`, since

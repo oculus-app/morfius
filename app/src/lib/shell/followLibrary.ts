@@ -20,7 +20,7 @@ import { usePipelineStore } from "@/stores/sync/pipelineStore";
 
 async function subjectIdOf(): Promise<SubjectIdOf> {
   const subjects = await getSubjects().catch((e) => {
-    console.warn(`[oculus] following moved paths without subjects: ${e}`);
+    console.warn(`[morfius] following moved paths without subjects: ${e}`);
     return [];
   });
   return (folder) => subjectForFolder(folder, subjects)?.id;
@@ -89,7 +89,7 @@ export async function followSavedPaths(): Promise<void> {
       const to = await resolveMoved(rel);
       if (to && to !== rel) moved.push({ from: rel, to });
     } catch (e) {
-      console.warn(`[oculus] could not resolve saved path ${rel}: ${e}`);
+      console.warn(`[morfius] could not resolve saved path ${rel}: ${e}`);
     }
   }
   if (moved.length) followRoutes({ moved, removed: [] }, await subjectIdOf());

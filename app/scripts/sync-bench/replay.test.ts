@@ -269,8 +269,8 @@ describe("library digest", () => {
   ): void {
     const filesDir = join(root, "courses", "CS101", "Course", "Files");
     const pagesDir = join(root, "courses", "CS101", "Course", "Pages");
-    const agentsDir = join(root, "courses", "CS101", ".oculus", "agents");
-    const stateDir = join(root, ".oculus");
+    const agentsDir = join(root, "courses", "CS101", ".morfius", "agents");
+    const stateDir = join(root, ".morfius");
     mkdirSync(filesDir, { recursive: true });
     mkdirSync(pagesDir, { recursive: true });
     mkdirSync(agentsDir, { recursive: true });
@@ -282,7 +282,7 @@ describe("library digest", () => {
       join(pagesDir, "home.md"),
       `Link: http://127.0.0.1:${opts.port}/__replay/https/files.example/a.pdf\n`,
     );
-    symlinkSync("../../../../.oculus/agents/memories/CS101", join(agentsDir, "memories"));
+    symlinkSync("../../../../.morfius/agents/memories/CS101", join(agentsDir, "memories"));
 
     const manifest = opts.reverseManifest
       ? {
@@ -318,7 +318,7 @@ describe("library digest", () => {
     const dA = computeDigest(dirA);
     const dB = computeDigest(dirB);
     expect(dA.files["CS101/Course/Files/slides.pptx.pdf"].kind).toBe("derived-pdf");
-    expect(dA.files["CS101/.oculus/agents/memories"].kind).toBe("symlink");
+    expect(dA.files["CS101/.morfius/agents/memories"].kind).toBe("symlink");
     expect(hasDiff(diffDigests(dA, dB))).toBe(false);
     expect(digestHash(dA)).toBe(digestHash(dB));
   });
@@ -339,7 +339,7 @@ describe("library digest", () => {
     writeFileSync(join(dirB, "courses", "CS101", "Course", "Pages", "home.md"), "altered\n");
     writeFileSync(join(dirB, "courses", "CS101", "Course", "Pages", "extra.md"), "new\n");
     writeFileSync(
-      join(dirB, ".oculus", "file-manifest.json"),
+      join(dirB, ".morfius", "file-manifest.json"),
       JSON.stringify({ "1001": ["2026-01-02T00:00:00Z", 15] }),
     );
 

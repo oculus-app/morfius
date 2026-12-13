@@ -157,7 +157,7 @@ async fn stop_sides(state: &HarnessState, thread_id: i64, from: Option<i64>) {
         Ok(())
     });
     if let Err(e) = stopped.await {
-        elog!("[oculus] harness thread {thread_id}: side windows: {e}");
+        elog!("[morfius] harness thread {thread_id}: side windows: {e}");
     }
 }
 

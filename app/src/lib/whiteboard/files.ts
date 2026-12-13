@@ -11,7 +11,7 @@ import { createWhiteboardDocument, serializeWhiteboardDocument } from "./model";
 import { forgetPageSnapshots } from "./snapshots";
 
 /** Announced when a whiteboard or a notebook row is added, renamed, resized or removed. */
-export const WHITEBOARDS_CHANGED_EVENT = "oculus:whiteboards-changed";
+export const WHITEBOARDS_CHANGED_EVENT = "morfius:whiteboards-changed";
 const announce = (subjectId: number) => window.dispatchEvent(new CustomEvent(WHITEBOARDS_CHANGED_EVENT, { detail: { subjectId } }));
 
 async function rowFor(subjectId: number, file: ImportedFile, kind: DrawingKind): Promise<DbFile> {

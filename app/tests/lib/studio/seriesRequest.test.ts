@@ -6,7 +6,7 @@ import { part, series, video } from "./seriesFixtures";
 describe("Make this part's request", () => {
   test("an unsent skill draft naming both slugs", () => {
     const outline = series({ parts: [part(2)] });
-    expect(seriesPartRequest(outline, 2)).toEqual({ draft: "/oculus-studio Make part 2 of the series `motion` (video `part-2`)." });
+    expect(seriesPartRequest(outline, 2)).toEqual({ draft: "/morfius-studio Make part 2 of the series `motion` (video `part-2`)." });
     expect(() => seriesPartRequest(outline, 0)).toThrow("not in the series");
     expect(() => seriesPartRequest(series({ parts: [part(1, { made: true })] }), 1)).toThrow("already has a render");
   });
@@ -43,7 +43,7 @@ describe("a part's chat", () => {
   test("Make opens a new chat in the series' subject with the request unsent", () => {
     const t = setup();
     t.store.getState().make(outline(), 2, t.open);
-    expect(t.opened).toEqual([["PHYS", "/oculus-studio Make part 2 of the series `motion` (video `part-2`)."]]);
+    expect(t.opened).toEqual([["PHYS", "/morfius-studio Make part 2 of the series `motion` (video `part-2`)."]]);
     expect(chat(t, 2)).toEqual({ series: "motion", part: "part-2", draftId: "d1", threadId: null });
   });
   test("pressing it again while the draft is unsent shows that draft, not another", () => {

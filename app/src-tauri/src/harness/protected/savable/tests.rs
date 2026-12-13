@@ -4,7 +4,7 @@ use std::path::Path;
 use super::savable;
 use crate::test_support::Scratch;
 
-const WS: &str = ".oculus/agents";
+const WS: &str = ".morfius/agents";
 
 /// A data dir with a workspace holding the agent's own files, its work, an
 /// attachment, and the state folder's database and vault beside it.
@@ -20,11 +20,11 @@ fn library(name: &str) -> Scratch {
         ("memories/COMP30026/dfa.md", "subject memory"),
         ("TASTE.md", "taste"),
         ("AGENTS.md", "agents"),
-        ("OCULUS.md", "notes to agents"),
-        ("OCULUS-CLI.md", "cli"),
+        ("MORFIUS.md", "notes to agents"),
+        ("MORFIUS-CLI.md", "cli"),
         ("opencode.json", "{}"),
         ("CLAUDE.md", "claude"),
-        ("skills/oculus-studio/SKILL.md", "skill"),
+        ("skills/morfius-studio/SKILL.md", "skill"),
         ("threads/12.ndjson", "{}"),
         (".claude/settings.json", "{}"),
         (".agents/skills/x/SKILL.md", "skill"),
@@ -33,8 +33,8 @@ fn library(name: &str) -> Scratch {
     ] {
         write(&root.join(WS).join(rel), body);
     }
-    write(&root.join(".oculus/oculus.db"), "db");
-    write(&root.join(".oculus/vault.bin"), "vault");
+    write(&root.join(".morfius/morfius.db"), "db");
+    write(&root.join(".morfius/vault.bin"), "vault");
     write(&root.join("courses/COMP30026/notes.md"), "own");
     write(&root.join("Receipts/march.pdf"), "pdf");
     root
@@ -74,11 +74,11 @@ fn the_agents_own_files_are_not() {
         "memories/COMP30026/dfa.md",
         "TASTE.md",
         "AGENTS.md",
-        "OCULUS.md",
-        "OCULUS-CLI.md",
+        "MORFIUS.md",
+        "MORFIUS-CLI.md",
         "opencode.json",
         "CLAUDE.md",
-        "skills/oculus-studio/SKILL.md",
+        "skills/morfius-studio/SKILL.md",
         "threads/12.ndjson",
         ".claude/settings.json",
         ".agents/skills/x/SKILL.md",
@@ -88,7 +88,7 @@ fn the_agents_own_files_are_not() {
         // case-blind volume.
         "Memories/explain-plainly.md",
         "taste.md",
-        "SKILLS/oculus-studio/SKILL.md",
+        "SKILLS/morfius-studio/SKILL.md",
         "Threads/12.ndjson",
         // Folders are never a file to save.
         "outputs",
@@ -104,10 +104,10 @@ fn a_step_up_never_reaches_them() {
     for rel in [
         format!("{WS}/outputs/../memories/explain-plainly.md"),
         format!("{WS}/outputs/../TASTE.md"),
-        format!("{WS}/outputs/../skills/oculus-studio/SKILL.md"),
+        format!("{WS}/outputs/../skills/morfius-studio/SKILL.md"),
         format!("{WS}/outputs/../threads/12.ndjson"),
         format!("{WS}/outputs/../.claude/settings.json"),
-        format!("{WS}/outputs/../../oculus.db"),
+        format!("{WS}/outputs/../../morfius.db"),
         format!("{WS}/../vault.bin"),
         format!("{WS}/./outputs/dfa.svg"),
         format!("{WS}//outputs/dfa.svg"),
@@ -126,12 +126,12 @@ fn a_link_in_outputs_never_reaches_them() {
         ("memory.md", ws.join("memories/explain-plainly.md")),
         ("taste.md", ws.join("TASTE.md")),
         ("agents.md", ws.join("AGENTS.md")),
-        ("skill.md", ws.join("skills/oculus-studio/SKILL.md")),
+        ("skill.md", ws.join("skills/morfius-studio/SKILL.md")),
         ("thread.ndjson", ws.join("threads/12.ndjson")),
         ("claude.json", ws.join(".claude/settings.json")),
         ("memories", ws.join("memories")),
-        ("db", root.join(".oculus/oculus.db")),
-        ("vault", root.join(".oculus/vault.bin")),
+        ("db", root.join(".morfius/morfius.db")),
+        ("vault", root.join(".morfius/vault.bin")),
         ("own.md", root.join("courses/COMP30026/notes.md")),
         ("passwd", "/etc/passwd".into()),
         // Even to a file that is savable itself.
@@ -170,7 +170,7 @@ fn a_linked_workspace_is_refused() {
     let root = library("savable-linked-ws");
     let elsewhere = Scratch::new("savable-elsewhere");
     write(&elsewhere.join("outputs/x.png"), "png");
-    std::fs::rename(root.join(WS), root.join(".oculus/agents-real")).unwrap();
+    std::fs::rename(root.join(WS), root.join(".morfius/agents-real")).unwrap();
     symlink(&*elsewhere, root.join(WS)).unwrap();
     assert!(!ok(&root, "outputs/x.png"));
 }
@@ -179,8 +179,8 @@ fn a_linked_workspace_is_refused() {
 fn nothing_outside_the_workspace_is_savable() {
     let root = library("savable-outside");
     for rel in [
-        ".oculus/oculus.db",
-        ".oculus/vault.bin",
+        ".morfius/morfius.db",
+        ".morfius/vault.bin",
         "courses/COMP30026/notes.md",
         "Receipts/march.pdf",
         "/etc/passwd",
@@ -217,7 +217,7 @@ fn a_folder_swapped_for_a_link_after_the_answer_reads_nothing() {
     let resolved = savable(&root, &format!("{WS}/outputs/dfa.svg")).unwrap();
     std::fs::rename(ws.join("outputs"), ws.join("outputs-real")).unwrap();
     std::fs::create_dir(ws.join("outputs")).unwrap();
-    symlink(root.join(".oculus/oculus.db"), ws.join("outputs/dfa.svg")).unwrap();
+    symlink(root.join(".morfius/morfius.db"), ws.join("outputs/dfa.svg")).unwrap();
     assert!(resolved.read().is_err());
 }
 

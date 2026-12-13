@@ -289,7 +289,7 @@ fn valid_kokoro_voice(voice: &str) -> bool {
 }
 
 /// The `voice` row's server as `(host, port)`: the one network destination
-/// an agent thread is granted, so `oculus studio narrate` reaches it from
+/// an agent thread is granted, so `morfius studio narrate` reaches it from
 /// inside the sandbox (docs/harness.md). `None` with no row, no URL or no
 /// host, so no grant; never a wildcard.
 pub fn server_host(settings: &VoiceSettings) -> Option<(String, u16)> {

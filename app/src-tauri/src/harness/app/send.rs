@@ -28,11 +28,11 @@ pub(in crate::harness) async fn start(rt: &Runtime, start: Start) {
         Ok(true) => Sent::Accepted,
         Ok(false) => Sent::Withdrawn,
         Err(Failure::Unsent(e)) => {
-            elog!("[oculus] harness send: {e}");
+            elog!("[morfius] harness send: {e}");
             Sent::Failed(e)
         }
         Err(Failure::Unknown(e)) => {
-            elog!("[oculus] harness send: {e}");
+            elog!("[morfius] harness send: {e}");
             Sent::Unknown(e)
         }
     };
@@ -192,7 +192,7 @@ async fn send(rt: &Runtime, start: Start) -> Result<bool, Failure> {
             // Any provider whose saved session could not be loaded, once.
             Err(SendError::ResumeFailed(e)) if !recovered => {
                 elog!(
-                    "[oculus] {}: starting a fresh session after load failed: {e}",
+                    "[morfius] {}: starting a fresh session after load failed: {e}",
                     provider.label()
                 );
                 if !handoff::store::restart(&pool, &run, &ready.text).await? {
@@ -235,20 +235,20 @@ async fn send(rt: &Runtime, start: Start) -> Result<bool, Failure> {
         );
     }
     if let Err(e) = store::mark_sent(&pool, &run).await {
-        elog!("[oculus] harness run {}: {e}", run.run_id);
+        elog!("[morfius] harness run {}: {e}", run.run_id);
     }
     if let Some(mode) = tutor_mode {
         note_tutor_mode(&pool, &run, mode).await;
     }
     if let Err(e) = side::store::told(&pool, &run, &ready.sides).await {
-        elog!("[oculus] harness run {}: side windows: {e}", run.run_id);
+        elog!("[morfius] harness run {}: side windows: {e}", run.run_id);
     }
     match pause::accepted(&pool, thread_id, ready.carried).await {
         Ok(Some(paused)) => (super::sink_for(&rt.bus, thread_id, provider))(
             crate::harness::HarnessEvent::TutorPaused { paused },
         ),
         Ok(None) => {}
-        Err(e) => elog!("[oculus] harness run {}: tutor pause: {e}", run.run_id),
+        Err(e) => elog!("[morfius] harness run {}: tutor pause: {e}", run.run_id),
     }
     proposal_context::accepted(&pool, ready.cards, &run).await?;
     Ok(true)
@@ -256,7 +256,7 @@ async fn send(rt: &Runtime, start: Start) -> Result<bool, Failure> {
 
 async fn note_tutor_mode(pool: &SqlitePool, run: &RunStart, mode: TutorMode) {
     if let Err(e) = tutor::heard(pool, run, mode).await {
-        elog!("[oculus] harness run {}: tutor mode: {e}", run.run_id);
+        elog!("[morfius] harness run {}: tutor mode: {e}", run.run_id);
     }
 }
 

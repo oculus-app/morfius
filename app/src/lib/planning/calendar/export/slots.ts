@@ -1,7 +1,7 @@
 import type { DbExternalCalendar, ExportSlot } from "@/lib/db";
 import type { CalKind } from "../model";
 
-/** A layer an Oculus calendar can carry; imported events never go out. */
+/** A layer a Morfius calendar can carry; imported events never go out. */
 export type ExportLayer = Exclude<CalKind, "external">;
 
 export type { ExportSlot };
@@ -9,7 +9,7 @@ export type { ExportSlot };
 /** The order the three calendars are listed and made in. */
 export const EXPORT_SLOTS: readonly ExportSlot[] = ["own", "classes", "deadlines"];
 
-/** Run order: the one-way calendars first, Oculus (which pulls notes) last. */
+/** Run order: the one-way calendars first, Morfius (which pulls notes) last. */
 const RUN_ORDER: readonly ExportSlot[] = ["classes", "deadlines", "own"];
 
 /** The layers each calendar may carry. A layer is in exactly one, so a note
@@ -29,9 +29,9 @@ export const SLOT_DEFAULT_LAYERS: Readonly<Record<ExportSlot, readonly ExportLay
 
 /** The title Rust gives each calendar (`ExportSlot::title`). */
 export const SLOT_TITLE: Readonly<Record<ExportSlot, string>> = {
-  own: "Oculus",
-  classes: "Oculus Classes",
-  deadlines: "Oculus Deadlines",
+  own: "Morfius",
+  classes: "Morfius Classes",
+  deadlines: "Morfius Deadlines",
 };
 
 /** Each row's tag palette colour, the one Rust paints its calendar with. */

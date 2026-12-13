@@ -4,7 +4,7 @@ import { providerLabel } from "./registry";
 import { fmtDay } from "@/lib/format/format";
 
 /**
- * What each agent loads into a chat beyond Oculus's own setup: skills,
+ * What each agent loads into a chat beyond Morfius's own setup: skills,
  * plugins and MCP servers (`harness_extras`), and the pure helpers Settings →
  * Skills and MCP draws them with. Rust reads config files and asks CLIs that
  * are already running; it never starts a server or makes a billed call
@@ -16,7 +16,7 @@ export interface Extras {
   skills: ExtraSkill[];
   plugins: ExtraPlugin[];
   servers: ExtraServer[];
-  /** What is switched off for Oculus chats; everything else is on. */
+  /** What is switched off for Morfius chats; everything else is on. */
   off: ExtrasOff;
 }
 
@@ -38,7 +38,7 @@ export interface ExtraAgentState {
   note: string | null;
 }
 
-export type ExtraSkillGroup = "oculus" | "installed" | "personal";
+export type ExtraSkillGroup = "morfius" | "installed" | "personal";
 
 export interface ExtraSkill {
   /** The name the CLIs know it by. */
@@ -269,7 +269,7 @@ export type SkillSectionId = ExtraSkillGroup;
  *  order. A plugin's skills follow them in a group of their own
  *  (`skillPlugins`). */
 export const SKILL_SECTIONS: readonly { id: SkillSectionId; label: string; note: string; source: string }[] = [
-  { id: "oculus", label: "Oculus", note: "Built in", source: "Oculus" },
+  { id: "morfius", label: "Morfius", note: "Built in", source: "Morfius" },
   { id: "installed", label: "Installed", note: "Added here", source: "Installed" },
   { id: "personal", label: "Personal", note: "From your own agent folders", source: "Personal" },
 ];
@@ -533,14 +533,14 @@ export function toggled<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-/** Skills on for Oculus chats, a plugin's counted while the plugin is on:
+/** Skills on for Morfius chats, a plugin's counted while the plugin is on:
  *  the "17" of "17 of 39 on". */
 export function skillsOn(extras: Pick<Extras, "skills" | "plugins" | "off">): number {
   const own = extras.skills.filter((skill) => isOn(extras.off, { kind: "skill", skill })).length;
   return own + pluginSkillCount(extras.plugins.filter((plugin) => isOn(extras.off, { kind: "plugin", plugin })));
 }
 
-/** Servers on for Oculus chats, a plugin's counted while the plugin is on. */
+/** Servers on for Morfius chats, a plugin's counted while the plugin is on. */
 export function serversOn(extras: Pick<Extras, "servers" | "off">): number {
   return extras.servers.filter((server) => isOn(extras.off, { kind: "server", server })).length;
 }

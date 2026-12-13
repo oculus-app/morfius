@@ -66,7 +66,7 @@ export function EventCard({ event, onClose }: { event: CalEvent; onClose: () => 
     onClose();
     editEvent(event);
   };
-  /** A deadline's synced page in Oculus, or its Canvas page in the app when
+  /** A deadline's synced page in Morfius, or its Canvas page in the app when
    *  the subject has none yet. ⌘-click: a tab of its own. */
   const openAssignment = async (newTab: boolean) => {
     onClose();
@@ -120,7 +120,7 @@ export function EventCard({ event, onClose }: { event: CalEvent; onClose: () => 
                   ? "Added by you"
                   : event.localSource === "calendar"
                     ? "Added in Calendar"
-                    : "Added in Oculus"}
+                    : "Added in Morfius"}
               </span>
               <button
                 type="button"

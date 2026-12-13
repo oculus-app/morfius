@@ -17,7 +17,7 @@ describe('drawing kinds', () => {
     // The data folder's top level is the student's too.
     expect(drawingKindOfPath('Plans/Week 3.notebook')).toBe('notebook');
     expect(drawingKindOfPath('board.whiteboard')).toBe('whiteboard');
-    for (const path of ['courses/X/Course/Files/a.notebook', 'courses/X/.oculus/a.whiteboard', 'courses/X/.notebook', 'courses/X/.drafts/a.whiteboard', 'courses/X/a.md', '.oculus/agents/a.notebook', 'courses/a.notebook']) {
+    for (const path of ['courses/X/Course/Files/a.notebook', 'courses/X/.morfius/a.whiteboard', 'courses/X/.notebook', 'courses/X/.drafts/a.whiteboard', 'courses/X/a.md', '.morfius/agents/a.notebook', 'courses/a.notebook']) {
       expect(drawingKindOfPath(path)).toBeNull();
     }
     expect(drawingKindOf({ category: 'notebook' })).toBe('notebook');

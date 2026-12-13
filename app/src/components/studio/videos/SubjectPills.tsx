@@ -4,7 +4,7 @@ import { displayCode } from "@/lib/format/format";
 export const ALL = "all";
 
 /** The grid's chosen subject, which New video also starts its thread in. */
-export const SUBJECT_KEY = "oculus-studio-subject";
+export const SUBJECT_KEY = "morfius-studio-subject";
 export const readSubject = (raw: string | null) => raw ?? ALL;
 
 /** The grid's subject as stored now, or null for All: read at a press, since

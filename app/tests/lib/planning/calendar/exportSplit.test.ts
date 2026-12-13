@@ -3,8 +3,8 @@ import type { ExportSlot } from "@/lib/db";
 import { exportTimes, toDesired } from "@/lib/planning/calendar/export/desired";
 import { world, type World } from "./exportWorld";
 
-/** An install from before the three calendars: one Oculus row with every
- *  layer it sent, its events already in Oculus. */
+/** An install from before the three calendars: one Morfius row with every
+ *  layer it sent, its events already in Morfius. */
 async function legacy(layers: string[]) {
   const w = world({ rows: [{ slot: "own", layers }] });
   const note = w.addNote("Revise", "2026-10-16T01:00:00Z");
@@ -12,7 +12,7 @@ async function legacy(layers: string[]) {
   return { w, note };
 }
 
-/** Puts each chosen layer's event in Oculus with its mapping, and the note's,
+/** Puts each chosen layer's event in Morfius with its mapping, and the note's,
  *  as a run of the one-calendar export would have. */
 async function seedLegacy(w: World, layers: string[]) {
   const own = w.row("own")!;
@@ -26,7 +26,7 @@ async function seedLegacy(w: World, layers: string[]) {
       endAt: d.endAt, allDay: d.allDay, location: d.location, description: d.description, url: d.url,
       lastModifiedAt: "2026-10-01T00:00:00Z",
     });
-    w.maps("own").set(e.id, { calendar_id: own.id, oculus_id: e.id, external_id: `${itemId}\tuid-${itemId}`, fingerprint: d.fingerprint, remote_modified_at: "2026-10-01T00:00:00Z" });
+    w.maps("own").set(e.id, { calendar_id: own.id, morfius_id: e.id, external_id: `${itemId}\tuid-${itemId}`, fingerprint: d.fingerprint, remote_modified_at: "2026-10-01T00:00:00Z" });
   }
 }
 
@@ -53,10 +53,10 @@ describe("splitting an install that exports to one calendar", () => {
       await w.run();
       expect(w.log.filter((l) => l.startsWith("create")).map((l) => l.slice(7))).toEqual(c.made);
       expect(slots(w)).toEqual(c.rows);
-      // The old copies left Oculus; each now lives only in its own calendar.
-      const oculus = w.titles("cal-oculus");
-      expect(oculus.filter((t) => t !== "Revise")).toEqual([]);
-      expect(oculus.includes("Revise")).toBe(c.layers.includes("note"));
+      // The old copies left Morfius; each now lives only in its own calendar.
+      const morfius = w.titles("cal-morfius");
+      expect(morfius.filter((t) => t !== "Revise")).toEqual([]);
+      expect(morfius.includes("Revise")).toBe(c.layers.includes("note"));
       if (c.made.includes("classes")) {
         const want = ["MULT20015 · Tutorial", ...(c.layers.includes("lecture") ? ["MULT20015 · Lecture 12"] : [])].sort();
         expect(w.titles("cal-new-classes")).toEqual(want);
@@ -71,7 +71,7 @@ describe("splitting an install that exports to one calendar", () => {
     });
   }
 
-  test("a calendar that can't be made leaves its layers going to Oculus, and the next run finishes the split", async () => {
+  test("a calendar that can't be made leaves its layers going to Morfius, and the next run finishes the split", async () => {
     for (const failing of ["classes", "deadlines"] as const) {
       const { w } = await legacy(["class", "due", "note", "task"]);
       const before = w.noteState();
@@ -82,10 +82,10 @@ describe("splitting an install that exports to one calendar", () => {
       expect(slots(w)).toEqual([["own", [kept, "note", "task"]], [made, [made === "classes" ? "class" : "due"]]]);
       expect(w.row("own")!.last_error).toContain(`Couldn't create the`);
       expect(w.noteState()).toEqual(before);
-      // The unsplit layer stays in Oculus, the other only in its new calendar.
+      // The unsplit layer stays in Morfius, the other only in its new calendar.
       const kept_title = failing === "classes" ? "MULT20015 · Tutorial" : "MULT20015 · Problem set 4";
       const moved_title = failing === "classes" ? "MULT20015 · Problem set 4" : "MULT20015 · Tutorial";
-      expect(w.titles("cal-oculus")).toEqual([kept_title, "Revise"].sort());
+      expect(w.titles("cal-morfius")).toEqual([kept_title, "Revise"].sort());
       expect(w.titles(`cal-new-${made}`)).toEqual([moved_title]);
       expect(w.maps("own").has(failing === "classes" ? "evt_1" : "asg_1")).toBe(true);
 
@@ -93,14 +93,14 @@ describe("splitting an install that exports to one calendar", () => {
       await w.run();
       expect(slots(w).map((r) => r[0]).sort()).toEqual(["classes", "deadlines", "own"]);
       expect(JSON.parse(w.row("own")!.export_layers!)).toEqual(["note", "task"]);
-      expect(w.titles("cal-oculus")).toEqual(["Revise"]);
+      expect(w.titles("cal-morfius")).toEqual(["Revise"]);
       expect(w.titles(`cal-new-${failing}`)).toEqual([kept_title]);
       expect(w.row("own")!.last_error).toBeNull();
       expect(w.noteState()).toEqual(before);
     }
   });
 
-  test("a quit between making the new row and cutting Oculus's layers never sends a layer twice", async () => {
+  test("a quit between making the new row and cutting Morfius's layers never sends a layer twice", async () => {
     const { w } = await legacy(["class", "note", "task"]);
     const update = w.io.updateCalendar;
     w.io.updateCalendar = async (id, patch) => {
@@ -110,15 +110,15 @@ describe("splitting an install that exports to one calendar", () => {
     const before = w.noteState();
     await expect(w.run()).rejects.toThrow("quit");
     expect(slots(w)).toEqual([["own", ["class", "note", "task"]], ["classes", ["class"]]]);
-    // Its row exists, so Oculus no longer sends classes even before the cut.
-    expect(w.titles("cal-oculus")).toEqual(["Revise"]);
+    // Its row exists, so Morfius no longer sends classes even before the cut.
+    expect(w.titles("cal-morfius")).toEqual(["Revise"]);
     expect(w.titles("cal-new-classes")).toEqual(["MULT20015 · Tutorial"]);
     w.io.updateCalendar = update;
     w.log.length = 0;
     await w.run();
     expect(w.log.filter((l) => l.startsWith("create"))).toEqual([]);
     expect(slots(w)).toEqual([["own", ["note", "task"]], ["classes", ["class"]]]);
-    expect(w.titles("cal-oculus")).toEqual(["Revise"]);
+    expect(w.titles("cal-morfius")).toEqual(["Revise"]);
     expect(w.titles("cal-new-classes")).toEqual(["MULT20015 · Tutorial"]);
     expect(w.noteState()).toEqual(before);
   });
@@ -137,8 +137,8 @@ describe("a split whose second layer cut fails", () => {
     await expect(w.run()).rejects.toThrow("database is locked");
     expect(slots(w)).toEqual([["own", ["due", "note", "task"]], ["classes", ["class"]], ["deadlines", ["due"]]]);
     expect(w.row("own")!.last_error).toContain("database is locked");
-    // Its row exists, so Oculus no longer sends deadlines even before the cut.
-    expect(w.titles("cal-oculus")).toEqual(["Revise"]);
+    // Its row exists, so Morfius no longer sends deadlines even before the cut.
+    expect(w.titles("cal-morfius")).toEqual(["Revise"]);
     expect(w.titles("cal-new-classes")).toEqual(["MULT20015 · Tutorial"]);
     expect(w.titles("cal-new-deadlines")).toEqual(["MULT20015 · Problem set 4"]);
 
@@ -147,19 +147,19 @@ describe("a split whose second layer cut fails", () => {
     await w.run();
     expect(w.log.filter((l) => l.startsWith("create"))).toEqual([]);
     expect(slots(w)).toEqual([["own", ["note", "task"]], ["classes", ["class"]], ["deadlines", ["due"]]]);
-    expect(w.titles("cal-oculus")).toEqual(["Revise"]);
+    expect(w.titles("cal-morfius")).toEqual(["Revise"]);
     expect(w.titles("cal-new-deadlines")).toEqual(["MULT20015 · Problem set 4"]);
     expect(w.row("own")!.last_error).toBeNull();
     expect(w.noteState()).toEqual(before);
   });
 });
 
-describe("a stray one-way copy in Oculus", () => {
-  /** Unmapped copies of a class, a deadline and a recording sitting in Oculus. */
+describe("a stray one-way copy in Morfius", () => {
+  /** Unmapped copies of a class, a deadline and a recording sitting in Morfius. */
   const strays = (w: World) => {
     for (const e of [w.events.cls, w.events.due, w.events.lecture]) {
       const d = toDesired(e);
-      w.putEvent("cal-oculus", { itemId: `stray-${e.id}`, title: d.title, startAt: d.startAt, endAt: d.endAt, allDay: d.allDay, location: d.location, description: d.description, url: d.url });
+      w.putEvent("cal-morfius", { itemId: `stray-${e.id}`, title: d.title, startAt: d.startAt, endAt: d.endAt, allDay: d.allDay, location: d.location, description: d.description, url: d.url });
     }
   };
 
@@ -191,7 +191,7 @@ describe("a stray one-way copy in Oculus", () => {
     const w = world({ rows: [{ slot: "own", layers: ["note", "task"] }] });
     strays(w);
     const t = exportTimes(new Date("2026-10-18T09:00:00Z"), new Date("2026-10-18T10:00:00Z"), false);
-    w.putEvent("cal-oculus", { itemId: "item-mine", title: "Shift", ...t, allDay: false, location: null, description: null, url: null });
+    w.putEvent("cal-morfius", { itemId: "item-mine", title: "Shift", ...t, allDay: false, location: null, description: null, url: null });
     await w.run();
     expect([...w.notes.values()].map((n) => n.title)).toEqual(["Shift"]);
   });

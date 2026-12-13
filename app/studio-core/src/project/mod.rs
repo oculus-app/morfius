@@ -184,7 +184,7 @@ impl Project {
     /// The motion blur a render for `purpose` gets from the `motionBlur`
     /// token (video.json `motion`, then the theme, then `finals`), for
     /// `RenderOptions::motion_blur`, with the shutter at the video's fps.
-    /// The export asks for `Purpose::Final`; `oculus studio frame` and
+    /// The export asks for `Purpose::Final`; `morfius studio frame` and
     /// `strip` blur only when asked.
     pub fn motion_blur(&self, purpose: Purpose) -> Result<Option<MotionBlur>> {
         let on = match blur_mode(&self.video.motion, &self.theme)? {

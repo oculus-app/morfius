@@ -1,4 +1,4 @@
-//! The three login sessions keyd holds for the Oculus app and CLI: Canvas's
+//! The three login sessions keyd holds for the Morfius app and CLI: Canvas's
 //! cookie header, Okta's cookie header (only the in-app browser replays it)
 //! and Ed's `x-token`. Each is one string in the vault. `forward` attaches
 //! them to requests for their own origin; only `session_get`, to the app,

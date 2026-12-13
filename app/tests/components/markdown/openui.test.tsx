@@ -21,7 +21,7 @@ const { PROMPT_EXAMPLES } = await import("@/components/markdown/openui/prompt");
 const { repairTex } = await import("@/components/markdown/openui/components/Frame");
 const { MD_COMPONENTS } = await import("@/components/markdown/MdComponents");
 const { remarkWidgets } = await import("@/components/markdown/openui/remarkWidgets");
-const { generateOculusUiPrompt, OCULUS_UI_SKILL_FRONTMATTER, UNTAUGHT_COMPONENTS } = await import("@/components/markdown/openui/prompt");
+const { generateMorfiusUiPrompt, MORFIUS_UI_SKILL_FRONTMATTER, UNTAUGHT_COMPONENTS } = await import("@/components/markdown/openui/prompt");
 const { includeChange, conflicts, effectiveChanges, initialProposal, validateProposal } = await import("@/components/markdown/openui/proposals/model");
 const { viewRows, replaceAt } = await import("@/components/markdown/openui/proposals/ProposalRows");
 const { DateTimeField } = await import("@/components/projects/fields/DateTimeField");
@@ -161,7 +161,7 @@ describe("proposal signatures", () => {
     expect(verdict.ok).toBe(true);
   });
   test("generated grammar keeps null-skip optional markers and recursive Task type", () => {
-    const prompt = generateOculusUiPrompt();
+    const prompt = generateMorfiusUiPrompt();
     expect(prompt).toContain("Task(title: string | number, due?: string, estimate?: number, column?: string, subtasks?: Task[]");
     expect(prompt).toContain("NewTasks(project: number | null, items: (Task | Under)[], amends?: string, then?: string)");
     expect(prompt).toContain("NewProject(name: string, subject: string | null,");
@@ -178,8 +178,8 @@ describe("proposal signatures", () => {
     `NewEvents([Event("Wrong span", "2026-10-27", "2026-10-28", "note")])`,
     `NewTasks(null, [Task("Wrong date", "tomorrow")])`,
   ]) test("malformed final proposal is rejected: " + source.slice(0, 70), () => expect(parseProgram(`root = Stack([${source}])`).ok).toBe(false));
-  test("the oculus-studio skill's openui fences parse, its series part as a Subagent with a then", async () => {
-    const skill = await Bun.file(new URL("../../../src-tauri/templates/skills/oculus-studio/SKILL.md", import.meta.url)).text();
+  test("the morfius-studio skill's openui fences parse, its series part as a Subagent with a then", async () => {
+    const skill = await Bun.file(new URL("../../../src-tauri/templates/skills/morfius-studio/SKILL.md", import.meta.url)).text();
     const fences = [...skill.matchAll(/```openui\n([\s\S]*?)```/g)].map((m) => m[1]);
     expect(fences.length).toBeGreaterThan(0);
     for (const source of fences) {
@@ -320,10 +320,10 @@ describe("streaming OpenUI", () => {
 });
 
 
-test("the oculus-ui skill matches its generated prompt, omits layout components, and teaches charts only for computed Explorers", async () => {
-  const skill = await Bun.file(new URL("../../../src-tauri/templates/skills/oculus-ui/SKILL.md", import.meta.url)).text();
-  const prompt = generateOculusUiPrompt();
-  expect(skill).toBe(`${OCULUS_UI_SKILL_FRONTMATTER}\n\n# Chat widgets and proposal cards\n\n${prompt}\n`);
+test("the morfius-ui skill matches its generated prompt, omits layout components, and teaches charts only for computed Explorers", async () => {
+  const skill = await Bun.file(new URL("../../../src-tauri/templates/skills/morfius-ui/SKILL.md", import.meta.url)).text();
+  const prompt = generateMorfiusUiPrompt();
+  expect(skill).toBe(`${MORFIUS_UI_SKILL_FRONTMATTER}\n\n# Chat widgets and proposal cards\n\n${prompt}\n`);
 
   for (const untaught of UNTAUGHT_COMPONENTS) {
     expect(skill).not.toMatch(new RegExp(`\\b${untaught}\\s*\\(`));

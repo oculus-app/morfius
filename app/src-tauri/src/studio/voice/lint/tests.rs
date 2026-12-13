@@ -95,7 +95,7 @@ fn a_missing_g2p_pack_is_one_issue_saying_how_to_get_it() {
     let e = &out.issues[0].error;
     assert_eq!(e.kind(), "lint");
     assert!(
-        e.to_string().contains("oculus studio voices download"),
+        e.to_string().contains("morfius studio voices download"),
         "{e}"
     );
 }

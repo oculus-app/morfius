@@ -65,12 +65,12 @@ pub async fn canvas_download_video(
         cancels.0.lock().unwrap().remove(&canvas_file_id);
         match &result {
             Ok(rel) => {
-                elog!("[oculus] downloaded video {rel}");
+                elog!("[morfius] downloaded video {rel}");
                 emit(100, "complete");
             }
             Err(e) if e == crate::sources::canvas::CANCELLED => emit(0, "cancelled"),
             Err(e) => {
-                elog!("[oculus] video {canvas_file_id}: {e}");
+                elog!("[morfius] video {canvas_file_id}: {e}");
                 emit(0, "error");
             }
         }

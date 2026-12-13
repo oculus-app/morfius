@@ -13,10 +13,10 @@ import { app } from "./runtime.mjs";
 
 const core = join(app, "math-core");
 const pkg = join(core, "pkg");
-const wasm = join(pkg, "oculus_math_bg.wasm");
-const glue = ["oculus_math.js", "oculus_math.d.ts", "oculus_math_bg.wasm.d.ts"];
+const wasm = join(pkg, "morfius_math_bg.wasm");
+const glue = ["morfius_math.js", "morfius_math.d.ts", "morfius_math_bg.wasm.d.ts"];
 const target = "wasm32-unknown-unknown";
-const built = join(core, "target", target, "wasm", "oculus_math.wasm");
+const built = join(core, "target", target, "wasm", "morfius_math.wasm");
 const staging = join(core, "target", "wasm-bindgen");
 
 const log = (msg) => console.log(`[math] ${msg}`);
@@ -85,13 +85,13 @@ if (!existsSync(wasmOpt)) fail("wasm-opt is missing — run `bun install` in app
 
 const started = Date.now();
 try {
-  run("cargo", ["build", "--locked", "--profile", "wasm", "--target", target, "-p", "oculus-math"], {
+  run("cargo", ["build", "--locked", "--profile", "wasm", "--target", target, "-p", "morfius-math"], {
     cwd: core,
     stdio: "inherit",
   });
-  run("wasm-bindgen", ["--target", "web", "--out-dir", staging, "--out-name", "oculus_math", built], { stdio: "inherit" });
-  const optimised = join(staging, "oculus_math_bg.opt.wasm");
-  run(process.execPath, [wasmOpt, "-Oz", join(staging, "oculus_math_bg.wasm"), "-o", optimised], { stdio: "inherit" });
+  run("wasm-bindgen", ["--target", "web", "--out-dir", staging, "--out-name", "morfius_math", built], { stdio: "inherit" });
+  const optimised = join(staging, "morfius_math_bg.opt.wasm");
+  run(process.execPath, [wasmOpt, "-Oz", join(staging, "morfius_math_bg.wasm"), "-o", optimised], { stdio: "inherit" });
 
   // The .wasm goes last: its mtime is what marks the whole output current.
   mkdirSync(pkg, { recursive: true });

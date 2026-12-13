@@ -16,7 +16,7 @@ import { baseName, freeName } from "./paths";
  * above its entries (no toasts).
  */
 
-export const DRIVE_PROBLEM_EVENT = "oculus:drive-problem";
+export const DRIVE_PROBLEM_EVENT = "morfius:drive-problem";
 
 export function reportDriveProblem(text: string): void {
   window.dispatchEvent(new CustomEvent(DRIVE_PROBLEM_EVENT, { detail: text }));

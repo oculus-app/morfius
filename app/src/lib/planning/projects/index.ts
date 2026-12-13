@@ -1,6 +1,6 @@
 /**
  * Projects: a piece of work scoped to one subject or none, broken into tasks
- * and one level of subtask. Direct SQL over `getDb()`; the `oculus` CLI writes
+ * and one level of subtask. Direct SQL over `getDb()`; the `morfius` CLI writes
  * the same rows through `app/src-tauri/src/db/projects/`, so a change to a
  * table's shape moves both writers together.
  *

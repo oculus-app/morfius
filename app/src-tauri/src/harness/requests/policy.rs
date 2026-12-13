@@ -6,7 +6,7 @@
 //! sandbox could not grant them asks, and the student decides. A shell
 //! command cannot be checked this way, since nothing can tell from a
 //! command line what it will touch; its row says so instead, and the name
-//! denies and `OCULUS_AGENT` keep refusing inside an approved command.
+//! denies and `MORFIUS_AGENT` keep refusing inside an approved command.
 //! A file change or file grant naming only own files is allowed unseen
 //! (`own_grant`): the rule is read when the CLI asks, so a folder made at
 //! the top after the thread started is the student's at once.
@@ -118,7 +118,7 @@ fn covers(library: &Path, path: &Path) -> bool {
         [] => true,
         [state, inside @ ..] if *state == STATE_DIR => state_covers(inside),
         // The student's own files, in a subject or at the top, are writable;
-        // `courses/` itself, a subject's folder, its `Course/` and `.oculus/`,
+        // `courses/` itself, a subject's folder, its `Course/` and `.morfius/`,
         // and every other dot-name at the top (`.library-move/`) are not.
         _ => !own_zone(&rel),
     }
@@ -224,7 +224,7 @@ mod tests {
     use super::*;
 
     fn check(path: &str) -> bool {
-        let library = Path::new("/lib/oculus");
+        let library = Path::new("/lib/morfius");
         let cwd = crate::agents::agents_dir(library);
         protected(library, &cwd, &[path.to_string()]).is_some()
     }
@@ -232,62 +232,62 @@ mod tests {
     #[test]
     fn protected_folders_and_root_files_are_refused_and_the_rest_is_not() {
         for path in [
-            "/lib/oculus/courses",
-            "/lib/oculus/courses/maths",
-            "/lib/oculus/courses/loose.pdf",
-            "/lib/oculus/courses/maths/Course/Files/a.pdf",
-            "/lib/oculus/courses/maths/Course",
-            "/lib/oculus/courses/maths/Course/Recordings/x/transcript.vtt",
-            "/lib/oculus/courses/maths/.oculus/agents/INSTRUCTIONS.md",
-            "/lib/oculus/courses/maths/.oculus",
-            "/lib/oculus/.oculus/canvas-session/x",
-            "/lib/oculus/.oculus/derived/Receipts/order/order.md",
-            "/lib/oculus/.oculus/vault.bin",
-            "/lib/oculus/.oculus/.vault.bin.tmp",
-            "/lib/oculus/.oculus/settings.json",
-            "/lib/oculus",
-            "/lib/oculus/.oculus",
-            "/lib/oculus/.oculus/agents",
-            "/lib/oculus/.oculus/agents/skills/a/SKILL.md",
-            "/lib/oculus/.oculus/agents/.claude/settings.json",
-            "/lib/oculus/.oculus/bin/Oculus Helper.app/Contents/MacOS/oculus-keyd",
-            "/lib/oculus/.library-move/done",
-            "/lib/oculus/.library-move",
-            "/lib/oculus/.Library-Move/journal.json",
-            "/lib/oculus/.DS_Store",
+            "/lib/morfius/courses",
+            "/lib/morfius/courses/maths",
+            "/lib/morfius/courses/loose.pdf",
+            "/lib/morfius/courses/maths/Course/Files/a.pdf",
+            "/lib/morfius/courses/maths/Course",
+            "/lib/morfius/courses/maths/Course/Recordings/x/transcript.vtt",
+            "/lib/morfius/courses/maths/.morfius/agents/INSTRUCTIONS.md",
+            "/lib/morfius/courses/maths/.morfius",
+            "/lib/morfius/.morfius/canvas-session/x",
+            "/lib/morfius/.morfius/derived/Receipts/order/order.md",
+            "/lib/morfius/.morfius/vault.bin",
+            "/lib/morfius/.morfius/.vault.bin.tmp",
+            "/lib/morfius/.morfius/settings.json",
+            "/lib/morfius",
+            "/lib/morfius/.morfius",
+            "/lib/morfius/.morfius/agents",
+            "/lib/morfius/.morfius/agents/skills/a/SKILL.md",
+            "/lib/morfius/.morfius/agents/.claude/settings.json",
+            "/lib/morfius/.morfius/bin/Morfius Helper.app/Contents/MacOS/morfius-keyd",
+            "/lib/morfius/.library-move/done",
+            "/lib/morfius/.library-move",
+            "/lib/morfius/.Library-Move/journal.json",
+            "/lib/morfius/.DS_Store",
             "../../.library-move/lock",
             "../../courses/maths/Course/home.md",
             "skills/x",
-            "/lib/oculus/.oculus/agents/../../courses/y/Course/z",
+            "/lib/morfius/.morfius/agents/../../courses/y/Course/z",
             "/lib",
             "/",
-            "/lib/oculus/Courses/x/COURSE/home.md",
-            "/lib/oculus/courses/x/.OCULUS/derived/a.pages.json",
-            "/LIB/Oculus/COURSES",
-            "/lib/oculus/.oculus/Settings.JSON",
-            "/lib/oculus/.Oculus/Agents/Skills/x",
+            "/lib/morfius/Courses/x/COURSE/home.md",
+            "/lib/morfius/courses/x/.MORFIUS/derived/a.pages.json",
+            "/LIB/Morfius/COURSES",
+            "/lib/morfius/.morfius/Settings.JSON",
+            "/lib/morfius/.Morfius/Agents/Skills/x",
         ] {
             assert!(check(path), "{path} is protected");
         }
         for path in [
-            "/lib/oculus/courses/maths/notes.md",
-            "/lib/oculus/courses/maths/Exam prep/deep/scan.pdf",
-            "/lib/oculus/courses/other/summary.md",
-            "/lib/oculus/Courses/maths/Notes/a.md",
-            "/lib/oculus/courses/maths/settings.json",
+            "/lib/morfius/courses/maths/notes.md",
+            "/lib/morfius/courses/maths/Exam prep/deep/scan.pdf",
+            "/lib/morfius/courses/other/summary.md",
+            "/lib/morfius/Courses/maths/Notes/a.md",
+            "/lib/morfius/courses/maths/settings.json",
             "../../courses/maths/notes.md",
-            "/lib/oculus/.oculus/agents/../../courses/maths/a.md",
-            "/lib/oculus/.oculus/agents/notes.md",
-            "/lib/oculus/.oculus/agents/attachments/a.png",
-            "/lib/oculus/.oculus/studio/video/video.json",
+            "/lib/morfius/.morfius/agents/../../courses/maths/a.md",
+            "/lib/morfius/.morfius/agents/notes.md",
+            "/lib/morfius/.morfius/agents/attachments/a.png",
+            "/lib/morfius/.morfius/studio/video/video.json",
             "/elsewhere/courses/x",
-            "/lib/oculus/.oculus/oculus.db",
+            "/lib/morfius/.morfius/morfius.db",
             // The top level holds nothing of the app's: a file there is the student's.
-            "/lib/oculus/settings.json",
-            "/lib/oculus/vault.bin",
-            "/lib/oculus/Receipts/march.pdf",
-            "/lib/oculus/Receipts",
-            "/lib/oculus/.assets/p.png",
+            "/lib/morfius/settings.json",
+            "/lib/morfius/vault.bin",
+            "/lib/morfius/Receipts/march.pdf",
+            "/lib/morfius/Receipts",
+            "/lib/morfius/.assets/p.png",
             "../../Videos/Raw/talk.mp4",
             "scratch/out.txt",
         ] {
@@ -297,30 +297,30 @@ mod tests {
 
     #[test]
     fn the_own_zone_is_read_against_the_chats_folder() {
-        let library = Path::new("/lib/oculus");
+        let library = Path::new("/lib/morfius");
         let cwd = crate::agents::agents_dir(library);
         for path in [
             "../../courses/maths/notes.md",
-            "/lib/oculus/courses/maths/Exam prep/a.md",
-            "/LIB/oculus/Courses/maths/a.md",
+            "/lib/morfius/courses/maths/Exam prep/a.md",
+            "/LIB/morfius/Courses/maths/a.md",
             // The student's own folders and files at the top of the library.
             "../../Receipts/march.pdf",
             "../../timetable.png",
-            "/lib/oculus/Videos/Raw/talk.mp4",
-            "/lib/oculus/Videos",
-            "/lib/oculus/.assets/p.png",
+            "/lib/morfius/Videos/Raw/talk.mp4",
+            "/lib/morfius/Videos",
+            "/lib/morfius/.assets/p.png",
         ] {
             assert!(in_own_zone(library, &cwd, path), "{path}");
         }
         for path in [
             "notes.md",
             "../../courses/maths/Course/home.md",
-            "../../courses/maths/.oculus/x",
+            "../../courses/maths/.morfius/x",
             "../../courses/maths",
             "../../courses",
             "../../courses/loose.pdf",
             "../../.library-move/done",
-            "../../.oculus/oculus.db",
+            "../../.morfius/morfius.db",
             "../../.DS_Store",
             "../..",
             "/elsewhere/courses/maths/a.md",
@@ -351,8 +351,8 @@ mod tests {
         let outside = scratch.join("outside");
         for dir in [
             "courses/S/Course",
-            "courses/S/.oculus",
-            ".oculus/agents",
+            "courses/S/.morfius",
+            ".morfius/agents",
             ".library-move",
             "agents",
         ] {
@@ -363,12 +363,12 @@ mod tests {
         // Made after the thread started, as the student or the agent would.
         std::fs::create_dir_all(library.join("Receipts")).unwrap();
         symlink(&outside, library.join("away")).unwrap();
-        symlink(".oculus", library.join("state")).unwrap();
+        symlink(".morfius", library.join("state")).unwrap();
         symlink("courses/S/Course", library.join("synced")).unwrap();
         symlink(outside.join("new.txt"), library.join("dangling")).unwrap();
-        symlink(".oculus/vault.bin", library.join("vault")).unwrap();
+        symlink(".morfius/vault.bin", library.join("vault")).unwrap();
         symlink(&outside, library.join("Receipts/inner")).unwrap();
-        symlink("../.oculus", library.join("Receipts/up")).unwrap();
+        symlink("../.morfius", library.join("Receipts/up")).unwrap();
         symlink("loop", library.join("loop")).unwrap();
         let at = |rel: &str| library.join(rel).display().to_string();
         let own = |rel: &str| in_own_zone(&library, &cwd, &at(rel));
@@ -391,17 +391,17 @@ mod tests {
             "courses/S",
             "courses/New",
             "courses/S/Course/a.pdf",
-            "courses/S/.oculus/x",
-            ".oculus",
-            ".oculus/vault.bin",
+            "courses/S/.morfius/x",
+            ".morfius",
+            ".morfius/vault.bin",
             ".library-move/done",
             ".anything/x",
-            ".Oculus/vault.bin",
+            ".Morfius/vault.bin",
             "Courses/loose.pdf",
-            "Receipts/../.oculus/vault.bin",
+            "Receipts/../.morfius/vault.bin",
             "Receipts/./../courses/S/Course/a.pdf",
-            "\u{FF0E}oculus/x",
-            " .oculus/x",
+            "\u{FF0E}morfius/x",
+            " .morfius/x",
             "agents/x.md",
             "Agents",
             "studio/v.json",

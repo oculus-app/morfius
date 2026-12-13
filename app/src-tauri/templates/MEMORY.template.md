@@ -6,5 +6,5 @@ folder beside this file â€” `INFO30006_2026_SM2/`, named for the course folder â
 each with its own `MEMORY.md`; standing preferences go in `../TASTE.md`.
 Each bucket keeps twelve memories at most: pages edited in place, not a log.
 
-The list below is written by `oculus memory` from the files beside it, so it
+The list below is written by `morfius memory` from the files beside it, so it
 cannot fall behind them. Everything above the marker is yours.

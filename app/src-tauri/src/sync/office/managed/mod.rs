@@ -1,4 +1,4 @@
-//! The LibreOffice Oculus downloads when the student asks for it: the pinned
+//! The LibreOffice Morfius downloads when the student asks for it: the pinned
 //! release (`release`) fetched and checked (`fetch`) into
 //! `<state>/bin/libreoffice/.partial/`, unpacked there (`unpack`, macOS),
 //! started once with `--version`, and only then moved to
@@ -34,7 +34,7 @@ pub(super) fn dir(data_dir: &Path) -> PathBuf {
     keyd_core::paths::bin_dir(data_dir).join("libreoffice")
 }
 
-/// The managed `soffice`, where Oculus downloads one; it may not exist.
+/// The managed `soffice`, where Morfius downloads one; it may not exist.
 pub(super) fn soffice(data_dir: &Path) -> Option<PathBuf> {
     RELEASE.map(|_| app_soffice(&dir(data_dir)))
 }
@@ -83,12 +83,12 @@ pub(super) fn download(
         });
         match &result {
             Ok(()) => elog!(
-                "[oculus] LibreOffice {} installed in {:.0?}",
+                "[morfius] LibreOffice {} installed in {:.0?}",
                 release.version,
                 started.elapsed()
             ),
-            Err(e) if e == CANCELLED => elog!("[oculus] LibreOffice download cancelled"),
-            Err(e) => elog!("[oculus] LibreOffice download failed: {e}"),
+            Err(e) if e == CANCELLED => elog!("[morfius] LibreOffice download cancelled"),
+            Err(e) => elog!("[morfius] LibreOffice download failed: {e}"),
         }
         on_end(&result);
         result
@@ -100,7 +100,7 @@ use unpack::unpack;
 
 #[cfg(not(target_os = "macos"))]
 fn unpack(_: &Path, _: &Path, _: &dyn Fn() -> bool) -> Result<(), String> {
-    Err("Oculus downloads LibreOffice on macOS only".into())
+    Err("Morfius downloads LibreOffice on macOS only".into())
 }
 
 /// The install itself, into `dir`: nothing is in place until it has started
@@ -145,7 +145,7 @@ pub(super) fn install(
     if partial.exists() {
         if let Err(e) = std::fs::remove_dir_all(&partial) {
             elog!(
-                "[oculus] LibreOffice: could not remove {}: {e}",
+                "[morfius] LibreOffice: could not remove {}: {e}",
                 partial.display()
             );
         }

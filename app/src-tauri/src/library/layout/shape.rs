@@ -50,7 +50,7 @@ pub enum Recordings {
 pub(super) const CURRENT: &Shape = &TARGET;
 
 /// The Drive tree: `Course/` holds everything synced, the student's own files
-/// sit beside it at any depth, and `.oculus/` is app state. The data dir's
+/// sit beside it at any depth, and `.morfius/` is app state. The data dir's
 /// top level is the student's too, beside `courses/` and the dot-names.
 pub(super) const TARGET: Shape = Shape {
     synced_root: Some("Course"),
@@ -81,8 +81,8 @@ pub(super) const TARGET: Shape = Shape {
     // `agents` and `derived` below spell it too, held by a test.
     hidden: &[crate::library::paths::STATE_DIR],
     top_level_own: true,
-    agents: ".oculus/agents",
-    derived: Some(".oculus/derived"),
+    agents: ".morfius/agents",
+    derived: Some(".morfius/derived"),
     note_assets: ".assets",
     recordings: Recordings::Synced("Recordings"),
 };

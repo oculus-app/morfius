@@ -24,8 +24,8 @@ const ERR_SEC_AUTH_FAILED: i32 = -25293;
 const ERR_SEC_INTERACTION_NOT_ALLOWED: i32 = -25308;
 const ERR_SEC_NO_ACCESS_FOR_ITEM: i32 = -25243;
 
-/// The master key's item: `com.tchan.oculus.keyd` / `master`, labelled
-/// "Oculus keys".
+/// The master key's item: `com.tchan.morfius.keyd` / `master`, labelled
+/// "Morfius keys".
 pub(crate) struct MasterItem;
 
 impl KeySource for MasterItem {

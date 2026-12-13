@@ -12,7 +12,7 @@ const NOW = Date.parse("2026-10-14T00:00:00Z");
 
 function world() {
   const row: DbExternalCalendar = {
-    id: 1, source: "mac", external_id: "cal-classes", name: "Oculus Classes", account: "iCloud", color: "teal",
+    id: 1, source: "mac", external_id: "cal-classes", name: "Morfius Classes", account: "iCloud", color: "teal",
     role: "export", agent_visible: 0, export_layers: JSON.stringify(["class"]), export_slot: "classes", synced_at: null,
     last_error: null, created_at: "2026-10-01 00:00:00", event_count: 0,
   };
@@ -40,10 +40,10 @@ function world() {
       for (const c of [...batch.creates, ...batch.updates.map((u) => u.event)]) {
         const itemId = batch.updates.find((u) => u.event === c)?.target.itemId ?? `item-${++item}`;
         remote.set(itemId, { ...c, calendarIdentifier, itemId, externalId: `uid-${itemId}`, lastModifiedAt: null });
-        saved.push({ oculusId: c.oculusId, itemId, externalId: `uid-${itemId}`, lastModifiedAt: null });
+        saved.push({ morfiusId: c.morfiusId, itemId, externalId: `uid-${itemId}`, lastModifiedAt: null });
       }
       for (const d of batch.deletes) remote.delete(d.target.itemId);
-      return { saved, deleted: batch.deletes.map((d) => d.oculusId) };
+      return { saved, deleted: batch.deletes.map((d) => d.morfiusId) };
     },
     listCalendars: async () => [{ ...row }],
     insertCalendar: async () => {
@@ -60,7 +60,7 @@ function world() {
     },
     listMappings: async () => [...mappings.values()],
     writeMappings: async (_, rows, deletes) => {
-      rows.forEach((m) => mappings.set(m.oculus_id, m));
+      rows.forEach((m) => mappings.set(m.morfius_id, m));
       deletes.forEach((id) => mappings.delete(id));
     },
     clearMappings: async () => mappings.clear(),

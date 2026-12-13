@@ -39,7 +39,7 @@ fn resolve(from: &Path) -> Result<PathBuf, String> {
 #[test]
 fn resolved_broker_path_matches_the_registrars_native_path() {
     let scratch = crate::test_support::Scratch::new("keyd-native-path");
-    let executable = scratch.join("oculus-keyd.exe");
+    let executable = scratch.join("morfius-keyd.exe");
     std::fs::write(&executable, "test executable").unwrap();
     let extended = std::fs::canonicalize(&executable).unwrap();
     assert_eq!(
@@ -190,12 +190,12 @@ pub fn uninstall(data_dir: &Path) -> Result<Vec<PathBuf>, String> {
 /// Startup check. Dev builds do nothing: the preflight installs from the main
 /// checkout only, and an app built in a worktree must not take keyd over.
 /// A release reinstalls its bundled keyd when the stamp or the registered
-/// program differs from it, and logs why when it cannot (`oculus keyd status`
+/// program differs from it, and logs why when it cannot (`morfius keyd status`
 /// reports a missing bundled keyd as well). Runs on the calling thread, which
 /// may wait on launchd.
 pub fn ensure_installed() {
     if let Err(e) = ensure_installed_in(&crate::library::paths::data_dir()) {
-        elog!("[oculus] could not install keyd: {e}");
+        elog!("[morfius] could not install keyd: {e}");
     }
 }
 
@@ -207,7 +207,7 @@ pub fn ensure_installed_in(data_dir: &Path) -> Result<(), String> {
     }
     if let Some(i) = ensure_bundled(data_dir)? {
         elog!(
-            "[oculus] keyd installed from {} ({})",
+            "[morfius] keyd installed from {} ({})",
             i.program.display(),
             &i.source_hash[..12]
         );
@@ -242,7 +242,7 @@ mod tests {
     fn a_file_that_is_not_keyd_is_refused_before_anything_is_written() {
         let dir = crate::test_support::Scratch::new("keyd-notkeyd");
         let err = source_hash_of(Path::new("/bin/echo")).unwrap_err();
-        assert!(err.contains("not an oculus-keyd"), "{err}");
+        assert!(err.contains("not a morfius-keyd"), "{err}");
         assert!(install(&dir.join("data"), Path::new("/bin/echo")).is_err());
         assert!(install_if_changed(&dir.join("data"), Path::new("/bin/echo")).is_err());
         assert!(!dir.join("data").exists());
@@ -250,7 +250,7 @@ mod tests {
 
     fn exe_in(name: &str) -> (crate::test_support::Scratch, PathBuf) {
         let dir = crate::test_support::Scratch::new(name);
-        let macos = dir.join("Oculus.app/Contents/MacOS");
+        let macos = dir.join("Morfius.app/Contents/MacOS");
         std::fs::create_dir_all(&macos).unwrap();
         let exe = macos.join("app");
         std::fs::write(&exe, "").unwrap();
@@ -263,9 +263,9 @@ mod tests {
         let data = dir.join("data");
 
         let why = ensure_bundled_beside(&data, &exe, false).unwrap_err();
-        assert!(why.contains("bundled oculus-keyd is missing"), "{why}");
+        assert!(why.contains("bundled morfius-keyd is missing"), "{why}");
         assert!(
-            why.contains("Contents/Helpers/Oculus Helper.app/Contents/MacOS/Oculus Helper"),
+            why.contains("Contents/Helpers/Morfius Helper.app/Contents/MacOS/Morfius Helper"),
             "{why}"
         );
         assert!(why.contains("reinstall"), "{why}");
@@ -292,7 +292,7 @@ mod tests {
         assert_eq!(missing_bundled(&exe, false), None);
         let why = ensure_bundled_beside(&dir.join("data"), &exe, false).unwrap_err();
         assert!(
-            why.contains("Oculus Helper.app/Contents/MacOS/Oculus Helper"),
+            why.contains("Morfius Helper.app/Contents/MacOS/Morfius Helper"),
             "{why}"
         );
         assert!(!dir.join("data").exists());
@@ -304,16 +304,16 @@ mod tests {
         assert_eq!(
             program_for(
                 data,
-                Path::new("/x/target/signed/Oculus Helper.app/Contents/MacOS/Oculus Helper")
+                Path::new("/x/target/signed/Morfius Helper.app/Contents/MacOS/Morfius Helper")
             ),
-            Path::new("/d/.oculus/bin/Oculus Helper.app/Contents/MacOS/Oculus Helper")
+            Path::new("/d/.morfius/bin/Morfius Helper.app/Contents/MacOS/Morfius Helper")
         );
     }
 
     #[test]
     fn the_helper_app_is_copied_whole_with_its_modes() {
         let dir = crate::test_support::Scratch::new("keyd-copy-tree");
-        let from = dir.join("Oculus Helper.app");
+        let from = dir.join("Morfius Helper.app");
         std::fs::create_dir_all(from.join("Contents/MacOS")).unwrap();
         std::fs::create_dir_all(from.join("Contents/_CodeSignature")).unwrap();
         std::fs::write(from.join("Contents/Info.plist"), "plist").unwrap();
@@ -345,7 +345,7 @@ mod tests {
     fn a_bare_keyd_outside_a_helper_app_is_not_copied() {
         let dir = crate::test_support::Scratch::new("keyd-bare-from");
         let data = dir.join("data");
-        let bare = dir.join("oculus-keyd");
+        let bare = dir.join("morfius-keyd");
         std::fs::write(&bare, "").unwrap();
         let err = install_hashed(&data, &bare, "0".repeat(64)).unwrap_err();
         assert!(

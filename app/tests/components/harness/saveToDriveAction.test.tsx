@@ -7,7 +7,7 @@ mock.module("@/lib/files/openFile", () => ({ openCitation: () => {} }));
 const { SaveControl, saveWords } = await import("@/components/harness/save/SaveToDriveAction");
 const { TooltipProvider } = await import("@/components/ui/tooltip");
 
-const PATH = ".oculus/agents/outputs/dfa.svg";
+const PATH = ".morfius/agents/outputs/dfa.svg";
 const STAMP = { size: 6, modifiedMs: 1000 };
 const FAILED = { stamp: STAMP, saved: null, saving: false, failed: "The disk is full." };
 

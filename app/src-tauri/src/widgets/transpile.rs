@@ -31,18 +31,18 @@ use std::path::Path;
 pub const ALLOWED_IMPORTS: &[&str] = &[
     "react",
     "react/jsx-runtime",
-    "oculus/ui",
-    "oculus/state",
-    "oculus/2d",
-    "oculus/math",
-    "oculus/3d",
-    "oculus/ask",
+    "morfius/ui",
+    "morfius/state",
+    "morfius/2d",
+    "morfius/math",
+    "morfius/3d",
+    "morfius/ask",
     "three",
     "@react-three/fiber",
 ];
 
 /// The top-level binding that holds the widget's default export.
-pub const DEFAULT_BINDING: &str = "__oculusWidget";
+pub const DEFAULT_BINDING: &str = "__morfiusWidget";
 
 #[derive(serde::Serialize, Debug)]
 pub struct Transpiled {
@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn pending_names_undeclared_components_only() {
         let out = transpile(
-            "import { Widget } from \"oculus/ui\";\nexport default function W() { const Local = () => null; return <Widget><Local/><Chart/><div/><Chart/><Legend/></Widget>; }\nfunction Later() { return <Legend/>; }",
+            "import { Widget } from \"morfius/ui\";\nexport default function W() { const Local = () => null; return <Widget><Local/><Chart/><div/><Chart/><Legend/></Widget>; }\nfunction Later() { return <Legend/>; }",
         )
         .unwrap();
         assert_eq!(out.pending, ["Chart", "Legend"]);
@@ -271,14 +271,14 @@ mod tests {
         assert!(whole.pending.is_empty());
     }
 
-    const ALLOWED_MESSAGE: &str = "is not allowed; widgets may import: react, react/jsx-runtime, oculus/ui, oculus/state, oculus/2d, oculus/math, oculus/3d, oculus/ask, three, @react-three/fiber";
+    const ALLOWED_MESSAGE: &str = "is not allowed; widgets may import: react, react/jsx-runtime, morfius/ui, morfius/state, morfius/2d, morfius/math, morfius/3d, morfius/ask, three, @react-three/fiber";
 
     #[test]
     fn tsx_with_types_jsx_and_state_becomes_js() {
         let out = transpile(
             r#"
 import { useState } from "react";
-import { Widget, Slider } from "oculus/ui";
+import { Widget, Slider } from "morfius/ui";
 
 interface Props { start: number }
 type Mode = "a" | "b";
@@ -293,10 +293,10 @@ export default function Demo({ start }: Props) {
         .unwrap();
         assert!(out.js.contains("react/jsx-runtime"), "{}", out.js);
         assert!(out.js.contains("from \"react\""), "{}", out.js);
-        assert!(out.js.contains("from \"oculus/ui\""), "{}", out.js);
+        assert!(out.js.contains("from \"morfius/ui\""), "{}", out.js);
         assert!(!out.js.contains("export default"), "{}", out.js);
         assert!(
-            out.js.contains("const __oculusWidget = Demo;"),
+            out.js.contains("const __morfiusWidget = Demo;"),
             "{}",
             out.js
         );
@@ -307,29 +307,29 @@ export default function Demo({ start }: Props) {
     #[test]
     fn local_exports_and_state_import_are_fine() {
         let out = transpile(
-            "import { useWidgetState } from \"oculus/state\";\nexport const k = 1;\nexport default function W() { useWidgetState(\"a\", 1); return <div/>; }",
+            "import { useWidgetState } from \"morfius/state\";\nexport const k = 1;\nexport default function W() { useWidgetState(\"a\", 1); return <div/>; }",
         )
         .unwrap();
-        assert!(out.js.contains("oculus/state"));
+        assert!(out.js.contains("morfius/state"));
     }
 
     #[test]
     fn plane_and_math_imports_are_fine() {
         let out = transpile(
-            "import { Plane, Plot } from \"oculus/2d\";\nimport { formula } from \"oculus/math\";\nexport default function W() { const f = formula(\"x^2\"); return <Plane>{f.ok && <Plot y={(x: number) => f.fn(x)} />}</Plane>; }",
+            "import { Plane, Plot } from \"morfius/2d\";\nimport { formula } from \"morfius/math\";\nexport default function W() { const f = formula(\"x^2\"); return <Plane>{f.ok && <Plot y={(x: number) => f.fn(x)} />}</Plane>; }",
         )
         .unwrap();
-        assert!(out.js.contains("from \"oculus/2d\""), "{}", out.js);
-        assert!(out.js.contains("from \"oculus/math\""), "{}", out.js);
+        assert!(out.js.contains("from \"morfius/2d\""), "{}", out.js);
+        assert!(out.js.contains("from \"morfius/math\""), "{}", out.js);
     }
 
     #[test]
     fn three_d_imports_are_fine() {
         let out = transpile(
-            "import { Scene3D, Sphere } from \"oculus/3d\";\nimport { Vector3 } from \"three\";\nimport { useFrame } from \"@react-three/fiber\";\nexport default function W() { useFrame(() => {}); const v = new Vector3(0, 0, 1); return <Scene3D><Sphere center={[v.x, v.y, v.z]} /></Scene3D>; }",
+            "import { Scene3D, Sphere } from \"morfius/3d\";\nimport { Vector3 } from \"three\";\nimport { useFrame } from \"@react-three/fiber\";\nexport default function W() { useFrame(() => {}); const v = new Vector3(0, 0, 1); return <Scene3D><Sphere center={[v.x, v.y, v.z]} /></Scene3D>; }",
         )
         .unwrap();
-        assert!(out.js.contains("from \"oculus/3d\""), "{}", out.js);
+        assert!(out.js.contains("from \"morfius/3d\""), "{}", out.js);
         assert!(out.js.contains("from \"three\""), "{}", out.js);
         assert!(out.js.contains("from \"@react-three/fiber\""), "{}", out.js);
     }
@@ -342,7 +342,7 @@ export default function Demo({ start }: Props) {
             "three/addons/controls/OrbitControls.js",
             "three/examples/jsm/x.js",
             "@react-three/drei",
-            "oculus/2d/Plane",
+            "morfius/2d/Plane",
             "./x",
             "https://cdn.example/x.js",
             "../y",
@@ -389,12 +389,12 @@ export default function Demo({ start }: Props) {
     fn a_named_default_declaration_keeps_its_name_and_is_aliased() {
         let js = bound("export default function App() { return <div/>; }");
         assert!(js.contains("function App()"), "{js}");
-        assert!(js.contains("const __oculusWidget = App;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = App;"), "{js}");
         let js = bound("export default class Board { render() { return null; } }");
         assert!(js.contains("class Board"), "{js}");
-        assert!(js.contains("const __oculusWidget = Board;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = Board;"), "{js}");
         let js = bound("export default async function* Gen() {}");
-        assert!(js.contains("const __oculusWidget = Gen;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = Gen;"), "{js}");
     }
 
     #[test]
@@ -408,14 +408,14 @@ export default function Demo({ start }: Props) {
             "export default (1 as number);",
         ] {
             let js = bound(source);
-            assert!(js.contains("const __oculusWidget = "), "{source}: {js}");
+            assert!(js.contains("const __morfiusWidget = "), "{source}: {js}");
         }
     }
 
     #[test]
     fn an_expression_default_does_not_swallow_the_next_line() {
         let js = bound("export default A\n;(window as any).x = 1;\nconst A = () => null;");
-        assert!(js.contains("const __oculusWidget = A;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = A;"), "{js}");
         assert!(!js.contains("A(window"), "{js}");
     }
 
@@ -423,15 +423,15 @@ export default function Demo({ start }: Props) {
     fn an_export_list_default_is_taken_out_and_the_rest_kept() {
         let js =
             bound("function App() { return <div/>; }\nconst Y = 1;\nexport { App as default };");
-        assert!(js.contains("const __oculusWidget = App;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = App;"), "{js}");
         assert!(!js.contains("export"), "{js}");
         let js = bound("function X() { return null; }\nconst Y = 1, Z = 2;\nexport { X as default, Y, Z as W };");
         assert!(js.contains("export { Y, Z as W };"), "{js}");
-        assert!(js.contains("const __oculusWidget = X;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = X;"), "{js}");
         let js = bound(
-            "import { Widget as Imported } from \"oculus/ui\";\nexport { Imported as default };",
+            "import { Widget as Imported } from \"morfius/ui\";\nexport { Imported as default };",
         );
-        assert!(js.contains("const __oculusWidget = Imported;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = Imported;"), "{js}");
     }
 
     #[test]
@@ -447,7 +447,7 @@ export default function Demo({ start }: Props) {
         );
         assert!(!js.contains("\nexport default function"), "{js}");
         assert!(js.contains("function W()"), "{js}");
-        assert!(js.contains("const __oculusWidget = W;"), "{js}");
+        assert!(js.contains("const __morfiusWidget = W;"), "{js}");
     }
 
     #[test]

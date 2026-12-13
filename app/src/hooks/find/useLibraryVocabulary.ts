@@ -10,7 +10,7 @@ export function useLibraryVocabulary(enabled: boolean): LibraryVocabulary | null
     let live = true;
     libraryVocabulary()
       .then((v) => live && setVocabulary(v))
-      .catch((e) => console.error("[oculus] vocabulary", e));
+      .catch((e) => console.error("[morfius] vocabulary", e));
     return () => {
       live = false;
     };

@@ -130,14 +130,14 @@ dependencies = [
  "hyper",
  "hyper-util",
  "libc",
+ "morfius-core",
+ "morfius-harness",
+ "morfius-keyd-core",
+ "morfius-studio-core",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
  "objc2-web-kit",
- "oculus-core",
- "oculus-harness",
- "oculus-keyd-core",
- "oculus-studio-core",
  "regex",
  "ring",
  "rpassword",
@@ -3445,6 +3445,135 @@ dependencies = [
 ]
 
 [[package]]
+name = "morfius-core"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "block2",
+ "bytes",
+ "calamine",
+ "chrono",
+ "chrono-tz",
+ "dirs",
+ "dunce",
+ "ego-tree",
+ "flate2",
+ "futures-util",
+ "glob",
+ "half",
+ "hayro",
+ "hound",
+ "icalendar",
+ "if-addrs",
+ "if-watch",
+ "image",
+ "imagesize",
+ "junction",
+ "keyring",
+ "libc",
+ "lopdf",
+ "morfius-keyd-core",
+ "morfius-studio-core",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-graphics",
+ "objc2-event-kit",
+ "objc2-foundation",
+ "ort",
+ "oxc",
+ "quick-xml 0.41.0",
+ "regex",
+ "ring",
+ "rrule",
+ "rubato",
+ "rustls",
+ "scraper",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tar",
+ "tauri",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-sql",
+ "tiny_http",
+ "tokio",
+ "trash",
+ "tungstenite",
+ "unicode-normalization",
+ "ureq 2.12.1",
+ "url",
+ "webpki-roots 0.26.11",
+ "windows-sys 0.61.2",
+ "zip 2.4.2",
+]
+
+[[package]]
+name = "morfius-harness"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "dirs",
+ "libc",
+ "morfius-core",
+ "morfius-keyd-core",
+ "morfius-studio-core",
+ "oxc",
+ "regex",
+ "ring",
+ "scraper",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shlex",
+ "sqlx",
+ "tauri",
+ "tauri-plugin-opener",
+ "tiny_http",
+ "tokio",
+ "toml 1.1.2+spec-1.1.0",
+ "ureq 2.12.1",
+ "url",
+]
+
+[[package]]
+name = "morfius-keyd-core"
+version = "0.1.0"
+dependencies = [
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "dirs",
+ "dunce",
+ "libc",
+ "scraper",
+ "serde_json",
+ "ureq 2.12.1",
+ "url",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "morfius-studio-core"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "katex-rs",
+ "oxc",
+ "parley",
+ "rquickjs",
+ "serde",
+ "serde_json",
+ "sha2",
+ "skrifa 0.44.0",
+ "taffy",
+ "thiserror 2.0.21",
+ "vello_cpu",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3982,135 +4111,6 @@ dependencies = [
  "objc2-foundation",
  "objc2-javascript-core",
  "objc2-security",
-]
-
-[[package]]
-name = "oculus-core"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "block2",
- "bytes",
- "calamine",
- "chrono",
- "chrono-tz",
- "dirs",
- "dunce",
- "ego-tree",
- "flate2",
- "futures-util",
- "glob",
- "half",
- "hayro",
- "hound",
- "icalendar",
- "if-addrs",
- "if-watch",
- "image",
- "imagesize",
- "junction",
- "keyring",
- "libc",
- "lopdf",
- "objc2",
- "objc2-app-kit",
- "objc2-core-graphics",
- "objc2-event-kit",
- "objc2-foundation",
- "oculus-keyd-core",
- "oculus-studio-core",
- "ort",
- "oxc",
- "quick-xml 0.41.0",
- "regex",
- "ring",
- "rrule",
- "rubato",
- "rustls",
- "scraper",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "tar",
- "tauri",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-sql",
- "tiny_http",
- "tokio",
- "trash",
- "tungstenite",
- "unicode-normalization",
- "ureq 2.12.1",
- "url",
- "webpki-roots 0.26.11",
- "windows-sys 0.61.2",
- "zip 2.4.2",
-]
-
-[[package]]
-name = "oculus-harness"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bytes",
- "chrono",
- "dirs",
- "libc",
- "oculus-core",
- "oculus-keyd-core",
- "oculus-studio-core",
- "oxc",
- "regex",
- "ring",
- "scraper",
- "serde",
- "serde_json",
- "sha2",
- "shlex",
- "sqlx",
- "tauri",
- "tauri-plugin-opener",
- "tiny_http",
- "tokio",
- "toml 1.1.2+spec-1.1.0",
- "ureq 2.12.1",
- "url",
-]
-
-[[package]]
-name = "oculus-keyd-core"
-version = "0.1.0"
-dependencies = [
- "core-foundation 0.10.1",
- "core-foundation-sys",
- "dirs",
- "dunce",
- "libc",
- "scraper",
- "serde_json",
- "ureq 2.12.1",
- "url",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "oculus-studio-core"
-version = "0.1.0"
-dependencies = [
- "image",
- "katex-rs",
- "oxc",
- "parley",
- "rquickjs",
- "serde",
- "serde_json",
- "sha2",
- "skrifa 0.44.0",
- "taffy",
- "thiserror 2.0.21",
- "vello_cpu",
 ]
 
 [[package]]

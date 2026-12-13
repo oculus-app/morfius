@@ -96,7 +96,7 @@ export interface PickerFolder {
 /**
  * The folders the picker lists for `listing`: only places the student can
  * add to (so `Course/` never shows), plus Subjects at the top level. Inside
- * Subjects, the subjects Oculus knows, the current ones in `current` and the
+ * Subjects, the subjects Morfius knows, the current ones in `current` and the
  * rest in `past`.
  */
 export function pickerFolders(

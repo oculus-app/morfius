@@ -16,7 +16,7 @@ fn picked_names_are_kept_readable_and_safe() {
 fn a_reserved_name_is_refused_only_at_a_subject_s_root() {
     assert!(check_name("course", "courses/X").is_err());
     assert!(check_name("Course", "courses/X/Notes").is_ok());
-    assert!(check_name(".oculus", "courses/X/Notes").is_err());
+    assert!(check_name(".morfius", "courses/X/Notes").is_err());
 }
 
 #[test]
@@ -31,7 +31,7 @@ fn the_top_level_keeps_the_folder_of_subjects_and_the_old_app_folder_names() {
     assert!(check_name("courses", "Videos").is_ok());
     assert!(check_name("courses", "courses/X").is_ok());
     assert!(
-        check_name(".oculus", "").is_err(),
+        check_name(".morfius", "").is_err(),
         "a dot-name is the app's"
     );
 }

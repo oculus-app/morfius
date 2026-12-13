@@ -46,7 +46,7 @@ pub(super) fn merge(
 }
 
 /// What the brief does with a locked built-in skill, for its row.
-const LOCKED: &str = "Every Oculus chat's instructions name this skill, so it stays on.";
+const LOCKED: &str = "Every Morfius chat's instructions name this skill, so it stays on.";
 
 fn skills(
     lists: &[AgentLists],
@@ -90,8 +90,8 @@ fn skills(
             add_agent(&mut row.agents, list.provider);
             if s.installed {
                 row.group = SkillGroup::Installed;
-            } else if s.oculus && row.group != SkillGroup::Installed {
-                row.group = SkillGroup::Oculus;
+            } else if s.morfius && row.group != SkillGroup::Installed {
+                row.group = SkillGroup::Morfius;
             }
             if row.path.is_none() {
                 if let Some(path) = &s.path {
@@ -117,7 +117,7 @@ fn skills(
             _ => Origin::Folder,
         };
         // Every agent loads the library's skills.
-        if row.group == SkillGroup::Oculus {
+        if row.group == SkillGroup::Morfius {
             row.agents = installed.to_vec();
             let locked = crate::agents::locked_skills();
             row.locked = locked

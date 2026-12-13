@@ -4,7 +4,7 @@ import { AGENTS_PATTERN, ATTACHMENTS_DIR } from "@/lib/files/statePaths";
 import { extensionsWhere, fileKindOf } from "@/lib/files/kinds";
 
 /**
- * A file on its way into `.oculus/agents/attachments/`, where a CLI agent can read it
+ * A file on its way into `.morfius/agents/attachments/`, where a CLI agent can read it
  * (see `docs/harness.md`). The chat composer writes it the moment it is
  * attached, so its chip holds a real path from the start; a task body or a
  * revision field writes a picture on arrival too.
@@ -78,7 +78,7 @@ export function releaseAttachment(a: PendingAttachment): void {
 export { base64 };
 
 /** Write one pending file, returning `./attachments/<name>` — relative to
- *  `.oculus/agents/`, every thread's working directory. A picture, PDF or text file;
+ *  `.morfius/agents/`, every thread's working directory. A picture, PDF or text file;
  *  the name only lets Rust keep a text file's extension. */
 export async function writeAttachment(a: PendingAttachment): Promise<string> {
   if (a.source.kind === "path") {

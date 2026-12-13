@@ -32,16 +32,16 @@ fn own_files_sit_beside_course_at_any_depth() {
         "courses/X/course/home.md",
         "courses/X/Course/Recordings/2026-08-04-x/source1.mp4",
         // App state, and the folder of subjects itself.
-        "courses/X/.oculus/agents/INSTRUCTIONS.md",
-        ".oculus/agents/memories/x.md",
-        ".oculus/oculus.db",
+        "courses/X/.morfius/agents/INSTRUCTIONS.md",
+        ".morfius/agents/memories/x.md",
+        ".morfius/morfius.db",
         ".library-move/done",
         "courses",
         "Videos/.hidden/a.pdf",
         "Videos/C:x",
         // Traversal, however it is spelled.
-        "courses/../oculus.db",
-        "courses/X/Exam prep/../../../oculus.db",
+        "courses/../morfius.db",
+        "courses/X/Exam prep/../../../morfius.db",
         "courses//Exam prep/x",
         r"courses/X/..\secret.md",
         r"courses/X/C:\secret.md",
@@ -87,7 +87,7 @@ fn a_kinds_files_carry_its_extension() {
     assert!(!own_file_ok("courses/X/Course/Pages/x.md", doc));
     assert!(own_file_ok("Notes/abc/x.md", doc));
     assert!(own_file_ok("x.md", doc));
-    assert!(!own_file_ok(".oculus/agents/x.md", doc));
+    assert!(!own_file_ok(".morfius/agents/x.md", doc));
     assert!(!own_file_ok(".assets/x.md", doc));
 
     let whiteboard = OwnKind::Whiteboard;
@@ -118,7 +118,7 @@ fn the_walk_lists_own_files_only() {
         "courses/X/Exam prep/b.pdf",
         "courses/X/Exam prep/deep/c.whiteboard",
         "courses/X/Course/Files/synced.pdf",
-        "courses/X/.oculus/agents/INSTRUCTIONS.md",
+        "courses/X/.morfius/agents/INSTRUCTIONS.md",
         "courses/X/.assets/p.png",
         "courses/X/.DS_Store",
     ] {
@@ -143,19 +143,19 @@ fn the_walk_lists_own_files_only() {
 }
 
 #[test]
-fn the_top_level_own_entries_leave_out_course_oculus_courses_and_dot_names() {
+fn the_top_level_own_entries_leave_out_course_morfius_courses_and_dot_names() {
     let dir = Scratch::new("layout-own-top");
     for rel in [
         "courses/X/a.md",
         "courses/X/Exam prep/b.pdf",
         "courses/X/Course/Files/synced.pdf",
-        "courses/X/.oculus/agents/INSTRUCTIONS.md",
+        "courses/X/.morfius/agents/INSTRUCTIONS.md",
         "courses/X/.assets/p.png",
         "courses/Y/c.whiteboard",
         "Receipts/march.pdf",
         "timetable.png",
         ".assets/p.png",
-        ".oculus/oculus.db",
+        ".morfius/morfius.db",
         ".library-move/done",
         ".DS_Store",
         "agents/old.md",
@@ -170,7 +170,7 @@ fn the_top_level_own_entries_leave_out_course_oculus_courses_and_dot_names() {
     #[cfg(unix)]
     std::os::unix::fs::symlink("../../agents/AGENTS.md", dir.join("courses/X/AGENTS.md")).unwrap();
     #[cfg(unix)]
-    std::os::unix::fs::symlink(".oculus", dir.join("linked")).unwrap();
+    std::os::unix::fs::symlink(".morfius", dir.join("linked")).unwrap();
 
     assert_eq!(subjects_on_disk(&dir), ["X", "Y"]);
     let found: Vec<String> = own_top_level(&dir)
@@ -202,8 +202,8 @@ fn the_top_level_walk_lists_the_students_files_beside_the_subjects() {
         ".assets/p.png",
         "courses/X/a.md",
         "courses/loose.pdf",
-        ".oculus/oculus.db",
-        ".oculus/agents/outputs/x.pdf",
+        ".morfius/morfius.db",
+        ".morfius/agents/outputs/x.pdf",
         ".library-move/done",
         ".DS_Store",
     ] {
@@ -212,7 +212,7 @@ fn the_top_level_walk_lists_the_students_files_beside_the_subjects() {
         std::fs::write(path, "x").unwrap();
     }
     #[cfg(unix)]
-    std::os::unix::fs::symlink(".oculus/agents", dir.join("linked")).unwrap();
+    std::os::unix::fs::symlink(".morfius/agents", dir.join("linked")).unwrap();
     let found: Vec<String> = own_files(&dir, TOP_LEVEL_CODE)
         .into_iter()
         .map(|(rel, _)| rel)
@@ -245,7 +245,7 @@ fn a_top_level_file_takes_its_kind_from_its_extension_alone() {
         ("Course/home.md", "document"),
         ("courses/X/Course/Files/a.pdf", "file"),
         ("courses/X/notes.md", "document"),
-        (".oculus/agents/x.md", "other"),
+        (".morfius/agents/x.md", "other"),
         ("courses", "other"),
     ];
     for (rel, category) in cases {
@@ -276,17 +276,17 @@ fn an_agent_writes_the_own_zone_but_no_folded_dot_name_or_old_state_folder() {
         "courses/loose.pdf",
         "courses/X",
         "courses/X/Course/a.pdf",
-        "courses/X/.oculus/x",
-        ".oculus/oculus.db",
+        "courses/X/.morfius/x",
+        ".morfius/morfius.db",
         ".library-move/done",
-        ".Oculus/x",
+        ".Morfius/x",
         ".anything/x",
         "Courses/loose.pdf",
-        "Receipts/../.oculus/vault.bin",
+        "Receipts/../.morfius/vault.bin",
         "./Receipts",
         // Names that fold or trim to a dot-name or a reserved name.
-        "\u{FF0E}oculus/x",
-        " .oculus/x",
+        "\u{FF0E}morfius/x",
+        " .morfius/x",
         "\u{FF43}ourses/loose.pdf",
         " courses/loose.pdf",
         "courses/X/\u{FF23}ourse/a.pdf",

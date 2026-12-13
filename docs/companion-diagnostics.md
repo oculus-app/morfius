@@ -2,7 +2,7 @@
 
 An optional local receiver keeps timestamped browser traces on the Mac so a
 reported freeze can be matched to input, drawing and save activity. It runs
-independently of Oculus and needs no desktop restart. Everything here is in a
+independently of Morfius and needs no desktop restart. Everything here is in a
 diagnostics build of the companion only, served by a debug build of the app.
 
 ## Where
@@ -37,7 +37,7 @@ even when they are on disk, so a release app never turns tracing on.
 From `app/`, run `bun scripts/companion-diagnostics.ts <repo-root>` with an
 absolute repo root. The receiver listens on port 43841, on the Mac's LAN
 interfaces, and writes `data/logs/companion-input.jsonl` beneath that root.
-`OCULUS_DIAGNOSTICS_PORT` overrides the port (zero selects an available port).
+`MORFIUS_DIAGNOSTICS_PORT` overrides the port (zero selects an available port).
 It publishes `app/dist/companion/assets/diagnostics-config.json` with that
 port and a temporary diagnostic token, and restores the config after a
 companion rebuild. SIGINT or SIGTERM stops it and removes its config.

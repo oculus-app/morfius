@@ -10,7 +10,7 @@ use crate::providers::credentials::Credentialed;
 static CONFIRMING: AtomicBool = AtomicBool::new(false);
 
 /// A browser tab reached a signed-in Canvas page and its cookies are stored
-/// in oculus-keyd. If the app is not connected, someone signed in by hand
+/// in morfius-keyd. If the app is not connected, someone signed in by hand
 /// there: once Canvas accepts the session, connect the app as the login
 /// window would. Blocks on keyd and Canvas, so not from the main thread.
 pub(super) fn confirm_browser_sign_in(app: &AppHandle, keyd: &Credentialed) {
@@ -20,11 +20,11 @@ pub(super) fn confirm_browser_sign_in(app: &AppHandle, keyd: &Credentialed) {
     let dir = crate::library::paths::data_dir();
     match crate::sources::canvas::Canvas::open(&dir).whoami() {
         Ok(name) => {
-            elog!("[oculus] signed in from a browser tab as {name}");
+            elog!("[morfius] signed in from a browser tab as {name}");
             session_established(app, &dir, Via::Browser);
         }
         Err(e) => {
-            elog!("[oculus] browser tab looked signed in, but Canvas refused the session: {e}")
+            elog!("[morfius] browser tab looked signed in, but Canvas refused the session: {e}")
         }
     }
     CONFIRMING.store(false, Ordering::SeqCst);

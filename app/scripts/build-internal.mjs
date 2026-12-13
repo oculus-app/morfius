@@ -16,7 +16,7 @@ if (identity && identity !== "-") {
 
 const child = spawn("bun", ["run", "tauri", "build", "--features", "internal-okta", ...process.argv.slice(2)], {
   stdio: "inherit",
-  env: { ...process.env, OCULUS_INTERNAL_OKTA: "1", OCULUS_INTERNAL_BUNDLE: "1" },
+  env: { ...process.env, MORFIUS_INTERNAL_OKTA: "1", MORFIUS_INTERNAL_BUNDLE: "1" },
   windowsHide: true,
 });
 child.on("error", (error) => { console.error(error.message); process.exit(1); });

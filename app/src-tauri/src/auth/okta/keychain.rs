@@ -7,7 +7,7 @@ use super::LoginError;
 
 /// A stable identifier, not a description: renaming it would orphan every
 /// saved password and setup key, here and in keyd's import (`names::LEGACY`).
-const KEYCHAIN_SERVICE: &str = "com.oculus.unimelb-sso";
+const KEYCHAIN_SERVICE: &str = "com.morfius.unimelb-sso";
 
 fn secret(account: &str) -> crate::providers::credentials::Secret<'_> {
     crate::providers::credentials::Secret::new(KEYCHAIN_SERVICE, account)
@@ -76,7 +76,7 @@ pub(super) fn keychain_store(
     write("totp_secret", &creds.totp_secret)?;
     if let Err(why) = keyd_core::okta::resume_automatic_sign_in(&crate::library::paths::data_dir())
     {
-        elog!("[oculus] the attempt guard was not cleared: {why}");
+        elog!("[morfius] the attempt guard was not cleared: {why}");
     }
     Ok(())
 }

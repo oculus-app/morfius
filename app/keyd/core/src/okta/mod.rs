@@ -182,7 +182,7 @@ pub enum LoginError {
     /// The state machine went somewhere this code does not model; carries the
     /// remediation names.
     Unexpected(String),
-    /// oculus-keyd refused or failed the request, or the connection broke, so
+    /// morfius-keyd refused or failed the request, or the connection broke, so
     /// the sign-in may not have run; carries the client's description of it.
     /// Never a second attempt in-process: that route is for an absent keyd.
     Broker(String),
@@ -212,13 +212,13 @@ impl std::fmt::Display for LoginError {
             LoginError::SignedOut => write!(
                 f,
                 "Signed out, so automatic sign-in is off until you sign in from Settings → \
-                 Canvas or run `oculus auth auto`."
+                 Canvas or run `morfius auth auto`."
             ),
             LoginError::UnreadableCredentials(m) => write!(
                 f,
                 "The keychain refused to give out the saved sign-in credentials ({m}). They \
                  are not missing — macOS denied access, either to this program or to the key \
-                 oculus-keyd opens its vault with."
+                 morfius-keyd opens its vault with."
             ),
             LoginError::BadPassword(m) => write!(f, "Okta rejected the password: {m}"),
             LoginError::BadTotp(m) => write!(
@@ -240,7 +240,7 @@ impl std::fmt::Display for LoginError {
             LoginError::Locked(m) => write!(f, "The account is locked or blocked: {m}"),
             LoginError::Network(m) => write!(f, "Could not reach the sign-in service: {m}"),
             LoginError::Unexpected(m) => write!(f, "Unexpected sign-in step: {m}"),
-            LoginError::Broker(m) => write!(f, "The sign-in request to oculus-keyd failed: {m}"),
+            LoginError::Broker(m) => write!(f, "The sign-in request to morfius-keyd failed: {m}"),
             LoginError::Waiting(secs) => write!(
                 f,
                 "Holding off sign-in after the last attempt; try again in {}.",
@@ -253,7 +253,7 @@ impl std::fmt::Display for LoginError {
             LoginError::Paused(m) => write!(
                 f,
                 "Automatic sign-in is paused after: {m}. Sign in from Settings → Canvas, or \
-                 save the credentials again with `oculus auth setup`, to resume it."
+                 save the credentials again with `morfius auth setup`, to resume it."
             ),
         }
     }

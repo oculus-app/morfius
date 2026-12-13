@@ -55,7 +55,7 @@ test("an empty or discarded new chat starts again on the whole subject", () => {
 
 test("damaged stored sources are dropped on load", () => {
   storage.set(
-    "oculus.chatSources",
+    "morfius.chatSources",
     JSON.stringify({ a: picked, b: { setting: "all", items: [] }, c: { setting: "only" }, d: { setting: "only", items: [{ fileId: "5", path: "x" }] } }),
   );
   expect(storedSources()).toEqual({ a: picked });

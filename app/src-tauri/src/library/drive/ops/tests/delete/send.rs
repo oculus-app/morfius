@@ -99,7 +99,7 @@ async fn course_files_and_subject_folders_are_never_deleted() {
     let lib = Lib::new("delete-readonly").await;
     let synced = course_file("a.pdf");
     let id = lib.file(&synced, b"%PDF").await;
-    for rel in [synced.as_str(), &root(CODE), "courses", ".oculus"] {
+    for rel in [synced.as_str(), &root(CODE), "courses", ".morfius"] {
         let error = send_at(&lib.dir, &lib.pool, &rels(&[rel]), FakeBin::new(&lib))
             .await
             .unwrap_err();

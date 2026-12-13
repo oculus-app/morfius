@@ -12,7 +12,7 @@ import { OpenOutsideButton, useDefaultApp } from "./OpenOutside";
 /**
  * A file the app has no viewer for, on its own page: the kind's icon, the
  * file's name, its kind and size, then **Open in *App*** (the one click that
- * leaves Oculus) and Show in Finder. A skill's file has no Open: the
+ * leaves Morfius) and Show in Finder. A skill's file has no Open: the
  * commands take data-dir paths only; nor has an archive's entry in the view
  * cache, which Rust never hands to another app. The buttons sit either
  * side of the centre, so the app's name arriving moves nothing else.

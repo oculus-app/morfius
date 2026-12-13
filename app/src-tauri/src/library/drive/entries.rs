@@ -11,7 +11,7 @@ use crate::library::layout::Zone;
 pub struct FolderListing {
     pub rel: String,
     /// `"synced"` or `"own"`; the folder of subjects and a subject's folder
-    /// count as synced, since Oculus makes them, and the top level as own.
+    /// count as synced, since Morfius makes them, and the top level as own.
     pub zone: &'static str,
     /// True when a file or folder made here would be the student's own: the
     /// New menu and drops are offered only then.

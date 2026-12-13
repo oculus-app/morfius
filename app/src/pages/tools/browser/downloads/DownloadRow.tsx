@@ -4,9 +4,9 @@ import { mayDelete } from "@/lib/browser/downloads/deletable";
 import { sizeWords } from "@/lib/browser/downloads/describe";
 import { isSettled, isWaiting, type Download } from "@/lib/browser/downloads/types";
 import { fileIconFor } from "@/lib/files/fileTypes";
-import { fileKindOf, leavesOculus } from "@/lib/files/kinds";
+import { fileKindOf, leavesMorfius } from "@/lib/files/kinds";
 import { cn } from "@/lib/utils";
-import { LeavesOculusMark } from "@/components/files/LeavesOculus";
+import { LeavesMorfiusMark } from "@/components/files/LeavesMorfius";
 import { usePendingDeleteStore } from "@/stores/drive/pendingDeleteStore";
 import { useBrowserDownloadsStore } from "@/stores/shell/browserDownloadsStore";
 import { DownloadMenu, type DownloadActions } from "./DownloadMenu";
@@ -14,12 +14,12 @@ import { DownloadState } from "./DownloadState";
 import { deleteSaved, openSaved, revealSaved, showInDrive } from "./savedFile";
 import { problem, REVEAL } from "./words";
 
-/** Whether opening the download leaves Oculus: one saved outside the
+/** Whether opening the download leaves Morfius: one saved outside the
  *  library opens in its app (`browser_download_open`), one in Drive on its
  *  page, which for a kind with no viewer is the no-viewer page. */
 function leaves(download: Download): boolean {
   if (download.state !== "saved") return false;
-  return download.saved_to?.kind === "path" || leavesOculus(download.name);
+  return download.saved_to?.kind === "path" || leavesMorfius(download.name);
 }
 
 /** The icon and the text column every row shares. */
@@ -34,7 +34,7 @@ function Details({ download, children }: { download: Download; children?: ReactN
           <span className="min-w-0 truncate text-[12px] text-foreground" title={download.name}>
             {download.name}
           </span>
-          {leaves(download) && <LeavesOculusMark />}
+          {leaves(download) && <LeavesMorfiusMark />}
         </span>
         <span className="flex min-w-0 gap-1 text-[11px] text-muted-foreground">
           {download.host ? <span className="min-w-0 truncate">{download.host}</span> : null}

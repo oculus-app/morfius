@@ -77,7 +77,7 @@ pub fn remove_old_broker_files(data_dir: &Path) {
         };
         if let Err(e) = removed {
             elog!(
-                "[oculus] state move: could not remove {}: {e}",
+                "[morfius] state move: could not remove {}: {e}",
                 path.display()
             );
         }
@@ -85,7 +85,7 @@ pub fn remove_old_broker_files(data_dir: &Path) {
     std::fs::remove_file(bin.join(".DS_Store")).ok();
     if std::fs::remove_dir(&bin).is_err() {
         elog!(
-            "[oculus] state move: {} holds something Oculus did not put there, left",
+            "[morfius] state move: {} holds something Morfius did not put there, left",
             bin.display()
         );
     }

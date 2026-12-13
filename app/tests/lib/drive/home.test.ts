@@ -25,7 +25,7 @@ test("a path's home is its subject, or the top level", () => {
   // The folder of subjects is no one's, and neither is an unknown subject's folder or app state.
   expect(homeOf("courses", subjects)).toBeUndefined();
   expect(homeOf("courses/GONE1/a", subjects)).toBeUndefined();
-  expect(homeOf(".oculus/agents", subjects)).toBeUndefined();
+  expect(homeOf(".morfius/agents", subjects)).toBeUndefined();
   expect(isSubjectsFolder("courses") && !isSubjectsFolder("courses/X") && !isSubjectsFolder("")).toBe(true);
 });
 

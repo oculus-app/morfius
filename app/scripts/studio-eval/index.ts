@@ -29,7 +29,7 @@ const HELP = `bun scripts/studio-eval <command>
   tokens antigravity [<transcript.jsonl|thread.ndjson> ...] [--since <iso> [--until <iso>] [--all]] [--json]
       Token use of agent sessions. --cwd defaults to the app's agents folder,
       where chat threads run; without --all only sessions that ran
-      \`oculus studio\` are listed. An Antigravity transcript is cut to the
+      \`morfius studio\` are listed. An Antigravity transcript is cut to the
       window, so --since/--until also measure one stretch of a named file.
 
   Everywhere: --data <dir> (the app's data folder), --ffmpeg <path>.`;

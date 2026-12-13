@@ -10,7 +10,7 @@
 use core::ops::Range;
 
 use katex::types::OutputFormat;
-use oculus_math_edit::{Affinity, Bounds, SlotId, SlotKind, SlotPath, StopId, Stops, stops};
+use morfius_math_edit::{Affinity, Bounds, SlotId, SlotKind, SlotPath, StopId, Stops, stops};
 
 fn parsed(source: &str, display: bool) -> Stops {
     stops(source, display).unwrap_or_else(|err| panic!("{source:?}: {err}"))

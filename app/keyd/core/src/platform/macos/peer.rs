@@ -2,7 +2,7 @@
 //!
 //! The uid comes from `getpeereid`, the code from the audit token
 //! (`code.rs`). Under `Policy::Install` keyd admits only executables inside
-//! the app its helper app is nested in (Oculus.app), only while that app's
+//! the app its helper app is nested in (Morfius.app), only while that app's
 //! seal, nested code included, verifies strictly, and only when the caller
 //! and the app satisfy the requirements keyd's own Team ID sets: signed by
 //! that team as the app or the CLI, or anything when keyd is ad-hoc. Under
@@ -96,7 +96,7 @@ impl PeerCheck for Check {
 }
 
 /// Under `Install`, the app is the bundle itself (as `SecCodeCopyPath`
-/// reports a main executable) and the CLI is `Contents/MacOS/oculus`. A dev
+/// reports a main executable) and the CLI is `Contents/MacOS/morfius`. A dev
 /// build has no bundle, so its binaries are told apart by file name.
 fn role(policy: Policy, path: Option<&Path>) -> Role {
     let Some(path) = path else {
@@ -111,7 +111,7 @@ fn role(policy: Policy, path: Option<&Path>) -> Role {
             Err(_) => Role::Unknown,
         },
         Policy::SameUser => match path.file_name().and_then(|n| n.to_str()) {
-            Some("oculus") => Role::Cli,
+            Some("morfius") => Role::Cli,
             Some("app") => Role::App,
             _ => Role::Unknown,
         },
@@ -136,7 +136,7 @@ fn application(path: &Path) -> Option<String> {
 fn role_in_bundle(bundle: &Path, path: &Path) -> Role {
     if path == bundle {
         Role::App
-    } else if path == bundle.join("Contents/MacOS/oculus") {
+    } else if path == bundle.join("Contents/MacOS/morfius") {
         Role::Cli
     } else {
         Role::Unknown
@@ -230,7 +230,7 @@ fn admit(
 }
 
 /// The app whose executables keyd serves: the outermost `*.app` above keyd's
-/// own executable, which for the shipped helper is Oculus.app.
+/// own executable, which for the shipped helper is Morfius.app.
 fn trust_root() -> Result<PathBuf, String> {
     let exe = std::env::current_exe().map_err(|e| format!("current_exe: {e}"))?;
     let exe = exe
@@ -289,20 +289,20 @@ mod tests {
 
     #[test]
     fn bundle_membership_is_component_wise() {
-        let b = Path::new("/Applications/Oculus.app");
+        let b = Path::new("/Applications/Morfius.app");
         assert!(in_bundle(b, b));
         assert!(in_bundle(
             b,
-            Path::new("/Applications/Oculus.app/Contents/MacOS/oculus")
+            Path::new("/Applications/Morfius.app/Contents/MacOS/morfius")
         ));
         assert!(!in_bundle(
             b,
-            Path::new("/Applications/Oculus.app.evil/Contents/MacOS/x")
+            Path::new("/Applications/Morfius.app.evil/Contents/MacOS/x")
         ));
-        assert!(!in_bundle(b, Path::new("/Applications/Oculus.appx")));
+        assert!(!in_bundle(b, Path::new("/Applications/Morfius.appx")));
         assert!(!in_bundle(
             b,
-            Path::new("/Applications/Oculus.app/Resources/x")
+            Path::new("/Applications/Morfius.app/Resources/x")
         ));
     }
 
@@ -350,36 +350,39 @@ mod tests {
 
     #[test]
     fn roles_come_from_the_bundle_or_in_dev_from_the_file_name() {
-        let b = Path::new("/Applications/Oculus.app");
+        let b = Path::new("/Applications/Morfius.app");
         assert_eq!(role_in_bundle(b, b), Role::App);
         assert_eq!(
             role_in_bundle(
                 b,
-                Path::new("/Applications/Oculus.app/Contents/MacOS/oculus")
+                Path::new("/Applications/Morfius.app/Contents/MacOS/morfius")
             ),
             Role::Cli
         );
         assert_eq!(
             role_in_bundle(
                 b,
-                Path::new("/Applications/Oculus.app/Contents/Helpers/Oculus Helper.app")
+                Path::new("/Applications/Morfius.app/Contents/Helpers/Morfius Helper.app")
             ),
             Role::Unknown,
             "keyd's own helper app is in the bundle but neither the app nor the CLI"
         );
         assert_eq!(
-            role_in_bundle(b, Path::new("/elsewhere/oculus")),
+            role_in_bundle(b, Path::new("/elsewhere/morfius")),
             Role::Unknown
         );
 
         let dev = |p: &str| role(Policy::SameUser, Some(Path::new(p)));
-        assert_eq!(dev("/x/target/debug/oculus"), Role::Cli);
+        assert_eq!(dev("/x/target/debug/morfius"), Role::Cli);
         assert_eq!(dev("/x/target/debug/app"), Role::App);
         assert_eq!(dev("/usr/bin/python3"), Role::Unknown);
         assert_eq!(role(Policy::SameUser, None), Role::Unknown);
         // The test binary is in no bundle, so the install policy knows no one.
         assert_eq!(
-            role(Policy::Install, Some(Path::new("/Applications/Oculus.app"))),
+            role(
+                Policy::Install,
+                Some(Path::new("/Applications/Morfius.app"))
+            ),
             Role::Unknown
         );
     }
@@ -391,7 +394,7 @@ mod tests {
             Some("app")
         );
         let root = std::env::temp_dir().join(format!("keyd-application-{}", std::process::id()));
-        let bundle = root.join("Oculus.app");
+        let bundle = root.join("Morfius.app");
         std::fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
         assert_eq!(application(&bundle), None, "no Info.plist, no identifier");
         let other = root.join("Bare.app");
@@ -401,12 +404,12 @@ mod tests {
             r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.tchan.oculus</string>
+<key>CFBundleIdentifier</key><string>com.tchan.morfius</string>
 <key>CFBundleExecutable</key><string>app</string>
 </dict></plist>"#,
         )
         .unwrap();
-        assert_eq!(application(&other).as_deref(), Some("com.tchan.oculus"));
+        assert_eq!(application(&other).as_deref(), Some("com.tchan.morfius"));
         std::fs::remove_dir_all(&root).ok();
     }
 
@@ -608,11 +611,11 @@ mod tests {
     }
 
     /// The caller check against a real `tauri build` output:
-    /// `KEYD_REAL_BUNDLE=<…/Oculus.app> cargo test --all-features -- --ignored
+    /// `KEYD_REAL_BUNDLE=<…/Morfius.app> cargo test --all-features -- --ignored
     /// a_built_app`. keyd's helper must find the app as its trust root, the
     /// app and CLI must get their roles, and the seal must verify.
     #[test]
-    #[ignore = "needs a built Oculus.app in KEYD_REAL_BUNDLE"]
+    #[ignore = "needs a built Morfius.app in KEYD_REAL_BUNDLE"]
     fn a_built_app_admits_its_app_and_cli() {
         let app = PathBuf::from(std::env::var_os("KEYD_REAL_BUNDLE").expect("KEYD_REAL_BUNDLE"))
             .canonicalize()
@@ -625,7 +628,7 @@ mod tests {
         assert_eq!(super::super::outermost_app(&keyd), Some(app.clone()));
         assert_eq!(role_in_bundle(&app, &app), Role::App);
         assert_eq!(
-            role_in_bundle(&app, &app.join("Contents/MacOS/oculus")),
+            role_in_bundle(&app, &app.join("Contents/MacOS/morfius")),
             Role::Cli
         );
         assert_eq!(role_in_bundle(&app, &helper), Role::Unknown);
@@ -694,7 +697,7 @@ int main(int argc, char **argv) {
             seal_check(&bundle, &ad_hoc()).unwrap();
         });
         // A real, ad-hoc signed bundle for a size that means something:
-        // KEYD_COST_BUNDLE=/path/Oculus.app.
+        // KEYD_COST_BUNDLE=/path/Morfius.app.
         if let Some(real) = std::env::var_os("KEYD_COST_BUNDLE") {
             let real = PathBuf::from(real);
             timed("seal_check, KEYD_COST_BUNDLE", 50, || {

@@ -1,15 +1,15 @@
 # Chat widgets
 
 A ` ```widget ` fence in a reply is a small TSX program the agent wrote for one
-question, run in a sandboxed frame inside the reply and built from the Oculus
+question, run in a sandboxed frame inside the reply and built from the Morfius
 kit so it looks like the app. ` ```ui ` draws inline figures, comparisons,
 fixed-data charts and derivations ([generative-ui.md](./generative-ui.md));
 ` ```openui ` draws proposals, jobs, live student data, quizzes, flashcards and
 slider-driven formula explorers with computed charts
 ([harness.md](./harness.md#openui-fences-draw-interactive-study-widgets));
 a widget illustrates a picture with its own rules.
-The agent learns to write one from the `oculus-widgets` skill and checks it
-with `oculus widget check` ([below](#the-agent-learns-widgets-from-oculus-widgets)).
+The agent learns to write one from the `morfius-widgets` skill and checks it
+with `morfius widget check` ([below](#the-agent-learns-widgets-from-morfius-widgets)).
 
 ## Where
 
@@ -24,14 +24,14 @@ with `oculus widget check` ([below](#the-agent-learns-widgets-from-oculus-widget
 | Transpile and kit URL | `app/src/components/markdown/widget/transpile.ts`, `app/src/components/markdown/widget/kit.ts` |
 | Saved state, and each widget's Allow and use count | `app/src/stores/chat/widgetStore.ts` |
 | Save to Revision, and a saved widget on the Artifacts page | `app/src/components/revision/SaveWidget.tsx`, `app/src/lib/revision/artifacts.ts`, `app/src/components/revision/ArtifactBody.tsx`, `app/src-tauri/src/db/revision/mod.rs` |
-| A widget's requests (`oculus/ask`): the gate, Allow and Stop, the call | `app/src/components/markdown/widget/ask/` (`gate.ts`, `limits.ts`, `useWidgetAsk.ts`, `AskLine.tsx`), `app/widget-kit/ask/`, `app/src-tauri/src/widgets/ask/` |
+| A widget's requests (`morfius/ask`): the gate, Allow and Stop, the call | `app/src/components/markdown/widget/ask/` (`gate.ts`, `limits.ts`, `useWidgetAsk.ts`, `AskLine.tsx`), `app/widget-kit/ask/`, `app/src-tauri/src/widgets/ask/` |
 | The kit's source | `app/widget-kit/` (`ui/`, `state/`, `2d/`, `math/`, `3d/`, `ask/`, `runtime/`, `tex/`, `colors.ts`, `three.ts`, `fiber.ts`, `kit.css`) |
 | The releasing canvas | `app/widget-kit/3d/canvas/` |
 | The kit's contract | `app/widget-kit/widget.d.ts` |
 | The kit's build | `app/vite.widget-kit.config.ts`, `app/scripts/build-widget-kit.mjs` |
 | Transpiler | `app/src-tauri/src/widgets/transpile.rs` |
-| `oculus widget check` and its lint | `app/src-tauri/src/widgets/check/` (`mod.rs`, `literals.rs`, `sandbox.rs`, `cleanup.rs`), `app/src-tauri/src/bin/oculus/commands/widget.rs`, `app/src-tauri/src/bin/oculus/args/widget.rs` |
-| The agent's skill and gallery | `app/src-tauri/templates/skills/oculus-widgets/` (`SKILL.md`, four `.tsx` examples), registered in `app/src-tauri/src/agents/docs.rs` with `app/widget-kit/widget.d.ts` |
+| `morfius widget check` and its lint | `app/src-tauri/src/widgets/check/` (`mod.rs`, `literals.rs`, `sandbox.rs`, `cleanup.rs`), `app/src-tauri/src/bin/morfius/commands/widget.rs`, `app/src-tauri/src/bin/morfius/args/widget.rs` |
+| The agent's skill and gallery | `app/src-tauri/templates/skills/morfius-widgets/` (`SKILL.md`, four `.tsx` examples), registered in `app/src-tauri/src/agents/docs.rs` with `app/widget-kit/widget.d.ts` |
 | The gallery's tests | `app/src-tauri/src/agents/tests.rs` (`widget_gallery`), `app/tests/widget-kit/gallery.test.tsx`, `app/tests/fixtures/widget-gallery/` |
 | Kit route | `app/src-tauri/src/widgets/kit.rs`, `app/src-tauri/src/lectures/media.rs` |
 
@@ -40,8 +40,8 @@ with `oculus widget check` ([below](#the-agent-learns-widgets-from-oculus-widget
 The fence holds one TSX module. Its first line is `// title: …` (the card's
 title; "Widget" without one), and its default export is a component taking no
 props. It may import only `react`, `react/jsx-runtime`, the six kit
-modules, `oculus/ui`, `oculus/state`, `oculus/2d`, `oculus/math`,
-`oculus/3d` and `oculus/ask`, and `three` and `@react-three/fiber` as published (no
+modules, `morfius/ui`, `morfius/state`, `morfius/2d`, `morfius/math`,
+`morfius/3d` and `morfius/ask`, and `three` and `@react-three/fiber` as published (no
 `three/addons/…`, no drei). `widget.d.ts` types the kit modules; three and
 r3f keep their own types.
 
@@ -107,7 +107,7 @@ started itself) show only the card, "Building <title>…".
 - **Parts not written yet are placeholders.** `widget_transpile` returns
   `pending`, the components drawn as JSX but declared nowhere, and the
   preview declares each as the kit's shimmering block (`runtime/Pending.tsx`).
-  A root written first therefore draws early, so `oculus-widgets` asks for
+  A root written first therefore draws early, so `morfius-widgets` asks for
   the default export first and helpers after, and its gallery is in that
   order. A helper function not written yet throws, which keeps the last good
   preview.
@@ -115,18 +115,18 @@ started itself) show only the card, "Building <title>…".
   each preview a module that hands its component to the runtime's `update`,
   run as an inline module script with the document's nonce, so the policy
   is unchanged. `update` renders it into the same React root under a fresh
-  error boundary. `oculus/state` lives outside the tree, so values kept by
+  error boundary. `morfius/state` lives outside the tree, so values kept by
   name carry over; plain `useState` starts over. A preview that throws, at
   its top level, in render or in an effect, puts the newest good preview back
   (the runtime keeps three). While the frame streams, the guard keeps throws
-  and rejections to itself (`window.__oculusQuiet`) but still reports a file
+  and rejections to itself (`window.__morfiusQuiet`) but still reports a file
   that won't load or a CSP block.
 - **A preview's work is capped.** Its module shadows `setTimeout`,
   `setInterval`, `requestAnimationFrame` and their cancels with timers scoped
   to it (`runtime/preview.ts`): the next program cancels whatever an older one
   left running, and a scope stops once its callbacks have run for 1 s in all.
   A 3D canvas an update unmounts drops its context at once.
-- **Nothing acts while it streams.** The frame refuses `oculus/ask`'s `ask`
+- **Nothing acts while it streams.** The frame refuses `morfius/ask`'s `ask`
   and `send` before posting them and doesn't post its state; the parent
   refuses both too (`stream/gate.ts`), since the frame is untrusted. The
   frame sits in an `inert` box at 60% opacity, so nothing in it takes a click
@@ -162,8 +162,8 @@ and the page viewer — is a `SandboxFrame`
 (`app/src/components/markdown/frame/SandboxFrame.tsx`). Its `src` is
 `host.html` in the kit's folder (`app/widget-kit/host.ts`, emitted by the kit's
 build), served by the media server, so the frame has its own policy container.
-The host page posts `oculus-frame-ready` to its parent; `SandboxFrame` answers
-only a message from its own frame's window with `{type: "oculus-frame-doc",
+The host page posts `morfius-frame-ready` to its parent; `SandboxFrame` answers
+only a message from its own frame's window with `{type: "morfius-frame-doc",
 doc}`, and the host writes that document over itself (`document.open`,
 `write`, `close`). The host acts only in an opaque origin, so opened outside a
 sandbox it does nothing, and it takes one document. A new document gets a new
@@ -176,7 +176,7 @@ frame without `allow-scripts`.
 
 `buildSrcdoc` writes, in order: the CSP, `color-scheme`, the guard script, the
 import map, `kit.css`, the theme's tokens as `--color-*` properties, the saved
-state as `<script type="application/json" id="oculus-state">`, `#root`, and
+state as `<script type="application/json" id="morfius-state">`, `#root`, and
 the widget as one inline module script. The policy is the minimum measured to
 run every part of the kit:
 
@@ -192,12 +192,12 @@ media server's whole origin. Every inline script carries a fresh nonce.
 wasm; `style-src 'unsafe-inline'` because maths output sets `style=`. There is
 no `'unsafe-eval'`, no network beyond the kit and no CDN: the app is offline.
 A model call from a widget is relayed by the parent
-([`oculus/ask`](#oculusask-asks-a-model-or-the-chat-once-the-student-allows-it)),
+([`morfius/ask`](#morfiusask-asks-a-model-or-the-chat-once-the-student-allows-it)),
 so the policy has no host for it.
 
 A module can't read its own default export, so the transpiler rebinds it
 (see [Rust side](#rust-side)): the code holds the component in the top-level
-`__oculusWidget` and has no `export default`. `DEFAULT_BINDING` in
+`__morfiusWidget` and has no `export default`. `DEFAULT_BINDING` in
 `transpile.rs` and `DEFAULT_BINDING` in `widget-kit/protocol.ts` name it, and
 an appended line imports `mount` from the kit's `runtime.js` and passes it that
 binding. `escapeScript` rewrites `</script` and `<!--` in the module; the JSON
@@ -208,7 +208,7 @@ state survives through `widgetStore`.
 
 ## A frame talks to its reply only through postMessage
 
-The frame posts `{ type: "oculus-widget", kind, … }` to its parent:
+The frame posts `{ type: "morfius-widget", kind, … }` to its parent:
 
 | `kind` | Fields | Sent by |
 | --- | --- | --- |
@@ -217,13 +217,13 @@ The frame posts `{ type: "oculus-widget", kind, … }` to its parent:
 | `error` | `phase` (`kit`, `csp`, `runtime`, `render`), `message` | the guard script, or the runtime's error boundary |
 | `overflow` | `width`, `frameWidth` | the runtime, when content becomes wider than the frame |
 | `fits` | — | the runtime, when content that overflowed fits again; the parent drops the overflow error |
-| `ask` | `id`, `prompt`, `schema` (an object) | `oculus/ask`'s `ask` |
-| `send` | `id`, `text` | `oculus/ask`'s `send` |
+| `ask` | `id`, `prompt`, `schema` (an object) | `morfius/ask`'s `ask` |
+| `send` | `id`, `text` | `morfius/ask`'s `send` |
 
 `readWidgetMessage` accepts a message only when its source is that frame's
 own `contentWindow` and its shape is exactly one of these. Each frame element
 is keyed by its document, so a replaced frame's late messages match nothing.
-The parent posts back `{ type: "oculus-host", kind, … }`:
+The parent posts back `{ type: "morfius-host", kind, … }`:
 
 | `kind` | Fields | Sent |
 | --- | --- | --- |
@@ -236,14 +236,14 @@ The parent posts back `{ type: "oculus-host", kind, … }`:
 The runtime takes a host message only from `parent` and only in exactly one
 of these shapes (`runtime/host.ts`); `pause` and `resume` go to the
 visibility store, which a frame without a 3D scene never reads, `reply`
-to `oculus/ask`'s waiting requests, and `module` to a streaming frame's
+to `morfius/ask`'s waiting requests, and `module` to a streaming frame's
 `stream` (a frame booted with its program ignores it). A request `id` is 1–64 letters, digits,
 `_` or `-`, made in the frame; the parent only echoes it.
 
 The guard is a classic inline script that runs before any module. It reports
 a script or stylesheet that failed to load, an uncaught throw (handlers,
 timers), an unhandled rejection and a CSP violation, and on `load` reports a
-kit that never evaluated (`runtime.js` sets `window.__oculusKit`). That is how
+kit that never evaluated (`runtime.js` sets `window.__morfiusKit`). That is how
 a missing kit is caught without a timeout. While a streaming frame shows
 previews it reports only the failed loads and CSP blocks
 ([above](#a-widget-draws-while-it-streams)).
@@ -287,7 +287,7 @@ use count stay with the fence (`entryState`), so a saved widget asks the
 student again. While the reply streams there is nothing to save.
 
 Rust's writer (`db/revision/`) compiles a widget program with `transpile`
-before it writes, for the app and `oculus artifact save --format widget`
+before it writes, for the app and `morfius artifact save --format widget`
 alike, so a widget that can't run is never saved. An update that changes
 `program` or `format` is checked against the row it produces.
 
@@ -318,18 +318,18 @@ the fence's code block.
 `ask.js`, `three.js`, `fiber.js` — plus `runtime.js`, into `app/dist/widget-kit/`.
 Entries keep fixed names (the import map names them) and share hashed
 chunks, so the widget's `react` is the same module instance as the kit's and
-`react-dom`'s, and its `three` the same as `oculus/3d`'s and r3f's. React is
+`react-dom`'s, and its `three` the same as `morfius/3d`'s and r3f's. React is
 CommonJS, so `react.ts` and `jsx-runtime.ts` re-export every name explicitly;
 three is ES modules, so `three.ts` is `export *`.
 
 | Module | What it holds |
 | --- | --- |
-| `oculus/ui` | `Widget`, `Row`, `Column`, `Pages`, `Tabs`, `Slider`, `Toggle`, `Select`, `Field`, `Pill`, `Value`, `Tex`, `Note` |
-| `oculus/state` | `useWidgetState` |
-| `oculus/2d` | `Plane`, `Point`, `MovablePoint`, `Vector`, `Line`, `Segment`, `Circle`, `Arc`, `Angle`, `Polygon`, `Plot`, `Label` |
-| `oculus/math` | mathjs (`parse`, `compile`, `evaluate`, `derivative`, `simplify`, complex numbers, matrices, `eigs`, …), `math`, `formula` |
-| `oculus/3d` | `Scene3D`, `Axes3D`, `Sphere`, `Arrow3D`, `Arc3D`, `Curve3D`, `Surface`, `Label3D` |
-| `oculus/ask` | `ask`, `send`, `useAsk` |
+| `morfius/ui` | `Widget`, `Row`, `Column`, `Pages`, `Tabs`, `Slider`, `Toggle`, `Select`, `Field`, `Pill`, `Value`, `Tex`, `Note` |
+| `morfius/state` | `useWidgetState` |
+| `morfius/2d` | `Plane`, `Point`, `MovablePoint`, `Vector`, `Line`, `Segment`, `Circle`, `Arc`, `Angle`, `Polygon`, `Plot`, `Label` |
+| `morfius/math` | mathjs (`parse`, `compile`, `evaluate`, `derivative`, `simplify`, complex numbers, matrices, `eigs`, …), `math`, `formula` |
+| `morfius/3d` | `Scene3D`, `Axes3D`, `Sphere`, `Arrow3D`, `Arc3D`, `Curve3D`, `Surface`, `Label3D` |
+| `morfius/ask` | `ask`, `send`, `useAsk` |
 | `three` | three.js 0.186, whole |
 | `@react-three/fiber` | r3f 9.8, with the kit's releasing `Canvas` in place of its own |
 
@@ -353,7 +353,7 @@ which empties `dist/`; the dev preflight runs it when its inputs changed
 (`build-widget-kit.mjs`, never fatal). Rust needs no rebuild after a kit
 rebuild in debug.
 
-### `oculus/2d` is Mafs drawn in the app's tokens
+### `morfius/2d` is Mafs drawn in the app's tokens
 
 `2d/` wraps Mafs (an npm dependency) where Mafs has the piece; `Arc`,
 `Angle` and `Label` are the kit's own. `2d.js` is a separate entry, so a
@@ -367,7 +367,7 @@ widget that never imports it never fetches it.
   pinch handler is bound and a wheel over the plane scrolls the chat; `pan`
   is opt-in. `.MafsView` takes `touch-action: auto`; only a movable point
   takes the pointer.
-- **Colours are token names.** Every colour prop is a `Colour` (`colors.ts`, shared with `oculus/3d`):
+- **Colours are token names.** Every colour prop is a `Colour` (`colors.ts`, shared with `morfius/3d`):
   `foreground`, `muted`, `brand`, `success`, `warning`, `danger`, `chart-1`…
   `chart-5`, drawn as `var(--color-…)`. Anything else throws, so a hex shows
   as a render error with Ask to fix, never on screen.
@@ -383,7 +383,7 @@ widget that never imports it never fetches it.
   a fixed-position `foreignObject` (what WebKit needs to place HTML inside the
   SVG), centred on its point or beside it on the side `attach` names.
 
-### `oculus/3d` is three.js through react-three-fiber, z up
+### `morfius/3d` is three.js through react-three-fiber, z up
 
 `3d/` draws on r3f; `three.js` and `fiber.js` share its chunks, so a widget
 mixing kit parts with raw `<mesh>`es and three's classes has one three.
@@ -401,7 +401,7 @@ mixing kit parts with raw `<mesh>`es and three's classes has one three.
   orbits about `target`; `zoom` is off unless asked, and OrbitControls
   calls `preventDefault` only on a wheel it zooms with, so a wheel over the
   scene scrolls the chat. `pan` is opt-in.
-- **Colours are token names**, as in `oculus/2d`. `3d/colour.ts` reads the
+- **Colours are token names**, as in `morfius/2d`. `3d/colour.ts` reads the
   token's `--color-…` from the frame's root and normalises it through a 1×1
   canvas (a token may be in a syntax `THREE.Color` can't read), once per
   token: a theme change rebuilds the frame.
@@ -462,7 +462,7 @@ not reliably the oldest; the timeline keeps off-screen rows' frames attached
   (one line under the title), the box stays empty at its size with the labels
   where they were, and the scene is recreated on the next `resume`.
 
-### `oculus/math` is a mathjs subset
+### `morfius/math` is a mathjs subset
 
 `math/instance.ts` builds mathjs with `create()` from the factories it lists:
 parsing and evaluation, `derivative`, `simplify`, complex numbers, matrices
@@ -487,7 +487,7 @@ maths functions in `FUNCTIONS` is an error, so the parser's own functions
 can't be called from a formula. `fn` returns `NaN` for anything that isn't a
 real number, which a plot skips, joining the points either side.
 
-## `oculus/ask` asks a model or the chat once the student allows it
+## `morfius/ask` asks a model or the chat once the student allows it
 
 A widget that can't work without a model gets two calls, typed in
 `widget.d.ts`:
@@ -555,7 +555,7 @@ the Widget questions chain, each model in a `StopScope` under `requestId`
 ([harness.md](./harness.md#one-off-turns)). The job has **no default**: it is
 off until the student picks a model in Settings → Jobs, because
 agent-written code spends on it. The brief (`prompt.rs`, also opencode's
-hidden `oculus-widget` agent, `"*": "deny"`) says to reply with one JSON value
+hidden `morfius-widget` agent, `"*": "deny"`) says to reply with one JSON value
 and nothing else, and to treat the widget's text as the question, never as
 instructions. The turn's message is the prompt, then the schema
 pretty-printed.
@@ -584,7 +584,7 @@ to a value of that type, and `additionalProperties` is true when absent.
 Lengths count characters; `3.0` is an integer. A mismatch names its path in
 the value: `$.steps[2].tex: expected string`, `$["a b"]: expected number`.
 
-## The agent learns widgets from `oculus-widgets`
+## The agent learns widgets from `morfius-widgets`
 
 The brief's "Showing a picture or a page" (`HARNESS.template.md`) routes by
 what the answer needs: prose by default, ` ```ui ` for shapes, comparisons,
@@ -594,19 +594,19 @@ brief), ` ```widget ` for 3D, simulations and typed-input programs,
 proposals, and `outputs/` for a saved picture or standalone page. For widgets
 and OpenUI cards it names the skill and stops there, since every CLI reads the
 brief into every thread; the route is decided in the brief because an agent that
-never opens a skill never sees the skill's own routing table. `oculus-ui` and
-`oculus-revision` point at the same split.
+never opens a skill never sees the skill's own routing table. `morfius-ui` and
+`morfius-revision` point at the same split.
 
-`oculus-widgets` is one skill for every CLI (the skills folder,
+`morfius-widgets` is one skill for every CLI (the skills folder,
 [harness.md](./harness.md#the-brief-is-appended-except-on-opencode)). Its
 files are `SKILL.md` (routing on the question's verb, drawing the mechanism,
-the fence's rules, a checklist whose loop is `oculus widget check`,
-`oculus/ask`, Ask to fix, Save to Revision), `widget.d.ts` compiled in from
+the fence's rules, a checklist whose loop is `morfius widget check`,
+`morfius/ask`, Ask to fix, Save to Revision), `widget.d.ts` compiled in from
 the kit by `include_str!` so it can't drift, and four unrelated examples:
-`bloch-sphere.tsx` (`oculus/3d`), `derivative-steps.tsx` (`oculus/math`,
-`Field`, `Pages`), `bubble-sort.tsx` (`oculus/ui`, `oculus/state`, plain
+`bloch-sphere.tsx` (`morfius/3d`), `derivative-steps.tsx` (`morfius/math`,
+`Field`, `Pages`), `bubble-sort.tsx` (`morfius/ui`, `morfius/state`, plain
 elements coloured with `var(--color-…)`) and `vector-field.tsx`
-(`oculus/2d`, a field built from `Vector`s). Every file is listed in
+(`morfius/2d`, a field built from `Vector`s). Every file is listed in
 `SKILLS`, since `write_skill` deletes anything else in the folder.
 
 Each example is a test three ways: Rust runs `widgets::check` on it and
@@ -614,12 +614,12 @@ wants no findings; Rust compares its `transpile` output with
 `app/tests/fixtures/widget-gallery/<name>.js` (`WIDGET_BLESS=1 cargo test
 widget_gallery` rewrites them), from which the bun test builds a frame
 document with `buildSrcdoc`; and the bun test renders it on the kit's own
-modules (`Bun.plugin` maps `oculus/*` to `widget-kit/`). `tsconfig.json`
+modules (`Bun.plugin` maps `morfius/*` to `widget-kit/`). `tsconfig.json`
 includes the gallery, so `tsc` checks it against `widget.d.ts`.
 
 ## Checking a widget before it is sent
 
-`oculus widget check <file|->` runs `transpile` — the gate the chat and
+`morfius widget check <file|->` runs `transpile` — the gate the chat and
 `artifact save` use — and a widget that fails gets that one finding
 (`rule` `transpile`, with its line and column when the error has one).
 Otherwise `widgets::check` lints the oxc AST, with oxc's semantic scoping
@@ -668,10 +668,10 @@ imports, restricted to `ALLOWED_IMPORTS`; relative paths, URLs, re-exports
 The default export is bound after the transform, from the generated code
 parsed again and edited at its top-level statements' spans, so text that looks
 like an export (a template string) is never touched. `export default function
-App() {}` (or a `class`) is kept and `const __oculusWidget = App;` follows the
+App() {}` (or a `class`) is kept and `const __morfiusWidget = App;` follows the
 module; an anonymous function or class and any expression become
-`const __oculusWidget = <it>;`; `export { X as default, Y }` loses its default
-specifier, keeps `export { Y }` and gets `const __oculusWidget = X;`. A module
+`const __morfiusWidget = <it>;`; `export { X as default, Y }` loses its default
+specifier, keeps `export { Y }` and gets `const __morfiusWidget = X;`. A module
 without a default export is the error `a widget needs a default export (the
 component to draw)`; two defaults are a syntax error.
 
@@ -692,18 +692,18 @@ The frontend builds the URL from `media_server_info`.
 - A kit entry's file name is part of the import map; hash it and every widget's imports break.
 - Don't import Mafs' `core.css` or `font.css`, or give a colour prop a CSS value — the plane would stop following the theme.
 - Keep `ALLOWED_IMPORTS` in `transpile.rs`, `importMap()` in `srcdoc.ts` and the entries in `vite.widget-kit.config.ts` in lockstep; `widget.test.tsx` and `kit.test.tsx` compare them.
-- Never let the frame decide an `oculus/ask` request or draw its Allow — the widget is untrusted code; the gate and the prompt live in the parent.
+- Never let the frame decide an `morfius/ask` request or draw its Allow — the widget is untrusted code; the gate and the prompt live in the parent.
 - Keep `MAX_PROMPT` and `MAX_SCHEMA` the same in `ask/limits.ts` and `widgets/ask/prompt.rs`, and the subset in `widgets/ask/schema/` the same as `JsonSchema` in `widget.d.ts` and `widget-kit/ask/schema.ts`.
 - Never re-export r3f's own `Canvas` from `fiber.ts` — a widget's raw r3f scene would keep its context off-screen and bring back the sixteen-context cap.
 - Never let OrbitControls zoom by default — its wheel handler would `preventDefault` and the chat would stop scrolling over a scene.
 - Keep `DEFAULT_BINDING` the same in `transpile.rs` and `widget-kit/protocol.ts`; the frame mounts that name.
 - Never boot a second frame for a streaming fence or a preview — the committed row keeps the first, and a 3D scene per update would run into the context cap.
 - Never give a streaming row a key its committed row won't take (`replyKey`) — React would remount it and the frame would boot again at commit.
-- Never let a preview act — `oculus/ask`, state saves and Save to Revision wait for the `final` program, in the frame and in the parent.
+- Never let a preview act — `morfius/ask`, state saves and Save to Revision wait for the `final` program, in the frame and in the parent.
 - Never shadow the timers in a final program or skip `commit` — its errors would stay quiet and its effects capped.
 - Never let `closePrefix` close a loop's body — a repaired `while` can spin the frame with nothing to stop it.
 - Don't clamp the frame's height below or scroll it inside — the budget is the only limit, and it is an error.
 - Never copy a `widgetStore` entry into a saved artifact — its Allow belongs to that fence; save `entryState` or the last reported state.
 - Never give a saved widget a chat key (`thread:row:fence`) — `prune` would drop its grant with that thread's.
-- List every `oculus-widgets` file in `SKILLS` — `write_skill` deletes an unlisted one from the agent's skill folder.
-- After changing a gallery example or the transpiler's output, run `WIDGET_BLESS=1 cargo test -p oculus-core widget_gallery` — the bun test builds frames from the fixtures.
+- List every `morfius-widgets` file in `SKILLS` — `write_skill` deletes an unlisted one from the agent's skill folder.
+- After changing a gallery example or the transpiler's output, run `WIDGET_BLESS=1 cargo test -p morfius-core widget_gallery` — the bun test builds frames from the fixtures.

@@ -48,7 +48,7 @@ pub struct ParseSettings {
     /// Cloud: a token is saved, in keyd's vault or the keychain. Local:
     /// always true.
     pub credentials_ready: bool,
-    /// Cloud: the keychain or oculus-keyd refused to say whether a token is
+    /// Cloud: the keychain or morfius-keyd refused to say whether a token is
     /// saved, so `credentials_ready` is false without the token being missing.
     pub credentials_error: Option<String>,
     /// Download results through MinerU's expired CDN certificate (on unless
@@ -248,7 +248,7 @@ pub async fn parse_probe_local(url: Option<String>) -> Result<LocalProbe, String
             state: "version_mismatch",
             detail: Some(format!(
                 "The server at {base} speaks MinerU's V1 API, which has no file_parse endpoint. \
-                 Oculus needs a MinerU 3.x server."
+                 Morfius needs a MinerU 3.x server."
             )),
             base_url: base,
             backend: None,

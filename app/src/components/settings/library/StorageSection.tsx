@@ -40,7 +40,7 @@ interface Group {
   color: string;
 }
 
-const LIMIT_KEY = "oculus-storage-limit-gb";
+const LIMIT_KEY = "morfius-storage-limit-gb";
 const LIMIT_OPTIONS = [1, 2, 5, 10, 25, 50, 100];
 const GB = 1024 ** 3;
 

@@ -6,14 +6,14 @@ use super::roots::COURSES_DIR;
 use super::shape::{Shape, CURRENT};
 use crate::runtime::platform::canonicalize;
 
-/// * `Synced` — written by Oculus's sync, read-only to the student and the
+/// * `Synced` — written by Morfius's sync, read-only to the student and the
 ///   agents (a subject's `Course/` with its lecture recordings, and the
 ///   `courses/` and subject folders themselves).
 /// * `Own` — the student's own files: everything else in a subject, and
 ///   everything at the data dir's top level beside `courses/` whose name
 ///   does not start with a dot, and the top-level notes' `.assets/`.
 /// * `Hidden` — inside the data dir but not a library file: a subject's
-///   `.oculus/` (its agent workspace and derived records), and every other
+///   `.morfius/` (its agent workspace and derived records), and every other
 ///   dot-name at the data dir's top level (the app's state).
 /// * `Outside` — could leave the data dir: absolute, `..`, a backslash, a
 ///   drive, an empty or `.` segment, a NUL.
@@ -27,13 +27,13 @@ pub enum Zone {
 
 /// The zone of a data-dir-relative path, from its spelling alone; `resolve`
 /// adds the symlink check. Folder names compare ignoring ASCII case, as the
-/// filesystems Oculus runs on do.
+/// filesystems Morfius runs on do.
 pub fn zone_of(rel: &str) -> Zone {
     CURRENT.zone_of(rel)
 }
 
 /// The names the layout keeps for itself at a subject's root (`Course`,
-/// `.oculus`): what an agent's containment protects in every subject.
+/// `.morfius`): what an agent's containment protects in every subject.
 pub fn reserved_names() -> Vec<&'static str> {
     CURRENT
         .synced_root
@@ -49,7 +49,7 @@ pub fn reserved_name(name: &str) -> bool {
 }
 
 /// The top-level names older chats and rows give the app's own folders
-/// (`agents/` and the rest, now under `.oculus/`, and the recordings'
+/// (`agents/` and the rest, now under `.morfius/`, and the recordings'
 /// `lectures/`). The frontend reads a cited path under one as the app's
 /// (`stateRel`, `namesOldStateFolder` in `lib/files/statePaths.ts`), so no
 /// new entry at the top level may take one; one already there stays the

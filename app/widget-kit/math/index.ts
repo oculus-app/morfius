@@ -1,4 +1,4 @@
-/** `oculus/math`: mathjs (a `create()` subset) and `formula`, a chunk of its
+/** `morfius/math`: mathjs (a `create()` subset) and `formula`, a chunk of its
  *  own that loads only when a widget imports it. The contract is
  *  `widget.d.ts`. */
 import { math } from "./instance";

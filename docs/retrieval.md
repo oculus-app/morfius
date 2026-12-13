@@ -20,7 +20,7 @@ over the same pages sits beside it.
 | Cost of an outstanding run, before it runs | `app/src-tauri/src/embed/estimate.rs` |
 | Engine selection, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs` |
 | The `embed-status` event and shared wire payload | `app/src-tauri/src/embed/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
-| API key: through `oculus-keyd` when installed, else the keychain | `app/src-tauri/src/providers/voyage.rs`, `app/keyd/core/src/client.rs` |
+| API key: through `morfius-keyd` when installed, else the keychain | `app/src-tauri/src/providers/voyage.rs`, `app/keyd/core/src/client.rs` |
 | The key field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useVoyageKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
 | Ingest, brute-force cosine search, `PAGES_FTS_SQL` + `fts_tests` | `app/src-tauri/src/pages/retrieval/` |
 | Who writes `pages.markdown` (`db::store::upsert_pages`, `db::store::replace_pages`) | `app/src-tauri/src/sync/parse.rs`, `app/src-tauri/src/pages/sheets/db.rs`, `app/src-tauri/src/db/store/files.rs` |
@@ -30,13 +30,13 @@ over the same pages sits beside it.
 | Lexical query (`searchPageText`) | `app/src/lib/db/search.ts` |
 | The library's words for "did you mean": `library_vocabulary` over `pages_fts`'s terms, titles and the lecture cache | `app/src-tauri/src/lectures/vocabulary.rs`, `app/src-tauri/src/lectures/search/words.rs` |
 | Parse → embed hop | `app/src/hooks/backend/useBackendEvents.ts` |
-| Terminal query path (`oculus search`) | `app/src-tauri/src/bin/oculus/commands/query/` |
+| Terminal query path (`morfius search`) | `app/src-tauri/src/bin/morfius/commands/query/` |
 | Lecture spans: cut at slide changes, frames, embed run, the queue's commands, the background cut after a download (`auto.rs`) | `app/src-tauri/src/lectures/spans/` |
 | `lecture_spans` rows, and the lecture backlog | `app/src-tauri/src/db/store/lecture_spans.rs` |
 | Settings' Cut older lectures row, and the player's failed-cut line | `app/src/components/settings/library/embedding/LectureCutRow.tsx` (`app/src/stores/lectures/lectureCutStore.ts`), `app/src/hooks/lectures/useLectureCut.ts` |
 | Ranking moments with pages (`Ranked`, `MomentHit`) | `app/src-tauri/src/pages/retrieval/moments.rs`, `search.rs` |
 | A frame file as the PNG the seam sends | `app/src-tauri/src/embed/raster/image_file.rs` |
-| Cutting and embedding one lecture by hand | `app/src-tauri/src/bin/oculus/commands/lecture_spans.rs` (`oculus lecture spans`) |
+| Cutting and embedding one lecture by hand | `app/src-tauri/src/bin/morfius/commands/lecture_spans.rs` (`morfius lecture spans`) |
 
 ## Page images are embedded, not text — measured
 
@@ -69,7 +69,7 @@ share one SQLite snapshot, with scan order breaking score ties.
 Ingest reads and validates each parse/embed JSON artifact once on its blocking
 worker, and uses the already-read parse page count to check cached coverage.
 
-A PDF's `.emb.json`, beside its `.pages.json` in the `.oculus/derived/` of
+A PDF's `.emb.json`, beside its `.pages.json` in the `.morfius/derived/` of
 its subject or, for a top-level file, of the data folder
 (`library::layout::derived`), records that it is indexed
 (`{pdf, model, dim, dtype, instruction, page_count, pages}`), written
@@ -103,7 +103,7 @@ returns a number and the results are confident, unrelated slides. So:
   failure can leave an index to rebuild, never a setting that names one space
   while the table holds another. Re-selecting the current engine is a no-op.
 
-A re-index is just a re-run (`oculus index`, or **Build the index**), since
+A re-index is just a re-run (`morfius index`, or **Build the index**), since
 `is_embedded` rejects old records; don't write a migration between spaces.
 `Engine::Local` ships no embedder in this build: Settings refuses it and it
 resolves to `EmbedError::NotReady`, never to the cloud.
@@ -188,12 +188,12 @@ discipline as `mineru-usage.json`.
   and token ceilings. Skipping the page instead would write a short record and
   leave it unsearchable.
 
-## With `oculus-keyd` installed, no Oculus process holds the Voyage key
+## With `morfius-keyd` installed, no Morfius process holds the Voyage key
 
 `VoyageCloud::with_config` picks the route once per client. If the API root
 is Voyage's own and keyd answers `has voyage`, every request is a keyd
 `forward` and the key stays in keyd's vault
-([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
+([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key)).
 Only an absent keyd (no socket, or nothing listening) means today's direct
 path: the keychain's key, sent by ureq. A hand-edited `engineUrl` always takes
 the direct path, because keyd talks only to Voyage's fixed origin.
@@ -212,7 +212,7 @@ the direct path, because keyd talks only to Voyage's fixed origin.
 ## Ingest follows a parse, through one queue
 
 - **`pages.markdown` is the parse's write, not the embedder's**
-  (`db::store::upsert_pages`), so `oculus grep` never depends on the vector index.
+  (`db::store::upsert_pages`), so `morfius grep` never depends on the vector index.
   Ingest also upserts markdown; both sides never let an empty page overwrite
   stored text.
 - **A spreadsheet's pages never get a vector.** They are its text, one row
@@ -265,7 +265,7 @@ the direct path, because keyd talks only to Voyage's fixed origin.
   returns pages and lecture moments in one ranking (below). A scope with nothing
   in the current space returns no hits before the query is embedded, so `--in`
   over notes or unparsed files costs no call. The app has no semantic-search
-  surface: chat is a CLI agent using `oculus search` ([cli.md](./cli.md)); the
+  surface: chat is a CLI agent using `morfius search` ([cli.md](./cli.md)); the
   `search_pages` command is registered but unused.
 - **`pages_fts` answers a keystroke.** FTS5 over `pages.markdown` (migration
   35, `pages::retrieval::PAGES_FTS_SQL`), read by `searchPageText` for the Search tab
@@ -318,7 +318,7 @@ migration 81).
   plus the frame grabs, about 58 frames and 5 MB. Nothing is embedded there:
   the Index button embeds the frames of lectures already cut, and the Settings
   estimate counts them (a "lecture frames" bucket, priced from each frame's
-  header), with no call from Settings. `oculus lecture spans <id>` cuts by
+  header), with no call from Settings. `morfius lecture spans <id>` cuts by
   hand and prints what the frames would cost; `--embed` sends them, 8 a
   request, each request stored before the next.
 - **A cut's status is on the lecture.** `span_status` is `running` while the
@@ -329,7 +329,7 @@ migration 81).
 - **Nothing else is cut by itself.** The queue lives in memory, and the app
   never sweeps the library for uncut lectures at startup: a lecture whose
   cut was still waiting when the app quit, or one the queue never saw (from
-  `oculus run -l --videos` or an older install), waits for Settings →
+  `morfius run -l --videos` or an older install), waits for Settings →
   Embeddings' **Cut N older lectures** (`LectureCutRow`, beside the
   estimate). It counts lectures with a slide file on record and on disk, no
   spans and no status (`uncut_downloads`, `spans::auto::uncut`), queues them

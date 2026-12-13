@@ -53,7 +53,7 @@ export interface RequestTool {
   line: string;
   /** What narrows it: a fetch's question about the page, a search pattern. */
   note: string | null;
-  /** Its arguments as indented JSON: an MCP tool's, or a tool Oculus has no
+  /** Its arguments as indented JSON: an MCP tool's, or a tool Morfius has no
    *  words for. */
   args: string | null;
 }

@@ -2,13 +2,13 @@
 //   - native transcripts (`~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`,
 //     or `$ANTIGRAVITY_APP_DATA_DIR/brain/...`), which carry per-call `model`,
 //     `input_tokens` (fresh), `cache_read_tokens`, `output_tokens` and `tool_calls`;
-//   - Oculus's raw ACP thread logs (`<data>/agents/threads/<id>.ndjson`), which
+//   - Morfius's raw ACP thread logs (`<data>/agents/threads/<id>.ndjson`), which
 //     carry per-turn `result.usage` (`inputTokens`, `cachedReadTokens`,
 //     `cachedWriteTokens`, `outputTokens`, `thoughtTokens`), `usage_update`
 //     context sizes and `tool_call` updates.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { antigravityBrain, oculusThreads } from "../paths";
+import { antigravityBrain, morfiusThreads } from "../paths";
 import { studioCommands, type Counter } from "./common";
 
 export type AntigravityUsage = {
@@ -179,7 +179,7 @@ function scanAcp(text: string, id: string, path: string): AntigravityScan {
   return { id, path, format: "acp", start: null, end: null, usage, context, contextWindow, images, commands, agents };
 }
 
-/** Detect native `transcript.jsonl` vs Oculus's raw ACP `.ndjson` from content.
+/** Detect native `transcript.jsonl` vs Morfius's raw ACP `.ndjson` from content.
  *  Only a transcript's steps are timed, so `window` cuts nothing from an ACP log. */
 export function scanAntigravity(text: string, id = "session", path = "", window: Window = ALWAYS): AntigravityScan {
   for (const line of text.split("\n")) {
@@ -205,7 +205,7 @@ export function readAntigravitySession(path: string, window: Window = ALWAYS): A
   return scanAntigravity(readFileSync(path, "utf8"), id, path, window);
 }
 
-/** Antigravity transcripts with a model call inside the window, and Oculus ACP
+/** Antigravity transcripts with a model call inside the window, and Morfius ACP
  *  thread logs last written inside it. */
 export function findAntigravitySessions(
   data: string,
@@ -226,7 +226,7 @@ export function findAntigravitySessions(
     }
   }
 
-  const threads = oculusThreads(data);
+  const threads = morfiusThreads(data);
   if (existsSync(threads)) {
     for (const f of readdirSync(threads)) {
       if (!f.endsWith(".ndjson")) continue;

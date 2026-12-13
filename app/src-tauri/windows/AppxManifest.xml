@@ -17,12 +17,12 @@
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
   <Applications>
-    <Application Id="Oculus" Executable="oculus-app.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+    <Application Id="Morfius" Executable="morfius-app.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
       <uap:VisualElements DisplayName="{{DISPLAY_NAME}}" Description="Your local coursework library"
         Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" BackgroundColor="transparent" />
       <Extensions>
-        <uap3:Extension Category="windows.appExecutionAlias" Executable="oculus.exe" EntryPoint="Windows.FullTrustApplication">
-          <uap3:AppExecutionAlias><desktop:ExecutionAlias Alias="oculus.exe" /></uap3:AppExecutionAlias>
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="morfius.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias><desktop:ExecutionAlias Alias="morfius.exe" /></uap3:AppExecutionAlias>
         </uap3:Extension>
       </Extensions>
     </Application>

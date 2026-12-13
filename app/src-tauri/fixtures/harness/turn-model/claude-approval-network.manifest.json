@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 05-approval-network-allow.jsonl, lines 3-295, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "SandboxNetworkAccess for a new host approved, then an unsandboxed retry approved",
   "frames": 291,
-  "sha256": "560942037a856b9c27726b6dd0501e36451ce79f7c6883105057cc7c8ef6d7d3",
+  "sha256": "9657e54ebddeb67d73463dea010d1a4d4cb2889f68a3e045cb75f0415b5a5231",
   "expected_outbound": [
     {
       "frame": {

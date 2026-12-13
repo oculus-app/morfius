@@ -2,7 +2,7 @@
 //!
 //! The editor renders each page whose content changed a moment after the student
 //! stops writing and sends it here. Each lands in `whiteboard-pages/<file id>/` with a
-//! manifest (`library::paths::notebook`), and `oculus read <notebook>` hands the
+//! manifest (`library::paths::notebook`), and `morfius read <notebook>` hands the
 //! agent those paths. Keyed by file id like the recovery drafts, so a rename moves
 //! no picture: Drive's move only points the manifest's `whiteboard` at the new path
 //! (`retarget`). A deleted notebook's folder is removed by
@@ -275,7 +275,7 @@ mod tests {
         for wrong in [
             "courses/X/Week 3.whiteboard",
             "courses/X/Course/Files/Week 3.notebook",
-            "courses/X/.oculus/Week 3.notebook",
+            "courses/X/.morfius/Week 3.notebook",
         ] {
             assert!(write_at(&root, 9, wrong, 1, vec![page(0)], 1).is_err());
         }

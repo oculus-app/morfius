@@ -57,7 +57,7 @@ impl SourceStamp {
     }
 }
 
-/// `rel` (data-dir-relative, `.oculus/agents/…`) as a file the student may
+/// `rel` (data-dir-relative, `.morfius/agents/…`) as a file the student may
 /// save, or `None`: outside the workspace, one of the app's or the agent's
 /// own, through a symlink, not a regular file, or hard-linked elsewhere.
 pub fn savable(data_dir: &Path, rel: &str) -> Option<Savable> {

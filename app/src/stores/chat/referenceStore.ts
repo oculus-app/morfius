@@ -9,7 +9,7 @@ import { ATTACHMENTS_DIR } from "@/lib/files/statePaths";
 
 /** The two lookups a check makes, passed in so tests need no backend. */
 export interface ReferenceLookups {
-  /** Whether each `.oculus/agents/attachments/…` file is on disk, in order. */
+  /** Whether each `.morfius/agents/attachments/…` file is on disk, in order. */
   attachmentsExist: (paths: string[]) => Promise<boolean[]>;
   /** Which `courses/…` paths the files table still holds. */
   libraryPresent: (paths: string[]) => Promise<Set<string>>;

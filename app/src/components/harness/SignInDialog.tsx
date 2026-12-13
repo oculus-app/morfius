@@ -123,7 +123,7 @@ export function useSignIn(onFinished: () => void): {
 
 /**
  * Signs a CLI agent in via its own login subcommand, which writes the CLI's own
- * store — Oculus never sees the token. The flow is the provider's
+ * store — Morfius never sees the token. The flow is the provider's
  * (`ProviderInfo.signIn` in `app/src/lib/harness/registry.ts`): `code` (Claude and
  * Antigravity: paste the code the callback page shows), `callback` (Codex: loopback
  * server, nothing to type), or null (opencode only: per-provider credentials live in
@@ -213,7 +213,7 @@ export function SignInDialog({
         <DialogHeader>
           <DialogTitle>Sign in to {label}</DialogTitle>
           <DialogDescription>
-            {label}&rsquo;s own sign-in page opens in your browser. Oculus never sees the
+            {label}&rsquo;s own sign-in page opens in your browser. Morfius never sees the
             credential — it is the CLI&rsquo;s own store that is written, the same one your
             terminal reads.
           </DialogDescription>

@@ -184,16 +184,16 @@ fn a_brief_has_the_scene_its_neighbours_entry_notes_words_and_commands() {
     );
     let out = dir.join("out");
     assert!(text.contains(&format!(
-        "oculus studio strip counting --scene 1 --n 16 --cols 4 -o {}",
+        "morfius studio strip counting --scene 1 --n 16 --cols 4 -o {}",
         shell_word(&out.join("count-strip.png").to_string_lossy())
     )));
-    assert!(text.contains("oculus studio gallery counting Count --sheet"));
+    assert!(text.contains("morfius studio gallery counting Count --sheet"));
     assert!(
-        text.contains("\noculus studio lint counting --scene 1\n"),
+        text.contains("\nmorfius studio lint counting --scene 1\n"),
         "{text}"
     );
     assert!(
-        text.contains("\noculus studio beats counting --scene 1\n"),
+        text.contains("\nmorfius studio beats counting --scene 1\n"),
         "{text}"
     );
     let middle = project.scene_length(1).unwrap() / 2.0;

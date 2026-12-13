@@ -75,7 +75,7 @@ pub struct Inner {
 }
 
 impl Sidecar {
-    /// The `oculus studio slide` call that makes this crop again.
+    /// The `morfius studio slide` call that makes this crop again.
     pub fn command(&self, dir: &Path, name: &str) -> String {
         let how = match &self.select {
             Select::Find(text) => format!("--find {}", quote(text)),
@@ -90,7 +90,7 @@ impl Sidecar {
             .map_or(String::new(), |w| format!(" --width {w}"));
         let exact = if self.exact { " --exact" } else { "" };
         format!(
-            "oculus studio slide {} {} --page {} {how} --pad {} --name {name}{width}{exact}",
+            "morfius studio slide {} {} --page {} {how} --pad {} --name {name}{width}{exact}",
             quote(&dir.to_string_lossy()),
             quote(&self.source),
             self.page,

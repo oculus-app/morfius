@@ -16,13 +16,13 @@ pub(super) fn destroy(webview: &Webview<tauri::Wry>) {
     #[cfg(target_os = "macos")]
     if let Err(e) = crate::shell::wk::with_view(webview, |view| unsafe { stop(view) }) {
         elog!(
-            "[oculus] browser: {}: could not stop the page: {e}",
+            "[morfius] browser: {}: could not stop the page: {e}",
             webview.label()
         );
     }
     if let Err(e) = webview.close() {
         elog!(
-            "[oculus] browser: {}: could not close: {e}",
+            "[morfius] browser: {}: could not close: {e}",
             webview.label()
         );
     }
@@ -35,7 +35,7 @@ pub(super) fn park(webview: &Webview<tauri::Wry>) {
     #[cfg(target_os = "macos")]
     if let Err(e) = crate::shell::wk::with_view(webview, |view| unsafe { silence(view) }) {
         elog!(
-            "[oculus] browser: {}: could not silence the page: {e}",
+            "[morfius] browser: {}: could not silence the page: {e}",
             webview.label()
         );
     }
@@ -102,7 +102,7 @@ pub(super) fn in_use(webview: &Webview<tauri::Wry>, reply: impl FnOnce(bool) + S
         view.requestMediaPlaybackStateWithCompletionHandler(&answer);
     });
     if let Err(e) = queued {
-        elog!("[oculus] browser: {}: {e}", webview.label());
+        elog!("[morfius] browser: {}: {e}", webview.label());
     }
 }
 
@@ -128,7 +128,7 @@ pub(super) fn in_use(webview: &Webview<tauri::Wry>, reply: impl FnOnce(bool) + S
         reply(playing.unwrap_or(true));
     });
     if let Err(e) = queued {
-        elog!("[oculus] browser: {}: {e}", webview.label());
+        elog!("[morfius] browser: {}: {e}", webview.label());
     }
 }
 

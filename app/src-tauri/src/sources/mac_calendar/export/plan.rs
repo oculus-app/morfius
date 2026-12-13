@@ -15,7 +15,7 @@ pub struct ExportSourceCandidate {
     pub is_delegate: bool,
 }
 
-/// The account an Oculus calendar goes in: iCloud first, so it reaches the
+/// The account a Morfius calendar goes in: iCloud first, so it reaches the
 /// phone; else On My Mac; else the default calendar's account, or any other
 /// writable one (a Mac with only a Google or Exchange account has no local
 /// source to fall back on).
@@ -92,14 +92,14 @@ pub fn pick_owned_item(
 /// What turning an export calendar off removes from Calendar.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TurnOffPlan {
-    /// Every event in it is one Oculus wrote: the calendar goes.
+    /// Every event in it is one Morfius wrote: the calendar goes.
     RemoveCalendar,
-    /// It holds an event Oculus did not write: only these indices go, and
+    /// It holds an event Morfius did not write: only these indices go, and
     /// the calendar stays with the student's events.
     RemoveEvents(Vec<usize>),
 }
 
-/// Which of `events` (every event found in the calendar) are Oculus's: those
+/// Which of `events` (every event found in the calendar) are Morfius's: those
 /// a `known` mapping picks inside `calendar_id` (`pick_owned_item`). The
 /// calendar is removed only when nothing else is in it.
 pub fn plan_turn_off(
@@ -124,7 +124,7 @@ pub fn plan_turn_off(
     }
 }
 
-/// A calendar that may be one of Oculus's under a new identifier.
+/// A calendar that may be one of Morfius's under a new identifier.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdoptCandidate {
     pub title: String,
@@ -163,9 +163,9 @@ fn parse_utc(raw: &str) -> Result<DateTime<Utc>, String> {
         .map_err(|e| format!("invalid time '{raw}': {e}"))
 }
 
-/// Oculus's UTC times as the `(start, end)` Unix seconds EventKit is given.
+/// Morfius's UTC times as the `(start, end)` Unix seconds EventKit is given.
 ///
-/// An all-day end is exclusive in Oculus and inclusive in EventKit (23:59:59
+/// An all-day end is exclusive in Morfius and inclusive in EventKit (23:59:59
 /// of the last day), the inverse of `mapping::normalize_event_times`. A timed
 /// event with no end lasts `INSTANT_DURATION_SECS`, cut at 23:59:59 so a
 /// 23:59 deadline stays on its day.

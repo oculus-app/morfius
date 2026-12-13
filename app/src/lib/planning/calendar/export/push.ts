@@ -23,7 +23,7 @@ export interface PushPlan {
 }
 
 /**
- * Oculus to Calendar. A desired event with no mapping is created, and so is
+ * Morfius to Calendar. A desired event with no mapping is created, and so is
  * one whose event is gone; one whose fingerprint moved, or whose Calendar
  * event no longer matches it (an edit made there), is written again; a
  * mapped event that left the set is deleted.
@@ -31,30 +31,30 @@ export interface PushPlan {
 export function planPush(input: PushInput): PushPlan {
   const owned = ownEvents(input.remote, input.calendarIdentifier);
   const matched = matchMappings(input.mappings, owned);
-  const mappings = new Map(input.mappings.map((m) => [m.oculus_id, m]));
+  const mappings = new Map(input.mappings.map((m) => [m.morfius_id, m]));
   const plan: PushPlan = { batch: { creates: [], updates: [], deletes: [] }, dropped: [], refreshes: [] };
 
   for (const d of input.desired) {
-    const m = mappings.get(d.oculusId);
-    const r = matched.get(d.oculusId);
+    const m = mappings.get(d.morfiusId);
+    const r = matched.get(d.morfiusId);
     if (!m || !r) {
       if (m && input.notesPaused && d.twoWay) continue;
       plan.batch.creates.push(toWriteEvent(d));
     } else if (d.fingerprint !== m.fingerprint || remoteFingerprint(r, d.twoWay) !== d.fingerprint) {
       plan.batch.updates.push({ target: { itemId: r.itemId, externalId: r.externalId }, event: toWriteEvent(d) });
     } else if (needsRefresh(m, r)) {
-      plan.refreshes.push(mappingFor(input.calendarId, d.oculusId, r, d.fingerprint));
+      plan.refreshes.push(mappingFor(input.calendarId, d.morfiusId, r, d.fingerprint));
     }
   }
 
-  const wanted = new Set(input.desired.map((d) => d.oculusId));
+  const wanted = new Set(input.desired.map((d) => d.morfiusId));
   for (const m of input.mappings) {
-    if (wanted.has(m.oculus_id)) continue;
-    const r = matched.get(m.oculus_id);
+    if (wanted.has(m.morfius_id)) continue;
+    const r = matched.get(m.morfius_id);
     if (r) {
-      plan.batch.deletes.push({ oculusId: m.oculus_id, target: { itemId: r.itemId, externalId: r.externalId } });
+      plan.batch.deletes.push({ morfiusId: m.morfius_id, target: { itemId: r.itemId, externalId: r.externalId } });
     }
-    plan.dropped.push(m.oculus_id);
+    plan.dropped.push(m.morfius_id);
   }
   return plan;
 }

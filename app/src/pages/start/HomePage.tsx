@@ -1,5 +1,5 @@
 import { ContinueCard } from "@/components/home/ContinueCard";
-import { OculusIcon } from "@/components/icons/OculusIcon";
+import { MorfiusIcon } from "@/components/icons/MorfiusIcon";
 import { HomeAsk } from "@/components/home/HomeAsk";
 import { RhythmCard } from "@/components/home/RhythmCard";
 import { SyncControl } from "@/components/home/SyncControl";
@@ -38,7 +38,7 @@ export default function HomePage() {
         <header className="mt-4 @min-[900px]/home:mt-10">
           <h1 className="max-w-[780px] font-display text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-foreground @min-[640px]/home:text-[38px]">
             {/* The owl leads the sentence in the accent, set in the line like a word. */}
-            <OculusIcon
+            <MorfiusIcon
               aria-hidden
               weight="fill"
               className="mr-[0.3em] inline-block size-[1.05em] -translate-y-[0.1em] align-middle text-brand"

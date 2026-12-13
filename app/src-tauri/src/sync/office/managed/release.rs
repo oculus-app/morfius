@@ -1,4 +1,4 @@
-//! The one LibreOffice release Oculus downloads, pinned by URL, size and
+//! The one LibreOffice release Morfius downloads, pinned by URL, size and
 //! SHA-256. The URLs are The Document Foundation's archive, which keeps every
 //! release at a fixed path (`stable/` drops a release once it is superseded).
 //! Sizes and hashes are the ones download.documentfoundation.org publishes
@@ -15,7 +15,7 @@ pub struct Release<'a> {
     pub sha256: &'a str,
 }
 
-/// This Mac's release, or `None` where Oculus only looks for an installed
+/// This Mac's release, or `None` where Morfius only looks for an installed
 /// copy (Windows and Linux: docs/windows.md, docs/parsing.md).
 pub const RELEASE: Option<&Release<'static>> = this_platform();
 

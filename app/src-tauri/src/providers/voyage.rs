@@ -1,6 +1,6 @@
 //! Voyage AI credential storage.
 //!
-//! With `oculus-keyd` installed the key lives in its vault, and these commands
+//! With `morfius-keyd` installed the key lives in its vault, and these commands
 //! go through keyd; without it, in the macOS keychain (`credentials::CloudKey`).
 //! Never in SQLite or the WebView. Same shape as `mineru.rs` and `groq.rs`:
 //! three commands, an `"ok"`/`"unverified"` answer.
@@ -15,7 +15,7 @@ pub(crate) const SECRET: &str = "voyage";
 pub(crate) static KEY: CloudKey = CloudKey {
     secret: SECRET,
     what: "Voyage API key",
-    keychain: Secret::new("com.tchan.oculus.voyage", "voyage"),
+    keychain: Secret::new("com.tchan.morfius.voyage", "voyage"),
 };
 
 /// The cheapest authenticated call Voyage has: Voyage has no free

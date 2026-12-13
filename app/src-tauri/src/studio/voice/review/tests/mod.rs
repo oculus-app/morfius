@@ -262,7 +262,7 @@ fn a_note_says_what_became_of_its_suggestion() {
     let mut notes = vec![note("Nesterov"), note("Adam"), note("Nesterov’s")];
     assert!(notes[0]
         .message()
-        .ends_with("(`oculus studio pronounce suggest`)"));
+        .ends_with("(`morfius studio pronounce suggest`)"));
 
     s.suggest(suggestion("Nesterov", "NESS-ter-off", Some("COMP30027")))
         .unwrap();

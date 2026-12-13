@@ -35,7 +35,7 @@ let documents = 0;
  * document (a theme change rebuilds it). Any failure is one line under the
  * title with Ask to fix. The frame is told when it leaves the view or the
  * expanded copy covers it, so a 3D scene releases its context. Its
- * `oculus/ask` requests, from either frame, go through one `useWidgetAsk`,
+ * `morfius/ask` requests, from either frame, go through one `useWidgetAsk`,
  * whose Allow and spinner are drawn here, outside the frame. Once it runs,
  * the title bar offers Save to Revision (not with `hideSave`). A saved
  * artifact passes `savedState` and `onPersistState`: its state is the row's,

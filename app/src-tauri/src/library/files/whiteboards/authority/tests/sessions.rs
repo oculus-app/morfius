@@ -45,7 +45,7 @@ impl Fixture {
         Self::with(
             name,
             DrawingKind::Whiteboard,
-            json!({"type": "oculus-whiteboard", "version": 1, "elements": [shape("a", 0.0)],
+            json!({"type": "morfius-whiteboard", "version": 1, "elements": [shape("a", 0.0)],
             "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#ffffff", "meta": {"kept": 1}}),
         )
     }
@@ -403,7 +403,7 @@ fn a_notebook_shares_commits_and_renames_like_a_whiteboard() {
     let f = Fixture::with(
         "authority-notebook",
         DrawingKind::Notebook,
-        json!({"type": "oculus-whiteboard", "version": 1, "elements": [shape("a", 0.0)],
+        json!({"type": "morfius-whiteboard", "version": 1, "elements": [shape("a", 0.0)],
         "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#e4e5ea",
         "paper": {"pages": [{"id": "p1", "width": 595, "height": 842, "template": "ruled"}]}}),
     );
@@ -440,7 +440,7 @@ fn a_whiteboard_holding_paper_keeps_it_as_written_through_commits() {
     let f = Fixture::with(
         "authority-whiteboard-paper",
         DrawingKind::Whiteboard,
-        json!({"type": "oculus-whiteboard", "version": 1, "elements": [shape("a", 0.0)],
+        json!({"type": "morfius-whiteboard", "version": 1, "elements": [shape("a", 0.0)],
         "viewport": {"x": 0, "y": 0, "zoom": 1}, "background": "#ffffff", "paper": paper.clone()}),
     );
     assert_eq!(f.rel, "courses/TEST/Shared.whiteboard");

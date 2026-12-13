@@ -55,7 +55,7 @@ test("a new chat holding words keeps its mode, and another starts in Chat", () =
 });
 
 test("damaged stored modes are dropped on load", () => {
-  storage.set("oculus.chatTutorModes", JSON.stringify({ a: "learn", b: "chat", c: "drill", d: 2, e: "practice" }));
+  storage.set("morfius.chatTutorModes", JSON.stringify({ a: "learn", b: "chat", c: "drill", d: 2, e: "practice" }));
   expect(storedTutorModes()).toEqual({ a: "learn", e: "practice" });
 });
 
@@ -88,10 +88,10 @@ test("an empty new chat taken again follows the last pick", () => {
 });
 
 test("damaged stored question types are dropped on load", () => {
-  storage.set("oculus.chatLastTutorTypes", JSON.stringify(["code", "essay"]));
-  storage.set("oculus.chatTutorTypes", JSON.stringify({ a: ["code", "essay"], b: "code", c: [1] }));
+  storage.set("morfius.chatLastTutorTypes", JSON.stringify(["code", "essay"]));
+  storage.set("morfius.chatTutorTypes", JSON.stringify({ a: ["code", "essay"], b: "code", c: [1] }));
   expect(storedLastTutorTypes()).toEqual(["code"]);
   expect(storedTutorTypes()).toEqual({ a: ["code"] });
-  storage.set("oculus.chatLastTutorTypes", "{oops");
+  storage.set("morfius.chatLastTutorTypes", "{oops");
   expect(storedLastTutorTypes()).toEqual([]);
 });

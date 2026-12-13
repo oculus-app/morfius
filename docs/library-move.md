@@ -5,7 +5,7 @@ Four one-shot moves bring an older data directory into the current layout
 each run once at launch and a no-op after:
 
 1. the app's own files move from the data dir's top into the state folder,
-   `.oculus/` (`app/src-tauri/src/library/migrate/state/`);
+   `.morfius/` (`app/src-tauri/src/library/migrate/state/`);
 2. a library written before the Drive tree (`LEGACY` in
    `app/src-tauri/src/library/layout/shape.rs`: synced folders at a subject's
    root, one folder per own kind, recordings in the data dir's
@@ -22,7 +22,7 @@ through `path_moves`.
 ## They run before anything touches the data dir
 
 `library::at_launch` (`app/src-tauri/src/library/launch.rs`) is the one
-sequence, in both processes, since they share `oculus.db` and the folders:
+sequence, in both processes, since they share `morfius.db` and the folders:
 the state move, then Start over's cleanup
 ([auth.md](./auth.md#one-institution-profile-says-which-university)), then
 the Drive move and the whiteboard rename, then the loose files' move. Last
@@ -46,7 +46,7 @@ processes from moving at once: the second waits, then finds the markers.
 ## The app's own files move into the state folder
 
 `library::migrate::state` moves a fixed list of names (`names.rs`), each to
-the same name under `.oculus/`: the database and its write-ahead files, the
+the same name under `.morfius/`: the database and its write-ahead files, the
 vault and its lock (and Windows' DPAPI key), `canvas-session/`, the sign-in
 log and any session file an earlier version left, the five JSON records,
 `models/`, `studio/`, `whiteboard-pages/` (and `canvas-pages/`, its name
@@ -57,11 +57,11 @@ files, a `lectures/` left from before the Drive tree, any other dot-folder.
 
 `.library-move/done` says where a data dir stands: absent or `drive` (not
 moved), `state-moving`, `state` (done). Once it says `state` a launch makes sure
-the state folder exists and undoes what an older build's `oculus docs` does
+the state folder exists and undoes what an older build's `morfius docs` does
 to a moved library (`stray.rs`): an `agents/` at the top holding the CLI doc
-only `oculus docs` writes (`OCULUS-CLI.md` with its generated banner) is set
-aside whole, in one rename, as `.oculus/stray-agents-<date>` (never merged or
-deleted, logged in one line), and the subjects are linked to `.oculus/agents/`
+only `morfius docs` writes (`MORFIUS-CLI.md` with its generated banner) is set
+aside whole, in one rename, as `.morfius/stray-agents-<date>` (never merged or
+deleted, logged in one line), and the subjects are linked to `.morfius/agents/`
 again (`link_all`, about half a millisecond for thirty subjects). An `agents/`
 without that doc is the student's and stays. Otherwise, in order:
 
@@ -71,7 +71,7 @@ without that doc is the student's and stays. Otherwise, in order:
    taken (the probe below folds the database's write-ahead log into it,
    which changes no data):
    - any binary but the installed app that was not told to move
-     (`OCULUS_STATE_MOVE=1`, `allowed`). The installed app is a binary whose
+     (`MORFIUS_STATE_MOVE=1`, `allowed`). The installed app is a binary whose
      real path, links resolved, sits in an app bundle's `Contents/MacOS` (on
      Windows, an MSIX package under `WindowsApps`); every build from a
      checkout, debug or release, and the `cli:install` link to one, needs the
@@ -79,18 +79,18 @@ without that doc is the student's and stays. Otherwise, in order:
      must never move it; the dev preflight sets the variable in the main
      checkout only
      ([development.md](./development.md#only-the-installed-app-moves-a-library-on-its-own)).
-     `oculus docs --stdout` and `--help` run before the move and read nothing
+     `morfius docs --stdout` and `--help` run before the move and read nothing
      there;
-   - a target that already exists under `.oculus/`: an error naming both
+   - a target that already exists under `.morfius/`: an error naming both
      paths. Nothing is ever merged or overwritten;
-   - another Oculus running (`others.rs`): any process but this one whose
-     executable is the app (an `Oculus.app` bundle's, the installed
-     `Oculus.exe`, or `target/<profile>/app`) or an `oculus` command, from
+   - another Morfius running (`others.rs`): any process but this one whose
+     executable is the app (an `Morfius.app` bundle's, the installed
+     `Morfius.exe`, or `target/<profile>/app`) or an `morfius` command, from
      the platform's process list, this process's own parent included. An app
      left idle past its pools' ten-minute timeout holds no database
-     connection, so the probe below alone would miss it; and an Oculus that
+     connection, so the probe below alone would miss it; and a Morfius that
      ran the launch check before spawning this one would have moved the
-     library already, so an Oculus parent here is one that does not know the
+     library already, so a Morfius parent here is one that does not know the
      move (an older app still running);
    - another process with the database open. `alone.rs` opens it with
      SQLite's exclusive locking mode, which fails while any other connection
@@ -106,14 +106,14 @@ without that doc is the student's and stays. Otherwise, in order:
    when it is not `drive`, loads `journal.json` and refuses a format it does
    not know, before it plans, opens a database or shows a window. So from
    here an older build exits with "journal.json is from another version of
-   Oculus (format 2)" instead of opening a fresh database over a library it
+   Morfius (format 2)" instead of opening a fresh database over a library it
    cannot see. Neither file is ever removed; a new install gets them too.
 4. **Stop the broker** (`broker.rs`): keyd reads the vault by path on every
    request and takes a missing file for an empty vault, and launchd's
    registration names the old socket, so the registration is removed (on
    Windows the resident broker is stopped) before the vault moves. A process
    that cannot do that (an agent's sandboxed CLI) stops here with "Open
-   Oculus to finish the update".
+   Morfius to finish the update".
 5. **Rename** (`apply.rs`), `std::fs::rename` only, the database and the
    vault first: they cannot be rebuilt, so a later failure finds them in
    place. The journal is saved as each step lands. A source that is gone has
@@ -135,27 +135,27 @@ without that doc is the student's and stays. Otherwise, in order:
 A failure after the guard leaves `done` at `state-moving`: the error names
 the journal, no build opens a fresh database, and the next launch resumes
 from the journal. A debug build stops after N renames when
-`OCULUS_STATE_MOVE_STOP_AFTER=N` is set, for checking a resume on a copy.
+`MORFIUS_STATE_MOVE_STOP_AFTER=N` is set, for checking a resume on a copy.
 
-`oculus-keyd` guards its own side: while a vault is still at the data dir's
+`morfius-keyd` guards its own side: while a vault is still at the data dir's
 top and none is in the state folder, it refuses every op that needs the
-vault ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
+vault ([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key)).
 keyd's paths are part of its source, so its ad-hoc signature changes with
-them and macOS asks once for the "Oculus keys" keychain item.
+them and macOS asks once for the "Morfius keys" keychain item.
 
 ### Each subject keeps its memories link and loses its root `AGENTS.md`
 
 `agents::link_all` (`app/src-tauri/src/agents/links.rs`), which the move,
-`oculus docs` and every sync run:
+`morfius docs` and every sync run:
 
-- re-points `courses/<code>/.oculus/agents/memories` at the workspace's
-  bucket, `../../../../.oculus/agents/memories/<code>` (a junction with an
+- re-points `courses/<code>/.morfius/agents/memories` at the workspace's
+  bucket, `../../../../.morfius/agents/memories/<code>` (a junction with an
   absolute target on Windows);
 - removes the `AGENTS.md` an earlier layout linked at the subject's root.
   Every thread starts in the workspace, where the one copy is, and no CLI
-  loads the file from a subject's `.oculus/`, so it is not recreated. Only
+  loads the file from a subject's `.morfius/`, so it is not recreated. Only
   what the app made goes: the symlink to `../../agents/AGENTS.md`, or on
-  Windows the copy whose `AGENTS.md.oculus-managed` marker still matches. A
+  Windows the copy whose `AGENTS.md.morfius-managed` marker still matches. A
   file or link of the student's there stays.
 
 ### What an older build and an older chat find
@@ -188,7 +188,7 @@ is `.library-move/journal.drive.json`.
    steps put there, compared as APFS and NTFS compare them: one Unicode form
    (NFC) and no case.
    - **Reserved names** first: anything at a subject's root named `Course` or
-     `.oculus` in any case (the student's) becomes `Course (mine)` before
+     `.morfius` in any case (the student's) becomes `Course (mine)` before
      anything moves in under that name. It gets no `path_moves` row, since
      its old path is the new tree's.
    - **Debris** first: `.claude/` agent scratch and the hidden
@@ -203,14 +203,14 @@ is `.library-move/journal.drive.json`.
      flatten into the subject's root, keeping everything below them. A file
      travels with what its parse made of it, so a clash renames them together
      (`a.pdf` → `a (2).pdf` with `a (2).md`, `a (2)_images/` and its records).
-     An entry named `Course` or `.oculus` becomes `Course (mine)`. The notes'
+     An entry named `Course` or `.morfius` becomes `Course (mine)`. The notes'
      `assets/` becomes `.assets/` at every depth.
    - **Parse records** (`<stem>.pages.json`, `<stem>.emb.json`) go to
-     `.oculus/derived/<the PDF's folder>/` (`layout::derived`); the parsed
+     `.morfius/derived/<the PDF's folder>/` (`layout::derived`); the parsed
      `.md`, `<stem>_images/` and a converted `<name>.docx.pdf` stay beside
      their source.
    - **The agent folder**: the `memories` link is dropped and remade at its
-     new depth, `INSTRUCTIONS.md` and dot-entries go to `.oculus/agents/`,
+     new depth, `INSTRUCTIONS.md` and dot-entries go to `.morfius/agents/`,
      anything an agent wrote there for the student goes to the subject's
      `Agent notes/`, where it stays in sight.
    - **Recordings**: each `lectures/<id>/` with something in it becomes
@@ -316,7 +316,7 @@ data dir's top, where the student's own files are listed and the top level's
 reconcile gives them rows. A file goes with what parsing made of it
 (`paths::artifact_slots`): an Office file's converted PDF and the text beside
 it, its parse record and page vectors into the top level's
-`.oculus/derived/`. It keeps its name unless something at the top holds it,
+`.morfius/derived/`. It keeps its name unless something at the top holds it,
 or a companion's name: then it takes Drive's next free name (`name (2).ext`,
 `drive::ops::names::free_name_where`), its companions following; nothing is
 ever overwritten. A companion that is a folder (a PDF's pictures) stays and is
@@ -329,10 +329,10 @@ and the next launch finishes.
 
 ## Running them by hand
 
-`oculus library migrate --dry-run` prints the Drive move's plan, or the
-journal a cut-short run left; `oculus library migrate` runs it. Like every
+`morfius library migrate --dry-run` prints the Drive move's plan, or the
+journal a cut-short run left; `morfius library migrate` runs it. Like every
 command, both run the state move first, which has no dry run. A debug build
-stops the Drive move after N renames when `OCULUS_LIBRARY_MOVE_STOP_AFTER=N`
+stops the Drive move after N renames when `MORFIUS_LIBRARY_MOVE_STOP_AFTER=N`
 is set, for checking a resume on a copy of a library. Run any of it against a
 copy only, with `HOME` pointed at it (`dirs::data_dir` reads `$HOME`): the
 moves change the live library in place

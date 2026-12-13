@@ -2,9 +2,9 @@
 
 An agent job over a visual pipeline for Echo360 recordings: **chapters** cut
 a lecture at its real topic boundaries and name each span. It runs from the
-CLI (`oculus lecture chapters`) and from the player, through the same Rust
+CLI (`morfius lecture chapters`) and from the player, through the same Rust
 `run`. A second, much lighter job finds [where the lecture
-ends](#where-the-lecture-ends) before the Q&A (`oculus lecture end`).
+ends](#where-the-lecture-ends) before the Q&A (`morfius lecture end`).
 
 ## Where
 
@@ -15,7 +15,7 @@ ends](#where-the-lecture-ends) before the Q&A (`oculus lecture end`).
 | Shared run inputs, recording checks, app progress and thread orchestration (also the spans cut's, [retrieval.md](./retrieval.md#lecture-moments-rank-beside-pages)) | `app/src-tauri/src/lectures/lecture_jobs.rs` |
 | Row writes, status, claims, reconcile; the tables (migrations 29, 42) | `app/src-tauri/src/db/store/` (`lectures.rs`, `content_end.rs`, `files.rs`); `app/src-tauri/src/db/migrations.rs` |
 | Where the lecture ends: window, picture hint, brief, prompt, reply parser, validator, app command | `app/src-tauri/src/lectures/lecture_end/` |
-| `oculus lecture candidates` / `chapters` / `end` | `app/src-tauri/src/bin/oculus/commands/lecture.rs` |
+| `morfius lecture candidates` / `chapters` / `end` | `app/src-tauri/src/bin/morfius/commands/lecture.rs` |
 | Which agent, model and effort each job runs on | `app/src-tauri/src/harness/jobs.rs`, `app/src/components/settings/jobs/` |
 | Transcript search and stable source indexes | `app/src/hooks/lectures/useTranscriptSearch.ts` |
 | The one-turn headless run chapters use; ffmpeg lookup | `run_once` in `app/src-tauri/src/harness/manager/one_off.rs`; `find_ffmpeg` in `app/src-tauri/src/sources/echo360/ffmpeg.rs` |
@@ -49,7 +49,7 @@ The constants in `lectures/chapters/mod.rs` rest on measurements of real lecture
 - Only 25–30 % of slide changes have a nearby ≥2 s pause, so a pause can only
   be a score bonus, never a gate. No transcript just loses the bonus.
 - A 42-minute lecture decodes in ~5 s, so nothing is cached and detection
-  writes nothing (`oculus lecture candidates --frames` adds JPEGs to check by eye).
+  writes nothing (`morfius lecture candidates --frames` adds JPEGs to check by eye).
 
 ## `detect` picks the stream, and never by candidate count
 
@@ -114,7 +114,7 @@ Prompt lines that exist because a run went wrong without them:
 - The course folder is named, since an Echo360 title is a room booking.
 
 **Rust writes the rows.** Chapters are derived data like `pages`, so the agent
-replies with JSON and there is no `oculus chapter` write command.
+replies with JSON and there is no `morfius chapter` write command.
 `parse_chapters` tolerates the wrapper (prose, fences, an envelope, floats);
 `validate` does not tolerate the content:
 
@@ -134,7 +134,7 @@ replies with JSON and there is no `oculus chapter` write command.
   `intro_secs`, never below 0, so the first chapter starts at 0:00: the
   player (`chaptersInLectureTime` in `app/src/lib/lectures/timeline.ts`), a
   chat thread's brief (`harness::app::send::lecture_brief`) and what
-  `oculus lecture candidates`, `chapters` and `end` print, JSON included
+  `morfius lecture candidates`, `chapters` and `end` print, JSON included
   (`echo360::timeline::chapters_in_lecture_time`, `lecture_second`). The
   outline, the frames' file names and `--print-prompt` are the job's own and
   stay in file time.
@@ -194,7 +194,7 @@ Q&A.
 **It is one tool-less turn, not an agent session.** It runs through
 `Harness::one_turn` ([harness.md](./harness.md#one-off-turns)) on the
 `lectureEnd` job's model — no skills, no `AGENTS.md`, no files to open — with
-the brief in `lectures::lecture_end::INSTRUCTIONS` (opencode's `oculus-lecture-end`
+the brief in `lectures::lecture_end::INSTRUCTIONS` (opencode's `morfius-lecture-end`
 agent). The app passes its own harness; the CLI makes one per command. The
 default is Claude `claude-haiku-4-5-20251001` with no effort level. On 30
 hand-labelled recordings it and Codex `gpt-5.6-luna` at `low` each place 28
@@ -324,7 +324,7 @@ terminal states only. Buttons are disabled while a run is in flight.
 - Nothing is hand-editable — a regenerate's delete-and-insert would silently eat an edit.
 - Keep both `second` and `timestamp` in the outline and the end prompt; a model converting between them rounds and fails validation.
 - Keep the startup reconciles, or a crashed run leaves the lecture `running` and every retry refused.
-- `oculus lecture end --dry-run` and `--print-prompt` must not touch the `content_end_*` columns: they run against databases without migration 42.
+- `morfius lecture end --dry-run` and `--print-prompt` must not touch the `content_end_*` columns: they run against databases without migration 42.
 - Don't listen on `lectures-changed` for a job's end; it fires on every progress save.
 - A transcript is in lecture time on disk; every reader here goes through `echo360::timeline::transcript_in_file_time`, never adding `intro_secs` itself.
 - `cue_gaps`/`parse_transcript` must read timestamps the way `parseVtt` in `app/src/lib/lectures/media/vtt.ts` does (`HH:MM:SS.mmm` and `MM:SS.mmm`), or a boundary lands on a different second in each.

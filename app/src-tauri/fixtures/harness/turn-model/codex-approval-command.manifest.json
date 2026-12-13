@@ -5,10 +5,10 @@
   "model": "gpt-6.1-sol",
   "capture_date": "2026-11-15",
   "source": "stage 2 Codex probe 01-command-accept.jsonl, frames 15-61 (turn 1)",
-  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Oculus bridge's for this permission mode.",
+  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Morfius bridge's for this permission mode.",
   "scenario": "a command escalation approved once",
   "frames": 31,
-  "sha256": "e33e5666c06046cfae32b64adffd58e9438717b47a10f0b7ceff9115065b17de",
+  "sha256": "4e26b267162db342bbdd604abd8424c7b9a75966aabe4ff743fe9622b4236c01",
   "expected_outbound": [
     {
       "frame": {

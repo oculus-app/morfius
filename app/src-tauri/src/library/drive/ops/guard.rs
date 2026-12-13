@@ -35,7 +35,7 @@ impl Target {
     }
 
     /// True when `name` is one the layout keeps for itself in this folder:
-    /// `Course` and `.oculus` at a subject's root, `courses` at the top level.
+    /// `Course` and `.morfius` at a subject's root, `courses` at the top level.
     pub fn keeps_name(&self, name: &str) -> bool {
         keeps_name(&self.rel, name)
     }

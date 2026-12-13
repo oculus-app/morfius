@@ -1,7 +1,7 @@
 import type { EngineOption } from "../../shared/EngineSelect";
 
 /**
- * Mirrors `VoyageUsage` in `app/src-tauri/src/embed/commands.rs`. Oculus's own
+ * Mirrors `VoyageUsage` in `app/src-tauri/src/embed/commands.rs`. Morfius's own
  * tally (`voyage-usage.json`), not Voyage's — Voyage has no usage endpoint.
  */
 export interface VoyageUsage {

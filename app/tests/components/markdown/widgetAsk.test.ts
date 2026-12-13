@@ -5,13 +5,13 @@ import type { WidgetRequest } from "@/components/markdown/widget/messages";
 import { createWidgetStore } from "@/stores/chat/widgetStore";
 
 const ask = (prompt = "Steps for x^2?", schema: Record<string, unknown> = { type: "object" }): WidgetRequest => ({
-  type: "oculus-widget",
+  type: "morfius-widget",
   kind: "ask",
   id: "r1",
   prompt,
   schema,
 });
-const send = (text = "Explain step 2"): WidgetRequest => ({ type: "oculus-widget", kind: "send", id: "r2", text });
+const send = (text = "Explain step 2"): WidgetRequest => ({ type: "morfius-widget", kind: "send", id: "r2", text });
 const now = (over: Partial<Parameters<typeof gate>[1]> = {}) => ({ grant: ALLOWED, busy: false, canSend: true, ...over });
 
 describe("the host's gate", () => {

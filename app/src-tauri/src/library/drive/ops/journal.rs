@@ -105,7 +105,7 @@ impl Journal {
                     std::fs::remove_file(&aside)
                 };
                 if let Err(e) = removed {
-                    elog!("[oculus] drive: could not remove {}: {e}", aside.display());
+                    elog!("[morfius] drive: could not remove {}: {e}", aside.display());
                 }
             }
         }
@@ -127,7 +127,7 @@ impl Journal {
                 Step::Made(path) => std::fs::remove_file(path),
             };
             if let Err(e) = undone {
-                elog!("[oculus] drive: could not undo a step: {e}");
+                elog!("[morfius] drive: could not undo a step: {e}");
             }
         }
     }

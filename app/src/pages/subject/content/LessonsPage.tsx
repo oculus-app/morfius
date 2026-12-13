@@ -15,7 +15,7 @@ import { LessonResults } from "./lessons/LessonResults";
 import { LessonRow } from "./lessons/LessonRow";
 import { LessonSearchField } from "./lessons/LessonSearchField";
 
-const COLLAPSED_KEY = "oculus-lessons-modules-collapsed";
+const COLLAPSED_KEY = "morfius-lessons-modules-collapsed";
 
 /**
  * The subject's Ed Lessons: each lesson's index, `lessons/<id>-<slug>.md`,

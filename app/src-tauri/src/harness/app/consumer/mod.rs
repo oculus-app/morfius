@@ -253,7 +253,7 @@ impl Consumer {
                     self.revisions.insert(thread_id, revision);
                 }
                 Ok(None) => {}
-                Err(e) => elog!("[oculus] harness draft {run_id}: {e}"),
+                Err(e) => elog!("[morfius] harness draft {run_id}: {e}"),
             }
         }
     }
@@ -325,7 +325,7 @@ impl Consumer {
             // had seen of the chat is gone with it.
             let lost = store::bindings::forget_unnamed(pool, Some((thread_id, provider)));
             if let Err(e) = self.rt.block_on(lost) {
-                elog!("[oculus] harness thread {thread_id}: binding: {e}");
+                elog!("[morfius] harness thread {thread_id}: binding: {e}");
             }
         }
         self.runs.end(thread_id, generation);
@@ -374,7 +374,7 @@ impl Consumer {
         if let (true, From::Session(generation)) = (thread_id > 0, from) {
             if !self.runs.admit(thread_id, generation, &ev) {
                 elog!(
-                    "[oculus] harness thread {thread_id}: dropped {} from ended session {generation}",
+                    "[morfius] harness thread {thread_id}: dropped {} from ended session {generation}",
                     kind(&ev)
                 );
                 // A request nobody will see is told no, or its CLI waits.
@@ -423,7 +423,7 @@ impl Consumer {
                 (from, &ev)
             {
                 elog!(
-                    "[oculus] harness thread {thread_id}: ignored the end of turn {turn:?} (session {generation}), which is not open here"
+                    "[morfius] harness thread {thread_id}: ignored the end of turn {turn:?} (session {generation}), which is not open here"
                 );
             }
             return;
@@ -510,7 +510,7 @@ impl Consumer {
                     // A row that could not be saved is not shown as if it
                     // were: the run gets one error row and a gap instead.
                     Err(e) if makes_row(&ev) => {
-                        elog!("[oculus] harness store: {e}");
+                        elog!("[morfius] harness store: {e}");
                         if !self.runs.first_storage_failure(thread_id) {
                             return;
                         }
@@ -528,14 +528,14 @@ impl Consumer {
                                 owner.as_ref(),
                             )) {
                                 Ok(id) => item_id = id,
-                                Err(e) => elog!("[oculus] harness store: {e}"),
+                                Err(e) => elog!("[morfius] harness store: {e}"),
                             }
                         }
                         if item_id.is_some() {
                             self.runs.written(thread_id);
                         }
                     }
-                    Err(e) => elog!("[oculus] harness store: {e}"),
+                    Err(e) => elog!("[morfius] harness store: {e}"),
                 }
                 settled = match (terminal, tags.run_id, tags.attempt_id, &ev) {
                     (
@@ -548,7 +548,7 @@ impl Consumer {
                         // The one write that may not be lost: nobody hears
                         // of the terminal until it has landed (`retry`).
                         Err(e) => {
-                            elog!("[oculus] harness run {run_id}: settle failed, retrying: {e}");
+                            elog!("[morfius] harness run {run_id}: settle failed, retrying: {e}");
                             self.runs.settling(thread_id);
                             let parked = Parked {
                                 run_id,
@@ -683,7 +683,7 @@ impl Consumer {
         match self.rt.block_on(store::is_current(pool, run)) {
             Ok(current) => !current,
             Err(e) => {
-                elog!("[oculus] harness run {}: {e}", run.run_id);
+                elog!("[morfius] harness run {}: {e}", run.run_id);
                 false
             }
         }
@@ -714,7 +714,7 @@ impl Consumer {
                     parked.wait = (parked.wait * 2).min(RETRY_MAX);
                     parked.due = now + parked.wait;
                     elog!(
-                        "[oculus] harness run {run_id}: settle failed again, next try in {:?}: {e}",
+                        "[morfius] harness run {run_id}: settle failed again, next try in {:?}: {e}",
                         parked.wait
                     );
                     self.parked.insert(thread_id, parked);
@@ -759,7 +759,7 @@ impl Consumer {
         }
         if let Some(p) = &self.pool {
             if let Err(e) = self.rt.block_on(store::save_rate_limits(p, provider, &ev)) {
-                elog!("[oculus] harness rate limits: {e}");
+                elog!("[morfius] harness rate limits: {e}");
             }
             // A finished first exchange is when a thread is named. The
             // claim is atomic (asks at most once); the naming turn runs
@@ -776,7 +776,7 @@ impl Consumer {
                         }
                     }
                     Ok(None) => {}
-                    Err(e) => elog!("[oculus] harness title: {e}"),
+                    Err(e) => elog!("[morfius] harness title: {e}"),
                 }
             }
         }
@@ -845,7 +845,7 @@ impl Consumer {
                 revision: self.revisions.get(&thread_id).copied().unwrap_or_default(),
                 event: HarnessEvent::Proposal { proposal },
             }),
-            Err(e) => elog!("[oculus] card continuation {card}: {e}"),
+            Err(e) => elog!("[morfius] card continuation {card}: {e}"),
         }
     }
 
@@ -895,18 +895,18 @@ impl Consumer {
                         self.drive(thread_id, provider, io);
                     }
                     Err(e) => {
-                        elog!("[oculus] card continuation {proposal}: {e}");
+                        elog!("[morfius] card continuation {proposal}: {e}");
                         let reason = super::continuation::NOT_QUEUED;
                         let cancel = super::continuation::cancel(&p, proposal, reason);
                         match self.rt.block_on(cancel) {
                             Ok(_) => self.snapshot(thread_id, provider, proposal, io),
-                            Err(e) => elog!("[oculus] card continuation {proposal}: skip: {e}"),
+                            Err(e) => elog!("[morfius] card continuation {proposal}: skip: {e}"),
                         }
                     }
                 }
             }
             Ok(None) => {}
-            Err(e) => elog!("[oculus] card continuation {proposal}: {e}"),
+            Err(e) => elog!("[morfius] card continuation {proposal}: {e}"),
         }
     }
 }
@@ -969,7 +969,7 @@ const SESSION_ENDED: &str = "The agent's process ended before it finished this t
 const CUT_SHORT: &str = "cut-short";
 
 const STORAGE_FAILED: &str =
-    "Oculus could not save part of this reply, so some of it may be missing.";
+    "Morfius could not save part of this reply, so some of it may be missing.";
 
 /// Events that become a row, so a failed write would leave the webview
 /// showing what a reload cannot. `UnpromptedTurn` still holds its thread.

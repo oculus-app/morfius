@@ -44,7 +44,7 @@ export default function ProjectsIndexPage() {
   const { sort } = display;
   const setSort = useCallback((next: TaskSort) => setDisplay(d => ({ ...d, sort: next })), [setDisplay]);
   const bandSubjects = useMemo(() => subjects.map(s => ({ id: s.id, code: s.code, name: displayName(s.name, s.code) })), [subjects]);
-  const [expanded, setExpanded] = useStoredSet("oculus-projects-expanded");
+  const [expanded, setExpanded] = useStoredSet("morfius-projects-expanded");
   const searched = useMemo(() => projectTableData(projects, tasks, query, sort, id => tagById.get(id)?.name), [projects, tasks, query, sort, tagById]);
   const { branches, counts } = useMemo(() => {
     const now = Date.now();

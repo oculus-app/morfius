@@ -21,7 +21,7 @@ const OWNERS = ["src-tauri/src/library/layout/", "src/lib/files/libraryLayout.ts
 const CURRENT = [
   "courses",
   "Course",
-  ".oculus",
+  ".morfius",
   "Files",
   "Media",
   "Recordings",

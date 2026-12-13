@@ -3,7 +3,7 @@
 use serde_json::Value;
 
 /// The brief: Claude's appended system prompt, Codex's developer
-/// instructions, opencode's `oculus-widget` agent, ahead of agy's message.
+/// instructions, opencode's `morfius-widget` agent, ahead of agy's message.
 pub const INSTRUCTIONS: &str = "You answer requests from interactive study widgets in a \
 university student's notes app. A widget is a small program drawn in a chat reply; it sends you \
 a request and a JSON Schema, and shows what you return.\n\n\

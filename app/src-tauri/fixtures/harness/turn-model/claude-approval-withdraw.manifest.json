@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 08-withdraw-approval.jsonl, lines 3-126, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "Stop with an escape pending: the CLI cancels the prompt, the turn ends interrupted",
   "frames": 123,
-  "sha256": "5e0195fb9e359786ba388cde278cee982214796cae6ec7967ee71e864001eebe",
+  "sha256": "76fffa150b9260920d710bdb5b86dd4df4f7d1ad4022ba6b5a198d747d2c36c5",
   "expected_outbound": [
     {
       "frame": {
@@ -25,7 +25,7 @@
     {
       "frame": {
         "type": "control_request",
-        "request_id": "oculus-1",
+        "request_id": "morfius-1",
         "request": {
           "subtype": "interrupt"
         }

@@ -7,7 +7,7 @@ import { chatHref } from "@/lib/harness";
 import type { ChatScope } from "@/lib/harness/scope";
 import { hasDraft, newChatKey, useDraftStore } from "@/stores/chat/draftStore";
 
-const SKILL_CHIP = "/oculus-studio ";
+const SKILL_CHIP = "/morfius-studio ";
 
 /** Opens a new chat in the subject's current (else newest) term, or General,
  *  and returns its draft id. The optional text is an unsent draft; by default

@@ -106,7 +106,7 @@ export class FakeShareServer {
   /** Inline transactions up to this size in `change` frames (the plan's 32 KiB). */
   inlineLimit = 32 * 1024;
 
-  /** The `X-Oculus-Kind` the snapshot carries; null sends none, as an older Mac would. */
+  /** The `X-Morfius-Kind` the snapshot carries; null sends none, as an older Mac would. */
   kind: string | null = null;
 
   constructor(doc: WhiteboardDocument = createWhiteboardDocument()) { this.doc = doc; }
@@ -196,7 +196,7 @@ export class FakeShareServer {
     const route = url.pathname.slice(`/api/s/${this.shareId}`.length);
     if (route === "/snapshot") {
       const text = serializeWhiteboardDocument(this.doc);
-      return new Response(text, { status: 200, headers: { "Content-Type": "text/plain", "X-Oculus-Epoch": this.epoch, "X-Oculus-Revision": String(this.revision), "Content-Length": String(new TextEncoder().encode(text).byteLength), ...(this.kind ? { "X-Oculus-Kind": this.kind } : {}) } });
+      return new Response(text, { status: 200, headers: { "Content-Type": "text/plain", "X-Morfius-Epoch": this.epoch, "X-Morfius-Revision": String(this.revision), "Content-Length": String(new TextEncoder().encode(text).byteLength), ...(this.kind ? { "X-Morfius-Kind": this.kind } : {}) } });
     }
     if (route === "/changes") {
       const from = Number(url.searchParams.get("from"));
@@ -210,7 +210,7 @@ export class FakeShareServer {
 
   private commit(op: { clientId: string; seq: number; opId: string; epoch: string; transaction: WhiteboardTransaction }): Response {
     if (op.epoch !== this.epoch) return json(410, { code: "session-ended", message: "This whiteboard is no longer shared." });
-    if (this.paused) return json(423, { code: "external-edit", message: "The whiteboard file changed outside Oculus." });
+    if (this.paused) return json(423, { code: "external-edit", message: "The whiteboard file changed outside Morfius." });
     if (this.staleNext) { this.staleNext = false; return json(409, { code: "stale-op", message: "This change is too old to confirm." }); }
     const receipts = this.receipts.get(op.clientId) ?? new Map<number, Receipt>();
     const replay = receipts.get(op.seq);

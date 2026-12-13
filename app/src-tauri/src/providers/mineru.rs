@@ -1,6 +1,6 @@
 //! MinerU cloud credential storage.
 //!
-//! With `oculus-keyd` installed the token lives in its vault, and these
+//! With `morfius-keyd` installed the token lives in its vault, and these
 //! commands go through keyd; without it, in the macOS keychain
 //! (`credentials::CloudKey`). Never in SQLite or the WebView.
 //! `parse::mineru::client` asks keyd for each request, or reads the keychain
@@ -16,7 +16,7 @@ pub(crate) const SECRET: &str = "mineru";
 pub(crate) static KEY: CloudKey = CloudKey {
     secret: SECRET,
     what: "MinerU token",
-    keychain: Secret::new("com.tchan.oculus.mineru", "mineru"),
+    keychain: Secret::new("com.tchan.morfius.mineru", "mineru"),
 };
 
 /// A task id that cannot exist: a good token answers "no such task", a bad

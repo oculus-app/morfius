@@ -40,7 +40,7 @@ export function Results({ proposal }: { proposal: Proposal }) {
     };
     load();
     // Edits and deletes elsewhere redraw the rows' titles and struck-through state.
-    const events = ["oculus:revision-updated", "oculus:projects-updated", "oculus:calendar-updated"];
+    const events = ["morfius:revision-updated", "morfius:projects-updated", "morfius:calendar-updated"];
     for (const name of events) window.addEventListener(name, load);
     return () => { active = false; for (const name of events) window.removeEventListener(name, load); };
   }, [key]);

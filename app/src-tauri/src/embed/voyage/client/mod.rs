@@ -8,7 +8,7 @@
 //! not a failure: it is honoured, learned from (the only place the account's
 //! real limits are stated) and retried without consuming an attempt.
 //!
-//! The request goes through `oculus-keyd` when it is installed and the API
+//! The request goes through `morfius-keyd` when it is installed and the API
 //! root is Voyage's own, so this process never holds the key; otherwise
 //! straight to the API root with the keychain's key (`with_config`). Both
 //! routes hand `send` the same `RawResponse`.

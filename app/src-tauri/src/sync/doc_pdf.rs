@@ -117,7 +117,7 @@ pub fn needs_conversion(data_dir: &Path, rel: &str) -> bool {
 /// A converter's error as the failure it is: `NO_LIBREOFFICE` when there
 /// was no LibreOffice to run, else `CONVERSION_FAILED`. Logged with `rel`.
 pub(crate) fn conversion_failure(rel: &str, error: &str) -> ParseError {
-    elog!("[oculus] convert {rel}: {error}");
+    elog!("[morfius] convert {rel}: {error}");
     let code = if error == super::NOT_INSTALLED {
         NO_LIBREOFFICE
     } else {
@@ -163,9 +163,9 @@ pub(crate) fn convert_due(
     let replaced = due == Due::Stale;
     if replaced {
         paths::purge_parse_artifacts(data_dir, rel);
-        elog!("[oculus] convert {rel}: the original changed, converted PDF replaced");
+        elog!("[morfius] convert {rel}: the original changed, converted PDF replaced");
     } else {
-        elog!("[oculus] convert {rel}: converted PDF written");
+        elog!("[morfius] convert {rel}: converted PDF written");
     }
     notify_ready(rel, replaced);
     record_converted(rel);

@@ -64,8 +64,8 @@ export function BrowserSection() {
               <SelectValue placeholder="—" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="oculus" className="text-xs">
-                Oculus
+              <SelectItem value="morfius" className="text-xs">
+                Morfius
               </SelectItem>
               <SelectItem value="system" className="text-xs">
                 Default browser

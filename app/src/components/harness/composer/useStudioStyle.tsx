@@ -13,14 +13,14 @@ import type { SendOptions } from "@/lib/harness";
 /** The chip is the only switch. The setup read keeps the draft intact on refusal. */
 export function useStudioStyle(enabled: boolean, threadId: number | null, subject: string | null, skills: readonly string[]) {
   const linked = useVideosStore((s) => threadId != null && s.videos.some((v) => v.threadId === threadId));
-  const [stored, setStored] = useStoredState("oculus-studio-style", readStyle, writeStyle);
+  const [stored, setStored] = useStoredState("morfius-studio-style", readStyle, writeStyle);
   const [theme, setTheme] = useState<string | null>(null);
   const [problems, setProblems] = useState<SetupProblem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const themes = useThemes(subject);
   const { defaults } = useThemeDefaults(subject);
   const style: StudioStyle = { ...stored, theme };
-  const shown = enabled && !linked && skills.includes("oculus-studio");
+  const shown = enabled && !linked && skills.includes("morfius-studio");
   return {
     leading: shown && <StyleChip style={style} themes={themes} defaultTheme={defaults?.effective ?? null}
       onChange={(next) => { setTheme(next.theme); setStored(next); }} />,
@@ -30,7 +30,7 @@ export function useStudioStyle(enabled: boolean, threadId: number | null, subjec
         className="cursor-pointer text-brand hover:underline" onClick={() => navigateActive(p.href)}>Open settings</button></p>)}
     </div>,
     prepare: async (picked: readonly string[]): Promise<SendOptions | null> => {
-      if (!enabled || linked || !picked.includes("oculus-studio")) return {};
+      if (!enabled || linked || !picked.includes("morfius-studio")) return {};
       setError(null);
       try {
         const { problems: missing } = await readSetupProblems();

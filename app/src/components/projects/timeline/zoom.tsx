@@ -9,7 +9,7 @@ export const TIMELINE_ZOOMS = [
   { id: "month", label: "Months" },
 ] as const satisfies ReadonlyArray<{ id: TimelineZoom; label: string }>;
 
-export const TIMELINE_ZOOM_KEY = "oculus-project-timeline-zoom";
+export const TIMELINE_ZOOM_KEY = "morfius-project-timeline-zoom";
 
 export function isTimelineZoom(v: string | null): v is TimelineZoom {
   return v === "day" || v === "week" || v === "month";

@@ -9,23 +9,23 @@ import { Section } from "@/components/settings/shared/section";
 /** Browser-side state that names the old library's subjects, files, threads
  *  or tabs. Display preferences (theme, zoom, panel widths) stay. */
 const LIBRARY_KEYS = [
-  "oculus-tabs",
-  "oculus-recent-tabs",
-  "oculus-recents",
-  "oculus-last-subject",
-  "oculus-subject-icons",
-  "oculus-math-subject-recents",
-  "oculus-lecture-progress",
-  "oculus-document-history",
-  "oculus-chat-groups-collapsed",
-  "oculus-chat-groups-order",
-  "oculus-projects-groups-collapsed",
-  "oculus.chatDrafts",
-  "oculus.chatPastes",
+  "morfius-tabs",
+  "morfius-recent-tabs",
+  "morfius-recents",
+  "morfius-last-subject",
+  "morfius-subject-icons",
+  "morfius-math-subject-recents",
+  "morfius-lecture-progress",
+  "morfius-document-history",
+  "morfius-chat-groups-collapsed",
+  "morfius-chat-groups-order",
+  "morfius-projects-groups-collapsed",
+  "morfius.chatDrafts",
+  "morfius.chatPastes",
 ];
 
 /**
- * Empties the library so Oculus can be set up for another university: Rust
+ * Empties the library so Morfius can be set up for another university: Rust
  * signs out, forgets the university's credentials and restarts the app, which
  * deletes the data before anything opens it (`library/storage`).
  */
@@ -92,7 +92,7 @@ export function StartOver() {
         onCancel={() => setConfirming(false)}
         onConfirm={startOver}
         title="Start over?"
-        description="This deletes every synced file and lecture, everything in My Drive (your notes, uploads and folders), your projects and chats, signs you out and forgets your Canvas address. Oculus then restarts empty. It can't be undone."
+        description="This deletes every synced file and lecture, everything in My Drive (your notes, uploads and folders), your projects and chats, signs you out and forgets your Canvas address. Morfius then restarts empty. It can't be undone."
         confirmLabel="Delete and restart"
         busyLabel="Restarting…"
         busy={busy}

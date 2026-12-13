@@ -72,12 +72,12 @@ describe("cuesBetween", () => {
 describe("mediaSrc path resolution", () => {
   test("keeps Unix, Windows drive, and UNC paths absolute and prefixes relative paths with dataDir", async () => {
     const invoke = spyOn(core, "invoke").mockResolvedValue({ port: 4321, token: "tok" });
-    const load = spyOn(dataDir, "loadDataDir").mockResolvedValue("C:/Users/x/Oculus");
+    const load = spyOn(dataDir, "loadDataDir").mockResolvedValue("C:/Users/x/Morfius");
     try {
       for (const absolute of [
-        "/Users/x/Library/Application Support/com.tchan.oculus/courses/a.mp4",
-        "C:\\Users\\x\\Oculus\\courses\\a.mp4",
-        "C:/Users/x/Oculus/courses/a.mp4",
+        "/Users/x/Library/Application Support/com.tchan.morfius/courses/a.mp4",
+        "C:\\Users\\x\\Morfius\\courses\\a.mp4",
+        "C:/Users/x/Morfius/courses/a.mp4",
         "\\\\server\\share\\video.mp4",
       ]) {
         const url = new URL(await mediaSrc(absolute));
@@ -86,7 +86,7 @@ describe("mediaSrc path resolution", () => {
       expect(load).toHaveBeenCalledTimes(0);
 
       const relUrl = new URL(await mediaSrc("courses/COMP1000/Recordings/l1.mp4"));
-      expect(relUrl.searchParams.get("path")).toBe("C:/Users/x/Oculus/courses/COMP1000/Recordings/l1.mp4");
+      expect(relUrl.searchParams.get("path")).toBe("C:/Users/x/Morfius/courses/COMP1000/Recordings/l1.mp4");
       expect(load).toHaveBeenCalledTimes(1);
     } finally {
       load.mockRestore();

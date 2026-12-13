@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { PICKER_LANGUAGES } from "./languages";
 import { countUses, languagesIn, type LanguageUse, type LanguageUses } from "./order";
 
-const KEY = "oculus.codeLanguageUses";
+const KEY = "morfius.codeLanguageUses";
 const LISTED = new Set(PICKER_LANGUAGES.map((l) => l.tag).filter(Boolean));
 
 const isUse = (v: unknown): v is LanguageUse =>

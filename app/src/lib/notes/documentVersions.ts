@@ -34,7 +34,7 @@ export interface DocumentVersion {
 export type SnapshotReason = "open" | "interval" | "close";
 
 /** Fired with `{ fileId }` whenever a note's versions change. */
-export const DOCUMENT_VERSIONS_EVENT = "oculus:document-versions-changed";
+export const DOCUMENT_VERSIONS_EVENT = "morfius:document-versions-changed";
 
 /** Editing time between automatic snapshots. */
 export const AUTO_SNAPSHOT_MS = 10 * 60_000;
@@ -216,7 +216,7 @@ export async function sessionSnapshot(
       );
     });
   } catch (e) {
-    console.error(`[oculus] ${reason} snapshot of note ${fileId} failed`, e);
+    console.error(`[morfius] ${reason} snapshot of note ${fileId} failed`, e);
   }
 }
 
@@ -308,7 +308,7 @@ export async function restoreAsCopy(
   // The copy's history starts at the text it was made from. The note exists
   // by now, so a failed baseline is logged rather than failing the restore.
   await snapshot(row.id, text, "auto").catch((e) =>
-    console.error(`[oculus] baseline snapshot of note ${row.id} failed`, e),
+    console.error(`[morfius] baseline snapshot of note ${row.id} failed`, e),
   );
   return row;
 }

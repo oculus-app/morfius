@@ -61,6 +61,7 @@ pub const SHIPPED: &[(&str, &[&str])] = &[
         &[
             "f16def99d38465840c0bf9cd19bfee4d764bec61246a53d915b8988b4b91f17d",
             "d09ab287f6261d932b6b2923deb720a1ffd495260d9c56c8a41c848739229436",
+            "c9b581b88a7646e3c1478e9fda1020d06c57672b481085f4ed1ad0252e34196c",
         ],
     ),
     (

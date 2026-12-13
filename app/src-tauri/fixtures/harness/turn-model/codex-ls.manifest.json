@@ -8,7 +8,7 @@
   "redaction": "Existing committed recording reused unchanged; no new private thread content.",
   "scenario": "codex-ls",
   "frames": 60,
-  "sha256": "48ab686a81794fa760f6184098651e1d75fd629fb3c068ec431366afef8e7d52",
+  "sha256": "c3c4dfc4259959b382b4bbc9e060daa54f6a52331d0cd556576ebf297ab763d5",
   "expected_outbound": [
     {
       "frame": {

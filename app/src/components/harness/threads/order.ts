@@ -1,10 +1,10 @@
 import type { HarnessThread } from "@/lib/harness";
 import { sqliteUtcToMs } from "@/lib/format/format";
 
-export const COLLAPSED_KEY = "oculus-chat-groups-collapsed";
-export const ORDER_KEY = "oculus-chat-groups-order";
+export const COLLAPSED_KEY = "morfius-chat-groups-collapsed";
+export const ORDER_KEY = "morfius-chat-groups-order";
 /** The parents whose subagents' fold is open; any other is shut. */
-export const CHILDREN_OPEN_KEY = "oculus-chat-children-open";
+export const CHILDREN_OPEN_KEY = "morfius-chat-children-open";
 
 /** The column's width bounds; folded, it is gone entirely. `ChatPage` owns the
  *  panel so its header can hold the fold toggle. */
@@ -13,7 +13,7 @@ export const THREAD_LIST_PANEL = {
   minWidth: 200,
   maxWidth: 420,
   collapsedWidth: 0,
-  storageKey: "oculus-chat-list-width",
+  storageKey: "morfius-chat-list-width",
 };
 
 /** Threads a Subject group shows at first, and how many each "Show more" adds. */

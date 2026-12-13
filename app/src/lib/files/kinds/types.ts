@@ -27,7 +27,7 @@ export interface PerExtension {
   tone: string;
   /** Where Drive's Type filter files it. */
   drive: DriveKind;
-  /** The file's bytes are text: it has a Source face, and `oculus read`
+  /** The file's bytes are text: it has a Source face, and `morfius read`
    *  prints it as it is on disk. */
   source: boolean;
   card: CardFace | null;

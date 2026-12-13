@@ -5,10 +5,10 @@
   "model": "gpt-6.1-sol",
   "capture_date": "2026-11-15",
   "source": "stage 2 Codex probe 26-reviewer-denial.jsonl, frames 249-320 (turn 5)",
-  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Oculus bridge's for this permission mode.",
+  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Morfius bridge's for this permission mode.",
   "scenario": "the reviewer denies a command; it completes declined and the turn goes on",
   "frames": 72,
-  "sha256": "79c138078a42174217e8b1b58c8b2fa09e3a302f443549b850ec7dee0b6457c7",
+  "sha256": "8dd91a46e4491f1b5e532a7aa02455c6b977f040301edfa9f46fcec40c133440",
   "expected_outbound": [
     {
       "frame": {

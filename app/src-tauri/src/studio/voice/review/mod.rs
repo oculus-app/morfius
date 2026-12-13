@@ -1,5 +1,5 @@
 //! Pronunciation review: the Studio agent suggests a reading for a word it
-//! doubts (`oculus studio pronounce suggest`), and the student decides in
+//! doubts (`morfius studio pronounce suggest`), and the student decides in
 //! Studio -> Pronunciation. Accepting the suggestion writes it into the
 //! lexicon; keeping the guess pins the guessed phonemes there as `/…/`;
 //! rejecting it marks it `wrong` with the student's note for the agent to
@@ -216,7 +216,7 @@ impl Store {
                         record,
                     }),
                     Ok(_) => {}
-                    Err(e) => elog!("[oculus] pronunciation {}: {e}", file.display()),
+                    Err(e) => elog!("[morfius] pronunciation {}: {e}", file.display()),
                 }
             }
         }

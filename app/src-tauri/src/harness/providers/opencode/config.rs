@@ -118,12 +118,12 @@ mod tests {
     };
     use super::*;
 
-    /// opencode has no OS sandbox, so `oculus` reaches keyd's socket with no
+    /// opencode has no OS sandbox, so `morfius` reaches keyd's socket with no
     /// grant: the config sets none, denies nothing that covers the socket,
     /// and lets the CLI run.
     #[test]
     fn the_opencode_config_adds_no_sandbox_and_denies_nothing_over_keyds_socket() {
-        let lib = "/Users/x/Library/Application Support/com.tchan.oculus";
+        let lib = "/Users/x/Library/Application Support/com.tchan.morfius";
         let rendered = render_config(
             Path::new(lib),
             "p",
@@ -136,7 +136,7 @@ mod tests {
         let v: Value = serde_json::from_str(&rendered).expect("the template renders valid JSON");
         assert!(v.get("sandbox").is_none());
         assert_eq!(
-            v.pointer("/permission/bash/oculus *"),
+            v.pointer("/permission/bash/morfius *"),
             Some(&json!("allow"))
         );
         let socket = keyd_core::paths::socket(std::path::Path::new(lib));
@@ -159,7 +159,7 @@ mod tests {
     /// wins, so `{{LIBRARY}}/*.json` alone would deny a video's video.json.
     #[test]
     fn studio_is_allowed_after_every_library_deny() {
-        let lib = Path::new("/Users/x/Library/Application Support/com.tchan.oculus");
+        let lib = Path::new("/Users/x/Library/Application Support/com.tchan.morfius");
         let rendered = render_config(
             lib,
             "p",
@@ -213,11 +213,11 @@ mod tests {
 
     /// Every subject's own files and the student's own at the top are
     /// allowed, `*.json` among them, while a subject's `Course/` and
-    /// `.oculus/`, the subjects' folder itself, anything in it outside a
+    /// `.morfius/`, the subjects' folder itself, anything in it outside a
     /// subject and the launch moves' records stay denied.
     #[test]
-    fn the_own_zone_is_allowed_and_course_and_oculus_are_denied() {
-        let lib = "/Users/x/Library/Application Support/com.tchan.oculus";
+    fn the_own_zone_is_allowed_and_course_and_morfius_are_denied() {
+        let lib = "/Users/x/Library/Application Support/com.tchan.morfius";
         let rendered = render_config(
             Path::new(lib),
             "p",
@@ -232,7 +232,7 @@ mod tests {
             "courses/A/Exam prep/deep/summary.md",
             "courses/B/data.json",
             "courses/A/board.whiteboard",
-            ".oculus/studio/videos/v/video.json",
+            ".morfius/studio/videos/v/video.json",
             "Receipts/march.pdf",
             "timetable.png",
             "notes.json",
@@ -251,18 +251,18 @@ mod tests {
             "courses/A/Course/Files/a.pdf",
             "courses/A/Course",
             "courses/A/Course/Recordings/2026-09-08-l1/transcript.vtt",
-            "courses/A/.oculus/agents/INSTRUCTIONS.md",
+            "courses/A/.morfius/agents/INSTRUCTIONS.md",
             "courses/A",
             "courses/loose.pdf",
-            ".oculus/canvas-session/x",
-            ".oculus/derived/Receipts/order/order.md",
-            ".oculus/oculus.db",
-            ".oculus/oculus.db-wal",
-            ".oculus/settings.json",
-            ".oculus/vault.bin",
-            ".oculus/.vault.bin.42.tmp",
-            ".oculus/okta-sign-in.log",
-            ".oculus/bin/Oculus Helper.app/Contents/MacOS/oculus-keyd",
+            ".morfius/canvas-session/x",
+            ".morfius/derived/Receipts/order/order.md",
+            ".morfius/morfius.db",
+            ".morfius/morfius.db-wal",
+            ".morfius/settings.json",
+            ".morfius/vault.bin",
+            ".morfius/.vault.bin.42.tmp",
+            ".morfius/okta-sign-in.log",
+            ".morfius/bin/Morfius Helper.app/Contents/MacOS/morfius-keyd",
             ".library-move/done",
             ".library-move/journal.json",
         ] {
@@ -276,8 +276,8 @@ mod tests {
     #[test]
     fn the_rendered_config_denies_the_right_things() {
         let rendered = render_config(
-            Path::new("/Users/x/Library/Application Support/oculus"),
-            "# Working inside Oculus\n\n\"quoted\" \\ backslash",
+            Path::new("/Users/x/Library/Application Support/morfius"),
+            "# Working inside Morfius\n\n\"quoted\" \\ backslash",
             &OneOffPrompts {
                 naming: "You name conversations.",
                 lecture_end: "You find where lectures end.",
@@ -294,13 +294,13 @@ mod tests {
         for sib in [
             "courses/**",
             "courses/*/Course/*",
-            "courses/*/.oculus/*",
-            ".oculus/canvas-session/**",
-            ".oculus/oculus.db*",
-            ".oculus/vault.bin*",
-            ".oculus/.vault.bin.*",
+            "courses/*/.morfius/*",
+            ".morfius/canvas-session/**",
+            ".morfius/morfius.db*",
+            ".morfius/vault.bin*",
+            ".morfius/.vault.bin.*",
         ] {
-            let key = format!("/Users/x/Library/Application Support/oculus/{sib}");
+            let key = format!("/Users/x/Library/Application Support/morfius/{sib}");
             assert_eq!(edit[&key], "deny", "{sib}");
         }
         for inside in ["opencode.json", "skills/**", ".opencode/**"] {
@@ -367,7 +367,7 @@ mod tests {
     #[test]
     fn switched_off_extras_render_into_the_config() {
         let off = ExtrasOff::parse(&json!({
-            "skills": ["notes-kit", "oculus-studio"],
+            "skills": ["notes-kit", "morfius-studio"],
             "servers": [
                 {"id": "own:notes", "sources": [{"provider": "opencode", "name": "notes"}]},
                 {"id": "own:gone", "sources": [{"provider": "opencode", "name": "gone"}]},
@@ -387,7 +387,7 @@ mod tests {
         let v: Value = serde_json::from_str(&rendered).unwrap();
         assert_eq!(
             v["permission"]["skill"],
-            json!({"*": "allow", "notes-kit": "deny", "oculus-studio": "deny"})
+            json!({"*": "allow", "notes-kit": "deny", "morfius-studio": "deny"})
         );
         assert_eq!(v["mcp"], json!({"notes": {"enabled": false}}));
         assert_eq!(v["skills"]["paths"], json!(["skills", "skills-installed"]));

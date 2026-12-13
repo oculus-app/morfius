@@ -29,7 +29,7 @@ pub enum Place {
 
 /// Where `rel` (data-dir-relative) is by its spelling, or `None`: outside
 /// the data dir, the state folder but the workspace's two folders and the
-/// view cache, and a subject's hidden `.oculus/` (whose memories link leads
+/// view cache, and a subject's hidden `.morfius/` (whose memories link leads
 /// to the agent's own).
 pub fn place_of(rel: &str) -> Option<Place> {
     match layout::zone_of(rel) {

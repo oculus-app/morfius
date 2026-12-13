@@ -14,7 +14,9 @@ pub(super) fn snapshot(d: &Path) -> Vec<String> {
     let encoded = encode(&crate::library::paths::slash_path(d), false);
     let mut out = Vec::new();
     walk(d, d, &mut out);
-    out.retain(|line| !line.starts_with(".library-move") && !line.starts_with(".oculus/oculus.db"));
+    out.retain(|line| {
+        !line.starts_with(".library-move") && !line.starts_with(".morfius/morfius.db")
+    });
     out.iter_mut()
         .for_each(|l| *l = l.replace(&home, "<data>").replace(&encoded, "<data>"));
     block(async {

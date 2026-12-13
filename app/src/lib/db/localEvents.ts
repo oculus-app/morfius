@@ -2,7 +2,7 @@ import { getDb } from "./connection";
 
 /** Raised after an in-app write to `local_events` so calendar export can
  *  debounce a push; skipped when export pull itself writes a pulled note. */
-export const LOCAL_EVENT_WRITTEN_EVENT = "oculus:local-event-written";
+export const LOCAL_EVENT_WRITTEN_EVENT = "morfius:local-event-written";
 
 function notifyLocalEventWritten(options?: LocalEventWriteOptions) {
   if (options?.skipExportDebounce || typeof window === "undefined") return;
@@ -134,7 +134,7 @@ function unchangedSince(seen: DbLocalEvent, from: number): { clause: string; val
 }
 
 /** `updateLocalEvent` only while the row is still as `seen`, so a pulled
- *  Calendar edit never overwrites one made in Oculus meanwhile. Says
+ *  Calendar edit never overwrites one made in Morfius meanwhile. Says
  *  whether it wrote. */
 export async function updateLocalEventIfUnchanged(
   id: number,

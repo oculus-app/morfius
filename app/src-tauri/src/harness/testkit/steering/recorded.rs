@@ -2,7 +2,7 @@
 //! and bridge write paths. Each manifest's `settings.steers` says where in
 //! the recording the steer was written (`gate`) and what it said; the steer
 //! goes in there, through the real `Send` command, and the recorded echo
-//! frames get the client id Oculus wrote under in place of the probe's.
+//! frames get the client id Morfius wrote under in place of the probe's.
 
 use serde_json::Value;
 
@@ -70,7 +70,7 @@ pub(super) fn say(
     .unwrap()
 }
 
-/// The id a steer was written under, read from the provider write Oculus
+/// The id a steer was written under, read from the provider write Morfius
 /// made: a steer that missed its turn has lost its row by now.
 pub(super) fn client(rig: &Rig) -> Option<String> {
     let written = rig.writes();
@@ -81,7 +81,7 @@ pub(super) fn client(rig: &Rig) -> Option<String> {
         .map(String::from)
 }
 
-/// Put the id Oculus wrote a steer under where the recording has the
+/// Put the id Morfius wrote a steer under where the recording has the
 /// probe's: Codex's `userMessage` echo, Claude's lifecycle frames.
 fn echo(frame: &mut Value, ids: &[(String, String)]) {
     for (recorded, ours) in ids {

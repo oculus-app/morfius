@@ -109,7 +109,7 @@ pub(in crate::harness) async fn keep(
         Err(e) => e,
     };
     if let Err(e) = stop.await {
-        elog!("[oculus] subagent card {id}: stopping child {child}: {e}");
+        elog!("[morfius] subagent card {id}: stopping child {child}: {e}");
     }
     Err(error)
 }
@@ -135,7 +135,7 @@ async fn publish(app: &AppHandle, pool: &SqlitePool, id: &str) {
         Err(e) => Err(e),
     };
     if let Err(e) = published {
-        elog!("[oculus] subagent card {id}: {e}");
+        elog!("[morfius] subagent card {id}: {e}");
     }
 }
 
@@ -179,7 +179,7 @@ fn capped(answer: &str) -> String {
     }
     let kept: String = answer.chars().take(REPORT_CAP).collect();
     format!(
-        "{kept}\n\n[Oculus cut this report at {REPORT_CAP} of its {total} characters. The whole report is in the subagent's chat.]"
+        "{kept}\n\n[Morfius cut this report at {REPORT_CAP} of its {total} characters. The whole report is in the subagent's chat.]"
     )
 }
 
@@ -276,7 +276,7 @@ mod tests {
         let cut = outcome(done(&long)).unwrap();
         assert!(cut.starts_with(&"é".repeat(REPORT_CAP)));
         assert!(cut.ends_with(&format!(
-            "[Oculus cut this report at {REPORT_CAP} of its {} characters. The whole report is in the subagent's chat.]",
+            "[Morfius cut this report at {REPORT_CAP} of its {} characters. The whole report is in the subagent's chat.]",
             REPORT_CAP + 5
         )));
         let failed = Report {

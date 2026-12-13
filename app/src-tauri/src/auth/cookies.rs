@@ -1,5 +1,5 @@
 //! Reading the Canvas and SSO cookies out of a live webview and handing them
-//! to oculus-keyd, which holds the session from then on. The Canvas session
+//! to morfius-keyd, which holds the session from then on. The Canvas session
 //! cookie is HttpOnly and session-scoped, so the webview's jar is the only
 //! place a sign-in made there can be read from.
 
@@ -113,18 +113,18 @@ fn webview_header(app: &AppHandle, base: &str, university: Option<&str>) -> Stri
             let seeded = SEEDED.lock().unwrap_or_else(|e| e.into_inner());
             let header = scoped_header(&cookies, &base, university, &seeded);
             if header.is_empty() {
-                elog!("[oculus] no {host} cookies to save yet");
+                elog!("[morfius] no {host} cookies to save yet");
             }
             header
         }
         Err(e) => {
-            elog!("[oculus] cookies() failed for {host}: {e}");
+            elog!("[morfius] cookies() failed for {host}: {e}");
             String::new()
         }
     }
 }
 
-/// Snapshots the webview's Canvas and SSO cookies into oculus-keyd. Call it
+/// Snapshots the webview's Canvas and SSO cookies into morfius-keyd. Call it
 /// only once Canvas has signed the webview in: before that the jar holds the
 /// anonymous `canvas_session` Canvas hands every visitor. Blocks on keyd, so
 /// not from the main thread. True when the Canvas session was stored.

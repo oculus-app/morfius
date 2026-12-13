@@ -12,7 +12,7 @@ use keyd_core::names;
 use crate::providers::credentials::{Credentialed, KeydError, Secret};
 
 /// Keychain service for calendar links while keyd is absent.
-const KEYCHAIN_SERVICE: &str = "com.tchan.oculus.calendar";
+const KEYCHAIN_SERVICE: &str = "com.tchan.morfius.calendar";
 
 fn secret_name(calendar_id: i64) -> Result<String, String> {
     let id =
@@ -121,7 +121,7 @@ fn fetch_in(
             };
             broker.store(name, &url).map_err(|e| e.to_string())?;
             if let Err(e) = (keychain.delete)() {
-                elog!("[oculus] calendar link {name} moved to keyd; its keychain copy stays: {e}");
+                elog!("[morfius] calendar link {name} moved to keyd; its keychain copy stays: {e}");
             }
             broker.fetch_link(name).map_err(|e| e.to_string())
         }

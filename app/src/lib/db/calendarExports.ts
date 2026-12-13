@@ -4,7 +4,7 @@ import { getDb } from "./connection";
 /** One exported item's mapping in `calendar_exports` (migration 78). */
 export interface DbCalendarExport {
   calendar_id: number;
-  oculus_id: string;
+  morfius_id: string;
   /** Empty while planned: written before its Calendar save (`runExport`). */
   external_id: string;
   fingerprint: string;
@@ -14,7 +14,7 @@ export interface DbCalendarExport {
 export async function listCalendarExports(calendarId: number): Promise<DbCalendarExport[]> {
   const db = await getDb();
   return db.select<DbCalendarExport[]>(
-    `SELECT calendar_id, oculus_id, external_id, fingerprint, remote_modified_at
+    `SELECT calendar_id, morfius_id, external_id, fingerprint, remote_modified_at
        FROM calendar_exports
       WHERE calendar_id = $1`,
     [calendarId],

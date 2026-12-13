@@ -1,5 +1,5 @@
 //! The SQLite schema: the ordered migrations `tauri-plugin-sql` applies to
-//! `oculus.db`. The plugin checksums each one's SQL, so an applied migration is
+//! `morfius.db`. The plugin checksums each one's SQL, so an applied migration is
 //! never edited — not even its whitespace, which is why the raw-string closers
 //! keep their indent — and a retired feature's migrations stay.
 
@@ -422,8 +422,8 @@ ALTER TABLE inbox_items ADD COLUMN instruction TEXT;
         },
         Migration {
             version: 22,
-            description: "calendar: events Oculus writes itself",
-            // Oculus's own events: `calendar_events` is replaced wholesale on every
+            description: "calendar: events Morfius writes itself",
+            // Morfius's own events: `calendar_events` is replaced wholesale on every
             // sync. `subject_id` clears rather than cascades — these are the user's rows.
             sql: r#"
 CREATE TABLE IF NOT EXISTS local_events (
@@ -1100,7 +1100,7 @@ CREATE INDEX idx_studio_exports_file ON studio_exports(file_id);
         Migration {
             version: 70,
             description: "chat_saves: the Drive copy of each chat output the student saved",
-            // Keyed by the workspace path (`.oculus/agents/…`); the copy counts
+            // Keyed by the workspace path (`.morfius/agents/…`); the copy counts
             // only while the source still has the stamp it was saved with. Every
             // `files` delete also clears its row here, since the cascade needs
             // `foreign_keys`.
@@ -1219,7 +1219,7 @@ UPDATE projects
         },
         Migration {
             version: 78,
-            description: "calendar: other calendars in, Oculus out",
+            description: "calendar: other calendars in, Morfius out",
             // The whole sync plan's schema (`docs/calendar.md`). A calendar's
             // events are replaced on each refresh, as Canvas rows are; the
             // cascades need `foreign_keys`, so the writers delete children too.
@@ -1269,7 +1269,7 @@ ALTER TABLE local_events ADD COLUMN updated_at TEXT;
         Migration {
             version: 79,
             description: "calendar: three export calendars",
-            // Which Oculus calendar an export row is (`docs/calendar.md`). The
+            // Which Morfius calendar an export row is (`docs/calendar.md`). The
             // oldest export row becomes `own`; any other one, which nothing
             // made before, turns into an ordinary Off calendar. Unset or
             // unreadable layers meant the four defaults, which the split moves.
@@ -1328,6 +1328,16 @@ CREATE TABLE lecture_spans (
     embedded_at   TEXT
 );
 CREATE INDEX idx_lecture_spans_lecture ON lecture_spans(lecture_id);
+                        "#,
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 82,
+            description: "calendar exports: the app's own id column takes the app's name",
+            // Migration 78 names the column `oculus_id`; an applied migration is
+            // never edited, so the rename is its own step.
+            sql: r#"
+ALTER TABLE calendar_exports RENAME COLUMN oculus_id TO morfius_id;
                         "#,
             kind: MigrationKind::Up,
         },
@@ -1772,8 +1782,9 @@ mod tests {
 
     type CalendarRow = (i64, String, Option<String>, Option<String>);
 
-    /// Runs 79 over `seed` (rows in `external_calendars` and
-    /// `calendar_exports`), returning every calendar and the mapped ids.
+    /// Runs 79 onwards over `seed` (rows in `external_calendars` and
+    /// `calendar_exports` as they stand before 79), returning every calendar
+    /// and the mapped ids.
     async fn export_slots_after(seed: &str) -> (Vec<CalendarRow>, Vec<(i64, String)>) {
         let pool = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)
@@ -1799,7 +1810,7 @@ mod tests {
         .await
         .unwrap();
         let mappings = sqlx::query_as(
-            "SELECT calendar_id, oculus_id FROM calendar_exports ORDER BY calendar_id, oculus_id",
+            "SELECT calendar_id, morfius_id FROM calendar_exports ORDER BY calendar_id, morfius_id",
         )
         .fetch_all(&pool)
         .await
@@ -1807,7 +1818,7 @@ mod tests {
         // One slot can never have two rows.
         let second_own = sqlx::query(
             "INSERT INTO external_calendars (source, external_id, name, color, role, export_slot)
-             VALUES ('mac', 'cal-extra', 'Oculus', 'indigo', 'export', 'own')",
+             VALUES ('mac', 'cal-extra', 'Morfius', 'indigo', 'export', 'own')",
         )
         .execute(&pool)
         .await;
@@ -1819,7 +1830,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_oldest_export_row_becomes_oculus_and_any_other_an_off_calendar() {
+    async fn the_oldest_export_row_becomes_morfius_and_any_other_an_off_calendar() {
         let personal = "INSERT INTO external_calendars (id, source, external_id, name, color, role)
                         VALUES (1, 'mac', 'cal-personal', 'Personal', 'green', 'import');";
         let (none, _) = export_slots_after(personal).await;
@@ -1829,7 +1840,7 @@ mod tests {
         let one = format!(
             "{personal}
              INSERT INTO external_calendars (id, source, external_id, name, color, role, export_layers)
-             VALUES (4, 'mac', 'cal-oculus', 'Oculus', 'indigo', 'export', '{layers}');
+             VALUES (4, 'mac', 'cal-morfius', 'Morfius', 'indigo', 'export', '{layers}');
              INSERT INTO calendar_exports (calendar_id, oculus_id, external_id, fingerprint)
              VALUES (4, 'local_1', 'item-1', 'fp');"
         );
@@ -1846,7 +1857,7 @@ mod tests {
         let two = format!(
             "{one}
              INSERT INTO external_calendars (id, source, external_id, name, color, role, export_layers)
-             VALUES (7, 'mac', 'cal-oculus-2', 'Oculus', 'indigo', 'export', '{layers}');
+             VALUES (7, 'mac', 'cal-morfius-2', 'Morfius', 'indigo', 'export', '{layers}');
              INSERT INTO calendar_exports (calendar_id, oculus_id, external_id, fingerprint)
              VALUES (7, 'local_1', 'item-9', 'fp'), (7, 'evt_1', 'item-8', 'fp');"
         );
@@ -1863,12 +1874,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_oculus_row_with_unset_or_unreadable_layers_keeps_the_old_four_defaults() {
+    async fn a_morfius_row_with_unset_or_unreadable_layers_keeps_the_old_four_defaults() {
         let defaults = r#"["class","due","note","task"]"#;
         for stored in ["NULL", "'not json'", "'{}'"] {
             let seed = format!(
                 "INSERT INTO external_calendars (id, source, external_id, name, color, role, export_layers)
-                 VALUES (4, 'mac', 'cal-oculus', 'Oculus', 'indigo', 'export', {stored});"
+                 VALUES (4, 'mac', 'cal-morfius', 'Morfius', 'indigo', 'export', {stored});"
             );
             let (rows, _) = export_slots_after(&seed).await;
             assert_eq!(
@@ -1885,7 +1896,7 @@ mod tests {
         let chosen = r#"["note"]"#;
         let seed = format!(
             "INSERT INTO external_calendars (id, source, external_id, name, color, role, export_layers)
-             VALUES (4, 'mac', 'cal-oculus', 'Oculus', 'indigo', 'export', '{chosen}'),
+             VALUES (4, 'mac', 'cal-morfius', 'Morfius', 'indigo', 'export', '{chosen}'),
                     (5, 'mac', 'cal-work', 'Work', 'green', 'import', NULL);"
         );
         let (rows, _) = export_slots_after(&seed).await;

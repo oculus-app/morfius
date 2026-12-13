@@ -1,4 +1,4 @@
-//! Process-wide pacing for Ed's API: every request through oculus-keyd's `ed`
+//! Process-wide pacing for Ed's API: every request through morfius-keyd's `ed`
 //! route takes a token from one bucket and one of a few in-flight slots, and a
 //! 429 pauses every caller at once. Ed publishes no limit; what a recorded
 //! sync measured is in `docs/sync.md` ("Ed requests are paced").

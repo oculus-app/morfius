@@ -43,7 +43,7 @@ pub struct Ivars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "OculusWebCryptoKeyDelegate"]
+    #[name = "MorfiusWebCryptoKeyDelegate"]
     #[ivars = Ivars]
     pub struct KeyDelegate;
 
@@ -69,7 +69,7 @@ impl KeyDelegate {
     fn ask(&self, handler: &Handler) {
         // The handler outlives this call only as a copy.
         let Some(copy) = (unsafe { RcBlock::copy(std::ptr::from_ref(handler).cast_mut()) }) else {
-            elog!("[oculus] webcrypto: could not keep WebKit's handler; WebKit reads its own keychain item");
+            elog!("[morfius] webcrypto: could not keep WebKit's handler; WebKit reads its own keychain item");
             answer(handler, None);
             return;
         };
@@ -86,20 +86,20 @@ impl KeyDelegate {
 /// Fetches from keyd off the main thread, which keyd can keep waiting on a
 /// keychain prompt, and settles the cache back on it.
 fn fetch(app: AppHandle) {
-    elog!("[oculus] webcrypto: WebKit asked for its master key; asking oculus-keyd");
+    elog!("[morfius] webcrypto: WebKit asked for its master key; asking morfius-keyd");
     let spawned = std::thread::Builder::new()
         .name("webcrypto-key".into())
         .spawn(move || {
             let key = std::panic::catch_unwind(super::fetch).unwrap_or_else(|_| {
-                elog!("[oculus] webcrypto: the keyd read panicked; WebKit reads its own keychain item");
+                elog!("[morfius] webcrypto: the keyd read panicked; WebKit reads its own keychain item");
                 None
             });
             if let Err(e) = app.run_on_main_thread(move || settle(key)) {
-                elog!("[oculus] webcrypto: could not answer WebKit: {e}");
+                elog!("[morfius] webcrypto: could not answer WebKit: {e}");
             }
         });
     if let Err(e) = spawned {
-        elog!("[oculus] webcrypto: could not start the keyd read: {e}; WebKit reads its own keychain item");
+        elog!("[morfius] webcrypto: could not start the keyd read: {e}; WebKit reads its own keychain item");
         settle(None);
     }
 }
@@ -109,7 +109,7 @@ fn settle(key: Key) {
         .try_with(|cache| cache.borrow_mut().settle(key))
         .unwrap_or_default();
     elog!(
-        "[oculus] webcrypto: answered {} waiting request(s) {}",
+        "[morfius] webcrypto: answered {} waiting request(s) {}",
         waiting.len(),
         if key.is_some() {
             "with keyd's key"
@@ -140,7 +140,7 @@ pub fn install(app: &AppHandle, store: &WKWebsiteDataStore, mtm: MainThreadMarke
     let responds: bool = unsafe { msg_send![store, respondsToSelector: sel!(set_delegate:)] };
     if !responds {
         if !UNSUPPORTED_LOGGED.swap(true, Ordering::Relaxed) {
-            elog!("[oculus] webcrypto: WebKit has no set_delegate: (macOS 15+); it reads its own keychain item");
+            elog!("[morfius] webcrypto: WebKit has no set_delegate: (macOS 15+); it reads its own keychain item");
         }
         return;
     }
@@ -151,7 +151,7 @@ pub fn install(app: &AppHandle, store: &WKWebsiteDataStore, mtm: MainThreadMarke
     let _: () = unsafe { msg_send![store, set_delegate: &*delegate] };
     let id = unsafe { store.identifier() }.map(|id| id.UUIDString().to_string());
     elog!(
-        "[oculus] webcrypto: store {} asks Oculus for the master key",
+        "[morfius] webcrypto: store {} asks Morfius for the master key",
         id.as_deref().unwrap_or("default")
     );
 }

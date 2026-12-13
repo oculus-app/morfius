@@ -8,7 +8,7 @@
   "redaction": "Existing committed recording reused unchanged; no new private thread content.",
   "scenario": "claude-interrupt",
   "frames": 14,
-  "sha256": "2d51d0878576da21efad287031b50a767616e933293e382744401980856dea7b",
+  "sha256": "1c81be751667981e96fb2d28324480ccb08a779db7975f0f13fcdef35c77d088",
   "expected_outbound": [
     {
       "frame": {

@@ -98,29 +98,29 @@ fn item(calendar: &str, id: &str, ext: Option<&str>) -> ItemRef {
 
 #[test]
 fn only_the_export_calendar_is_ever_ours() {
-    assert!(belongs_to_calendar(Some("cal-oculus"), "cal-oculus"));
-    assert!(!belongs_to_calendar(Some("cal-personal"), "cal-oculus"));
-    assert!(!belongs_to_calendar(None, "cal-oculus"));
+    assert!(belongs_to_calendar(Some("cal-morfius"), "cal-morfius"));
+    assert!(!belongs_to_calendar(Some("cal-personal"), "cal-morfius"));
+    assert!(!belongs_to_calendar(None, "cal-morfius"));
     assert!(!belongs_to_calendar(Some(""), ""));
 }
 
 #[test]
 fn a_lookup_prefers_the_item_id_and_falls_back_to_the_external_id() {
     let items = [
-        item("cal-oculus", "item-rotated", Some("uid-1")),
-        item("cal-oculus", "item-2", Some("uid-2")),
+        item("cal-morfius", "item-rotated", Some("uid-1")),
+        item("cal-morfius", "item-2", Some("uid-2")),
     ];
     assert_eq!(
-        pick_owned_item(&items, "item-2", Some("uid-2"), "cal-oculus"),
+        pick_owned_item(&items, "item-2", Some("uid-2"), "cal-morfius"),
         Some(1)
     );
     // A CalDAV sync changed the item id: the server UID still finds it.
     assert_eq!(
-        pick_owned_item(&items, "item-old", Some("uid-1"), "cal-oculus"),
+        pick_owned_item(&items, "item-old", Some("uid-1"), "cal-morfius"),
         Some(0)
     );
     assert_eq!(
-        pick_owned_item(&items, "item-old", None, "cal-oculus"),
+        pick_owned_item(&items, "item-old", None, "cal-morfius"),
         None
     );
 }
@@ -132,15 +132,15 @@ fn a_lookup_never_returns_another_calendars_event() {
         item("cal-personal", "item-2", Some("uid-2")),
     ];
     assert_eq!(
-        pick_owned_item(&items, "item-1", Some("uid-shared"), "cal-oculus"),
+        pick_owned_item(&items, "item-1", Some("uid-shared"), "cal-morfius"),
         None
     );
     let mixed = [
         item("cal-personal", "item-1", Some("uid-shared")),
-        item("cal-oculus", "item-9", Some("uid-shared")),
+        item("cal-morfius", "item-9", Some("uid-shared")),
     ];
     assert_eq!(
-        pick_owned_item(&mixed, "item-1", Some("uid-shared"), "cal-oculus"),
+        pick_owned_item(&mixed, "item-1", Some("uid-shared"), "cal-morfius"),
         Some(1)
     );
     assert_eq!(pick_owned_item(&mixed, "item-9", None, ""), None);
@@ -158,27 +158,30 @@ fn candidate(title: &str, writable: bool, mapped_events: usize) -> AdoptCandidat
 fn a_calendar_with_a_new_identifier_is_adopted_by_title_and_mapped_events() {
     let cands = [
         candidate("Work", true, 9),
-        candidate("Oculus", false, 7),
-        candidate("Oculus", true, 0),
-        candidate("Oculus", true, 3),
+        candidate("Morfius", false, 7),
+        candidate("Morfius", true, 0),
+        candidate("Morfius", true, 3),
     ];
-    assert_eq!(pick_adoptable(&cands, "Oculus", 5), Some(3));
-    assert_eq!(pick_adoptable(&cands, "Oculus", 0), Some(3));
+    assert_eq!(pick_adoptable(&cands, "Morfius", 5), Some(3));
+    assert_eq!(pick_adoptable(&cands, "Morfius", 0), Some(3));
     // A row with no mapped events adopts a same-titled calendar as it is.
-    assert_eq!(pick_adoptable(&cands[..3], "Oculus", 0), Some(2));
-    let ties = [candidate("Oculus", true, 0), candidate(" Oculus ", true, 0)];
-    assert_eq!(pick_adoptable(&ties, "Oculus", 0), Some(0));
-    assert_eq!(pick_adoptable(&cands[..2], "Oculus", 0), None);
+    assert_eq!(pick_adoptable(&cands[..3], "Morfius", 0), Some(2));
+    let ties = [
+        candidate("Morfius", true, 0),
+        candidate(" Morfius ", true, 0),
+    ];
+    assert_eq!(pick_adoptable(&ties, "Morfius", 0), Some(0));
+    assert_eq!(pick_adoptable(&cands[..2], "Morfius", 0), None);
 }
 
 #[test]
 fn a_row_with_mapped_events_never_adopts_a_same_titled_calendar_holding_none() {
-    // An Oculus left in Calendar by a turn-off without access, beside the
+    // A Morfius left in Calendar by a turn-off without access, beside the
     // one made since, which is now gone.
-    let stale = [candidate("Work", true, 4), candidate("Oculus", true, 0)];
-    assert_eq!(pick_adoptable(&stale, "Oculus", 3), None);
-    let both = [candidate("Oculus", true, 0), candidate("Oculus", true, 1)];
-    assert_eq!(pick_adoptable(&both, "Oculus", 3), Some(1));
+    let stale = [candidate("Work", true, 4), candidate("Morfius", true, 0)];
+    assert_eq!(pick_adoptable(&stale, "Morfius", 3), None);
+    let both = [candidate("Morfius", true, 0), candidate("Morfius", true, 1)];
+    assert_eq!(pick_adoptable(&both, "Morfius", 3), Some(1));
 }
 
 const SLOTS: [ExportSlot; 3] = [ExportSlot::Own, ExportSlot::Classes, ExportSlot::Deadlines];
@@ -186,7 +189,7 @@ const SLOTS: [ExportSlot; 3] = [ExportSlot::Own, ExportSlot::Classes, ExportSlot
 #[test]
 fn each_slot_has_its_title_and_tag_palette_colour() {
     let titles: Vec<_> = SLOTS.iter().map(|s| s.title()).collect();
-    assert_eq!(titles, ["Oculus", "Oculus Classes", "Oculus Deadlines"]);
+    assert_eq!(titles, ["Morfius", "Morfius Classes", "Morfius Deadlines"]);
     // indigo, teal and rose in `styles/colors.css` and `macColor.ts`.
     let hex = |s: ExportSlot| {
         let (r, g, b) = s.rgb();
@@ -201,10 +204,10 @@ fn each_slot_has_its_title_and_tag_palette_colour() {
 #[test]
 fn each_slot_adopts_only_a_calendar_with_exactly_its_title() {
     let cands = [
-        candidate("Oculus Classes", true, 5),
-        candidate("Oculus Deadlines", true, 4),
-        candidate("Oculus", true, 0),
-        candidate("Oculus Classes (old)", true, 9),
+        candidate("Morfius Classes", true, 5),
+        candidate("Morfius Deadlines", true, 4),
+        candidate("Morfius", true, 0),
+        candidate("Morfius Classes (old)", true, 9),
     ];
     let picked: Vec<_> = SLOTS
         .iter()
@@ -218,14 +221,14 @@ fn each_slot_adopts_only_a_calendar_with_exactly_its_title() {
 }
 
 #[test]
-fn a_lookup_never_returns_an_event_from_another_oculus_calendar() {
-    // A class moved between Oculus calendars can keep its server UID.
+fn a_lookup_never_returns_an_event_from_another_morfius_calendar() {
+    // A class moved between Morfius calendars can keep its server UID.
     let items = [
-        item("cal-oculus", "item-1", Some("uid-1")),
+        item("cal-morfius", "item-1", Some("uid-1")),
         item("cal-classes", "item-2", Some("uid-1")),
     ];
     assert_eq!(
-        pick_owned_item(&items, "item-2", Some("uid-1"), "cal-oculus"),
+        pick_owned_item(&items, "item-2", Some("uid-1"), "cal-morfius"),
         Some(0)
     );
     assert_eq!(
@@ -246,7 +249,7 @@ fn known(item_id: &str, external_id: Option<&str>) -> MacExportKnownRef {
 }
 
 #[test]
-fn a_calendar_holding_only_oculus_events_is_removed_whole() {
+fn a_calendar_holding_only_morfius_events_is_removed_whole() {
     let events = [
         item("cal-classes", "item-1", Some("uid-1")),
         // Its item identifier changed in a CalDAV sync; the UID still finds it.
@@ -267,7 +270,7 @@ fn a_calendar_holding_only_oculus_events_is_removed_whole() {
 }
 
 #[test]
-fn a_calendar_with_an_event_oculus_did_not_write_keeps_it_and_loses_only_oculus_events() {
+fn a_calendar_with_an_event_morfius_did_not_write_keeps_it_and_loses_only_morfius_events() {
     let events = [
         item("cal-classes", "item-1", Some("uid-1")),
         item("cal-classes", "mine", Some("uid-mine")),
@@ -300,7 +303,7 @@ fn a_turn_off_matches_known_events_only_inside_its_own_calendar() {
         plan_turn_off(&events, &refs, "cal-classes"),
         TurnOffPlan::RemoveEvents(vec![])
     );
-    // An event that is the mapping's by UID alone is still Oculus's.
+    // An event that is the mapping's by UID alone is still Morfius's.
     let shared = [
         item("cal-personal", "copy", Some("uid-1")),
         item("cal-classes", "item-1b", Some("uid-1")),

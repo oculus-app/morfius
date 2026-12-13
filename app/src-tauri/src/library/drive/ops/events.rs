@@ -30,6 +30,6 @@ pub struct Moved {
 
 pub fn emit(app: &AppHandle, change: &DriveChange) {
     if let Err(e) = app.emit(EVENT, change) {
-        elog!("[oculus] drive: could not announce a change: {e}");
+        elog!("[morfius] drive: could not announce a change: {e}");
     }
 }

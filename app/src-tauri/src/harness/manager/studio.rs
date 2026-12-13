@@ -50,7 +50,7 @@ impl StudioBrief {
     }
 }
 
-/// What the agent is told about the video: its folder (so `oculus studio
+/// What the agent is told about the video: its folder (so `morfius studio
 /// new` is ruled out) and, for a series, its parts, any other of which goes
 /// to a subagent, except from a subagent's own chat, which cannot start one.
 /// The draft is the hand-back; the final is the student's Export.
@@ -75,7 +75,7 @@ pub fn section(video: &StudioBrief) -> String {
             "\n## The video being made\n\n\
              This conversation is making the Studio video **{slug}**. Its folder is \
              `{}/`; edit its `video.json`, `script.md`, `components/` and `assets/`; do not run \
-             `oculus studio new`. Every `oculus studio` command takes `{slug}` where it says DIR.\n\n",
+             `morfius studio new`. Every `morfius studio` command takes `{slug}` where it says DIR.\n\n",
             dir.display()
         ),
     };
@@ -112,18 +112,18 @@ pub fn section(video: &StudioBrief) -> String {
              and never write a Subagent card."
         } else {
             "A chat keeps its first video, so another part asked for here is proposed as a \
-             Subagent card (the `oculus-studio` skill's series section)."
+             Subagent card (the `morfius-studio` skill's series section)."
         };
         s.push_str(&format!(
-            "This conversation makes only `{slug}`; do not run `oculus studio new`. \
+            "This conversation makes only `{slug}`; do not run `morfius studio new`. \
              {other_parts} Follow the skill and render `{slug}`'s draft; never render the \
              final, which the student makes with Export.\n"
         ));
         return s;
     }
     s.push_str(&format!(
-        "\nMake it with the `oculus-studio` skill; the folder is its step 2, done. \
-         Render the draft with `oculus studio render {slug}` and say it is ready: the \
+        "\nMake it with the `morfius-studio` skill; the folder is its step 2, done. \
+         Render the draft with `morfius studio render {slug}` and say it is ready: the \
          app plays `renders/draft.mp4` inline in this conversation. The draft is the \
          hand-back; never render the final, which the student makes with Export.\n"
     ));
@@ -173,7 +173,7 @@ mod tests {
         assert!(text.contains("Theme: `warm`"));
         assert!(text.contains("`../studio/subjects/MAST20004/`"));
         assert!(text.contains("about 60 seconds"));
-        assert!(text.contains("oculus studio render bayes"));
+        assert!(text.contains("morfius studio render bayes"));
         assert!(text.contains("never render the final"));
     }
 
@@ -257,7 +257,7 @@ mod tests {
         let after = StudioBrief::read(&videos, &linked, false).unwrap();
         let text = late_section(Some(&before), Some(&after)).unwrap();
         assert!(text.contains("series **Motion** (`motion`)"));
-        assert!(text.contains("makes only `speed`; do not run `oculus studio new`"));
+        assert!(text.contains("makes only `speed`; do not run `morfius studio new`"));
         assert!(text.contains("proposed as a Subagent card"), "{text}");
         let child = StudioBrief::read(&videos, &linked, true).unwrap();
         let in_child = section(&child);

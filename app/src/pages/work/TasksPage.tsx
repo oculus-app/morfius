@@ -159,7 +159,7 @@ export default function TasksPage() {
             empty={empty}
             actions={actions}
             onAdd={({ title, projectId = null, ...preset }) => create(projectId, title, preset)}
-            bandsKey="oculus-tasks-bands"
+            bandsKey="morfius-tasks-bands"
             onMenu={menus.open}
           />
         )}

@@ -2,7 +2,7 @@
 //! painting: sampled every `limits::STEP` seconds and at each cue word
 //! (`sample`), flattened into items (`items`, walked as paint composes
 //! them in `walk`) and gathered into entities (`entities`). Lint's
-//! warnings (`warn`) and `oculus studio beats` (`beats`) read them.
+//! warnings (`warn`) and `morfius studio beats` (`beats`) read them.
 
 mod beats;
 mod entities;

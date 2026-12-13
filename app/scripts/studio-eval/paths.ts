@@ -3,13 +3,13 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const IDENTIFIER = "com.tchan.oculus";
+const IDENTIFIER = "com.tchan.morfius";
 
 /** The app's data directory: `--data` wins, else the platform's place for it. */
 export function dataDir(flag?: string): string {
   if (flag) return flag;
   const home = homedir();
-  if (process.platform === "win32") return join(home, "Oculus");
+  if (process.platform === "win32") return join(home, "Morfius");
   if (process.platform === "darwin") return join(home, "Library", "Application Support", IDENTIFIER);
   return join(process.env.XDG_DATA_HOME || join(home, ".local", "share"), IDENTIFIER);
 }
@@ -33,5 +33,5 @@ export const antigravityBrain = () =>
     "brain",
   );
 
-/** Oculus's raw per-thread CLI stdout logs (`<data>/agents/threads/<id>.ndjson`). */
-export const oculusThreads = (data: string) => join(data, "agents", "threads");
+/** Morfius's raw per-thread CLI stdout logs (`<data>/agents/threads/<id>.ndjson`). */
+export const morfiusThreads = (data: string) => join(data, "agents", "threads");

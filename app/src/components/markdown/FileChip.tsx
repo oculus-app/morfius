@@ -10,7 +10,7 @@ import { StruckIcon, Unresolved, unresolvedClass } from "./Unresolved";
 import { fileReferenceDetails } from "./referenceDetails";
 import { SaveToDriveAction } from "@/components/harness/save/SaveToDriveAction";
 import { inAgentsDir } from "@/lib/files/statePaths";
-import { LeavesOculus } from "@/components/files/LeavesOculus";
+import { LeavesMorfius } from "@/components/files/LeavesMorfius";
 import { recordingOf } from "@/lib/files/libraryLayout";
 import { lectureShortLabel } from "@/lib/lectures/format";
 import { useRecording } from "./course/useRecording";
@@ -138,7 +138,7 @@ export function FileChip({
         {label}
         {loc && <span className="tabular-nums">{loc}</span>}
         {/* A chip that opens a file with no viewer: ↗ after its name. */}
-        {onClick && <LeavesOculus name={source} className="ml-[0.3em] align-[-0.1em]" />}
+        {onClick && <LeavesMorfius name={source} className="ml-[0.3em] align-[-0.1em]" />}
       </span>
     </ReferencePreview>
   );

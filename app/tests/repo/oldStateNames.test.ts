@@ -26,6 +26,6 @@ test("every folder the state move records for old chats is one of them", () => {
   expect(cited.length).toBeGreaterThan(0);
   for (const name of cited) {
     expect(OLD_STATE_NAMES).toContain(name);
-    expect(stateRel(`${name}/x`)).toBe(`.oculus/${name}/x`);
+    expect(stateRel(`${name}/x`)).toBe(`.morfius/${name}/x`);
   }
 });

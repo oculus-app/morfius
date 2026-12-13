@@ -198,10 +198,10 @@ pub(super) fn attempt_sign_in(env: &Env, creds: &Credentials) -> Result<String, 
     let sso = jar.header(&sso_host);
     if !sso.is_empty() {
         if let Err(e) = env.sessions.put(Kind::Sso, &sso) {
-            eprintln!("[oculus] the Okta session was not saved: {e}");
+            eprintln!("[morfius] the Okta session was not saved: {e}");
         }
     }
-    eprintln!("[oculus] automated sign-in succeeded — Canvas accepted the session as {name}");
+    eprintln!("[morfius] automated sign-in succeeded — Canvas accepted the session as {name}");
     Ok(cookie)
 }
 

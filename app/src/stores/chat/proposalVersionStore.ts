@@ -4,7 +4,7 @@ import type { ProposalState } from "@/lib/harness/proposals";
 type Workspace = { thread: number; item: number; selected: string; revision?: number; drafts: Record<string, ProposalState> };
 type Entries = Record<string, Workspace>;
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem">;
-const KEY = "oculus.proposalVersions";
+const KEY = "morfius.proposalVersions";
 
 function read(storage?: Storage): Entries {
   try {

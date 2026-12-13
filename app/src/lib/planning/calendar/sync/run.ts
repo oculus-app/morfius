@@ -35,7 +35,7 @@ export async function runScope(scope: CalendarSyncScope, parts: CalendarSyncPart
     try {
       await parts.export();
     } catch (e) {
-      failures.push(`Oculus calendar: ${reason(e)}`);
+      failures.push(`Morfius calendar: ${reason(e)}`);
     }
   }
   return failures;

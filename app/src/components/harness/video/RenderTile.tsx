@@ -14,7 +14,7 @@ import { VideoThumb } from "./VideoThumb";
 import { useOneInlinePlayer } from "./useOneInlinePlayer";
 
 /**
- * A finished `oculus studio render`, drawn under its run's fold: the video's
+ * A finished `morfius studio render`, drawn under its run's fold: the video's
  * thumbnail, "Rendered draft · 1:42" and Play, which grows the player in the
  * tile. It plays that preset's file as it is now; a later render of the same
  * preset replaces it.

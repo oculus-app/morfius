@@ -11,7 +11,7 @@ import { useDataDir } from "@/hooks/backend/useDataDir";
 
 /**
  * How a citation opens: `openCitation`, except a click on a picture under
- * `.oculus/agents/`, which shows in a lightbox here; ⌘-click opens its page.
+ * `.morfius/agents/`, which shows in a lightbox here; ⌘-click opens its page.
  * The lightbox sits in a span that stops clicks, since React bubbles a
  * portal's events to an enclosing `InlineMd` button.
  */

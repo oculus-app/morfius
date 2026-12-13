@@ -186,7 +186,7 @@ pub(super) fn run<G: Clean, S: Clean>(
         (tried, Attempt::Cleaned(cleaned)) => {
             if let Attempt::Failed(e) = tried {
                 elog!(
-                    "[oculus] dictation cleanup: {} failed ({e}); {} answers",
+                    "[morfius] dictation cleanup: {} failed ({e}); {} answers",
                     label(first),
                     label(second)
                 );

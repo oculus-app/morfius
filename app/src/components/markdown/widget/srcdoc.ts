@@ -27,12 +27,12 @@ export function importMap(kitBase: string) {
     imports: {
       react: `${kitBase}react.js`,
       "react/jsx-runtime": `${kitBase}jsx-runtime.js`,
-      "oculus/ui": `${kitBase}ui.js`,
-      "oculus/state": `${kitBase}state.js`,
-      "oculus/2d": `${kitBase}2d.js`,
-      "oculus/math": `${kitBase}math.js`,
-      "oculus/3d": `${kitBase}3d.js`,
-      "oculus/ask": `${kitBase}ask.js`,
+      "morfius/ui": `${kitBase}ui.js`,
+      "morfius/state": `${kitBase}state.js`,
+      "morfius/2d": `${kitBase}2d.js`,
+      "morfius/math": `${kitBase}math.js`,
+      "morfius/3d": `${kitBase}3d.js`,
+      "morfius/ask": `${kitBase}ask.js`,
       three: `${kitBase}three.js`,
       "@react-three/fiber": `${kitBase}fiber.js`,
     },
@@ -91,8 +91,8 @@ export function buildSrcdoc({ kitBase, nonce, js, state, tokens, dark }: SrcdocI
   const runtime = JSON.stringify(`${kitBase}runtime.js`);
   const program =
     js == null
-      ? `import { stream as __oculusStream } from ${runtime};\n__oculusStream();\n`
-      : `${js}\nimport { mount as __oculusMount } from ${runtime};\n__oculusMount(${DEFAULT_BINDING});\n`;
+      ? `import { stream as __morfiusStream } from ${runtime};\n__morfiusStream();\n`
+      : `${js}\nimport { mount as __morfiusMount } from ${runtime};\n__morfiusMount(${DEFAULT_BINDING});\n`;
   return [
     "<!doctype html>",
     '<html><head><meta charset="utf-8">',
@@ -100,9 +100,9 @@ export function buildSrcdoc({ kitBase, nonce, js, state, tokens, dark }: SrcdocI
     `<meta name="color-scheme" content="${dark ? "dark" : "light"}">`,
     `<script nonce="${n}">${GUARD}</script>`,
     `<script type="importmap" nonce="${n}">${scriptJson(importMap(kitBase))}</script>`,
-    `<link rel="stylesheet" data-oculus-kit href="${escapeAttr(`${kitBase}kit.css`)}">`,
+    `<link rel="stylesheet" data-morfius-kit href="${escapeAttr(`${kitBase}kit.css`)}">`,
     `<style>${tokenCss(tokens)}</style>`,
-    `<script type="application/json" id="oculus-state">${scriptJson(state)}</script>`,
+    `<script type="application/json" id="morfius-state">${scriptJson(state)}</script>`,
     '</head><body><div id="root"></div>',
     `<script type="module" nonce="${n}">${escapeScript(program)}</script>`,
     "</body></html>",

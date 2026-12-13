@@ -1,5 +1,5 @@
-//! One request to Canvas through oculus-keyd, one to a file host directly, and
-//! the redirects between them. oculus-keyd attaches the session cookie to its
+//! One request to Canvas through morfius-keyd, one to a file host directly, and
+//! the redirects between them. morfius-keyd attaches the session cookie to its
 //! `canvas` route and never follows a redirect, so a `Location` on the Canvas
 //! host comes back here and goes through the route again, while one anywhere
 //! else (a signed S3 link, a file CDN) is fetched without a cookie.
@@ -103,7 +103,7 @@ impl Canvas {
     }
 
     /// Whether `url` is on Canvas, the only host that gets the session: the
-    /// one oculus-keyd's `canvas` route sends to.
+    /// one morfius-keyd's `canvas` route sends to.
     pub(crate) fn is_canvas(&self, url: &Url) -> bool {
         self.base
             .as_ref()
@@ -111,7 +111,7 @@ impl Canvas {
     }
 }
 
-/// The path and query oculus-keyd's `canvas` route takes.
+/// The path and query morfius-keyd's `canvas` route takes.
 fn target(url: &Url) -> &str {
     &url[Position::BeforePath..Position::AfterQuery]
 }
@@ -163,7 +163,7 @@ impl Canvas {
             && (target.path() == "/login" || target.path().starts_with("/login/"))
     }
 
-    /// Whether an answer that oculus-keyd had already signed in again for
+    /// Whether an answer that morfius-keyd had already signed in again for
     /// says the session is dead. keyd retried once, so there is nothing left
     /// to try.
     fn judge(
@@ -262,8 +262,8 @@ enum StreamOutcome {
 }
 
 impl Canvas {
-    /// One request to Canvas through oculus-keyd, redirects not followed.
-    /// `Err(Expired)` when the session is dead after oculus-keyd's own
+    /// One request to Canvas through morfius-keyd, redirects not followed.
+    /// `Err(Expired)` when the session is dead after morfius-keyd's own
     /// sign-in and retry. Waits out and retries throttles (GET and POST, up to
     /// 8 tries), and retries a GET that got no answer or a 5xx.
     pub(crate) fn hop(

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Oculus",
+  "productName": "Morfius",
   "version": "0.1.0",
-  "identifier": "com.tchan.oculus",
+  "identifier": "com.tchan.morfius",
   "build": {
     "beforeDevCommand": "node scripts/dev.mjs",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Oculus",
+        "title": "Morfius",
         "width": 1480,
         "height": 920,
         "minWidth": 900,
@@ -47,10 +47,10 @@
             "$APPDATA/[!.]*",
             "$APPDATA/[!.]*/**",
             "$APPDATA/.assets/**",
-            "$APPDATA/.oculus/agents/**",
-            "$APPDATA/.oculus/whiteboard-pages/**",
-            "$APPDATA/.oculus/studio/videos/**",
-            "$APPDATA/.oculus/view-cache/**"
+            "$APPDATA/.morfius/agents/**",
+            "$APPDATA/.morfius/whiteboard-pages/**",
+            "$APPDATA/.morfius/studio/videos/**",
+            "$APPDATA/.morfius/view-cache/**"
           ],
           "requireLiteralLeadingDot": false
         }
@@ -62,7 +62,7 @@
     "targets": "all",
     "externalBin": [
       "binaries/ffmpeg",
-      "binaries/oculus"
+      "binaries/morfius"
     ],
     "macOS": {
       "signingIdentity": "-",

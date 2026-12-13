@@ -542,7 +542,7 @@ fn a_first_message_starts_its_chat_with_the_sources_it_names() {
         message
     };
     let (first, made) = command("new-sources", None, starting("courses/A/Course/"));
-    let (bad, refused) = command("new-bad", None, starting(".oculus/agents/"));
+    let (bad, refused) = command("new-bad", None, starting(".morfius/agents/"));
     let chats = |bench: &Bench| -> i64 {
         bench
             .runtime

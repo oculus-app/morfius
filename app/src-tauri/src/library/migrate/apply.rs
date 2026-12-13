@@ -20,7 +20,7 @@ pub struct Hooks {
 impl Hooks {
     /// The env var a debug build reads to stop after N renames, so a run on a
     /// copied library can be cut short and resumed. Release builds ignore it.
-    pub const STOP_AFTER_ENV: &str = "OCULUS_LIBRARY_MOVE_STOP_AFTER";
+    pub const STOP_AFTER_ENV: &str = "MORFIUS_LIBRARY_MOVE_STOP_AFTER";
 
     pub fn from_env() -> Self {
         if !cfg!(debug_assertions) {
@@ -75,7 +75,7 @@ fn rename(data_dir: &Path, from: &str, to: &str, fake: Option<io::Error>) -> Res
     match (source_there, target_there) {
         (false, true) => return Ok(()),
         (false, false) => {
-            elog!("[oculus] library move: {from} is gone, so not moved to {to}");
+            elog!("[morfius] library move: {from} is gone, so not moved to {to}");
             return Ok(());
         }
         (true, true) if !same_entry(&source, &target) => {
@@ -95,9 +95,9 @@ fn rename(data_dir: &Path, from: &str, to: &str, fake: Option<io::Error>) -> Res
     renamed.map_err(|e| {
         if e.kind() == io::ErrorKind::CrossesDevices {
             format!(
-                "cannot move {from} to {to}: they are on different volumes. Oculus moves the \
+                "cannot move {from} to {to}: they are on different volumes. Morfius moves the \
                  library only by renaming, never by copying, so nothing was copied; keep the \
-                 whole data folder on one volume and open Oculus again"
+                 whole data folder on one volume and open Morfius again"
             )
         } else {
             format!("cannot move {from} to {to}: {e}")
@@ -130,7 +130,7 @@ fn remove(data_dir: &Path, op: &Op) -> Result<(), String> {
             let full = data_dir.join(path);
             match std::fs::symlink_metadata(&full) {
                 Ok(meta) if meta.is_dir() => {
-                    elog!("[oculus] library move: {path} is a folder now, left");
+                    elog!("[morfius] library move: {path} is a folder now, left");
                     Ok(())
                 }
                 Ok(_) => std::fs::remove_file(&full)
@@ -145,7 +145,7 @@ fn remove(data_dir: &Path, op: &Op) -> Result<(), String> {
                 return Ok(());
             }
             if !holds_no_file(&full) {
-                elog!("[oculus] library move: {path} holds files now, left");
+                elog!("[morfius] library move: {path} holds files now, left");
                 return Ok(());
             }
             std::fs::remove_dir_all(&full).map_err(|e| format!("remove {path}: {e}"))
@@ -160,7 +160,7 @@ fn remove(data_dir: &Path, op: &Op) -> Result<(), String> {
                 .map(|e| e.file_name().to_string_lossy().into_owned())
                 .collect();
             if names.iter().any(|n| n != FINDER_FILE) {
-                elog!("[oculus] library move: {path} is not empty, left");
+                elog!("[morfius] library move: {path} is not empty, left");
                 return Ok(());
             }
             std::fs::remove_file(full.join(FINDER_FILE)).ok();

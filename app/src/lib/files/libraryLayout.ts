@@ -5,7 +5,7 @@
  *
  *  A subject is `courses/<code>/`: `Course/` holds everything the sync writes
  *  (recordings included), the student's own files sit beside it at any depth
- *  and take their kind from their extension, and `.oculus/` is app state.
+ *  and take their kind from their extension, and `.morfius/` is app state.
  *  Beside `courses/`, every top-level name that does not start with a dot is
  *  the student's too. */
 
@@ -22,7 +22,7 @@ export const TOP_LEVEL = { id: -100, code: "My Drive" } as const;
 export const COURSE_DIR = "Course";
 
 /** The hidden folder at a subject's root holding app state. */
-export const HIDDEN_DIR = ".oculus";
+export const HIDDEN_DIR = ".morfius";
 
 /** Where a PDF's parse record and page vectors go, under the subject root,
  *  mirroring the PDF's own folder. */
@@ -116,7 +116,7 @@ export function isTopLevelPath(path: string): boolean {
 
 /** True for a data-dir-relative path in the library the student browses:
  *  under `courses/`, or among their own at the top (`layout::in_library` in
- *  Rust). Not the agents' workspace or anything else in `.oculus/`. */
+ *  Rust). Not the agents' workspace or anything else in `.morfius/`. */
 export const isLibraryPath = (path: string): boolean => isCoursePath(path) || isTopLevelPath(path);
 
 /** `files.category` of a data-dir-relative path (`category_of_path` in
@@ -133,7 +133,7 @@ export function categoryOfPath(path: string): string {
 export const inFolder = (path: string, folder: string): boolean => courseRelOf(path).startsWith(`${folder}/`);
 
 /** True for a data-dir-relative path among the student's own files: inside a
- *  subject, outside `Course/` and `.oculus/`, or at the top level. */
+ *  subject, outside `Course/` and `.morfius/`, or at the top level. */
 export function isOwnPath(path: string): boolean {
   if (!COURSE_PREFIX.test(path)) return isTopLevelPath(path);
   const first = courseRelOf(path).split("/")[0];
@@ -148,7 +148,7 @@ export function recordingOf(path: string): string | null {
   return m && !m[1].split("/").pop()!.startsWith(".") ? m[1] : null;
 }
 
-/** A PDF's parse record (`<stem>.pages.json` under the `.oculus/derived/` of
+/** A PDF's parse record (`<stem>.pages.json` under the `.morfius/derived/` of
  *  its subject, or of the top level for a top-level file), from its parsed
  *  markdown (`<stem>.md`, beside the PDF); `layout::derived` in Rust. Under a
  *  dot-name, or loose among the subjects, it sits beside. */

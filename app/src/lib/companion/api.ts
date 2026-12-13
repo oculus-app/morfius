@@ -30,7 +30,7 @@ const fallback = (code: ShareErrorCode, noun: string): string | undefined => ({
   "not-found": `This ${noun} is no longer shared.`,
   gone: `This ${noun} is no longer shared.`,
   "session-ended": `This ${noun} is no longer shared.`,
-  "external-edit": `The ${noun} changed on the Mac outside Oculus. Saving resumes once it is resolved there.`,
+  "external-edit": `The ${noun} changed on the Mac outside Morfius. Saving resumes once it is resolved there.`,
   "too-large": "This change is too large to share.",
   server: "The Mac could not save this change.",
 } as Partial<Record<ShareErrorCode, string>>)[code];
@@ -72,9 +72,9 @@ export class ShareApi {
   /** The whiteboard file text, read as a stream so its size is bounded before it is held. */
   async snapshot(signal?: AbortSignal): Promise<ShareSnapshot> {
     const response = await this.request("/snapshot", { signal });
-    const kind = this.kind = parseKind(response.headers.get("X-Oculus-Kind"));
-    const epoch = response.headers.get("X-Oculus-Epoch");
-    const revision = Number(response.headers.get("X-Oculus-Revision"));
+    const kind = this.kind = parseKind(response.headers.get("X-Morfius-Kind"));
+    const epoch = response.headers.get("X-Morfius-Epoch");
+    const revision = Number(response.headers.get("X-Morfius-Revision"));
     if (!epoch || !Number.isSafeInteger(revision) || revision < 0) throw new ShareHttpError(response.status, "bad-response", `The Mac sent an incomplete ${kind}.`);
     const declared = response.headers.get("Content-Length");
     const length = declared === null ? null : Number(declared);

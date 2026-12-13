@@ -28,7 +28,7 @@ pub fn agent() -> ureq::Agent {
     crate::sources::http::agent().redirects(0).build()
 }
 
-/// GET the retrieve URL through Canvas (oculus-keyd attaches the session),
+/// GET the retrieve URL through Canvas (morfius-keyd attaches the session),
 /// then POST its form to Echo360. A lapsed Canvas session surfaces as
 /// Canvas's own error, or as a page with no form.
 pub fn launch(canvas: &Canvas, agent: &ureq::Agent, retrieve: &str) -> Result<Launch, String> {

@@ -74,7 +74,7 @@ pub async fn lecture_find_end(
                     error: None,
                 },
                 Err(e) => {
-                    elog!("[oculus] lecture end: {e}");
+                    elog!("[morfius] lecture end: {e}");
                     Finished {
                         lecture_id: lecture.id.clone(),
                         status: "error",

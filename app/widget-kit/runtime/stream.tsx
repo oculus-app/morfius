@@ -3,7 +3,7 @@
  * the parent posts each program as a `module` message, the runtime runs it
  * as a module carrying the document's nonce, and the module hands its
  * component to `update`, which draws it in place of the last. The root, the
- * frame and `oculus/state` stay, so state kept by name carries over.
+ * frame and `morfius/state` stay, so state kept by name carries over.
  *
  * A preview that throws — at the top level, in render or in an effect —
  * leaves the last good preview drawn and reports nothing. The `final`

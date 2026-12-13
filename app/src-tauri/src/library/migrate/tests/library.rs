@@ -53,14 +53,17 @@ fn an_old_library_moves_into_the_tree() {
     ] {
         assert!(exists(&d, &s(rel)), "{rel}");
     }
-    // Parse records into .oculus/derived/, at the PDF's folder path.
+    // Parse records into .morfius/derived/, at the PDF's folder path.
     assert!(exists(
         &d,
-        &s(".oculus/derived/Course/Files/lec1.pages.json")
+        &s(".morfius/derived/Course/Files/lec1.pages.json")
     ));
-    assert!(exists(&d, &s(".oculus/derived/Course/Files/lec1.emb.json")));
+    assert!(exists(
+        &d,
+        &s(".morfius/derived/Course/Files/lec1.emb.json")
+    ));
     assert!(!exists(&d, &s("Course/Files/lec1.pages.json")));
-    assert!(exists(&d, &s(".oculus/derived/scan.pages.json")));
+    assert!(exists(&d, &s(".morfius/derived/scan.pages.json")));
     // Debris deleted.
     assert!(!exists(&d, &s("Course/Files/.lec1_images-staging-1-2")));
     assert!(!exists(&d, &s(".claude")));
@@ -92,7 +95,7 @@ fn an_old_library_moves_into_the_tree() {
         "![](<scan (2)_images/c.jpg>)\n"
     );
     let record: serde_json::Value =
-        serde_json::from_str(&read(&d, &s(".oculus/derived/scan (2).pages.json"))).unwrap();
+        serde_json::from_str(&read(&d, &s(".morfius/derived/scan (2).pages.json"))).unwrap();
     assert_eq!(record["pdf"], "scan (2).pdf");
     assert_eq!(record["pages"][0]["markdown"], "![](scan (2)_images/c.jpg)");
 
@@ -126,20 +129,20 @@ fn an_old_library_moves_into_the_tree() {
     );
 
     // The agent folder sorted; the memories link remade at its new depth.
-    assert_eq!(read(&d, &s(".oculus/agents/INSTRUCTIONS.md")), "be brief");
+    assert_eq!(read(&d, &s(".morfius/agents/INSTRUCTIONS.md")), "be brief");
     assert_eq!(
         read(&d, &s("Agent notes/notes.md")),
         "see [lec](../Course/Files/lec1.pdf)\n"
     );
     #[cfg(unix)]
     {
-        let link = std::fs::read_link(d.join(s(".oculus/agents/memories"))).unwrap();
+        let link = std::fs::read_link(d.join(s(".morfius/agents/memories"))).unwrap();
         assert_eq!(
             link,
-            std::path::Path::new(&format!("../../../../.oculus/agents/memories/{CODE}"))
+            std::path::Path::new(&format!("../../../../.morfius/agents/memories/{CODE}"))
         );
         assert!(
-            d.join(s(".oculus/agents/memories")).is_dir(),
+            d.join(s(".morfius/agents/memories")).is_dir(),
             "the link resolves"
         );
     }
@@ -152,7 +155,7 @@ fn an_old_library_moves_into_the_tree() {
     assert!(!exists(&d, "lectures"));
 
     // Records outside the library.
-    assert!(read(&d, ".oculus/canvas-pages/14/pages.json").contains(&s("nb.notebook")));
+    assert!(read(&d, ".morfius/canvas-pages/14/pages.json").contains(&s("nb.notebook")));
     assert!(exists(&d, "courses/loose.pdf"), "loose files stay");
     assert!(summary.left.iter().any(|l| l.contains("loose.pdf")));
 
@@ -283,7 +286,7 @@ fn an_old_library_moves_into_the_tree() {
             (s("agents/notes.md"), s("Agent notes/notes.md")),
             (
                 s("files/lec1.pages.json"),
-                s(".oculus/derived/Course/Files/lec1.pages.json"),
+                s(".morfius/derived/Course/Files/lec1.pages.json"),
             ),
         ] {
             assert_eq!(

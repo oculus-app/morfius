@@ -33,7 +33,7 @@ pub async fn merge_superseded(
         let new = store::lecture_files(pool, &pair.new_id).await?;
         let Some(adopt) = plan(data_dir, &old, &new) else {
             elog!(
-                "[oculus] echo360: {} and {} are the same lecture but both hold a video; left as is",
+                "[morfius] echo360: {} and {} are the same lecture but both hold a video; left as is",
                 pair.old_id,
                 pair.new_id
             );
@@ -41,7 +41,7 @@ pub async fn merge_superseded(
         };
         store::merge_lecture(pool, &pair.old_id, &pair.new_id, &adopt).await?;
         elog!(
-            "[oculus] echo360: lecture {} was re-issued as {}; folded",
+            "[morfius] echo360: lecture {} was re-issued as {}; folded",
             pair.old_id,
             pair.new_id
         );
@@ -77,7 +77,7 @@ async fn prune_stale(
         });
         if row.attached || has_files {
             elog!(
-                "[oculus] echo360: lecture {} is no longer listed but has work on it; kept",
+                "[morfius] echo360: lecture {} is no longer listed but has work on it; kept",
                 row.id
             );
         } else {
@@ -86,7 +86,7 @@ async fn prune_stale(
     }
     if empty.len() as i64 * 2 > held {
         elog!(
-            "[oculus] echo360: {} of {held} stored lectures are unlisted and empty; none deleted",
+            "[morfius] echo360: {} of {held} stored lectures are unlisted and empty; none deleted",
             empty.len()
         );
         return Ok(());
@@ -96,7 +96,7 @@ async fn prune_stale(
     }
     if !empty.is_empty() {
         elog!(
-            "[oculus] echo360: deleted {} unlisted lecture(s) with nothing on them",
+            "[morfius] echo360: deleted {} unlisted lecture(s) with nothing on them",
             empty.len()
         );
     }

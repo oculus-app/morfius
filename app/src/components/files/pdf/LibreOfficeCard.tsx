@@ -15,7 +15,7 @@ import { openLink } from "@/lib/shell/tabRouters";
  * LibreOffice** (its size) and **Open in *App***. While the download runs
  * the card shows it, shared with every other card and Settings → Parsing
  * (`useLibreOfficeStore`); `DocPdfGate` converts once LibreOffice is found.
- * Where Oculus downloads no copy (Windows, Linux) the button opens
+ * Where Morfius downloads no copy (Windows, Linux) the button opens
  * LibreOffice's own download page instead, and Convert again asks once it is
  * installed.
  */

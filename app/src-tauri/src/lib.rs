@@ -1,12 +1,12 @@
 //! The app: the window, the in-app browser and device sharing, over
-//! `oculus-harness` and `oculus-core`, whose modules are re-exported whole so
-//! `app_lib::db` and the rest resolve for the `oculus` CLI
+//! `morfius-harness` and `morfius-core`, whose modules are re-exported whole so
+//! `app_lib::db` and the rest resolve for the `morfius` CLI
 //! (docs/development.md#the-rust-crates).
 
 #[macro_use(elog)]
-extern crate oculus_core;
+extern crate morfius_core;
 
-pub use oculus_harness::*;
+pub use morfius_harness::*;
 
 pub mod companion;
 pub mod shell;
@@ -21,7 +21,7 @@ use sync::subjects::SubjectsState;
 
 /// Hand core the harness and shell functions it calls but cannot name
 /// (`runtime::upper`). First thing in every entry point: the app's [`run`]
-/// and the `oculus` CLI's `main`.
+/// and the `morfius` CLI's `main`.
 pub fn bind_layers() {
     runtime::upper::bind(runtime::upper::Upper {
         stop_agents: harness::app::shutdown,
@@ -38,7 +38,7 @@ mod commands {
         crate::library::paths::db_url(&crate::library::paths::data_dir())
     }
 
-    /// Returns the shared library/data root (`%USERPROFILE%\Oculus` on Windows,
+    /// Returns the shared library/data root (`%USERPROFILE%\Morfius` on Windows,
     /// Tauri's `app_data_dir()` on Unix).
     #[tauri::command]
     pub fn get_data_dir() -> String {
@@ -57,7 +57,7 @@ pub fn run() {
     // `setup` and the app closes.
     let library_move = library::at_launch(&library::paths::data_dir());
     if let Err(e) = &library_move {
-        elog!("[oculus] library move failed: {e}");
+        elog!("[morfius] library move failed: {e}");
     }
     // No credential goes through keyd until it serves the profile's university.
     keyd_core::client::bound::bind(sources::institution::bound);
@@ -89,7 +89,7 @@ pub fn run() {
             shell::webcrypto::install_default(app.handle());
             #[cfg(windows)]
             if let Err(error) = shell::window::fit_startup(app.handle()) {
-                elog!("[oculus] could not fit the startup window to the monitor: {error}");
+                elog!("[morfius] could not fit the startup window to the monitor: {error}");
             }
 
             // Give the parse and embed seams a window to emit progress to;

@@ -5,7 +5,7 @@ import type Database from "@tauri-apps/plugin-sql";
 import * as core from "@tauri-apps/api/core";
 import type { DbExternalCalendar } from "@/lib/db";
 
-// Turning Oculus's calendars on and off over a seeded database, with
+// Turning Morfius's calendars on and off over a seeded database, with
 // Calendar's commands stood in. Runs after a toggle see no full access, so
 // they write nothing and only the toggle's own writes are checked.
 
@@ -18,6 +18,7 @@ const sqlite = new SQLite(":memory:");
 sqlite.exec("CREATE TABLE local_events (id INTEGER PRIMARY KEY)");
 sqlite.exec(migration(78));
 sqlite.exec(migration(79));
+sqlite.exec(migration(82));
 
 const previous = Object.getOwnPropertyDescriptors(globalThis);
 const calls: { command: string; args?: Record<string, unknown> }[] = [];
@@ -85,22 +86,22 @@ const made = () => calls.filter((c) => c.command === "mac_calendar_create_export
 /** Three rows as `enableMacExport()` leaves them, each with a mapping. */
 function seedThree() {
   sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, color, role, export_layers, export_slot) VALUES
-    (1, 'mac', 'EK-own', 'Oculus', 'indigo', 'export', '["note","task"]', 'own'),
-    (2, 'mac', 'EK-classes', 'Oculus Classes', 'teal', 'export', '["class"]', 'classes'),
-    (3, 'mac', 'EK-deadlines', 'Oculus Deadlines', 'rose', 'export', '["due"]', 'deadlines');
-    INSERT INTO calendar_exports (calendar_id, oculus_id, external_id, fingerprint) VALUES
+    (1, 'mac', 'EK-own', 'Morfius', 'indigo', 'export', '["note","task"]', 'own'),
+    (2, 'mac', 'EK-classes', 'Morfius Classes', 'teal', 'export', '["class"]', 'classes'),
+    (3, 'mac', 'EK-deadlines', 'Morfius Deadlines', 'rose', 'export', '["due"]', 'deadlines');
+    INSERT INTO calendar_exports (calendar_id, morfius_id, external_id, fingerprint) VALUES
     (1, 'local_1', 'item-1', 'f'), (2, 'evt_1', 'item-2', 'f'), (3, 'asg_1', 'item-3', 'f');`);
 }
 
-describe("turning Oculus's calendars on", () => {
+describe("turning Morfius's calendars on", () => {
   test("with none yet, makes all three in their titles and colours, each with its default layers", async () => {
     statuses = ["full"];
     await exp.enableMacExport();
     expect(made()).toEqual(["own", "classes", "deadlines"]);
     expect(await rows()).toEqual([
-      ["own", "Oculus", "indigo", "EK-own", ["note", "task"]],
-      ["classes", "Oculus Classes", "teal", "EK-classes", ["class"]],
-      ["deadlines", "Oculus Deadlines", "rose", "EK-deadlines", ["due"]],
+      ["own", "Morfius", "indigo", "EK-own", ["note", "task"]],
+      ["classes", "Morfius Classes", "teal", "EK-classes", ["class"]],
+      ["deadlines", "Morfius Deadlines", "rose", "EK-deadlines", ["due"]],
     ]);
     calls.length = 0;
     await exp.enableMacExport();
@@ -123,7 +124,7 @@ describe("turning Oculus's calendars on", () => {
     expect((await rows()).map((r) => r[0]).sort()).toEqual(["classes", "deadlines", "own"]);
   });
 
-  test("a slot made from layers Oculus still holds takes them off Oculus in the same step", async () => {
+  test("a slot made from layers Morfius still holds takes them off Morfius in the same step", async () => {
     seedThree();
     sqlite.exec(`UPDATE external_calendars SET export_layers = '["class","lecture","note","task"]' WHERE id = 1`);
     sqlite.exec("DELETE FROM external_calendars WHERE id = 2");
@@ -150,13 +151,13 @@ describe("turning one calendar off", () => {
     const deleted = calls.filter((c) => c.command === "mac_calendar_delete_export").map((c) => c.args);
     expect(deleted).toEqual([{ calendarIdentifier: "EK-classes", known: [{ itemId: "item-2", externalId: "item-2" }] }]);
     expect((await rows()).map((r) => r[0])).toEqual(["own", "deadlines"]);
-    expect(sqlite.query("SELECT calendar_id, oculus_id FROM calendar_exports ORDER BY calendar_id").all()).toEqual([
-      { calendar_id: 1, oculus_id: "local_1" },
-      { calendar_id: 3, oculus_id: "asg_1" },
+    expect(sqlite.query("SELECT calendar_id, morfius_id FROM calendar_exports ORDER BY calendar_id").all()).toEqual([
+      { calendar_id: 1, morfius_id: "local_1" },
+      { calendar_id: 3, morfius_id: "asg_1" },
     ]);
   });
 
-  test("Oculus Classes off also takes classes off an Oculus row that still holds them, so no run makes it again", async () => {
+  test("Morfius Classes off also takes classes off a Morfius row that still holds them, so no run makes it again", async () => {
     seedThree();
     sqlite.exec(`UPDATE external_calendars SET export_layers = '["class","due","note","task"]' WHERE id = 1`);
     statuses = ["full"];
@@ -192,7 +193,7 @@ describe("turning one calendar off", () => {
     ]);
   });
 
-  test("Oculus off leaves Oculus Classes and Oculus Deadlines running", async () => {
+  test("Morfius off leaves Morfius Classes and Morfius Deadlines running", async () => {
     seedThree();
     statuses = ["full"];
     const own = (await list()).find((c) => c.export_slot === "own")!;
@@ -224,7 +225,7 @@ describe("the export's activity, which notice-driven syncs back off on", () => {
 });
 
 describe("changing a calendar's layers", () => {
-  test("stores only its slot's layers, and Oculus keeps a layer the split hasn't moved yet", async () => {
+  test("stores only its slot's layers, and Morfius keeps a layer the split hasn't moved yet", async () => {
     seedThree();
     sqlite.exec(`UPDATE external_calendars SET export_layers = '["class","note","task"]' WHERE id = 1`);
     sqlite.exec("DELETE FROM external_calendars WHERE id = 2");

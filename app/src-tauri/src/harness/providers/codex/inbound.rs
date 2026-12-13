@@ -42,7 +42,7 @@ impl CodexServer {
         match method {
             super::questions::METHOD => self.question(id, params),
             COMMAND | FILE_CHANGE | PERMISSIONS => self.approval(id, method, params),
-            _ => self.respond_error(id, -32601, &format!("oculus does not handle {method}")),
+            _ => self.respond_error(id, -32601, &format!("morfius does not handle {method}")),
         }
     }
 

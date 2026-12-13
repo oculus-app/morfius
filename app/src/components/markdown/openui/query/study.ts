@@ -9,7 +9,7 @@ export function studyTools(read: Reads, now: () => number) {
   return {
     subjects: tool(z.object({ limit }).strict(), subjectEvents, async () =>
       (await read.getSubjects()).map(s => ({ id: s.id, code: s.code, name: s.name, term: s.term_name, current: s.is_current, selected: s.selected, last_synced_at: s.last_synced_at }))),
-    lectures: tool(z.object({ subject, limit }).strict(), [calendarEvent, "lecture-chapters", "oculus:file-scraped"], async a => {
+    lectures: tool(z.object({ subject, limit }).strict(), [calendarEvent, "lecture-chapters", "morfius:file-scraped"], async a => {
       const ids = a.subject === undefined ? undefined : subjectIds(await read.getSubjects(), a.subject, true);
       return (await read.getAllLectures()).filter(l => !ids || ids.includes(l.subject_id)).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
         .map(l => ({ id: l.id, title: l.title, subject_id: l.subject_id, subject_code: l.subject_code, date: l.date, duration_seconds: l.duration_seconds, has_video: l.video_path != null, has_transcript: l.transcript_path != null }));

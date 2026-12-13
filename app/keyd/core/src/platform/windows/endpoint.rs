@@ -260,7 +260,7 @@ pub(crate) fn bind(path: &Path) -> io::Result<Listener> {
         let mut hash = std::collections::hash_map::DefaultHasher::new();
         path.hash(&mut hash);
         std::path::PathBuf::from(format!(
-            r"\\.\pipe\com.tchan.oculus.keyd.test.{:x}",
+            r"\\.\pipe\com.tchan.morfius.keyd.test.{:x}",
             hash.finish()
         ))
     };
@@ -328,7 +328,7 @@ fn connect_inner(path: &Path, verify_server: bool) -> Result<Stream, ConnectErro
         use std::hash::{Hash, Hasher};
         let mut hash = std::collections::hash_map::DefaultHasher::new();
         path.hash(&mut hash);
-        format!(r"\\.\pipe\com.tchan.oculus.keyd.test.{:x}", hash.finish()).into()
+        format!(r"\\.\pipe\com.tchan.morfius.keyd.test.{:x}", hash.finish()).into()
     };
     let name = wide(name);
     let start = Instant::now();
@@ -467,12 +467,12 @@ fn authenticate_server(stream: &Stream) -> io::Result<()> {
         || !image
             .file_name()
             .and_then(|name| name.to_str())
-            .is_some_and(|name| name.eq_ignore_ascii_case("oculus-keyd.exe"))
+            .is_some_and(|name| name.eq_ignore_ascii_case("morfius-keyd.exe"))
         || !image.starts_with(security::package_root()?)
     {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            "the pipe server is not the current Oculus MSIX credential broker",
+            "the pipe server is not the current Morfius MSIX credential broker",
         ));
     }
     let mut still_pid = 0;
@@ -599,7 +599,7 @@ mod tests {
             io::ErrorKind::TimedOut
         );
         match connect_inner(&path, true) {
-            Err(ConnectError::Broken(message)) => assert!(message.contains("current Oculus MSIX")),
+            Err(ConnectError::Broken(message)) => assert!(message.contains("current Morfius MSIX")),
             Err(ConnectError::Absent(message)) => {
                 panic!("identity failure became a fallback: {message}")
             }
@@ -632,7 +632,7 @@ mod tests {
         assert_eq!(&bytes, b"fixture");
         drop(registration);
         match connect_inner(&path, true) {
-            Err(ConnectError::Broken(message)) => assert!(message.contains("current Oculus MSIX")),
+            Err(ConnectError::Broken(message)) => assert!(message.contains("current Morfius MSIX")),
             _ => panic!("an expired registration bypassed MSIX verification"),
         }
     }
@@ -640,7 +640,7 @@ mod tests {
     #[cfg(all(feature = "client", feature = "test-support"))]
     #[test]
     fn a_registered_test_broker_must_still_run_in_this_process() {
-        const CHILD_PIPE: &str = "OCULUS_KEYD_TEST_CHILD_PIPE";
+        const CHILD_PIPE: &str = "MORFIUS_KEYD_TEST_CHILD_PIPE";
         if let Some(path) = std::env::var_os(CHILD_PIPE) {
             let listener = bind(Path::new(&path)).unwrap();
             let mut server = accept_any(&[&listener], Some(Duration::from_secs(5)))

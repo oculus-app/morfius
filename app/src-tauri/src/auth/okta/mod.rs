@@ -2,7 +2,7 @@
 //! signs in through Okta (`sources::institution`).
 //!
 //! The flow itself (Okta's IDX state machine, the SAML round trip, the
-//! attempt guard) is `keyd_core::okta`, and runs only inside `oculus-keyd`:
+//! attempt guard) is `keyd_core::okta`, and runs only inside `morfius-keyd`:
 //! the session it mints goes into keyd's vault, where only keyd can use it.
 //! With keyd absent the sign-in fails with `LoginError::Broker`, and only the
 //! credential calls (status, save, forget) fall back to the keychain. Any

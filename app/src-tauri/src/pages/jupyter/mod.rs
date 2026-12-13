@@ -1,5 +1,5 @@
 //! A Jupyter notebook (`.ipynb`, nbformat 4) as markdown for agents
-//! (`oculus read`): markdown cells as written; code cells fenced in the
+//! (`morfius read`): markdown cells as written; code cells fenced in the
 //! kernel's language under `In [n]:`; text outputs (streams, results'
 //! `text/plain`, error tracebacks with their ANSI colours stripped) in plain
 //! fences; pictures as a one-line note; an HTML output by its `text/plain`
@@ -19,7 +19,7 @@ pub fn is_jupyter(rel: &str) -> bool {
 /// `bytes` (the notebook named `name`) as markdown, or a sentence saying why
 /// not.
 pub fn markdown(name: &str, bytes: &[u8]) -> Result<String, String> {
-    let unreadable = || format!("{name} isn't a Jupyter notebook Oculus can read.");
+    let unreadable = || format!("{name} isn't a Jupyter notebook Morfius can read.");
     let notebook: Value = serde_json::from_slice(bytes).map_err(|_| unreadable())?;
     let version = notebook
         .get("nbformat")

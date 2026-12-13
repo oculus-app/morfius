@@ -49,7 +49,7 @@ fn seed(rig: &Rig, target: Provider, delta: bool) {
 
 #[test]
 fn export_the_production_handoff_prompts() {
-    let Some(directory) = std::env::var_os("OCULUS_HANDOFF_CAPTURE_DIR") else {
+    let Some(directory) = std::env::var_os("MORFIUS_HANDOFF_CAPTURE_DIR") else {
         return;
     };
     let directory = std::path::PathBuf::from(directory).canonicalize().unwrap();

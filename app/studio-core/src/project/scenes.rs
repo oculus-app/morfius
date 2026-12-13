@@ -58,7 +58,7 @@ impl Project {
         Err(StudioError::Narration {
             scene: section.id.clone(),
             message: format!(
-                "no narration for its current text ({why}); run `oculus studio narrate {}`",
+                "no narration for its current text ({why}); run `morfius studio narrate {}`",
                 self.dir.display()
             ),
         })

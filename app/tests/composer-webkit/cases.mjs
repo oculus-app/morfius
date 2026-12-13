@@ -227,7 +227,7 @@ async function sendText(page, text) {
 /** The stored language uses, by tag: count only. */
 const storedUses = (page) =>
   page.evaluate(() =>
-    Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem("oculus.codeLanguageUses") ?? "{}")).map(([k, v]) => [k, v.count]).sort()),
+    Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem("morfius.codeLanguageUses") ?? "{}")).map(([k, v]) => [k, v.count]).sort()),
   );
 /** The highlighted row of whichever menu has one. */
 const highlightedItem = (page) => page.evaluate(() => document.querySelector('[role="menuitem"][data-highlighted]')?.textContent ?? null);

@@ -177,7 +177,7 @@ mod tests {
     fn a_record_names_its_output_inside_the_video_not_where_the_video_is() {
         // A record's absolute path carries a drive on Windows.
         let drive = if cfg!(windows) { "C:" } else { "" };
-        let dir = Path::new("/data/.oculus/studio/videos/bayes");
+        let dir = Path::new("/data/.morfius/studio/videos/bayes");
         assert_eq!(
             recorded_out(dir, &dir.join("renders/final.mp4")),
             "renders/final.mp4"
@@ -211,10 +211,10 @@ mod tests {
     #[test]
     fn an_older_record_reads_as_the_same_render() {
         let scratch = crate::test_support::Scratch::new("studio-render-record");
-        let dir = scratch.join(".oculus/studio/videos/bayes");
+        let dir = scratch.join(".morfius/studio/videos/bayes");
         std::fs::create_dir_all(root(&dir)).unwrap();
         let drive = if cfg!(windows) { "C:" } else { "" };
-        let out = "/Users/x/Library/Application Support/com.tchan.oculus/studio/videos/bayes/renders/final.mp4";
+        let out = "/Users/x/Library/Application Support/com.tchan.morfius/studio/videos/bayes/renders/final.mp4";
         let old = serde_json::json!({"final": {
             "segments": ["a.mp4"], "track": null, "out": format!("{drive}{out}"),
         }});

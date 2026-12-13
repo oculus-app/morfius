@@ -240,10 +240,10 @@ describe("Claude's other tool calls", () => {
   });
 
   test("any other tool by its name, with its arguments", () => {
-    const d = call({ name: "Skill", kind: "other", arguments: { skill: "oculus-plan" } });
+    const d = call({ name: "Skill", kind: "other", arguments: { skill: "morfius-plan" } });
     expect(d.title).toBe("Claude Code wants to use Skill");
     expect(d.subject).toBe("Use Skill");
-    expect(d.tool?.args).toContain('"skill": "oculus-plan"');
+    expect(d.tool?.args).toContain('"skill": "morfius-plan"');
   });
 
   test("a subagent's call names the subagent", () => {

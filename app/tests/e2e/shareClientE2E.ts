@@ -2,7 +2,7 @@
  * End-to-end check: real `ShareClient`s over bun's fetch, WebSocket and timers
  * against the real companion server. The Rust test `companion::tests::e2e`
  * starts the server, shares a whiteboard and runs this script with the port in
- * `OCULUS_E2E_PORT` and the link key in `OCULUS_E2E_KEY`; it plays the desktop
+ * `MORFIUS_E2E_PORT` and the link key in `MORFIUS_E2E_KEY`; it plays the desktop
  * when asked: a line `@@ <command> <json>` on stdout is answered by
  * `@@ok <json>` (or `@@err <message>`) on stdin. Progress goes to stderr, and
  * neither stream may ever carry a secret. Not a `*.test.ts`, so `bun test`
@@ -19,9 +19,9 @@ import { draftKey } from "@/lib/companion/drafts";
 import { parseShareFragment, type ShareCredentials } from "@/lib/companion/link";
 import { ShareClient, type ShareClientState, type ShareStatus } from "@/lib/companion/shareClient";
 
-const port = Number(process.env.OCULUS_E2E_PORT);
-const firstKey = parseShareFragment(process.env.OCULUS_E2E_KEY ?? "");
-if (!port || !firstKey) fail("OCULUS_E2E_PORT and OCULUS_E2E_KEY must be set (run through the Rust test).");
+const port = Number(process.env.MORFIUS_E2E_PORT);
+const firstKey = parseShareFragment(process.env.MORFIUS_E2E_KEY ?? "");
+if (!port || !firstKey) fail("MORFIUS_E2E_PORT and MORFIUS_E2E_KEY must be set (run through the Rust test).");
 
 function fail(message: string): never {
   console.error(`[e2e] FAIL: ${message}`);
@@ -191,7 +191,7 @@ async function snapshot(origin: string, key: ShareCredentials) {
   check(response.status === 200, `snapshot answered ${response.status}`);
   const text = await response.text();
   check(Number(response.headers.get("Content-Length")) === Buffer.byteLength(text), "the snapshot's Content-Length is exact");
-  return { epoch: response.headers.get("X-Oculus-Epoch")!, revision: Number(response.headers.get("X-Oculus-Revision")), document: parseWhiteboardDocument(text), text };
+  return { epoch: response.headers.get("X-Morfius-Epoch")!, revision: Number(response.headers.get("X-Morfius-Revision")), document: parseWhiteboardDocument(text), text };
 }
 
 function sameElements(a: ShareClient, b: ShareClient, what: string) {

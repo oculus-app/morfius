@@ -54,7 +54,7 @@ pub(super) fn start(app: &AppHandle) {
             sweep(&tick_app, IDLE);
         });
     if let Err(e) = spawned {
-        elog!("[oculus] browser: no discard tick: {e}");
+        elog!("[morfius] browser: no discard tick: {e}");
     }
     #[cfg(target_os = "macos")]
     on_memory_pressure(app);
@@ -104,7 +104,7 @@ fn discard(app: &AppHandle, id: u32, after: Duration) {
         return;
     }
     destroy(&webview);
-    elog!("[oculus] browser: discarded background tab {id}");
+    elog!("[morfius] browser: discarded background tab {id}");
     broadcast(app);
 }
 
@@ -126,7 +126,7 @@ pub(super) fn restore(app: &AppHandle, id: u32) {
     };
     // The origin only, as `open` logs it.
     elog!(
-        "[oculus] browser: restoring tab {id} → {}",
+        "[morfius] browser: restoring tab {id} → {}",
         super::downloads::origin(&url)
     );
     if wants_sessions(&url) {
@@ -144,7 +144,7 @@ fn recreate(app: &AppHandle, id: u32, url: url::Url) {
         return;
     }
     if let Err(e) = create_page(app, id, url) {
-        elog!("[oculus] browser: tab {id}: could not restore: {e}");
+        elog!("[morfius] browser: tab {id}: could not restore: {e}");
         // The next time it is shown tries again.
         with_state(app, |s| s.discarded.insert(id));
     }
@@ -176,7 +176,7 @@ fn on_memory_pressure(app: &AppHandle) {
     };
     let app = app.clone();
     let handler = RcBlock::new(move || {
-        elog!("[oculus] browser: memory pressure; discarding background tabs");
+        elog!("[morfius] browser: memory pressure; discarding background tabs");
         sweep(&app, Duration::ZERO);
     });
     // SAFETY: dispatch copies the block.

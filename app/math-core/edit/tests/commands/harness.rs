@@ -11,7 +11,7 @@
 
 use core::fmt::Write as _;
 
-use oculus_math_edit::{Affinity, Command, Field, Outcome, Selection, StopId};
+use morfius_math_edit::{Affinity, Command, Field, Outcome, Selection, StopId};
 
 const MARKS: [char; 4] = ['|', '¦', '‹', '›'];
 

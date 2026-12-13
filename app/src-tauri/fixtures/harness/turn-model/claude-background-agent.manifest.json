@@ -8,7 +8,7 @@
   "redaction": "Existing committed recording reused unchanged; no new private thread content.",
   "scenario": "claude-background-agent",
   "frames": 76,
-  "sha256": "e306aecfc44e14b31c23433bfdfdb9c61d61193450bddbcd6cb8b35e725f97eb",
+  "sha256": "446ef5092cd3e8e890f7ea36de8a12ad6270498fc7d1bf69c8d377fc738f055e",
   "expected_outbound": [
     {
       "frame": {

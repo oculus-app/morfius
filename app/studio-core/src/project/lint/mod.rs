@@ -31,7 +31,7 @@ const LINT_SCALE: f64 = 0.25;
 /// How much an issue matters. Only errors fail a lint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Level {
-    /// Stops a render, or breaks a rule: `oculus studio lint` exits 1.
+    /// Stops a render, or breaks a rule: `morfius studio lint` exits 1.
     Error,
     /// How a scene looks over time (`look::warn`, other than the slide
     /// look): worth a fix, never fails a lint.

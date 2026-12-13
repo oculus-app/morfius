@@ -5,7 +5,7 @@
 //! CLI. It is not a `settings` row because synchronous code needs the Canvas
 //! host without a database pool. The student pastes their Canvas address;
 //! everything else is detected (`configure`) or learned from a launch
-//! (`learn`). oculus-keyd holds its own copy of the origins it sends the
+//! (`learn`). morfius-keyd holds its own copy of the origins it sends the
 //! session to (`keyd`). See `docs/auth.md`.
 
 pub mod commands;
@@ -141,7 +141,7 @@ impl Institution {
         domain::is_southern(&self.canvas, self.sso_host.as_deref())
     }
 
-    /// The origins oculus-keyd sends the session and the sign-in to. Okta's
+    /// The origins morfius-keyd sends the session and the sign-in to. Okta's
     /// only when the IdP is Okta: keyd signs in to nothing else.
     pub fn site(&self) -> keyd_core::site::Site {
         let ed = self

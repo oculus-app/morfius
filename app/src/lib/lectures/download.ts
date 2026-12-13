@@ -9,4 +9,4 @@ export interface DlProgress {
 }
 
 /** Window event: a player changed something the mounted lecture list shows. */
-export const LECTURES_CHANGED_EVENT = "oculus:lectures-changed";
+export const LECTURES_CHANGED_EVENT = "morfius:lectures-changed";

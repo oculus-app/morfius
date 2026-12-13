@@ -4,7 +4,7 @@ import { scanMarkdownFences } from "@/lib/markdown/fences";
 import { studioAction } from "@/lib/studio/activity";
 import { showsClip } from "@/components/markdown/course/refs";
 import {
-  describeOculusCli,
+  describeMorfiusCli,
   elapsedText,
   runEnded,
   runSwitch,
@@ -63,7 +63,7 @@ export type ViewRow =
   | WorkFold
   /** The widget fences of a folded reply, drawn once outside its fold. */
   | { kind: "artifacts"; id: string; item: HarnessItem }
-  /** A finished `oculus studio render`, drawn as a playable tile under its fold. */
+  /** A finished `morfius studio render`, drawn as a playable tile under its fold. */
   | { kind: "render"; id: string; item: HarnessItem }
   /** The thread's video card, under the fold of the last run that worked on
    *  the video; `item` is that run's latest Studio call. */
@@ -300,7 +300,7 @@ export function buildRows(items: HarnessItem[], running: boolean, ctx: RowContex
 const mayBeStudio = (item: HarnessItem) =>
   item.kind === "tool" && !!(item.content?.includes("studio") || item.meta?.includes("studio"));
 
-/** The thread's last successful `oculus studio render` per video and preset:
+/** The thread's last successful `morfius studio render` per video and preset:
  *  earlier ones wrote the same file, so only the latest gets a tile. None
  *  for `carded`, the video the thread's card plays. */
 function latestRenders(items: HarnessItem[], carded: string | null): Set<number> {
@@ -417,7 +417,7 @@ function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** A bundle's glyph: a tool kind's, an oculus command's, or none for thoughts alone. */
+/** A bundle's glyph: a tool kind's, a morfius command's, or none for thoughts alone. */
 export type BundleIcon = { tool: ToolKind } | { cli: CliIcon } | null;
 
 /** One clause of a bundle's summary: what it counts, how many, its rank
@@ -440,8 +440,8 @@ const TOOL_CLAUSE: Record<ToolKind, { tier: 0 | 1 | 2; text: (n: number) => stri
   web: { tier: 1, text: (n) => plural(n, "web lookup") },
   plan: { tier: 2, text: () => "updated the plan" },
   other: { tier: 2, text: (n) => plural(n, "tool call") },
-  // Each oculus command is its own clause (below); this is never read.
-  oculus_cli: { tier: 2, text: (n) => plural(n, "tool call") },
+  // Each morfius command is its own clause (below); this is never read.
+  morfius_cli: { tier: 2, text: (n) => plural(n, "tool call") },
 };
 
 /** How many clauses a summary names before "performed N other actions". */
@@ -449,7 +449,7 @@ const SHOWN_CLAUSES = 2;
 
 /**
  * A bundle's summary: one count per category, the two that rank highest
- * (effects — commands, edits, `oculus` writes — then reads and searches,
+ * (effects — commands, edits, `morfius` writes — then reads and searches,
  * then the rest) in the order first seen, then "performed N other actions"
  * for everything else, joined with "and": "Ran 3 commands and edited 2
  * files". Reasoning is not counted. Thought-only and reply-only bundles keep
@@ -476,15 +476,15 @@ export function bundleLabel(items: HarnessItem[]): { label: string; icon: Bundle
     }
     const meta = parseToolMeta(i);
     const kind = meta.kind ?? "other";
-    if (kind !== "oculus_cli") {
+    if (kind !== "morfius_cli") {
       const c = TOOL_CLAUSE[kind];
       add(c.key ?? kind, at, { tier: c.tier, text: c.text, icon: { tool: kind } });
       return;
     }
-    // Oculus commands tally by what they did; a tally that reads the same
+    // Morfius commands tally by what they did; a tally that reads the same
     // ("listed memories" twice) is one clause.
-    const actions = describeOculusCli(i.content ?? "", meta, false);
-    if (!actions.length) add("cli:other", at, { tier: 2, icon: { tool: "oculus_cli" }, text: (n) => plural(n, "tool call") });
+    const actions = describeMorfiusCli(i.content ?? "", meta, false);
+    if (!actions.length) add("cli:other", at, { tier: 2, icon: { tool: "morfius_cli" }, text: (n) => plural(n, "tool call") });
     for (const action of actions) {
       add(`cli:${action.tally(1)}`, at, { tier: action.writes ? 0 : 1, text: action.tally, icon: { cli: action.icon } }, action.count);
     }

@@ -25,7 +25,7 @@ fn every_login_error() -> Vec<LoginError> {
         LoginError::Locked("Too many attempts".into()),
         LoginError::Network("dns error".into()),
         LoginError::Unexpected("identify, enroll-authenticator".into()),
-        LoginError::Broker("oculus-keyd refused this program (no role)".into()),
+        LoginError::Broker("morfius-keyd refused this program (no role)".into()),
         LoginError::Waiting(125),
         LoginError::Paused("Okta rejected the password: x".into()),
     ]
@@ -278,7 +278,7 @@ fn only_an_absent_keyd_runs_the_credential_fallbacks_and_never_a_sign_in() {
     let Err(LoginError::Broker(why)) = sign_in_in(&broker, Trigger::Manual) else {
         panic!("a sign-in with keyd absent is a broker error");
     };
-    assert!(why.starts_with("oculus-keyd is not running"), "{why}");
+    assert!(why.starts_with("morfius-keyd is not running"), "{why}");
     assert!(LoginError::Broker(why)
         .to_string()
         .contains("only through it"));

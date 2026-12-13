@@ -134,7 +134,7 @@ async fn files(
         match updated {
             Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
                 elog!(
-                    "[oculus] library move: files row {id} stays at {old}: {new} is another row's"
+                    "[morfius] library move: files row {id} stays at {old}: {new} is another row's"
                 );
                 continue;
             }

@@ -21,41 +21,41 @@ const att = (path: string): Chunk => ({ kind: "attachment", path });
 
 describe("chip edits", () => {
   test("normalize joins text runs and drops empty ones, chips untouched", () => {
-    expect(normalize([text("a"), text(""), text("b"), skill("oculus-studio"), text("")])).toEqual([text("ab"), skill("oculus-studio")]);
+    expect(normalize([text("a"), text(""), text("b"), skill("morfius-studio"), text("")])).toEqual([text("ab"), skill("morfius-studio")]);
   });
 
   test("dropSkill removes the skill chip and closes its surrounding space", () => {
-    const solo = [skill("oculus-studio"), text(" ")];
-    const cleared = dropSkill(solo, "oculus-studio", chunksText(solo).length);
+    const solo = [skill("morfius-studio"), text(" ")];
+    const cleared = dropSkill(solo, "morfius-studio", chunksText(solo).length);
     expect(cleared.chunks).toEqual([]);
     expect(cleared.caret).toBe(0);
 
-    const prefixed = [skill("oculus-studio"), text(" explain RSA")];
-    const after = dropSkill(prefixed, "oculus-studio", chunksText(prefixed).length);
+    const prefixed = [skill("morfius-studio"), text(" explain RSA")];
+    const after = dropSkill(prefixed, "morfius-studio", chunksText(prefixed).length);
     expect(chunksText(after.chunks)).toBe("explain RSA");
     expect(after.caret).toBe("explain RSA".length);
 
-    const trailing = [text("explain RSA "), skill("oculus-studio")];
-    const trimmed = dropSkill(trailing, "oculus-studio", chunksText(trailing).length);
+    const trailing = [text("explain RSA "), skill("morfius-studio")];
+    const trimmed = dropSkill(trailing, "morfius-studio", chunksText(trailing).length);
     expect(chunksText(trimmed.chunks)).toBe("explain RSA");
     expect(trimmed.caret).toBe("explain RSA".length);
   });
 
   test("insertAt splits before a chip at its exact start", () => {
-    const lead = insertAt([skill("oculus-studio")], 0, [att("./attachments/a.png")]);
-    expect(lead.chunks.filter((c) => c.kind !== "text")).toEqual([att("./attachments/a.png"), skill("oculus-studio")]);
-    expect(chunksText(lead.chunks)).toBe("`./attachments/a.png` /oculus-studio");
+    const lead = insertAt([skill("morfius-studio")], 0, [att("./attachments/a.png")]);
+    expect(lead.chunks.filter((c) => c.kind !== "text")).toEqual([att("./attachments/a.png"), skill("morfius-studio")]);
+    expect(chunksText(lead.chunks)).toBe("`./attachments/a.png` /morfius-studio");
   });
 
   test("pasteAt keeps a pasted chip a space from the chips and words it lands against", () => {
-    const between = pasteAt([skill("oculus-studio"), chip("courses/M/a.md")], "/oculus-studio".length, [att("./attachments/a.png")]);
+    const between = pasteAt([skill("morfius-studio"), chip("courses/M/a.md")], "/morfius-studio".length, [att("./attachments/a.png")]);
     expect(between.chunks.filter((c) => c.kind !== "text")).toEqual([
-      skill("oculus-studio"),
+      skill("morfius-studio"),
       att("./attachments/a.png"),
       chip("courses/M/a.md"),
     ]);
-    expect(chunksText(between.chunks)).toBe("/oculus-studio `./attachments/a.png` `courses/M/a.md`");
-    expect(between.caret).toBe("/oculus-studio `./attachments/a.png` ".length);
+    expect(chunksText(between.chunks)).toBe("/morfius-studio `./attachments/a.png` `courses/M/a.md`");
+    expect(between.caret).toBe("/morfius-studio `./attachments/a.png` ".length);
 
     const words = pasteAt([text("see")], 3, [chip("courses/M/a.md"), text("now")]);
     expect(chunksText(words.chunks)).toBe("see `courses/M/a.md`now");
@@ -67,7 +67,7 @@ describe("chip edits", () => {
 describe("SkillPills active state", () => {
   test("renders Make a video as pressed and brand-tinted when active in the composer", () => {
     const prev = useSkillStore.getState().names;
-    useSkillStore.setState({ names: new Set(["oculus-studio"]) });
+    useSkillStore.setState({ names: new Set(["morfius-studio"]) });
     try {
       const inactive = renderToStaticMarkup(
         <TooltipProvider>
@@ -81,7 +81,7 @@ describe("SkillPills active state", () => {
 
       const active = renderToStaticMarkup(
         <TooltipProvider>
-          <SkillPills active={["oculus-studio"]} onToggle={() => {}} />
+          <SkillPills active={["morfius-studio"]} onToggle={() => {}} />
         </TooltipProvider>,
       );
       expect(active).toContain('aria-pressed="true"');
@@ -122,7 +122,7 @@ describe("SkillPills active state", () => {
     expect(html.indexOf("Make a video")).toBeLessThan(html.indexOf("data-composer-editor"));
     expect(html).not.toContain('aria-label="Video style"');
     expect(html).not.toContain("text-[12px] text-destructive");
-    expect(skillsInText("/oculus-studio explain RSA", new Set(["oculus-studio"]))).toEqual(["oculus-studio"]);
-    expect(skillsInText("plain text", new Set(["oculus-studio"]))).toEqual([]);
+    expect(skillsInText("/morfius-studio explain RSA", new Set(["morfius-studio"]))).toEqual(["morfius-studio"]);
+    expect(skillsInText("plain text", new Set(["morfius-studio"]))).toEqual([]);
   });
 });

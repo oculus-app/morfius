@@ -17,7 +17,7 @@ export interface SavedTo {
 }
 
 /**
- * What a chat shows for a workspace file (`.oculus/agents/…`): `null` when
+ * What a chat shows for a workspace file (`.morfius/agents/…`): `null` when
  * the student may not keep it (the agent's own files, or gone), so nothing
  * is drawn; otherwise its stamp and, once saved and still the same file, its
  * Drive copy. `failed` holds why the last save did not land: only the
@@ -158,7 +158,7 @@ export const useChatSaves = create<ChatSaveStore>((set, get) => ({
       });
       if (!outcome.file) throw new Error(outcome.error ?? "It was not saved.");
       const home = homeOf(pick.targetDir, subjects);
-      if (!home) throw new Error("That folder belongs to no subject Oculus knows.");
+      if (!home) throw new Error("That folder belongs to no subject Morfius knows.");
       await recordUploads(home, [outcome]);
       const row = await getFileByRelativePath(outcome.file.relative_path);
       if (!row) throw new Error("The copy has no row.");

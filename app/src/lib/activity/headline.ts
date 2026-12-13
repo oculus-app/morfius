@@ -9,7 +9,7 @@ import { addDays, dayKey } from "./usage/days";
 /** What the heading is picked from. */
 export interface HeadlineInput {
   now: Date;
-  /** What Oculus calls the student; none leaves the name out. */
+  /** What Morfius calls the student; none leaves the name out. */
   name: string | null;
   /** Active seconds per local hour, by day key (`loadUsageHours`). */
   hours: ReadonlyMap<string, DayHours>;
@@ -34,7 +34,7 @@ const LATE: Line[] = [
   (n) => `Burning the midnight oil${n}?`,
   (n) => `Still up${n}? Let's make it count.`,
 ];
-const FIRST: Line[] = [(n) => `Welcome to Oculus${n}.`];
+const FIRST: Line[] = [(n) => `Welcome to Morfius${n}.`];
 const DEEP: Line[] = [
   (n) => `You're in the zone${n}.`,
   (n) => `Deep focus${n}. Keep it going.`,

@@ -3,7 +3,7 @@ import type { WhiteboardDocument } from '@/lib/whiteboard/model';
 import { NotebookSnapshots } from '@/lib/whiteboard/snapshots';
 
 /**
- * Keeps a notebook's page pictures current for chat agents (`oculus read` hands them over). Returns why the
+ * Keeps a notebook's page pictures current for chat agents (`morfius read` hands them over). Returns why the
  * last write failed, or null. A whiteboard has no pages and writes nothing (`NotebookSnapshots.schedule`).
  */
 export function useNotebookSnapshots(file: { id: number; relative_path: string }, document: WhiteboardDocument | undefined): string | null {

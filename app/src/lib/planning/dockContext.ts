@@ -15,7 +15,7 @@ import type { DbProject, DbTaskTag, ProjectColumn } from "@/lib/planning/project
 /**
  * Pure builders for what the Tasks chat dock shows the student and sends to
  * the agent (`SendOptions.context`). Names tasks by id and title only — the
- * agent reads the rest with `oculus task`. docs/projects.md, "The chat dock".
+ * agent reads the rest with `morfius task`. docs/projects.md, "The chat dock".
  */
 
 export interface DockSelectedTask {

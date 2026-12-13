@@ -163,7 +163,7 @@ fn image_sizes(base: &Path, files: &[String]) -> Vec<(u32, u32)> {
 }
 
 /// The pixels Voyage would bill for these image files (each capped), and
-/// their price before the free grant; what `oculus lecture spans` quotes.
+/// their price before the free grant; what `morfius lecture spans` quotes.
 pub fn image_files_cost(base: &Path, files: &[String]) -> (u64, f64) {
     let pixels: u64 = image_sizes(base, files)
         .iter()

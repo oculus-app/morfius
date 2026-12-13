@@ -23,7 +23,7 @@ export interface RecordDeps {
   /** A saved download's `files` row. */
   onRow: (download: number, file: number) => void;
   /** A saved download that can never get a row: its folder is in no subject
-   *  Oculus knows. Said once, on its row. */
+   *  Morfius knows. Said once, on its row. */
   onUnrecorded: (download: number, reason: string) => void;
 }
 
@@ -40,7 +40,7 @@ export function createSavedRecorder(deps: RecordDeps) {
     let row = await deps.rowAt(path);
     if (row == null) {
       const home = await deps.homeOf(path);
-      if (!home) throw new Homeless("It was saved, but its folder belongs to no subject Oculus knows.");
+      if (!home) throw new Homeless("It was saved, but its folder belongs to no subject Morfius knows.");
       await deps.record(home, [saved.outcome]);
       row = await deps.rowAt(path);
     }

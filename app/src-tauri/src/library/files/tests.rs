@@ -169,7 +169,7 @@ fn a_note_is_made_at_the_top_level_for_the_top_level_code() {
     );
 }
 
-/// `.oculus/agents/<inner>`.
+/// `.morfius/agents/<inner>`.
 fn workspace(inner: &str) -> String {
     format!("{}/{inner}", crate::agents::agents_rel())
 }
@@ -185,8 +185,8 @@ fn read_data(name: &str) -> crate::test_support::Scratch {
         "timetable.md".into(),
         workspace("outputs/plot.md"),
         workspace("memories/explain.md"),
-        workspace("skills/oculus/SKILL.md"),
-        "courses/X/.oculus/derived/Course/Files/a.pages.json".into(),
+        workspace("skills/morfius/SKILL.md"),
+        "courses/X/.morfius/derived/Course/Files/a.pages.json".into(),
         state("derived/Notes/b.pages.json"),
         format!(
             "{}/archives/k/notes.txt",
@@ -196,7 +196,7 @@ fn read_data(name: &str) -> crate::test_support::Scratch {
         state("canvas-session/x"),
         state("vault.bin"),
         state("bin/x"),
-        "courses/X/.oculus/agents/INSTRUCTIONS.md".into(),
+        "courses/X/.morfius/agents/INSTRUCTIONS.md".into(),
     ] {
         crate::test_support::write_creating(dir.join(rel), "text");
     }
@@ -215,11 +215,11 @@ fn a_text_read_reaches_the_library_the_workspace_and_derived_records_only() {
         workspace("outputs/plot.md"),
         workspace("attachments/20261120-063301-0a1b2c3d.png"),
         workspace("memories/explain.md"),
-        workspace("skills/oculus/SKILL.md"),
+        workspace("skills/morfius/SKILL.md"),
         workspace("threads/1.ndjson"),
         crate::library::layout::derived_rel("courses/X/Course/Files/a.pdf", pages),
         crate::library::layout::derived_rel("Notes/b.pdf", pages),
-        "courses/X/.oculus/derived/Course/Files/a.pages.json".into(),
+        "courses/X/.morfius/derived/Course/Files/a.pages.json".into(),
         state("derived/Notes/b.pages.json"),
         format!("{cache}/archives/k/notes.txt"),
     ];
@@ -232,14 +232,14 @@ fn a_text_read_reaches_the_library_the_workspace_and_derived_records_only() {
         state("canvas-session/x"),
         state("vault.bin"),
         state("bin/x"),
-        state("oculus.db"),
+        state("morfius.db"),
         state("derived"),
         crate::agents::agents_rel(),
         format!("{cache}/.notes.txt.1.tmp"),
-        "courses/X/.oculus/agents/INSTRUCTIONS.md".into(),
-        "courses/X/.oculus/agents/memories/explain.md".into(),
-        "courses/X/.oculus/derived".into(),
-        "courses/Y/.oculus/derived/../../X/a.md".into(),
+        "courses/X/.morfius/agents/INSTRUCTIONS.md".into(),
+        "courses/X/.morfius/agents/memories/explain.md".into(),
+        "courses/X/.morfius/derived".into(),
+        "courses/Y/.morfius/derived/../../X/a.md".into(),
         workspace("outputs/../../institution.json"),
         "../a.md".into(),
         "/etc/passwd".into(),
@@ -260,8 +260,8 @@ fn a_text_read_resolves_what_it_allows_and_refuses_the_state_folder() {
         "timetable.md".into(),
         workspace("outputs/plot.md"),
         workspace("memories/explain.md"),
-        workspace("skills/oculus/SKILL.md"),
-        "courses/X/.oculus/derived/Course/Files/a.pages.json".into(),
+        workspace("skills/morfius/SKILL.md"),
+        "courses/X/.morfius/derived/Course/Files/a.pages.json".into(),
         state("derived/Notes/b.pages.json"),
         format!(
             "{}/archives/k/notes.txt",
@@ -276,7 +276,7 @@ fn a_text_read_resolves_what_it_allows_and_refuses_the_state_folder() {
         state("canvas-session/x"),
         state("vault.bin"),
         state("bin/x"),
-        "courses/X/.oculus/agents/INSTRUCTIONS.md".into(),
+        "courses/X/.morfius/agents/INSTRUCTIONS.md".into(),
         "../a.md".into(),
         "/etc/hosts".into(),
     ] {

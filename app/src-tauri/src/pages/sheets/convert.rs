@@ -49,7 +49,7 @@ pub fn text(rel: &str, bytes: &[u8]) -> Result<(String, Vec<String>), ParseError
     };
     let sections = sections.map_err(|detail| {
         // The UI keeps the sentence; calamine's reason goes to stderr.
-        elog!("[oculus] spreadsheet unreadable: {rel}: {detail}");
+        elog!("[morfius] spreadsheet unreadable: {rel}: {detail}");
         ParseError::Document {
             code: parse::SHEET_UNREADABLE.into(),
         }

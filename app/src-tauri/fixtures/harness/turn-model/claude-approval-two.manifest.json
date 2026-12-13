@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 17-two-pending-readonly.jsonl, lines 3-87, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "two escapes pending at once, answered second first",
   "frames": 82,
-  "sha256": "2fa64df7ddd13597401fb9cf127ce7badb82ada5fd0d10f19d024e0508b22886",
+  "sha256": "9a29afd1cb20ef72da3fc00cbe6a68e55ddc2aa01f172abc464f657cd0f7089c",
   "expected_outbound": [
     {
       "frame": {

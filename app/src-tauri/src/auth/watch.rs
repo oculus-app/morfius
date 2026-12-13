@@ -1,6 +1,6 @@
-//! How the `oculus` CLI notices that someone signed in through the app. The
+//! How the `morfius` CLI notices that someone signed in through the app. The
 //! sign-in is a SAML flow in a window, so it happens in another process, and
-//! the only thing that crosses is what oculus-keyd reports.
+//! the only thing that crosses is what morfius-keyd reports.
 
 use keyd_core::client::SessionStatus;
 

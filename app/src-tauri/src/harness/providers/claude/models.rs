@@ -58,7 +58,7 @@ pub fn list_models(
     cwd: &Path,
     env: &[(String, String)],
 ) -> Result<Vec<ModelInfo>, String> {
-    const REQUEST_ID: &str = "oculus-models";
+    const REQUEST_ID: &str = "morfius-models";
     let mut probe = control_probe(
         bin,
         cwd,
@@ -127,7 +127,7 @@ mod tests {
     /// effort levels and must still arrive.
     #[test]
     fn the_initialize_answer_lists_the_models() {
-        let line = r#"{"type":"control_response","response":{"subtype":"success","request_id":"oculus-models","response":{"models":[
+        let line = r#"{"type":"control_response","response":{"subtype":"success","request_id":"morfius-models","response":{"models":[
             {"value":"default","resolvedModel":"claude-opus-5-5[1m]","displayName":"Default (recommended)","description":"Opus 5.5 with 1M context · Best for everyday, complex tasks","supportsEffort":true,"supportedEffortLevels":["low","medium","high","xhigh","max"]},
             {"value":"claude-fable-5-1[1m]","resolvedModel":"claude-fable-5-1","displayName":"Fable","description":"Fable 5.1 · Most capable for your hardest and longest-running tasks","supportedEffortLevels":["low","medium","high","xhigh","max"]},
             {"value":"haiku","resolvedModel":"claude-haiku-4-5-20251001","displayName":"Haiku","description":"Haiku 4.5 · Fastest for quick answers"},
@@ -139,7 +139,7 @@ mod tests {
             models_from_response(&v, "someone-else").is_none(),
             "another request's answer"
         );
-        let models = models_from_response(&v, "oculus-models").unwrap().unwrap();
+        let models = models_from_response(&v, "morfius-models").unwrap().unwrap();
         assert_eq!(
             models.len(),
             3,
@@ -153,10 +153,10 @@ mod tests {
         assert!(models[2].supported_effort_levels.is_empty());
 
         let refused: Value = serde_json::from_str(
-            r#"{"type":"control_response","response":{"subtype":"error","request_id":"oculus-models","error":"not logged in"}}"#,
+            r#"{"type":"control_response","response":{"subtype":"error","request_id":"morfius-models","error":"not logged in"}}"#,
         )
         .unwrap();
-        assert!(models_from_response(&refused, "oculus-models")
+        assert!(models_from_response(&refused, "morfius-models")
             .unwrap()
             .is_err());
     }

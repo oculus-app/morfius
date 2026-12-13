@@ -1,6 +1,6 @@
 # Windows
 
-Oculus targets Windows 10/11 x64 with WebView2. The Windows configuration,
+Morfius targets Windows 10/11 x64 with WebView2. The Windows configuration,
 credential broker, agent processes and Store packaging have explicit platform
 boundaries; native Windows acceptance testing is required before release.
 
@@ -25,8 +25,8 @@ boundaries; native Windows acceptance testing is required before release.
 
 ## The app, CLI and broker share the user's profile folder
 
-`keyd_core::paths::data_dir()` returns `%USERPROFILE%\Oculus` on Windows.
-The GUI, `oculus.exe` and keyd use it directly; it does not depend on MSIX's
+`keyd_core::paths::data_dir()` returns `%USERPROFILE%\Morfius` on Windows.
+The GUI, `morfius.exe` and keyd use it directly; it does not depend on MSIX's
 AppData virtualization or a roaming profile's AppData directory. The frontend
 reads the same path through `get_data_dir` (`app/src/hooks/backend/useDataDir.ts`,
 normalized to `/`) rather than Tauri's `appDataDir()`, and
@@ -35,12 +35,12 @@ absolute. Browser data uses WebView2's default environment, shared by login
 and browser tabs.
 
 `tauri-plugin-sql` resolves relative `sqlite:` URLs against
-`%APPDATA%\com.tchan.oculus`, so `library::paths::db_url` returns
-`sqlite:<abs>` under `%USERPROFILE%\Oculus\.oculus\oculus.db` on Windows (with
+`%APPDATA%\com.tchan.morfius`, so `library::paths::db_url` returns
+`sqlite:<abs>` under `%USERPROFILE%\Morfius\.morfius\morfius.db` on Windows (with
 `%` percent-encoded as `%25` for `sqlx-sqlite`) and relative `DB_URL` on Unix.
 `app/src-tauri/src/lib.rs` registers migrations under that URL and exposes it
 through `get_db_url`, which `app/src/lib/db/connection.ts` invokes before
-`Database.load`; `library::at_launch` ensures `.oculus\` exists before the
+`Database.load`; `library::at_launch` ensures `.morfius\` exists before the
 database opens.
 
 Uninstalling the app leaves the profile folder, including the library and
@@ -56,19 +56,19 @@ sets `longPathAware`; filesystem and machine policy still determine limits.
 
 ## MSIX protects the broker's executable boundary
 
-The GUI executable is `oculus-app.exe`, the CLI is `oculus.exe`, and the
-broker is `oculus-keyd.exe`. Separate names are required on a case-insensitive
+The GUI executable is `morfius-app.exe`, the CLI is `morfius.exe`, and the
+broker is `morfius-keyd.exe`. Separate names are required on a case-insensitive
 filesystem and let the broker assign the app and CLI distinct roles.
 
 Only the GUI starts the resident broker, detached and outside its Job Object.
-The CLI connects to an existing broker and tells the user to open Oculus when
+The CLI connects to an existing broker and tells the user to open Morfius when
 activation is needed. There is no logon startup task; open the GUI once after
 Windows starts. The broker has no idle exit on Windows. Its registration
 verifies the running broker before replacing or stopping it. An unchanged
-source and path reuse the daemon; changes restart it. `oculus keyd uninstall`
+source and path reuse the daemon; changes restart it. `morfius keyd uninstall`
 stops the verified daemon before removing its registration.
 
-The endpoint is `\\.\pipe\com.tchan.oculus.keyd.<user SID>`. Its DACL admits
+The endpoint is `\\.\pipe\com.tchan.morfius.keyd.<user SID>`. Its DACL admits
 only the current user and refuses remote clients. Overlapped I/O lets accept
 checks and client read deadlines complete without blocking the event loop.
 An accept whose client has already disconnected is rearmed for the next client;
@@ -110,7 +110,7 @@ executable but has no in-app Windows installer or updater.
 
 Agent children start suspended, enter a kill-on-close Job Object, then run.
 Stopping a thread or dropping its job terminates descendants. Native helper
-commands hide console windows. Agent sandbox access to the `oculus` CLI and
+commands hide console windows. Agent sandbox access to the `morfius` CLI and
 named pipe must be checked with the vendor's actual Windows sandbox.
 
 Windows offers Groq transcription only. Saved local engine preferences are
@@ -120,7 +120,7 @@ speech and local whisper controls and do not invoke either helper on Windows.
 ## LibreOffice is found, never downloaded
 
 Office documents convert with an installed LibreOffice (`Program Files`,
-`PATH`, or `OCULUS_SOFFICE`; [parsing.md](./parsing.md#office-documents-and-libreoffice));
+`PATH`, or `MORFIUS_SOFFICE`; [parsing.md](./parsing.md#office-documents-and-libreoffice));
 `libreoffice_status` reports `downloadBytes: null` and Settings offers no
 download. TDF ships Windows only as an MSI, and no source settles that an
 administrative unpack (`msiexec /a <msi> TARGETDIR=<folder>`) runs without
@@ -185,16 +185,16 @@ installation, WebView2 behavior, broker identity or Store certification.
 The `render_memory` example reports peak working-set bytes with
 `GetProcessMemoryInfo` on Windows and peak RSS with `getrusage` on Unix.
 Windows CI runs native builds and tests when build inputs change. The manual
-Release workflow creates the NSIS installer (carrying Oculus's root `LICENSE`
+Release workflow creates the NSIS installer (carrying Morfius's root `LICENSE`
 and the ffmpeg notices) and the MSIX package (`app/scripts/package-msix.mjs`
 stages `LICENSE`, the ffmpeg notices, and `THIRD-PARTY-NOTICES.txt` when
 present); [development.md](./development.md) explains artifact packaging and
 Partner Center configuration.
 
-On a fresh Windows account, verify MSIX installation and `oculus` execution
+On a fresh Windows account, verify MSIX installation and `morfius` execution
 alias, Canvas sign-in and course sync, persisted credentials after restart,
 PDF/video/document editing, Voyage search and Groq transcription. Run Codex
-and opencode threads that invoke `oculus search`, then check descendant
+and opencode threads that invoke `morfius search`, then check descendant
 teardown when the app quits. Verify an executable copied outside the package
 is refused by keyd. Repeat sign-in, transcription and restart checks on a
 real x64 Windows laptop on the university network before Store submission.
@@ -205,12 +205,12 @@ real x64 Windows laptop on the university network before Store submission.
   and the frontend resolves the same root via `get_data_dir` and `get_db_url`
   (`useDataDir.ts`, `connection.ts`).
 - A file named `vault.bin` at the data folder's top, with no vault in
-  `.oculus\`, makes keyd refuse every vault op ("has not moved into … yet"),
+  `.morfius\`, makes keyd refuse every vault op ("has not moved into … yet"),
   as it reads as a vault from before the state folder (`ops.rs`, `vault`).
-- The app's own files are in `%USERPROFILE%\Oculus\.oculus`, which
+- The app's own files are in `%USERPROFILE%\Morfius\.morfius`, which
   `keyd_core::paths::ensure_state_dir` creates with the hidden attribute
   (`platform/windows/files.rs`, `hide`); the DPAPI key file and the broker's
-  record and lifecycle lock (`.oculus\bin\`) are in it, and the launch move
+  record and lifecycle lock (`.morfius\bin\`) are in it, and the launch move
   stops the resident broker before it moves them
   ([library-move.md](./library-move.md#the-apps-own-files-move-into-the-state-folder)).
   These Windows paths of the move were written without a Windows build: check

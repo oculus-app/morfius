@@ -14,8 +14,8 @@ to one subject at a time.
 | An artifact's `format`, migration 53 | `app/src-tauri/src/db/revision/format.sql` |
 | Topics nav group, editor picker and matching | `app/src/components/revision/nav/`, `app/src/components/revision/TopicPicker.tsx`, `app/src/lib/revision/topics.ts` |
 | Guarded Revision field edits (`EditItems`) | `app/src-tauri/src/db/proposals/edits.rs` |
-| Rust validated row writers and CLI persistence | `app/src-tauri/src/db/revision/`, `app/src-tauri/src/bin/oculus/commands/revision/` |
-| CLI arguments | `app/src-tauri/src/bin/oculus/args/revision.rs` |
+| Rust validated row writers and CLI persistence | `app/src-tauri/src/db/revision/`, `app/src-tauri/src/bin/morfius/commands/revision/` |
+| CLI arguments | `app/src-tauri/src/bin/morfius/args/revision.rs` |
 | Frontend row types, reads, writes and scheduler | `app/src/lib/revision/` |
 | Review transaction and widget batch-save commands | `app/src-tauri/src/revision.rs` |
 | Section layout, subject scope and data snapshot | `app/src/layouts/RevisionLayout.tsx`, `app/src/stores/revision/revisionStore.ts` |
@@ -23,7 +23,7 @@ to one subject at a time.
 | Shared editor, source links, cheat entry and its tag chips | `app/src/components/revision/` |
 | Durable cheat-note proposals | `app/src-tauri/src/db/proposals/cheats.rs`, `app/src/components/markdown/openui/proposals/` |
 | Strict written-answer marker | `app/src-tauri/src/harness/app/revision.rs` |
-| Course-style drafting instructions | `app/src-tauri/templates/skills/oculus-revision/SKILL.md` |
+| Course-style drafting instructions | `app/src-tauri/templates/skills/morfius-revision/SKILL.md` |
 
 ## Every entry belongs to at least one topic
 
@@ -100,7 +100,7 @@ slate, an entry takes the registry's spelling with duplicates dropped, and a
 renamed or deleted tag follows into every entry. Writers refuse an empty name,
 one over 40 characters, or one with a `/`, so a path never becomes a tag.
 `CheatTags` draws them with the task `TagChip` and `TagPicker`; a name created
-in the picker is only a name until the entry is saved. `oculus cheat tags`
+in the picker is only a name until the entry is saved. `morfius cheat tags`
 lists the registry with use counts, and the agent spells tags from it.
 
 Entries do not write a file under the course folder. A chat addition cannot
@@ -155,7 +155,7 @@ problem. Difficulty has a fixed meaning: easy is recall; medium applies one
 method; hard is a multi-step or unseen problem. A paraphrased exam question is
 at least medium.
 
-A tutor practice session (the `oculus-tutor` skill) reads saved questions,
+A tutor practice session (the `morfius-tutor` skill) reads saved questions,
 only those of the chat's
 [question types](./harness.md#a-chat-chooses-its-question-types), and may offer
 new ones as drafts. An answer given in chat records no attempt and moves no due
@@ -237,20 +237,20 @@ separate output embed.
 
 ## CLI writes refresh open Revision views
 
-`oculus cheat` reads and manages entries, and `oculus cheat tags` lists the
-tag registry; agent writes require a `NewCheatNotes` proposal instead. `oculus quiz add --batch` validates and saves
+`morfius cheat` reads and manages entries, and `morfius cheat tags` lists the
+tag registry; agent writes require a `NewCheatNotes` proposal instead. `morfius quiz add --batch` validates and saves
 its draft questions atomically. `quiz list --due` reads active due questions
 without computing a schedule. `quiz set add` creates an ordered set.
-`oculus artifact save --program-file` persists an OpenUI program, or with
-`--format widget` a widget's TSX, and optional state; the `oculus-revision`
-and `oculus-widgets` skills have the agent save one only when the student
-asks, after `oculus widget check`. `oculus topic` lists, adds, renames and removes topics; creation
+`morfius artifact save --program-file` persists an OpenUI program, or with
+`--format widget` a widget's TSX, and optional state; the `morfius-revision`
+and `morfius-widgets` skills have the agent save one only when the student
+asks, after `morfius widget check`. `morfius topic` lists, adds, renames and removes topics; creation
 commands take `--topics` ids and list commands filter by `--topic`. An
 agent's updates, topic renames included, require an `EditItems` proposal;
 deleting a topic or entry is left to the student. Exact flags are in [cli-reference.md](./cli-reference.md).
 
-Frontend writes and completed harness `oculus cheat|quiz|artifact` calls emit
-`oculus:revision-updated`. The mounted Revision layout reloads its shared snapshot
+Frontend writes and completed harness `morfius cheat|quiz|artifact` calls emit
+`morfius:revision-updated`. The mounted Revision layout reloads its shared snapshot
 with a request generation guard. Each pane filters that snapshot using its own
 URL subject scope. Due
 counts refresh while a pane is idle, and FSRS learning repeats return when due.

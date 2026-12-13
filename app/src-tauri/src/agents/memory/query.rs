@@ -67,7 +67,7 @@ pub fn find(data_dir: &Path, name: &str, code: Option<&str>) -> Result<Entry, St
     let wanted = slug(name);
     if wanted.is_empty() {
         return Err(format!(
-            "{name} is not a name — `oculus memory list --all` has them"
+            "{name} is not a name — `morfius memory list --all` has them"
         ));
     }
     let scope: Vec<Option<String>> = if code.is_some() {

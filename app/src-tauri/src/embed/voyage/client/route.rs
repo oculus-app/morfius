@@ -1,4 +1,4 @@
-//! How a request gets its key: through oculus-keyd, or with a key this
+//! How a request gets its key: through morfius-keyd, or with a key this
 //! process holds.
 
 use std::sync::Arc;
@@ -49,7 +49,7 @@ impl Unanswered {
             KeydError::Upstream(detail) | KeydError::Broken(detail) => {
                 Unanswered::Transport(detail)
             }
-            KeydError::Absent => Unanswered::Transport("oculus-keyd stopped listening".into()),
+            KeydError::Absent => Unanswered::Transport("morfius-keyd stopped listening".into()),
             other @ (KeydError::Request(_)
             | KeydError::Caller(_)
             | KeydError::Vault(_)

@@ -20,7 +20,7 @@ describe('portable whiteboard clipboard', () => {
   });
 
   test('rejects ordinary text, malformed envelopes, duplicate IDs, and invalid geometry', () => {
-    for (const text of ['hello', '{', '[]', '{}', '{"type":"oculus-whiteboard","version":2}', JSON.stringify({ ...createWhiteboardDocument(), elements: [arrow, arrow] }), JSON.stringify({ ...createWhiteboardDocument(), elements: [{ ...arrow, x: null }] })]) {
+    for (const text of ['hello', '{', '[]', '{}', '{"type":"morfius-whiteboard","version":2}', JSON.stringify({ ...createWhiteboardDocument(), elements: [arrow, arrow] }), JSON.stringify({ ...createWhiteboardDocument(), elements: [{ ...arrow, x: null }] })]) {
       expect(parseWhiteboardClipboard(text)).toBeNull();
     }
     expect(parseWhiteboardClipboard(serializeWhiteboardClipboard([]))).toEqual([]);

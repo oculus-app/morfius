@@ -27,7 +27,7 @@ pub use keyd_core::paths::IDENTIFIER;
 
 /// Tauri's `app.path().app_data_dir()`, reachable without an `AppHandle`; the
 /// one way every module and the CLI find the data directory. Defined in
-/// `keyd_core`, so `oculus-keyd` agrees.
+/// `keyd_core`, so `morfius-keyd` agrees.
 pub fn data_dir() -> PathBuf {
     keyd_core::paths::data_dir()
 }
@@ -35,7 +35,7 @@ pub fn data_dir() -> PathBuf {
 /// `YYYY-MM-DDTHH:MM:SS` from a Unix timestamp, without a date crate.
 pub use keyd_core::clock::iso8601_utc;
 
-/// `oculus-keyd`'s endpoint (`auth/keyd/`).
+/// `morfius-keyd`'s endpoint (`auth/keyd/`).
 pub fn keyd_socket_path(data_dir: &std::path::Path) -> PathBuf {
     keyd_core::paths::socket(data_dir)
 }

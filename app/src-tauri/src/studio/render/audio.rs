@@ -17,7 +17,7 @@ use crate::studio::audio::{decode_wav, resample};
 pub(super) const RATE: u32 = 48_000;
 
 /// Bumped when the mix changes in a way its inputs do not show.
-const SCHEME: &str = "oculus-render-audio-1";
+const SCHEME: &str = "morfius-render-audio-1";
 
 /// One clip and where it starts in the video.
 #[derive(Debug, Clone, PartialEq)]

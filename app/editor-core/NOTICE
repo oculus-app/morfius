@@ -1,4 +1,4 @@
-Third-party notices for oculus-editor-core
+Third-party notices for morfius-editor-core
 ==========================================
 
 src/markdown/ is a port of @lezer/markdown 1.7.2, and its tree navigation

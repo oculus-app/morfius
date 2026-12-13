@@ -18,7 +18,7 @@ pub(super) fn sign_in_in(broker: &Credentialed, trigger: Trigger) -> Result<(), 
     match broker.ensure_signed_in(trigger) {
         Ok(outcome) => outcome,
         Err(KeydError::Absent) => Err(LoginError::Broker(
-            "oculus-keyd is not running or not installed, and the Canvas session is kept and \
+            "morfius-keyd is not running or not installed, and the Canvas session is kept and \
              used only through it"
                 .to_string(),
         )),
@@ -43,7 +43,7 @@ pub(super) fn resume_in(broker: &Credentialed, in_process: impl FnOnce() -> Resu
         other => other.map_err(|e| e.to_string()),
     };
     if let Err(why) = outcome {
-        elog!("[oculus] the attempt guard was not cleared: {why}");
+        elog!("[morfius] the attempt guard was not cleared: {why}");
     }
 }
 
@@ -91,11 +91,11 @@ pub fn try_auto_recover(app: &tauri::AppHandle, trigger: Trigger) -> bool {
     };
     match outcome {
         Ok(name) => {
-            elog!("[oculus] session rebuilt without a browser ({name})");
+            elog!("[morfius] session rebuilt without a browser ({name})");
             true
         }
         Err(e) => {
-            elog!("[oculus] automated re-sign-in failed: {e}");
+            elog!("[morfius] automated re-sign-in failed: {e}");
             false
         }
     }

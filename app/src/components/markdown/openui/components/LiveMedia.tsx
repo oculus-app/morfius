@@ -31,7 +31,7 @@ export const Lecture = defineComponent({
         ]);
         return { lecture, chapters };
       },
-      [LECTURE_CHAPTERS_EVENT, "oculus:calendar-updated"],
+      [LECTURE_CHAPTERS_EVENT, "morfius:calendar-updated"],
     );
     const [thumb, setThumb] = useState<string | null>(null);
     useEffect(() => {
@@ -97,7 +97,7 @@ export const StudioVideo = defineComponent({
     const data = useLiveData(
       `studio:${props.slug}`,
       () => videoDetail(props.slug),
-      ["oculus:studio-updated"],
+      ["morfius:studio-updated"],
     );
     const video = data.value?.row;
     const still = useStill(

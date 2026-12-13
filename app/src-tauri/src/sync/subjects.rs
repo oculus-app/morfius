@@ -14,7 +14,7 @@ pub fn get_subjects(state: tauri::State<SubjectsState>) -> Vec<serde_json::Value
 /// the current term is found without waiting for a course fetch.
 pub fn backfill_term_sort_in_background() {
     let spawned = std::thread::Builder::new()
-        .name("oculus-term-sort".into())
+        .name("morfius-term-sort".into())
         .spawn(|| {
             let data_dir = crate::library::paths::data_dir();
             let southern = crate::sources::institution::load(&data_dir)
@@ -27,12 +27,12 @@ pub fn backfill_term_sort_in_background() {
             });
             match outcome {
                 Ok(0) => {}
-                Ok(n) => elog!("[oculus] subjects: gave {n} term(s) a sort key"),
-                Err(e) => elog!("[oculus] subjects: term sort backfill: {e}"),
+                Ok(n) => elog!("[morfius] subjects: gave {n} term(s) a sort key"),
+                Err(e) => elog!("[morfius] subjects: term sort backfill: {e}"),
             }
         });
     if let Err(e) = spawned {
-        elog!("[oculus] subjects: {e}");
+        elog!("[morfius] subjects: {e}");
     }
 }
 
@@ -55,14 +55,14 @@ pub async fn sync_subjects(app: AppHandle) -> Result<(), String> {
                     .collect();
                 let current = courses.iter().filter(|c| c.is_current).count();
                 elog!(
-                    "[oculus] subjects: {} total, {current} current",
+                    "[morfius] subjects: {} total, {current} current",
                     courses.len()
                 );
                 *app.state::<SubjectsState>().0.lock().unwrap() = payload.clone();
                 app.emit("subjects-loaded", payload).ok();
             }
             Err(e) => {
-                elog!("[oculus] subjects failed: {e}");
+                elog!("[morfius] subjects failed: {e}");
                 app.emit("subjects-error", e).ok();
             }
         }

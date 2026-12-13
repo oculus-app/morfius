@@ -1,4 +1,4 @@
-# Oculus
+# Morfius
 
 `docs/index.md` is the map — read the page for your area before searching
 source. This file is only the rules; the reasons behind them live in `docs/`.
@@ -8,7 +8,7 @@ source. This file is only the rules; the reasons behind them live in `docs/`.
 - **bun only**, never npm/yarn/pnpm/npx (`app/bun.lock` is the only lockfile;
   Tauri shells out to `bun run`). One-off CLIs: `bunx`.
 - `cd app && bun run tauri dev` runs the app. Its preflight also builds the
-  `oculus` CLI, because `tauri dev` alone doesn't; `bun run cli:dev` does it by
+  `morfius` CLI, because `tauri dev` alone doesn't; `bun run cli:dev` does it by
   hand.
 - `bun run ffmpeg` fetches the native ffmpeg into the gitignored
   `app/src-tauri/binaries/`.
@@ -38,7 +38,7 @@ source. This file is only the rules; the reasons behind them live in `docs/`.
 - No work in hidden WebViews — scraping lives in Rust. (`docs/architecture.md`)
 - Canvas auth is the session cookie; API tokens are disabled by the
   university. (`docs/auth.md`)
-- Oculus works at any university. App code never names a university's host
+- Morfius works at any university. App code never names a university's host
   or one region of a regional service (Echo360, Ed): it reads the institution
   profile, and what a launch learns is saved to it. UniMelb is a test fixture
   and the profile for pre-profile installs, nothing more;

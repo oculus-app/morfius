@@ -1,14 +1,14 @@
-import { OCULUS_DARK, OCULUS_LIGHT } from "./builtin";
+import { MORFIUS_DARK, MORFIUS_LIGHT } from "./builtin";
 import { DARK_SAMPLES } from "./samplesDark";
 import { LIGHT_SAMPLES } from "./samplesLight";
 import type { ThemeMode, ThemeSpec } from "./types";
 
 /** Every theme, built-ins first in each mode. */
-export const THEMES: readonly ThemeSpec[] = [OCULUS_LIGHT, ...LIGHT_SAMPLES, OCULUS_DARK, ...DARK_SAMPLES];
+export const THEMES: readonly ThemeSpec[] = [MORFIUS_LIGHT, ...LIGHT_SAMPLES, MORFIUS_DARK, ...DARK_SAMPLES];
 
 const BY_ID = new Map(THEMES.map((t) => [t.id, t]));
 
-export const BUILTIN: Record<ThemeMode, ThemeSpec> = { light: OCULUS_LIGHT, dark: OCULUS_DARK };
+export const BUILTIN: Record<ThemeMode, ThemeSpec> = { light: MORFIUS_LIGHT, dark: MORFIUS_DARK };
 
 export function themesFor(mode: ThemeMode): ThemeSpec[] {
   return THEMES.filter((t) => t.mode === mode);

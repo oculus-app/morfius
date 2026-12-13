@@ -21,7 +21,7 @@ function bytes(css: string): [number, number, number] | null {
 /**
  * `color` (or `fallback`) as a three colour, from the token the parent wrote
  * into the frame. Read once per token: a theme change rebuilds the frame.
- * A name that isn't a theme colour throws, as in `oculus/2d`. The colour is
+ * A name that isn't a theme colour throws, as in `morfius/2d`. The colour is
  * shared: copy it before changing it.
  */
 export function themeColour(color: Colour | undefined, fallback: Colour): Color {

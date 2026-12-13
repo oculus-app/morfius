@@ -10,11 +10,11 @@ import { MATH_COMMANDS, MATH_TABS, POPULAR_DEFAULTS, type MathEntry } from "./ma
  * `localStorage`, and a blocked or full store just stops remembering.
  */
 
-const RECENTS_KEY = "oculus-math-recents";
+const RECENTS_KEY = "morfius-math-recents";
 const RECENTS_MAX = 8;
-const USAGE_KEY = "oculus-math-usage";
+const USAGE_KEY = "morfius-math-usage";
 /** Recents per subject, keyed by subject id (`none` for a note without one). */
-const SUBJECT_RECENTS_KEY = "oculus-math-subject-recents";
+const SUBJECT_RECENTS_KEY = "morfius-math-subject-recents";
 /** Entries kept in the usage map; the least used go first. */
 const USAGE_MAX = 120;
 /** Grid cells the Popular tab fills: three rows of eight, what shows

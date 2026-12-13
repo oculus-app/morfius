@@ -106,7 +106,7 @@ pub fn own_top_level(data_dir: &Path) -> Vec<PathBuf> {
 
 /// The own entries directly in a subject's folder (for `TOP_LEVEL_CODE`, the
 /// data dir's), files and folders, that an agent may write (`agent_own`):
-/// what sits beside `Course/` and `.oculus/`, or beside `courses/` and the
+/// what sits beside `Course/` and `.morfius/`, or beside `courses/` and the
 /// dot-names, less symlinks (a subject's `AGENTS.md`) and the old state
 /// folders' names. Sorted.
 pub fn own_entries(data_dir: &Path, code: &str) -> Vec<PathBuf> {
@@ -130,7 +130,7 @@ pub fn own_entries(data_dir: &Path, code: &str) -> Vec<PathBuf> {
 
 /// True when an agent may write `rel` without asking: in the own zone as
 /// spelt and again with each name compatibility-folded and trimmed (so
-/// `．oculus` or ` courses` is not taken for the student's), and not under
+/// `．morfius` or ` courses` is not taken for the student's), and not under
 /// an old state folder's name at the top (`OLD_STATE_NAMES`). By spelling
 /// alone: a caller holding a real path resolves its symlinks first.
 pub fn agent_own(rel: &str) -> bool {

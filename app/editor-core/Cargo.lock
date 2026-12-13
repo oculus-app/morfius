@@ -289,7 +289,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "oculus-editor-core"
+name = "morfius-editor-core"
 version = "0.0.0"
 dependencies = [
  "criterion",
@@ -299,10 +299,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "oculus-editor-core-wasm"
+name = "morfius-editor-core-wasm"
 version = "0.0.0"
 dependencies = [
- "oculus-editor-core",
+ "morfius-editor-core",
  "serde",
  "serde_json",
  "wasm-bindgen",

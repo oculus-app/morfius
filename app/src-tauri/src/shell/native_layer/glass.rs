@@ -38,7 +38,7 @@ pub(super) unsafe fn install(app_view: *mut AnyObject) {
     let content: *mut AnyObject = msg_send![app_view, superview];
     let window: *mut AnyObject = msg_send![app_view, window];
     if content.is_null() || window.is_null() {
-        elog!("[oculus] native layer: the app's webview has no window yet; no glass frame");
+        elog!("[morfius] native layer: the app's webview has no window yet; no glass frame");
         return;
     }
     let clear: *mut AnyObject = msg_send![class!(NSColor), clearColor];
@@ -47,7 +47,7 @@ pub(super) unsafe fn install(app_view: *mut AnyObject) {
 
     let glass: Option<Retained<AnyObject>> = msg_send![class!(NSVisualEffectView), new];
     let Some(glass) = glass else {
-        elog!("[oculus] native layer: could not make an NSVisualEffectView; no glass frame");
+        elog!("[morfius] native layer: could not make an NSVisualEffectView; no glass frame");
         return;
     };
     let bounds: NSRect = msg_send![content, bounds];
@@ -89,6 +89,6 @@ pub(super) fn set(app: &AppHandle, enabled: bool, dark: bool) {
         let _: () = msg_send![glass, setHidden: !enabled];
     });
     if let Err(e) = result {
-        elog!("[oculus] native layer: glass frame: {e}");
+        elog!("[morfius] native layer: glass frame: {e}");
     }
 }

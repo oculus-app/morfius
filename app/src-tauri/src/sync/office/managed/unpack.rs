@@ -54,7 +54,10 @@ fn detach(mount: &Path) {
             return;
         }
     }
-    elog!("[oculus] LibreOffice: could not detach {}", mount.display());
+    elog!(
+        "[morfius] LibreOffice: could not detach {}",
+        mount.display()
+    );
 }
 
 /// Run `command` to its end, or kill it on a cancel.

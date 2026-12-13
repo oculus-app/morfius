@@ -1222,19 +1222,19 @@ async fn export_mapping_writes_land_together_or_not_at_all() {
     let pool = migrated_pool().await;
     sqlx::query(
         "INSERT INTO external_calendars (id, source, external_id, name, color, role)
-         VALUES (1, 'mac', 'cal', 'Oculus', 'indigo', 'export')",
+         VALUES (1, 'mac', 'cal', 'Morfius', 'indigo', 'export')",
     )
     .execute(&pool)
     .await
     .unwrap();
     let row = |id: &str, ext: &str| CalendarExport {
-        oculus_id: id.into(),
+        morfius_id: id.into(),
         external_id: ext.into(),
         fingerprint: format!("fp-{id}"),
         remote_modified_at: None,
     };
     let ids = |pool: SqlitePool| async move {
-        sqlx::query("SELECT oculus_id, external_id FROM calendar_exports ORDER BY oculus_id")
+        sqlx::query("SELECT morfius_id, external_id FROM calendar_exports ORDER BY morfius_id")
             .fetch_all(&pool)
             .await
             .unwrap()

@@ -82,8 +82,8 @@ fn a_thread_may_write_the_database_and_studio_and_nothing_else_outside_its_cwd()
     assert_eq!(
         want,
         serde_json::json!([
-            library.join(".oculus").join("oculus.db"),
-            library.join(".oculus").join("studio")
+            library.join(".morfius").join("morfius.db"),
+            library.join(".morfius").join("studio")
         ])
     );
     for dir in crate::library::paths::agent_write_dirs(&library) {
@@ -101,7 +101,7 @@ fn a_thread_may_write_the_database_and_studio_and_nothing_else_outside_its_cwd()
     let thread = CodexServer::thread_params(&opts);
     assert_eq!(thread["sandbox"], "workspace-write");
     assert_eq!(
-        thread["config"]["shell_environment_policy.set"]["OCULUS_AGENT"],
+        thread["config"]["shell_environment_policy.set"]["MORFIUS_AGENT"],
         "1"
     );
     assert_eq!(thread["cwd"], cwd.to_string_lossy().as_ref());
@@ -121,23 +121,23 @@ fn a_thread_may_write_the_database_and_studio_and_nothing_else_outside_its_cwd()
 
 /// A writable root cannot leave out a folder beneath it, so the student's
 /// own files and folders, in each subject and at the top, are each a root,
-/// and a subject's `Course/` and `.oculus/`, the subject's folder, `courses/`
+/// and a subject's `Course/` and `.morfius/`, the subject's folder, `courses/`
 /// and the data dir itself never are.
 #[test]
-fn a_thread_may_write_the_students_own_files_and_not_course_or_oculus() {
+fn a_thread_may_write_the_students_own_files_and_not_course_or_morfius() {
     let library = crate::test_support::Scratch::new("codex-own-zone");
     for rel in [
         "courses/A/notes.md",
         "courses/A/Exam prep/summary.md",
         "courses/A/Course/Files/a.pdf",
-        "courses/A/.oculus/agents/INSTRUCTIONS.md",
+        "courses/A/.morfius/agents/INSTRUCTIONS.md",
         "courses/B/board.whiteboard",
         "courses/loose.pdf",
         "Receipts/march.pdf",
         "timetable.png",
         ".library-move/done",
-        ".oculus/canvas-session/authenticated",
-        ".oculus/derived/Receipts/order/order.md",
+        ".morfius/canvas-session/authenticated",
+        ".morfius/derived/Receipts/order/order.md",
     ] {
         let path = library.join(rel);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -160,12 +160,12 @@ fn a_thread_may_write_the_students_own_files_and_not_course_or_oculus() {
         }
         assert!(
             !rel.starts_with(".library-move")
-                && !rel.starts_with(".oculus/canvas-session")
-                && !rel.starts_with(".oculus/derived"),
+                && !rel.starts_with(".morfius/canvas-session")
+                && !rel.starts_with(".morfius/derived"),
             "{rel} is protected"
         );
         assert!(
-            !rel.contains("/Course") && !rel.contains("/.oculus"),
+            !rel.contains("/Course") && !rel.contains("/.morfius"),
             "{rel} is protected"
         );
     }
@@ -181,7 +181,7 @@ fn a_turn_writes_what_the_top_level_holds_when_it_starts() {
     let outside = library.join("../codex-turn-roots-outside");
     std::fs::create_dir_all(&outside).unwrap();
     std::fs::create_dir_all(library.join("courses/A/Course")).unwrap();
-    std::fs::create_dir_all(library.join(".oculus/agents")).unwrap();
+    std::fs::create_dir_all(library.join(".morfius/agents")).unwrap();
     let opts = CodexThreadOpts {
         cwd: crate::agents::agents_dir(&library),
         writes_library: true,
@@ -207,11 +207,11 @@ fn a_turn_writes_what_the_top_level_holds_when_it_starts() {
 
     std::fs::create_dir_all(library.join("Receipts")).unwrap();
     std::fs::write(library.join("budget.xlsx"), "x").unwrap();
-    for made in [".hidden", "agents", "Studio", "\u{FF0E}oculus"] {
+    for made in [".hidden", "agents", "Studio", "\u{FF0E}morfius"] {
         std::fs::create_dir_all(library.join(made)).unwrap();
     }
     std::os::unix::fs::symlink(&outside, library.join("away")).unwrap();
-    std::os::unix::fs::symlink(".oculus", library.join("state")).unwrap();
+    std::os::unix::fs::symlink(".morfius", library.join("state")).unwrap();
     std::os::unix::fs::symlink("courses/A/Course", library.join("synced")).unwrap();
     std::fs::write(library.join("courses/loose.pdf"), "x").unwrap();
     let next = roots(&CodexServer::turn_params("t", "two", &opts));
@@ -223,7 +223,7 @@ fn a_turn_writes_what_the_top_level_holds_when_it_starts() {
         ".hidden",
         "agents",
         "Studio",
-        "\u{FF0E}oculus",
+        "\u{FF0E}morfius",
         "away",
         "state",
         "synced",
@@ -231,7 +231,7 @@ fn a_turn_writes_what_the_top_level_holds_when_it_starts() {
         "courses/A",
         "courses/A/Course",
         "courses/loose.pdf",
-        ".oculus",
+        ".morfius",
     ] {
         assert!(!next.contains(&at(rel)), "{rel:?} is not a root");
     }
@@ -246,7 +246,7 @@ fn a_turn_writes_what_the_top_level_holds_when_it_starts() {
     .is_empty());
 }
 
-/// `oculus` reaches keyd's Unix socket from inside Codex's sandbox only
+/// `morfius` reaches keyd's Unix socket from inside Codex's sandbox only
 /// while the workspace-write policy has network access (measured: the
 /// connect gets EPERM without it); Codex has no per-socket grant.
 #[test]
@@ -274,7 +274,7 @@ fn every_chat_thread_and_turn_keeps_the_sandbox_network_open() {
         let thread = CodexServer::thread_params(&opts);
         assert_eq!(thread["sandbox"], "workspace-write");
         assert_eq!(
-            thread["config"]["shell_environment_policy.set"]["OCULUS_AGENT"],
+            thread["config"]["shell_environment_policy.set"]["MORFIUS_AGENT"],
             "1"
         );
         assert_eq!(
@@ -292,7 +292,7 @@ fn every_chat_thread_and_turn_keeps_the_sandbox_network_open() {
 #[test]
 fn a_one_off_thread_is_read_only_offline_and_has_no_shell_plugins_or_web() {
     let opts = CodexThreadOpts {
-        cwd: "/tmp/oculus-one-off-1-0".into(),
+        cwd: "/tmp/morfius-one-off-1-0".into(),
         writes_library: false,
         model: None,
         reasoning_effort: None,
@@ -335,7 +335,7 @@ fn a_one_off_thread_is_read_only_offline_and_has_no_shell_plugins_or_web() {
 #[test]
 fn a_one_off_thread_names_its_model_and_level_and_still_has_no_tools() {
     let opts = CodexThreadOpts {
-        cwd: "/tmp/oculus-one-off-1-0".into(),
+        cwd: "/tmp/morfius-one-off-1-0".into(),
         writes_library: false,
         model: Some("gpt-6.2-sol".into()),
         reasoning_effort: Some("high".into()),
@@ -454,7 +454,7 @@ fn folds_a_recorded_thread() {
         })
         .collect();
     assert_eq!(tools, vec![(ToolKind::Bash, "ls", Some("/bin/zsh -lc ls"))]);
-    assert!(events.iter().any(|e| matches!(e, HarnessEvent::ToolFinished { ok: true, output, .. } if output.contains("oculus.db"))));
+    assert!(events.iter().any(|e| matches!(e, HarnessEvent::ToolFinished { ok: true, output, .. } if output.contains("morfius.db"))));
     let messages = events
         .iter()
         .filter(|e| matches!(e, HarnessEvent::AssistantMessage { .. }))
@@ -602,7 +602,7 @@ fn a_string_callback_id_is_kept_as_sent_and_answered_on_it() {
     ask(
         &server,
         serde_json::json!("call-7"),
-        serde_json::json!({ "command": "/bin/zsh -lc 'oculus read x'", "cwd": "/w", "itemId": "exec-1" }),
+        serde_json::json!({ "command": "/bin/zsh -lc 'morfius read x'", "cwd": "/w", "itemId": "exec-1" }),
     );
     let HarnessEvent::RequestAsked {
         request,
@@ -612,7 +612,7 @@ fn a_string_callback_id_is_kept_as_sent_and_answered_on_it() {
         panic!("the callback became a request");
     };
     assert_eq!(request.native_ref, "\"call-7\"");
-    assert_eq!(request.payload["command"], "/bin/zsh -lc 'oculus read x'");
+    assert_eq!(request.payload["command"], "/bin/zsh -lc 'morfius read x'");
     assert_eq!(request.payload["cwd"], "/w");
     assert!(
         written.lock().unwrap().is_empty(),
@@ -739,9 +739,9 @@ fn each_mode_is_sent_on_every_turn_and_one_off_turns_never_ask() {
             assert_eq!(params["approvalsReviewer"].as_str(), reviewer, "{mode:?}");
         }
         let thread = CodexServer::thread_params(&opts);
-        // `OCULUS_AGENT` refuses its verbs inside an approved command too.
+        // `MORFIUS_AGENT` refuses its verbs inside an approved command too.
         assert_eq!(
-            thread["config"]["shell_environment_policy.set"]["OCULUS_AGENT"],
+            thread["config"]["shell_environment_policy.set"]["MORFIUS_AGENT"],
             "1"
         );
         assert_eq!(

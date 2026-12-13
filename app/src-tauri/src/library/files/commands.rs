@@ -15,7 +15,7 @@ use crate::runtime::platform::canonicalize;
 /// | the agents' workspace (`agents::agents_rel`)      | yes     |
 /// | a home's derived folder (parse records)           | yes     |
 /// | the view cache (`view::in_view_cache`)            | yes     |
-/// | the rest of the state folder or a subject's `.oculus/` | no |
+/// | the rest of the state folder or a subject's `.morfius/` | no |
 /// | anything `Outside` (absolute, `..`, a backslash)  | no      |
 pub(super) fn readable(rel: &str) -> bool {
     match layout::zone_of(rel) {

@@ -117,8 +117,8 @@ describe("firstSentence", () => {
   });
 
   test("a dot inside backticks ends nothing", () => {
-    expect(firstSentence("Runs `oculus widget check. now` on it. Then more.")).toBe(
-      "Runs `oculus widget check. now` on it.",
+    expect(firstSentence("Runs `morfius widget check. now` on it. Then more.")).toBe(
+      "Runs `morfius widget check. now` on it.",
     );
   });
 
@@ -196,8 +196,8 @@ describe("search", () => {
 
 describe("counts and groups", () => {
   const skills = [
-    skill("oculus-library", { group: "oculus" }),
-    skill("oculus-plan", { group: "oculus" }),
+    skill("morfius-library", { group: "morfius" }),
+    skill("morfius-plan", { group: "morfius" }),
     skill("notes-kit"),
   ];
   const vercel = plugin("vercel", ["ai-sdk", "deploy", "env"], { servers: ["plugin:vercel:vercel"] });
@@ -207,19 +207,19 @@ describe("counts and groups", () => {
 
   test("skill groups come in page order and hold only skills with a folder of their own", () => {
     expect(skillSections(skills, "all", "").map((s) => [s.id, s.skills.length])).toEqual([
-      ["oculus", 2],
+      ["morfius", 2],
       ["personal", 1],
     ]);
   });
 
   test("only groups with rows are offered as pills; Installed has none yet", () => {
-    expect(skillSectionsWithRows(skills)).toEqual(["oculus", "personal"]);
-    expect(skillSectionsWithRows([skill("oculus-ui", { group: "oculus" })])).toEqual(["oculus"]);
+    expect(skillSectionsWithRows(skills)).toEqual(["morfius", "personal"]);
+    expect(skillSectionsWithRows([skill("morfius-ui", { group: "morfius" })])).toEqual(["morfius"]);
   });
 
   test("a scope keeps one group, and a query drops groups with no match", () => {
     expect(skillSections(skills, "personal", "").map((s) => s.id)).toEqual(["personal"]);
-    expect(skillSections(skills, "all", "plan").map((s) => [s.id, s.skills.length])).toEqual([["oculus", 1]]);
+    expect(skillSections(skills, "all", "plan").map((s) => [s.id, s.skills.length])).toEqual([["morfius", 1]]);
     expect(skillSections(skills, "all", "deploy")).toEqual([]);
   });
 
@@ -326,7 +326,7 @@ describe("row text", () => {
 
 describe("switches", () => {
   const notesKit = skill("notes-kit");
-  const plan = skill("oculus-plan", { group: "oculus", locked: "Every chat's brief names it." });
+  const plan = skill("morfius-plan", { group: "morfius", locked: "Every chat's brief names it." });
   const vercel = plugin("vercel", ["ai-sdk", "deploy", "env"], { servers: ["plugin:vercel:vercel"] });
   const notes = server("own:notes-server", {
     sources: [
@@ -355,7 +355,7 @@ describe("switches", () => {
     const row = { kind: "skill", skill: plan } as const;
     expect(isSwitchable(row)).toBe(false);
     expect(setRow(NOTHING_OFF, row, false)).toBe(NOTHING_OFF);
-    expect(isOn({ ...NOTHING_OFF, skills: ["oculus-plan"] }, row)).toBe(true);
+    expect(isOn({ ...NOTHING_OFF, skills: ["morfius-plan"] }, row)).toBe(true);
   });
 
   test("a plugin's server follows its plugin and has no switch of its own", () => {
@@ -385,7 +385,7 @@ describe("switches", () => {
       skills: [notesKit, plan],
       plugins: [vercel],
       servers: [notes, vercelServer],
-      off: { skills: ["notes-kit", "oculus-plan"], plugins: [{ name: "vercel", ids: vercel.ids }], servers: [] },
+      off: { skills: ["notes-kit", "morfius-plan"], plugins: [{ name: "vercel", ids: vercel.ids }], servers: [] },
     };
     expect(skillsOn(extras)).toBe(1);
     expect(skillsOn({ ...extras, off: NOTHING_OFF })).toBe(5);

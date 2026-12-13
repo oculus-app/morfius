@@ -136,7 +136,7 @@ impl OpencodeServer {
         Ok(server)
     }
 
-    /// No session is created until `oculus` is in the directory's agent list:
+    /// No session is created until `morfius` is in the directory's agent list:
     /// without it a session runs as a built-in agent with none of the
     /// containment. Normally passes on the first request.
     fn await_bootstrap(&self) -> Result<(), String> {

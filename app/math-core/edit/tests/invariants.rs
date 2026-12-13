@@ -1,4 +1,4 @@
-//! The stop invariants (`oculus_math_edit::check`) over every formula the
+//! The stop invariants (`morfius_math_edit::check`) over every formula the
 //! fork's source-location tests use, the oracle's synthetic fixtures,
 //! every parseable prefix of those (what typing passes through), and
 //! random token soup.
@@ -11,7 +11,7 @@
 
 mod common;
 
-use oculus_math_edit::check::{Report, check};
+use morfius_math_edit::check::{Report, check};
 use proptest::{collection::vec, prelude::*, sample::select};
 
 use common::corpus;

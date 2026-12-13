@@ -6,5 +6,5 @@ export function studioStyleContext(style: StudioStyle): string {
   const shape = style.format === "reels" ? "portrait" : "landscape";
   const length = style.lengthSecs == null ? "length Auto" : `about ${style.lengthSecs} s`;
   const flags = [style.theme ? `--theme '${style.theme.replace(/'/g, "'\\''")}'` : "", style.format === "reels" ? "--portrait" : ""].filter(Boolean).join(" ");
-  return `Video style: ${theme}${shape}, ${length}. If this request is for a video and the thread has no video being made, run oculus studio new <slug>${flags ? ` ${flags}` : ""}. A question about Studio or themes alone does not ask for a video.`;
+  return `Video style: ${theme}${shape}, ${length}. If this request is for a video and the thread has no video being made, run morfius studio new <slug>${flags ? ` ${flags}` : ""}. A question about Studio or themes alone does not ask for a video.`;
 }

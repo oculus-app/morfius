@@ -42,7 +42,7 @@ let host: HTMLDivElement;
 
 const THREAD = 42;
 const KIT_BASE = "http://127.0.0.1:4321/widget-kit/";
-const COMPILED = { js: "function Phase() { return null; }\nconst __oculusWidget = Phase;\n", pending: [] as string[] };
+const COMPILED = { js: "function Phase() { return null; }\nconst __morfiusWidget = Phase;\n", pending: [] as string[] };
 const WIDGET_REPLY = [
   "Here is the phase circle:",
   "",

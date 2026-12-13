@@ -33,21 +33,21 @@ describe('libraryLayout', () => {
 
   test('paths inside a subject lose the subject prefix, others are kept', () => {
     expect(courseRelOf('courses/X/Course/Files/a.pdf')).toBe('Course/Files/a.pdf');
-    expect(courseRelOf('.oculus/agents/outputs/a.md')).toBe('.oculus/agents/outputs/a.md');
+    expect(courseRelOf('.morfius/agents/outputs/a.md')).toBe('.morfius/agents/outputs/a.md');
     expect(inFolder('courses/X/Course/Lessons/1-l.md', LESSONS_DIR)).toBe(true);
     expect(inFolder('courses/X/Lessons/Course/Files/a.pdf', FILES_DIR)).toBe(false);
   });
 
-  test('own files are everything in a subject beside Course and .oculus', () => {
+  test('own files are everything in a subject beside Course and .morfius', () => {
     expect(isOwnPath('courses/X/Exam prep/notes.md')).toBe(true);
     expect(isOwnPath('courses/X/a.pdf')).toBe(true);
     expect(isOwnPath('courses/X/Course/Files/a.pdf')).toBe(false);
     expect(isOwnPath('courses/X/course/home.md')).toBe(false);
-    expect(isOwnPath('courses/X/.oculus/agents/x.md')).toBe(false);
+    expect(isOwnPath('courses/X/.morfius/agents/x.md')).toBe(false);
     // The top level beside `courses/` is the student's; a dot-name is the app's.
     expect(isOwnPath('Videos/talk.mp4')).toBe(true);
     expect(isOwnPath('timetable.png')).toBe(true);
-    expect(isOwnPath('.oculus/agents/outputs/a.md')).toBe(false);
+    expect(isOwnPath('.morfius/agents/outputs/a.md')).toBe(false);
     expect(isOwnPath('.library-move/done')).toBe(false);
     expect(isOwnPath('courses')).toBe(false);
     expect(isOwnPath('courses/loose.pdf')).toBe(false);
@@ -63,12 +63,12 @@ describe('libraryLayout', () => {
     expect(recordingOf('courses/X/Course/Files/a.pdf')).toBeNull();
   });
 
-  test("a parse record sits under the subject's .oculus/derived, as Rust's layout::derived puts it", () => {
-    expect(pagesRecordOf('courses/X/Course/Files/week 1.md')).toBe('courses/X/.oculus/derived/Course/Files/week 1.pages.json');
-    expect(pagesRecordOf('courses/X/scan.md')).toBe('courses/X/.oculus/derived/scan.pages.json');
-    expect(pagesRecordOf('Videos/Raw/talk.md')).toBe('.oculus/derived/Videos/Raw/talk.pages.json');
-    expect(pagesRecordOf('scan.md')).toBe('.oculus/derived/scan.pages.json');
-    expect(pagesRecordOf('.oculus/agents/outputs/a.md')).toBe('.oculus/agents/outputs/a.pages.json');
+  test("a parse record sits under the subject's .morfius/derived, as Rust's layout::derived puts it", () => {
+    expect(pagesRecordOf('courses/X/Course/Files/week 1.md')).toBe('courses/X/.morfius/derived/Course/Files/week 1.pages.json');
+    expect(pagesRecordOf('courses/X/scan.md')).toBe('courses/X/.morfius/derived/scan.pages.json');
+    expect(pagesRecordOf('Videos/Raw/talk.md')).toBe('.morfius/derived/Videos/Raw/talk.pages.json');
+    expect(pagesRecordOf('scan.md')).toBe('.morfius/derived/scan.pages.json');
+    expect(pagesRecordOf('.morfius/agents/outputs/a.md')).toBe('.morfius/agents/outputs/a.pages.json');
     expect(pagesRecordOf('courses/loose.md')).toBe('courses/loose.pages.json');
   });
 });

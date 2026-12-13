@@ -50,7 +50,7 @@ pub async fn proposal_edit(app: AppHandle, id: String, state: Value) -> Result<P
 async fn settle(app: &AppHandle, row: Proposal) -> Result<Proposal, String> {
     let row = publish(app, row).await?;
     if let Err(e) = crate::harness::app::card_settled(app, &row).await {
-        elog!("[oculus] card continuation {}: {e}", row.id);
+        elog!("[morfius] card continuation {}: {e}", row.id);
     }
     Ok(row)
 }

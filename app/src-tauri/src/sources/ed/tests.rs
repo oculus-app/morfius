@@ -172,7 +172,7 @@ fn images_lists_and_callouts_render() {
     assert!(md.contains("> **note**"), "{md}");
 }
 
-/// An oculus-keyd that answers Ed's `/api/user` and records the rest.
+/// A morfius-keyd that answers Ed's `/api/user` and records the rest.
 fn keyd_for_ed(dir: &Scratch) -> FakeKeyd {
     FakeKeyd::start(dir, |header, _| match header["op"].as_str().unwrap() {
         "forward" => match header["path"].as_str().unwrap() {
@@ -248,7 +248,7 @@ fn a_rejected_token_points_at_the_manual_override() {
         (json!({"status": 401, "headers": []}), b"{}".to_vec())
     });
     let err = Ed::open(&dir).whoami().unwrap_err();
-    assert!(err.contains("oculus auth ed <TOKEN>"), "{err}");
+    assert!(err.contains("morfius auth ed <TOKEN>"), "{err}");
 }
 
 #[test]
@@ -281,7 +281,7 @@ fn a_pasted_token_is_checked_directly_and_then_given_to_keyd() {
     let broker = Credentialed::at(&dir);
 
     let err = store_token(&broker, &ed.origin(), "bad").unwrap_err();
-    assert!(err.contains("oculus auth ed <TOKEN>"), "{err}");
+    assert!(err.contains("morfius auth ed <TOKEN>"), "{err}");
     assert!(
         session_puts(&keyd).is_empty(),
         "a bad paste is never stored"

@@ -156,7 +156,7 @@ before leaving a playing lecture.
   ([harness.md](./harness.md#the-subject-overviews-ask-bar-starts-a-thread)).
 - **`/subjects` is a redirect, not a page** (`SubjectsRedirect`): it replaces
   itself with the Overview of the last subject `SubjectLayout` resolved
-  (`localStorage`, `oculus-last-subject`), else the first current subject,
+  (`localStorage`, `morfius-last-subject`), else the first current subject,
   else the first past one. A remembered id missing from the list is skipped,
   so a stale-id bounce from `SubjectLayout` cannot loop. It renders only with
   no subjects synced, as an empty view pointing at Sync. Every other way to a
@@ -417,7 +417,7 @@ while Ctrl+Shift+Z is Redo.
   pill and a New browser tab pill of the same size and variant
   (`SyncControl`, which shows a running sync's `SyncLine` and a refused
   start's reason inline; New browser tab opens the search engine's home
-  through `openUrlInFocusedPane`); an h1 heading led by the owl (`OculusIcon`) in
+  through `openUrlInFocusedPane`); an h1 heading led by the owl (`MorfiusIcon`) in
   the accent, over the date and the nearest exam within three weeks (a calendar title naming an
   exam: calendars carry no exam kind); the Ask box. Then the panels: Pick up
   where you left off, wide, beside Today, then the study rhythm across the
@@ -530,7 +530,7 @@ items with the same front item and width.
   page too); its `seq` makes re-citing the same spot jump again. A new tab
   carries it too: `addTab(path, state)` seeds the first router entry
   (`AppTab.entryState`), so ⌘-click on expand, a citation or a file chip
-  keeps the cited spot. It is not stored in `oculus-tabs`.
+  keeps the cited spot. It is not stored in `morfius-tabs`.
   A lecture opened at a moment rides the same way as `{ mark }`
   ([viewers.md](./viewers.md)).
 - **The header is one row, the same on every page** (`SidePanelHeader`): a
@@ -582,13 +582,13 @@ items with the same front item and width.
   page stays mounted at its split width, preserving drafts and scroll, while
   main takes the full card and receives shell navigation. Native browser
   views hide without closing their pages; a hidden lecture pauses. Hidden
-  state is stored with the stack in `oculus-tabs`, and opening beside reveals it.
+  state is stored with the stack in `morfius-tabs`, and opening beside reveals it.
 - **Only the front item is mounted**; the rest are a path and a router. A
   lecture sent to the back pauses; a browser item sent to the back has its
   native view taken down as it unmounts, and a removed one has its page
   closed, or `useBrowserTabs` would adopt it as a strip tab.
 - **The width is per tab, and the last drag is the default**: a drag of the
-  seam is stored with the tab in `oculus-tabs`, beside the items' paths, and
+  seam is stored with the tab in `morfius-tabs`, beside the items' paths, and
   becomes the strip's `sideRatio`, which every new or reopened panel takes
   (half, `SIDE_RATIO`, before any drag). A stored `split` pane restores as a
   one-item panel.

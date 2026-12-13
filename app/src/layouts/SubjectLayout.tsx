@@ -15,7 +15,7 @@ import { SideNavCollapseToggle } from "@/components/ui/layout/SideNav";
 import { SubjectPanelContext } from "@/layouts/subjectPanel";
 import type { Subject } from "@/lib/db";
 
-const LAST_SUBJECT_KEY = "oculus-last-subject";
+const LAST_SUBJECT_KEY = "morfius-last-subject";
 
 /** Tabs whose page draws the header row itself (Files: Drive's browser,
  *  whose trail goes on from the subject). */
@@ -64,9 +64,9 @@ export default function SubjectLayout() {
   }, [resolvedId]);
 
   useEffect(() => {
-    if (subject) document.title = `${subject.code} · Oculus`;
+    if (subject) document.title = `${subject.code} · Morfius`;
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [subject]);
 

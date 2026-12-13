@@ -10,12 +10,12 @@ use crate::test_support::{write_creating, Scratch};
 
 const PDF: &[u8] = b"%PDF-1.4 converted";
 
-/// `.oculus/agents/outputs/<name>`.
+/// `.morfius/agents/outputs/<name>`.
 fn output(name: &str) -> String {
     format!("{}/{OUTPUTS_DIR}/{name}", agents_rel())
 }
 
-/// `.oculus/agents/attachments/<name>`.
+/// `.morfius/agents/attachments/<name>`.
 fn attachment(name: &str) -> String {
     format!("{}/{ATTACHMENTS_DIR}/{name}", agents_rel())
 }
@@ -35,7 +35,7 @@ fn data(name: &str) -> Scratch {
         write_creating(dir.join(rel), body);
     }
     write_creating(ws.join("memories/explain.md"), "memory");
-    write_creating(ws.join("skills/oculus/SKILL.md"), "skill");
+    write_creating(ws.join("skills/morfius/SKILL.md"), "skill");
     dir
 }
 

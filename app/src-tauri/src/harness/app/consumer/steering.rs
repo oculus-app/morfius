@@ -94,7 +94,7 @@ impl Consumer {
                     }
                     Ok(None) => return,
                     Err(e) => {
-                        elog!("[oculus] harness thread {thread_id}: steer: {e}");
+                        elog!("[morfius] harness thread {thread_id}: steer: {e}");
                         return;
                     }
                 }
@@ -111,7 +111,7 @@ impl Consumer {
                     }
                     Ok(None) => return,
                     Err(e) => {
-                        elog!("[oculus] harness thread {thread_id}: steer: {e}");
+                        elog!("[morfius] harness thread {thread_id}: steer: {e}");
                         return;
                     }
                 }
@@ -147,7 +147,7 @@ impl Consumer {
                 self.tell_steer(thread_id, provider, written, delivery::DELIVERED, io);
             }
             Ok(None) => {}
-            Err(e) => elog!("[oculus] harness thread {thread_id}: steer echo: {e}"),
+            Err(e) => elog!("[morfius] harness thread {thread_id}: steer echo: {e}"),
         }
     }
 
@@ -234,7 +234,7 @@ impl Consumer {
             }
             Ok(Restart::None) => return false,
             Err(e) => {
-                elog!("[oculus] harness run {run_id}: restart: {e}");
+                elog!("[morfius] harness run {run_id}: restart: {e}");
                 return false;
             }
         };

@@ -20,6 +20,7 @@ const sqlite = new SQLite(":memory:");
 sqlite.exec("CREATE TABLE local_events (id INTEGER PRIMARY KEY)");
 sqlite.exec(migration(78));
 sqlite.exec(migration(79));
+sqlite.exec(migration(82));
 
 const COLUMNS = ["id", "title", "start_at", "end_at", "all_day", "location", "description", "url"] as const;
 const key = (e: Record<string, unknown>) => COLUMNS.map((c) => (c === "all_day" ? Number(!!e[c]) : (e[c] ?? null))).join("\u0001");
@@ -52,7 +53,7 @@ let cal: typeof import("@/lib/planning/calendar");
 beforeAll(async () => {
   Object.defineProperty(globalThis, "navigator", { value: { platform: "MacIntel" }, configurable: true, writable: true });
   Object.defineProperty(globalThis, "window", {
-    value: { dispatchEvent: (e: Event) => (e.type === "oculus:calendar-updated" && updated++, true) },
+    value: { dispatchEvent: (e: Event) => (e.type === "morfius:calendar-updated" && updated++, true) },
     configurable: true,
     writable: true,
   });

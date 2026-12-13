@@ -101,11 +101,11 @@ pub fn kind_label(kind: Kind) -> &'static str {
         Kind::Debris => "empty scratch folders deleted",
         Kind::Synced => "synced folders and files into Course",
         Kind::Media => "videos and captions into Media",
-        Kind::Derived => "parse records into .oculus/derived",
+        Kind::Derived => "parse records into .morfius/derived",
         Kind::Own => "own files and folders to the subject root",
         Kind::NoteAssets => "notes' picture folders renamed",
         Kind::Recording => "lecture recordings into Recordings",
-        Kind::Agents => "agent folder entries into .oculus/agents",
+        Kind::Agents => "agent folder entries into .morfius/agents",
         Kind::AgentNotes => "agent-written notes into Agent notes",
         Kind::Partial => "cut-short lecture downloads deleted",
         Kind::Cleanup => "emptied folders, stale links and .DS_Store removed",
@@ -121,9 +121,9 @@ pub fn kind_label(kind: Kind) -> &'static str {
 pub fn at_startup(data_dir: &Path) -> Result<(), String> {
     if !journal::is_done(data_dir) {
         if let Outcome::Moved(summary) = run(data_dir, &Hooks::from_env())? {
-            elog!("[oculus] {}", summary.line());
+            elog!("[morfius] {}", summary.line());
             for left in &summary.left {
-                elog!("[oculus] library move left {left}");
+                elog!("[morfius] library move left {left}");
             }
         }
     }
@@ -269,6 +269,6 @@ pub(crate) fn regenerate_opencode_config(data_dir: &Path) {
         return;
     }
     if let Err(e) = (crate::runtime::upper::upper().write_opencode_config)(data_dir) {
-        elog!("[oculus] library move: could not render opencode's config again: {e}");
+        elog!("[morfius] library move: could not render opencode's config again: {e}");
     }
 }

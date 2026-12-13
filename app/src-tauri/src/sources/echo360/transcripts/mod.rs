@@ -1,6 +1,6 @@
 //! A lecture sync's transcripts: Echo360's captions for each synced lecture
 //! with no transcript on record, saved through `timeline::save_transcript`.
-//! The app's sync (`cache::sync_lectures`) and `oculus run -l` both run it
+//! The app's sync (`cache::sync_lectures`) and `morfius run -l` both run it
 //! once the rows are saved. Captions Echo360 has not published yet are asked
 //! for again at the next sync; nothing records that they were missing.
 
@@ -157,14 +157,14 @@ where
             lecture.date.chars().take(10).collect::<String>(),
             failure.error
         );
-        elog!("[oculus] warn: {line}");
+        elog!("[morfius] warn: {line}");
         store::add_log(pool, "warning", &line, run_id).await.ok();
         tally.failed.push(failure);
     }
     if total > 0 {
         progress(total, total);
         elog!(
-            "[oculus] echo360: transcripts: {} fetched, {} not published yet, {} failed",
+            "[morfius] echo360: transcripts: {} fetched, {} not published yet, {} failed",
             tally.fetched,
             tally.not_ready,
             tally.failed.len()

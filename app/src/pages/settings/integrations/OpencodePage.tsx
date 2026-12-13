@@ -13,7 +13,7 @@ import { useOpencode } from "@/components/settings/agents/opencode/useOpencode";
 import { settingsSectionId } from "@/components/settings/shared/section";
 
 type View = "providers" | "models";
-const VIEW_KEY = "oculus-settings-opencode-view";
+const VIEW_KEY = "morfius-settings-opencode-view";
 
 /** Titles double as the Settings search sections that pick a tab. */
 const VIEWS = [

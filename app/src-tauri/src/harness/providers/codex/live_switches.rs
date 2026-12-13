@@ -3,7 +3,7 @@
 //! switches) and their `mcpServerStatus/list`, then `thread/unsubscribe`;
 //! no turn. A thread start starts the student's servers, so everything the
 //! server started is killed after. Prints counts and presence, not names.
-//! `cargo test -p oculus-harness --lib switches_reach_a_real_codex_thread -- --ignored --nocapture`
+//! `cargo test -p morfius-harness --lib switches_reach_a_real_codex_thread -- --ignored --nocapture`
 
 use serde_json::{json, Value};
 

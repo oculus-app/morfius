@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "b
 import { parseHTML } from "linkedom";
 import { act } from "react";
 import type { Root } from "react-dom/client";
-import { KIND_IDS, kindById, leavesOculus } from "@/lib/files/kinds";
+import { KIND_IDS, kindById, leavesMorfius } from "@/lib/files/kinds";
 import { previewViewer } from "@/lib/files/preview";
 
 // The no-viewer page, the ↗ marker, and the one way out between them.
@@ -82,15 +82,15 @@ describe("a kind with no viewer", () => {
   });
 
   test("each carries the marker, in any case and by its path", () => {
-    for (const ext of noViewer) expect([ext, leavesOculus(`courses/X/Week 5/file.${ext.toUpperCase()}`)]).toEqual([ext, true]);
+    for (const ext of noViewer) expect([ext, leavesMorfius(`courses/X/Week 5/file.${ext.toUpperCase()}`)]).toEqual([ext, true]);
   });
 
   test("a kind with a viewer, a drawing, an unknown extension and a folder carry none", () => {
-    for (const ext of withViewer) expect([ext, leavesOculus(`file.${ext}`)]).toEqual([ext, false]);
-    expect(leavesOculus("board.whiteboard")).toBe(false);
-    expect(leavesOculus("model.blend")).toBe(false);
-    expect(leavesOculus("Makefile")).toBe(false);
-    expect(leavesOculus("courses/X/Week 5/")).toBe(false);
+    for (const ext of withViewer) expect([ext, leavesMorfius(`file.${ext}`)]).toEqual([ext, false]);
+    expect(leavesMorfius("board.whiteboard")).toBe(false);
+    expect(leavesMorfius("model.blend")).toBe(false);
+    expect(leavesMorfius("Makefile")).toBe(false);
+    expect(leavesMorfius("courses/X/Week 5/")).toBe(false);
   });
 });
 
@@ -129,10 +129,10 @@ describe("the no-viewer page", () => {
     act(() => root.unmount());
   });
 
-  test("with no app registered, opens outside Oculus", async () => {
+  test("with no app registered, opens outside Morfius", async () => {
     answer = answering(null);
     const { el, root } = await mount(<NoViewer name="Week 5 slides.key" source={{ kind: "library", path: PATH }} />);
-    expect(buttons(el)).toEqual(["Open outside Oculus", "Show in Finder"]);
+    expect(buttons(el)).toEqual(["Open outside Morfius", "Show in Finder"]);
     act(() => root.unmount());
   });
 
@@ -160,7 +160,7 @@ describe("the no-viewer page", () => {
 
   test("an archive's entry in the view cache has no Open, which Rust would refuse, and asks for no app", async () => {
     answer = answering({ name: "Photoshop" });
-    const cached = ".oculus/view-cache/archives/0a1b-2c3d/art/poster.psd";
+    const cached = ".morfius/view-cache/archives/0a1b-2c3d/art/poster.psd";
     const { el, root } = await mount(<NoViewer name="poster.psd" source={{ kind: "library", path: cached }} />);
     expect(buttons(el)).toEqual(["Show in Finder"]);
     expect(calls.map((c) => c.command)).toEqual(["file_view"]);
@@ -169,7 +169,7 @@ describe("the no-viewer page", () => {
 
   test("says why a file of a kind with a viewer can't be shown", async () => {
     answer = async (command) => (command === "file_view" ? { size: 2048, modified: null, face: { type: "none" } } : null);
-    const reason = "This book is protected by DRM, so Oculus can't read it.";
+    const reason = "This book is protected by DRM, so Morfius can't read it.";
     const { el, root } = await mount(<NoViewer name="reader.epub" source={{ kind: "library", path: "courses/X/reader.epub" }} reason={reason} />);
     expect(el.textContent).toContain(reason);
     expect(el.textContent).toContain("E-book");
@@ -177,8 +177,8 @@ describe("the no-viewer page", () => {
   });
 
   test("the button's words, before and after Rust answers", () => {
-    expect(openOutsideLabel(undefined)).toBe("Open outside Oculus");
-    expect(openOutsideLabel(null)).toBe("Open outside Oculus");
+    expect(openOutsideLabel(undefined)).toBe("Open outside Morfius");
+    expect(openOutsideLabel(null)).toBe("Open outside Morfius");
     expect(openOutsideLabel({ name: "Microsoft PowerPoint" })).toBe("Open in Microsoft PowerPoint");
   });
 });

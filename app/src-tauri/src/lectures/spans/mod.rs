@@ -10,7 +10,7 @@
 //! carry no frame: a camera picture is not a slide. [`embed`] sends the
 //! stored frames that have no vector in the current space through the embed
 //! seam, one request at a time. The app cuts each lecture by itself once its
-//! video downloads ([`auto`]); only the Index button or `oculus lecture spans
+//! video downloads ([`auto`]); only the Index button or `morfius lecture spans
 //! --embed` embeds. Measurements behind the cut rules are in
 //! `docs/retrieval.md`.
 

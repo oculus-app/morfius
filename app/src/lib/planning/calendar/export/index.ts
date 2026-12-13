@@ -131,11 +131,11 @@ export function cancelScheduledMacExport(): void {
 }
 
 /**
- * Turns export on: with no slot and no Oculus calendar yet, makes all three;
+ * Turns export on: with no slot and no Morfius calendar yet, makes all three;
  * with a slot, makes that one if it is off. Each calendar and its row are made
  * together; one that can't be made leaves the others made and its error is
- * raised after they run. A slot whose layers an Oculus row from before the
- * split still holds starts with those layers, which leave Oculus in the same
+ * raised after they run. A slot whose layers a Morfius row from before the
+ * split still holds starts with those layers, which leave Morfius in the same
  * step, as the split does.
  */
 export async function enableMacExport(slot?: ExportSlot): Promise<void> {
@@ -170,14 +170,14 @@ export async function enableMacExport(slot?: ExportSlot): Promise<void> {
 }
 
 /** Turns one calendar off (`turnOffRow`) and resolves with what left
- *  Calendar; nothing else in Oculus and no other calendar changes. It waits
+ *  Calendar; nothing else in Morfius and no other calendar changes. It waits
  *  out a run in flight and starts none until it is done; a run asked for
  *  meanwhile (a note's debounce, which keeps going) starts right after. */
 export async function disableMacExport(calendar: DbExternalCalendar): Promise<ExportTurnOff> {
   return queue.whilePaused(() => turnOffRow(io, calendar.id));
 }
 
-/** Changes which of its slot's layers a calendar sends, then runs. An Oculus
+/** Changes which of its slot's layers a calendar sends, then runs. A Morfius
  *  row keeps any layer from before the split, which the run still moves; the
  *  read and the write share one `exclusiveMacRows` step, so neither the split
  *  nor a turn-off can cut a layer in between that this write puts back. */

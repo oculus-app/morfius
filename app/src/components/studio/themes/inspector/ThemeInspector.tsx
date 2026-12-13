@@ -47,7 +47,7 @@ export function ThemeInspector({
   defaultsError: string | null;
   onDefault: (level: ComponentLevel, name: string | null) => void;
 }) {
-  const sections = useInspectorSections("oculus-studio-themes-sections", START_FOLDED);
+  const sections = useInspectorSections("morfius-studio-themes-sections", START_FOLDED);
   const defaultFor = [
     defaults?.global === name ? "Global" : null,
     subject && defaults?.subject === name ? displayCode(subject) : null,

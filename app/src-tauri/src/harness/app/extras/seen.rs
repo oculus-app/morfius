@@ -89,7 +89,7 @@ pub fn note_claude_init(line: &Value) {
             .map_err(|e| e.to_string())
             .and_then(|json| crate::db::store::set_setting_blocking(KEY, &json));
         if let Err(e) = written {
-            elog!("[oculus] extras: saving the servers a chat reported: {e}");
+            elog!("[morfius] extras: saving the servers a chat reported: {e}");
         }
     });
 }
@@ -103,7 +103,7 @@ pub async fn load() -> Seen {
     match raw {
         Ok(raw) => parse(raw.as_deref()),
         Err(e) => {
-            elog!("[oculus] extras: reading {KEY}: {e}");
+            elog!("[morfius] extras: reading {KEY}: {e}");
             Seen::default()
         }
     }

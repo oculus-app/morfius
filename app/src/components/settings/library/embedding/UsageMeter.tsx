@@ -32,7 +32,7 @@ export function PlanRow({ usage }: { usage: VoyageUsage }) {
 
 /**
  * The free pixel grant as a meter: what has been spent, what this run would
- * add, and the spend guard as a mark on the same track. Figures are Oculus's
+ * add, and the spend guard as a mark on the same track. Figures are Morfius's
  * own count (see `VoyageUsage`).
  */
 export function AllowanceMeter({
@@ -61,7 +61,7 @@ export function AllowanceMeter({
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              No usage API — Oculus&rsquo;s own count of what it sent
+              No usage API — Morfius&rsquo;s own count of what it sent
             </TooltipContent>
           </Tooltip>
         </p>

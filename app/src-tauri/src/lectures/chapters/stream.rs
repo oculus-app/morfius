@@ -53,7 +53,7 @@ pub fn detect(
     if source == Some(2) {
         if !second.exists() {
             return Err(format!(
-                "{} has no second source on disk — `oculus run -l --videos` fetches both",
+                "{} has no second source on disk — `morfius run -l --videos` fetches both",
                 lecture_dir.display()
             ));
         }
@@ -63,7 +63,7 @@ pub fn detect(
     let first = read(video.to_path_buf(), 1, &mut on_frame)?;
     if source.is_none() && first.candidates.len() <= DEAD_SOURCE && second.exists() {
         elog!(
-            "[oculus] source 1 gave {} candidate(s) — reading source 2 instead",
+            "[morfius] source 1 gave {} candidate(s) — reading source 2 instead",
             first.candidates.len()
         );
         return read(second, 2, &mut on_frame);

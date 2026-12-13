@@ -79,11 +79,11 @@ async function invoke(cmd: string, args: Record<string, unknown> = {}): Promise<
   calls.push(cmd);
   switch (cmd) {
     case "get_db_url":
-      return "sqlite:.oculus/oculus.db";
+      return "sqlite:.morfius/morfius.db";
     case "get_data_dir":
       return "/data";
     case "plugin:sql|load":
-      return "sqlite:oculus.db";
+      return "sqlite:morfius.db";
     case "plugin:sql|select":
       return select(String(args.query), (args.values as unknown[]) ?? []);
     case "plugin:sql|execute": {
@@ -99,7 +99,7 @@ async function invoke(cmd: string, args: Record<string, unknown> = {}): Promise<
         name,
         description: `The ${name} skill`,
         path: `/skills/${name}/SKILL.md`,
-        source: "oculus",
+        source: "morfius",
         userInvocable: true,
       }));
     case "harness_claude_models":

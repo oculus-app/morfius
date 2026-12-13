@@ -19,7 +19,7 @@ export type Chunk =
 /** A chunk drawn as one chip: atomic to the caret and to Backspace. */
 export type AtomChunk = Extract<Chunk, { kind: "chip" | "attachment" | "skill" }>;
 
-/** A mention as the message spells it: the backticked path `oculus read` takes. */
+/** A mention as the message spells it: the backticked path `morfius read` takes. */
 export function chipText(path: string): string {
   return `\`${path}\``;
 }

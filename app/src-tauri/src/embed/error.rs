@@ -14,7 +14,7 @@ pub enum EmbedError {
     /// A key may be stored, but the keychain refused to hand it over (a denied
     /// prompt, or a sandboxed process). Holds the keychain's own error.
     UnreadableCredentials(String),
-    /// `oculus-keyd`, which holds the key, refused this process or could not
+    /// `morfius-keyd`, which holds the key, refused this process or could not
     /// use its vault. Latching: every request goes through it.
     Broker(String),
     /// The backend refused the key. Latching: every file would hit it.
@@ -124,7 +124,7 @@ impl fmt::Display for EmbedError {
             ),
             EmbedError::Broker(detail) => write!(
                 f,
-                "oculus-keyd, which holds the Voyage API key, could not send this request: \
+                "morfius-keyd, which holds the Voyage API key, could not send this request: \
                  {detail}"
             ),
             EmbedError::RejectedCredentials { code, expired } => {

@@ -248,7 +248,7 @@ function useLectureThumb(id: string | null, downloaded: boolean): string | null 
     let stale = false;
     invoke<string | null>("lecture_thumbnail", { lectureId: id })
       .then((path) => !stale && setThumb(path ? convertFileSrc(path) : null))
-      .catch((e) => console.error(`[oculus] thumbnail for ${id}:`, e));
+      .catch((e) => console.error(`[morfius] thumbnail for ${id}:`, e));
     return () => {
       stale = true;
     };

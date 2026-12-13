@@ -26,15 +26,15 @@ fn a_symlink_out_of_the_data_dir_is_refused() {
     // A link that stays inside (a subject's memories) is fine.
     std::fs::create_dir_all(dir.join("agents/memories/X")).unwrap();
     std::fs::write(dir.join("agents/memories/X/m.md"), "m").unwrap();
-    std::fs::create_dir_all(dir.join("courses/X/.oculus/agents")).unwrap();
+    std::fs::create_dir_all(dir.join("courses/X/.morfius/agents")).unwrap();
     std::os::unix::fs::symlink(
         "../../../../agents/memories/X",
-        dir.join("courses/X/.oculus/agents/memories"),
+        dir.join("courses/X/.morfius/agents/memories"),
     )
     .unwrap();
 
     assert!(resolve(&dir, "courses/X/link.txt").is_err());
-    assert!(resolve(&dir, "courses/X/.oculus/agents/memories/m.md").is_ok());
+    assert!(resolve(&dir, "courses/X/.morfius/agents/memories/m.md").is_ok());
     assert!(resolve_absolute(&dir, &dir.join("courses/X/link.txt")).is_err());
 }
 

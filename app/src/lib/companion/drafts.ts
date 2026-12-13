@@ -32,7 +32,7 @@ export interface ShareDraftRecord {
   draftSavedAt?: number;
 }
 
-export const draftKey = (shareId: string) => `oculus:companion:${shareId}`;
+export const draftKey = (shareId: string) => `morfius:companion:${shareId}`;
 
 export const drawingDraftKey = (shareId: string) => `${draftKey(shareId)}:draft`;
 export type ShareOpRecord = Omit<ShareDraftRecord, "draft" | "draftSavedAt">;

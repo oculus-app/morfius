@@ -3,7 +3,7 @@ import { displayLocale } from "@/lib/format/locale";
 /** Per-subject "recently visited" trail. In localStorage, not SQLite, so the
  *  subject home can read it synchronously on first paint. */
 
-const KEY = "oculus-recents";
+const KEY = "morfius-recents";
 const PER_SUBJECT_LIMIT = 8;
 
 type RecentKind = "file" | "lecture";

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2021"
-# `src/bin/oculus/` is a second binary, which makes a bare `cargo run` (what
+# `src/bin/morfius/` is a second binary, which makes a bare `cargo run` (what
 # `tauri dev` issues) ambiguous without this. The Tauri bundler copies every
 # entry under `src/bin/` into `Contents/MacOS/`, so only shipped bins go there.
 default-run = "app"
@@ -19,11 +19,11 @@ name = "app_lib"
 crate-type = ["rlib"]
 
 [features]
-# Okta automated sign-in: the `okta_*` commands, `oculus auth
+# Okta automated sign-in: the `okta_*` commands, `morfius auth
 # setup|auto|forget|diagnose` and keyd's sign-in client. Internal team builds
 # only (`bun run dev:internal`); a release never turns it on
 # (docs/auth.md#okta-automated-sign-in-is-internal-only).
-internal-okta = ["oculus-core/internal-okta", "oculus-harness/internal-okta", "keyd_core/okta"]
+internal-okta = ["morfius-core/internal-okta", "morfius-harness/internal-okta", "keyd_core/okta"]
 # The Web Inspector in a release build, for debugging one by hand (`bun run
 # tauri build -- --features devtools`). It uses WebKit's private API, so a
 # release never turns it on (docs/development.md).
@@ -34,8 +34,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 # Everything below the app shell (docs/development.md#the-rust-crates).
-oculus-core.workspace = true
-oculus-harness.workspace = true
+morfius-core.workspace = true
+morfius-harness.workspace = true
 tauri.workspace = true
 tauri-plugin-opener.workspace = true
 tauri-plugin-dialog.workspace = true
@@ -83,7 +83,7 @@ windows-core.workspace = true
 windows-sys.workspace = true
 
 [dev-dependencies]
-oculus-core = { workspace = true, features = ["test-support"] }
+morfius-core = { workspace = true, features = ["test-support"] }
 
 [target.'cfg(windows)'.dev-dependencies]
 # Enables explicitly registered in-process fake brokers in Windows release tests.
@@ -93,15 +93,15 @@ keyd_core = { workspace = true, features = ["test-support"] }
 # below it, whose sources stay under `src/` (docs/development.md#the-rust-crates).
 # vendor/wry is a path dependency under this directory, not a member.
 [workspace]
-members = ["crates/oculus-core", "crates/oculus-harness"]
+members = ["crates/morfius-core", "crates/morfius-harness"]
 # Plain `cargo test`, `check` and `clippy` here cover all three crates.
-default-members = [".", "crates/oculus-core", "crates/oculus-harness"]
+default-members = [".", "crates/morfius-core", "crates/morfius-harness"]
 exclude = ["vendor/wry"]
 
 # One version and feature set per dependency, shared by every member.
 [workspace.dependencies]
-oculus-core = { path = "crates/oculus-core" }
-oculus-harness = { path = "crates/oculus-harness" }
+morfius-core = { path = "crates/morfius-core" }
+morfius-harness = { path = "crates/morfius-harness" }
 # `unstable` is what enables multiwebview (`Window::add_child`) — every
 # in-app browser tab is a child WebView of the main window, see src/shell/browser/mod.rs.
 # Never `devtools` here: it links WebKit's private Web Inspector API into a
@@ -115,13 +115,13 @@ dirs = "6"
 # keyd's client, its registrar and the one definition of the data dir. Its
 # `okta` feature comes only with `internal-okta`. Never keyd's server half
 # (docs/development.md).
-keyd_core = { package = "oculus-keyd-core", path = "../keyd/core", features = ["client"] }
-# Studio's scene renderer, for `oculus studio` (docs/studio.md).
-studio_core = { package = "oculus-studio-core", path = "../studio-core" }
+keyd_core = { package = "morfius-keyd-core", path = "../keyd/core", features = ["client"] }
+# Studio's scene renderer, for `morfius studio` (docs/studio.md).
+studio_core = { package = "morfius-studio-core", path = "../studio-core" }
 # Same version as studio-core so one oxc compiles. `ast_visit` finds imports.
 oxc = { version = "0.153.0", features = ["transformer", "codegen", "semantic", "ast_visit"] }
 serde = { version = "1", features = ["derive"] }
-# `raw_value`: `harness/providers/antigravity/cleanup.rs` takes Oculus's old
+# `raw_value`: `harness/providers/antigravity/cleanup.rs` takes Morfius's old
 # entries out of agy's settings file and hands every other value back
 # verbatim, in file order.
 serde_json = { version = "1", features = ["raw_value", "preserve_order", "float_roundtrip"] }
@@ -171,12 +171,12 @@ icalendar = { version = "0.17", default-features = false, features = ["parser"] 
 rrule = "0.14"
 chrono-tz = "0.10"
 scraper = "0.27"
-# wrap_help so `--help` and the generated agents/OCULUS-CLI.md wrap to a width
+# wrap_help so `--help` and the generated agents/MORFIUS-CLI.md wrap to a width
 # instead of emitting one very long line per option.
 clap = { version = "4", features = ["derive", "wrap_help"] }
 ego-tree = "0.11"
 libc = "0.2.189"
-# `oculus grep` searches PDF page text, which lives only in the database —
+# `morfius grep` searches PDF page text, which lives only in the database —
 # ripgrep over the library on disk cannot see it. Already in the lock tree.
 regex = "1"
 shlex = "2"

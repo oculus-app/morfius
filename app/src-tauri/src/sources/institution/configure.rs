@@ -83,7 +83,7 @@ pub(super) fn detect_sign_in(base: &str) -> (String, Idp, Option<String>) {
                     found = left_canvas(&landed).map(|host| (login_path, host));
                 }
             }
-            Err(e) => elog!("[oculus] sign-in detection: {login_path}: {e}"),
+            Err(e) => elog!("[morfius] sign-in detection: {login_path}: {e}"),
         }
     }
     match found {
@@ -128,7 +128,7 @@ pub fn probe(data_dir: &Path, input: &str) -> Result<Institution, String> {
         .as_ref()
         .filter(|p| p.names_okta() && idp != Idp::Okta)
     {
-        elog!("[oculus] sign-in detection missed Okta at {canvas}; keeping it");
+        elog!("[morfius] sign-in detection missed Okta at {canvas}; keeping it");
         return Ok(p.clone());
     }
     let mut inst = match previous {

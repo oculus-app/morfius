@@ -14,7 +14,7 @@ use super::ConnectError;
 fn unsupported() -> io::Error {
     io::Error::new(
         io::ErrorKind::Unsupported,
-        format!("oculus-keyd has no adapter for {}", std::env::consts::OS),
+        format!("morfius-keyd has no adapter for {}", std::env::consts::OS),
     )
 }
 

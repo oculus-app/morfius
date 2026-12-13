@@ -154,7 +154,7 @@ async fn synced_and_hidden_paths_are_read_only() {
     lib.file(&synced, b"%PDF").await;
     let mine = own(CODE, "mine.pdf");
     lib.file(&mine, b"%PDF").await;
-    lib.put(&own(CODE, ".oculus/agents/x.md"), b"x");
+    lib.put(&own(CODE, ".morfius/agents/x.md"), b"x");
 
     let refused = |r: Result<_, crate::library::drive::ops::error::DriveError>| r.unwrap_err().kind;
     assert_eq!(
@@ -171,7 +171,7 @@ async fn synced_and_hidden_paths_are_read_only() {
             move_entries_at(
                 &lib.dir,
                 &lib.pool,
-                &rels(&[&own(CODE, ".oculus")]),
+                &rels(&[&own(CODE, ".morfius")]),
                 &root(OTHER)
             )
             .await
@@ -179,7 +179,9 @@ async fn synced_and_hidden_paths_are_read_only() {
         Kind::ReadOnly
     );
     assert_eq!(
-        refused(move_entries_at(&lib.dir, &lib.pool, &rels(&[&mine]), &own(CODE, ".oculus")).await),
+        refused(
+            move_entries_at(&lib.dir, &lib.pool, &rels(&[&mine]), &own(CODE, ".morfius")).await
+        ),
         Kind::ReadOnly
     );
     assert!(lib.exists(&synced) && lib.exists(&mine));

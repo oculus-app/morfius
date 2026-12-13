@@ -66,7 +66,7 @@ fn opencode_opens_the_child_with_its_model_and_names_it_on_the_prompt() {
     let open = exchange(
         json!({
             "method": "POST", "path": "/session?directory=$SCRATCH/agents",
-            "body": {"agent": "oculus", "model": {"providerID": "openrouter", "id": "openai/gpt-4.1-mini"}}
+            "body": {"agent": "morfius", "model": {"providerID": "openrouter", "id": "openai/gpt-4.1-mini"}}
         }),
         json!({"id": native}),
     );
@@ -115,7 +115,7 @@ fn antigravity_sets_the_childs_model_and_level_before_its_first_prompt() {
             "terminal": false,
             "elicitation": {"form": {}}
         },
-        "clientInfo": {"name": "oculus", "title": "Oculus", "version": env!("CARGO_PKG_VERSION")}
+        "clientInfo": {"name": "morfius", "title": "Morfius", "version": env!("CARGO_PKG_VERSION")}
     });
     expected.splice(
         ..0,

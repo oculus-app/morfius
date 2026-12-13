@@ -1,7 +1,7 @@
 //! Alignment points delete as syntax; only consecutive aligned rows stay wrapped.
 
 use super::harness::{check_all, field, marked};
-use oculus_math_edit::{Affinity, Command};
+use morfius_math_edit::{Affinity, Command};
 
 #[test]
 fn deleting_points_shrinks_and_splits_the_aligned_runs() {

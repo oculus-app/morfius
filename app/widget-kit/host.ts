@@ -7,8 +7,8 @@
  * `allow-same-origin` (an opaque origin), so a page elsewhere that frames it
  * unsandboxed cannot run code on the media server's origin.
  */
-export const FRAME_READY = "oculus-frame-ready";
-export const FRAME_DOC = "oculus-frame-doc";
+export const FRAME_READY = "morfius-frame-ready";
+export const FRAME_DOC = "morfius-frame-doc";
 
 /** The host page's file name in the kit. */
 export const HOST_FILE = "host.html";

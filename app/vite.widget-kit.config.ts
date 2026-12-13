@@ -10,7 +10,7 @@ import { HOST_FILE, HOST_HTML } from "./widget-kit/host";
  * `/widget-kit/`. One ES entry per import-map name, sharing one React chunk,
  * so a widget's `react` and the kit's are the same module. Entry names are
  * fixed (the import map names them); chunks and assets are hashed.
- * `oculus/2d`, `oculus/math` and `oculus/3d` are entries of their own, so a
+ * `morfius/2d`, `morfius/math` and `morfius/3d` are entries of their own, so a
  * widget fetches them only when it imports them; `three` and
  * `@react-three/fiber` (`three.js`, `fiber.js`) share their chunks with
  * `3d.js`, so a frame holds one three and one React. `ask.js` shares its
@@ -35,7 +35,7 @@ const FONTS = [
  *  resolves `katex/` beside it, and every sandboxed frame loads `host.html`. */
 function kitFiles(): Plugin {
   return {
-    name: "oculus:widget-kit-files",
+    name: "morfius:widget-kit-files",
     apply: "build",
     generateBundle() {
       const copy = (fileName: string, from: string) =>

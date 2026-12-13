@@ -15,7 +15,7 @@
 //! `{"id":…, "prefixes":n, "panics":[{"len":bytes, "panic":"…"}]}`.
 //!
 //! `oracle --stops` is the edit field's corpus check: it runs
-//! `oculus_math_edit::check` on each request's `tex` (options other than
+//! `morfius_math_edit::check` on each request's `tex` (options other than
 //! the display mode are the field's own) and answers `{"id":…, "stops":n,
 //! "slots":n, "between":n, "failures":[{"kind":"…", "offset":bytes}],
 //! "parseNs":n}`, or `{"id":…, "error":"…", "parseNs":n}` for a formula
@@ -23,7 +23,7 @@
 //!
 //! `oracle --commands` is the edit field's command run: it applies a fixed
 //! pseudo-random sequence of editing commands (seeded by the formula's
-//! text; `oculus_math_edit::check::commands`) to each request's `tex` and
+//! text; `morfius_math_edit::check::commands`) to each request's `tex` and
 //! answers `{"id":…, "steps":n, "edits":n, "restores":n, "reverts":n,
 //! "failures":[{"kind":"…", "step":n}]}`, `{"id":…, "error":"…"}` for a
 //! formula that does not parse, or `{"id":…, "panic":"…"}`.
@@ -44,7 +44,7 @@ use katex::{
     render_to_string,
     types::{OutputFormat, Settings, StrictMode, StrictSetting},
 };
-use oculus_math_edit::check::{
+use morfius_math_edit::check::{
     Failure, check,
     commands::{self, picks, seed},
 };
@@ -188,7 +188,7 @@ fn stops(line: &str) -> Value {
     let checked = panic::catch_unwind(|| {
         let start = Instant::now();
         for _ in 0..TIMED_PARSES {
-            drop(black_box(oculus_math_edit::parse(black_box(tex), display)));
+            drop(black_box(morfius_math_edit::parse(black_box(tex), display)));
         }
         let parse_ns = start.elapsed().as_nanos() / u128::from(TIMED_PARSES);
         (check(tex, display), parse_ns)

@@ -8,7 +8,7 @@ use crate::library::paths::safe_dir;
 /// The data-dir folder holding one folder per subject.
 pub const COURSES_DIR: &str = "courses";
 
-/// The data-dir folders Oculus fills for the library: `courses/`, and a
+/// The data-dir folders Morfius fills for the library: `courses/`, and a
 /// recordings folder outside the subjects (none in the Drive tree). The
 /// student's own top-level folders are library too (`in_library`).
 pub fn library_roots() -> Vec<&'static str> {

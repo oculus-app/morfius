@@ -3,7 +3,7 @@ use std::path::{Component, Path, PathBuf};
 fn live_dir() -> PathBuf {
     dirs::home_dir()
         .expect("home for forbidden-path guard")
-        .join("Library/Application Support/com.tchan.oculus")
+        .join("Library/Application Support/com.tchan.morfius")
 }
 
 fn allowed(path: &Path) {
@@ -13,7 +13,7 @@ fn allowed(path: &Path) {
         path.display()
     );
     assert!(
-        !path.starts_with("/Users/tanatchanwangsa/Documents/gh/oculus"),
+        !path.starts_with("/Users/tanatchanwangsa/Documents/gh/morfius"),
         "replay path reaches main checkout"
     );
 }
@@ -68,11 +68,11 @@ pub(super) fn scratch(name: &str) -> crate::test_support::Scratch {
 #[test]
 fn scratch_guard_rejects_live_and_escaped_paths_without_opening_them() {
     let scratch = scratch("replay-guard");
-    let forbidden = live_dir().join("oculus.db");
+    let forbidden = live_dir().join("morfius.db");
     for path in [
         forbidden.clone(),
-        scratch.join("../outside/oculus.db"),
-        PathBuf::from("/Users/tanatchanwangsa/Documents/gh/oculus/app"),
+        scratch.join("../outside/morfius.db"),
+        PathBuf::from("/Users/tanatchanwangsa/Documents/gh/morfius/app"),
     ] {
         assert!(std::panic::catch_unwind(|| assert_scratch(&path, &scratch)).is_err());
     }
@@ -89,7 +89,7 @@ fn scratch_guard_rejects_live_and_escaped_paths_without_opening_them() {
         );
     }
     assert_eq!(
-        assert_scratch(&scratch.join("oculus.db"), &scratch),
-        resolve(&scratch, 0).join("oculus.db")
+        assert_scratch(&scratch.join("morfius.db"), &scratch),
+        resolve(&scratch, 0).join("morfius.db")
     );
 }

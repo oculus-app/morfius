@@ -2,8 +2,8 @@
 //! it. Answers mirror what `oracle/markdown.ts` computes with the app's
 //! `@lezer/markdown` parser (nested code languages pruned).
 
-use oculus_editor_core::markdown::{self, Node, NodeType, Tree};
-use oculus_editor_core::text::{ChangeSet, ChangeSpec, Text};
+use morfius_editor_core::markdown::{self, Node, NodeType, Tree};
+use morfius_editor_core::text::{ChangeSet, ChangeSpec, Text};
 use serde::Deserialize;
 use serde_json::{Value, json};
 

@@ -4,10 +4,10 @@ import type { ChatSaveRow } from "@/lib/db";
 import { fullCitation } from "@/lib/citations";
 import { resolveSaveStates, showSave, useChatSaves, type SaveLookups } from "@/stores/chat/chatSaveStore";
 
-const SVG = ".oculus/agents/outputs/dfa-even-zeros.svg";
-const PY = ".oculus/agents/outputs/dfa_check.py";
-const TASTE = ".oculus/agents/TASTE.md";
-const REUSED = ".oculus/agents/outputs/plot.png";
+const SVG = ".morfius/agents/outputs/dfa-even-zeros.svg";
+const PY = ".morfius/agents/outputs/dfa_check.py";
+const TASTE = ".morfius/agents/TASTE.md";
+const REUSED = ".morfius/agents/outputs/plot.png";
 
 const stamp = (size: number, modifiedMs: number) => ({ size, modifiedMs });
 
@@ -62,9 +62,9 @@ describe("an old chat's spelling", () => {
       "agents/outputs/dfa-even-zeros.svg",
       "outputs/dfa-even-zeros.svg",
       "./outputs/dfa-even-zeros.svg",
-      ".oculus/agents/outputs/dfa-even-zeros.svg",
-      "/Users/student/Library/Application Support/com.tchan.oculus/agents/outputs/dfa-even-zeros.svg",
-      "/Users/student/Library/Application Support/com.tchan.oculus/.oculus/agents/outputs/dfa-even-zeros.svg",
+      ".morfius/agents/outputs/dfa-even-zeros.svg",
+      "/Users/student/Library/Application Support/com.tchan.morfius/agents/outputs/dfa-even-zeros.svg",
+      "/Users/student/Library/Application Support/com.tchan.morfius/.morfius/agents/outputs/dfa-even-zeros.svg",
     ]) {
       expect(fullCitation(raw)?.path).toBe(SVG);
     }

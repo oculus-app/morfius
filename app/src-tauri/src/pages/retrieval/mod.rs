@@ -189,7 +189,7 @@ pub struct IndexStats {
     /// Every vector in the table, whichever model wrote it.
     pub files_stored: i64,
     pub pages_stored: i64,
-    /// Stored but not searchable; these re-embed on the next `oculus index`.
+    /// Stored but not searchable; these re-embed on the next `morfius index`.
     pub pages_stale: i64,
     /// Which models those came from, so a message can name them.
     pub stale_models: Vec<String>,

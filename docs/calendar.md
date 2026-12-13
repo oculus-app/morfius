@@ -17,8 +17,8 @@ a sync; the page only reads the database, so it works offline.
 | macOS Calendar bridge over EventKit (`mac_calendar_*`, macOS only) and its change notice (`notice.rs`) | `app/src-tauri/src/sources/mac_calendar/` |
 | When calendars sync: `syncCalendars`, its queue, state and automatic triggers | `app/src/lib/planning/calendar/sync/`, `app/src/stores/planning/calendarSyncStore.ts`, `app/src/hooks/backend/useCalendarAutoSync.ts` |
 | Mac Calendar sync planner, EventKit colour mapping and Settings UI | `app/src/lib/planning/calendar/macCalendar.ts`, `macColor.ts`, `app/src/components/settings/calendars/` (`MacCalendarDenied.tsx`, `CalendarGroupMenu.tsx`) |
-| Export into Oculus's three calendars: EventKit writes (`mac_calendar_*_export`, `mac_calendar_export_*`), the slots (`slots.ts`), the split (`split.ts`), the merge, the run and its triggers, the Settings rows | `app/src-tauri/src/sources/mac_calendar/export/`, `app/src/lib/planning/calendar/export/`, `app/src/lib/db/calendarExports.ts`, `app/src/components/settings/calendars/` (`OculusCalendars.tsx`, `ExportRowMenu.tsx`) |
-| Settings → Calendars: the sync row, the two lists and their shared columns, the rows' menus, the link dialogs and the slots its sources fill | `app/src/pages/settings/integrations/CalendarsPage.tsx`, `app/src/components/settings/calendars/` (`CalendarsSection.tsx`, `SyncRow.tsx`, `OculusCalendars.tsx`, `ImportedCalendars.tsx`, `CalendarGroup.tsx`, `CalendarRow.tsx`, `RowLabel.tsx`, `columns.ts`, `CalendarRowMenu.tsx`, `sources.tsx`, `AddLinkDialog.tsx`, `ChangeLinkDialog.tsx`) |
+| Export into Morfius's three calendars: EventKit writes (`mac_calendar_*_export`, `mac_calendar_export_*`), the slots (`slots.ts`), the split (`split.ts`), the merge, the run and its triggers, the Settings rows | `app/src-tauri/src/sources/mac_calendar/export/`, `app/src/lib/planning/calendar/export/`, `app/src/lib/db/calendarExports.ts`, `app/src/components/settings/calendars/` (`MorfiusCalendars.tsx`, `ExportRowMenu.tsx`) |
+| Settings → Calendars: the sync row, the two lists and their shared columns, the rows' menus, the link dialogs and the slots its sources fill | `app/src/pages/settings/integrations/CalendarsPage.tsx`, `app/src/components/settings/calendars/` (`CalendarsSection.tsx`, `SyncRow.tsx`, `MorfiusCalendars.tsx`, `ImportedCalendars.tsx`, `CalendarGroup.tsx`, `CalendarRow.tsx`, `RowLabel.tsx`, `columns.ts`, `CalendarRowMenu.tsx`, `sources.tsx`, `AddLinkDialog.tsx`, `ChangeLinkDialog.tsx`) |
 | The subject, Personal or calendar mark before an event's subject line | `app/src/components/calendar/EventSubjectIcon.tsx` |
 | Accepted chat proposals and reversible local-event writes | `app/src-tauri/src/db/proposals/` |
 | Event model, `loadCalendar`, colours (`useCalendarColors`, `calTone`, `instantFill`), date maths, day layout | `app/src/lib/planning/calendar/` |
@@ -44,7 +44,7 @@ a sync; the page only reads the database, so it works offline.
 | `class` | Canvas `calendar_events?type=event` | The published timetable, when staff publish one |
 | `due` | Canvas `calendar_events?type=assignment` | Deadlines, including quizzes (a quiz has an assignment shell) |
 | `lecture` | The `lectures` table synced from Echo360 | The fallback timetable for a subject Canvas is silent about |
-| `note` | `local_events` | Rows the user writes in Oculus |
+| `note` | `local_events` | Rows the user writes in Morfius |
 | `task` | `project_tasks`, read live | A dated, unfinished task, on a board or unfiled ([projects.md](./projects.md)) |
 | `external` | `external_events` of calendars shown (`role = 'import'`) | The student's other calendars (shifts, a timetable link), so work is planned around them ([below](#imported-calendars-are-read-only-and-replaced-per-calendar)) |
 
@@ -55,8 +55,8 @@ a sync; the page only reads the database, so it works offline.
   **Imported events are neither**: the card names their calendar and says
   to change them there.
 - `EventDialog` writes notes with `source = 'manual'`; accepted chat cards
-  write `source = 'agent'`; a note added in the Oculus calendar comes back
-  with `source = 'calendar'` ([export](#oculus-in-the-macs-calendar)). An
+  write `source = 'agent'`; a note added in the Morfius calendar comes back
+  with `source = 'calendar'` ([export](#morfius-in-the-macs-calendar)). An
   edit leaves `source` alone.
 - The dialog is mounted once in `app/src/layouts/AppLayout.tsx` and raised
   through `eventEditorStore`, because its two openers — the page's toolbar and
@@ -101,8 +101,8 @@ a pasted `.ics` address, `mac` for one of the Mac's calendars, keyed by
 `external_id`), name, account, colour (a tag palette key), `role` and
 whether the agent sees it (`agent_visible`, off by default).
 `role = 'import'` draws its events, `off` lists it in Settings and nothing
-more, and `export` is a calendar Oculus writes into (`export_slot`,
-`export_layers`, `calendar_exports`; [below](#oculus-in-the-macs-calendar)). Every note writer sets `local_events.updated_at` on
+more, and `export` is a calendar Morfius writes into (`export_slot`,
+`export_layers`, `calendar_exports`; [below](#morfius-in-the-macs-calendar)). Every note writer sets `local_events.updated_at` on
 insert, on each edit and when Undo puts a note back; NULL is an older row
 never edited.
 
@@ -137,16 +137,16 @@ never edited.
   after the time. An all-day one is a dashed chip in the strip. Its
   `EventMark` is Phosphor's `CalendarBlank`. Month, Upcoming, Home's
   Today panel and Day's side column list them too.
-- **The agent's read.** `oculus calendar` with no subject and no `--due`
+- **The agent's read.** `morfius calendar` with no subject and no `--due`
   adds the events of calendars with `role = 'import' AND agent_visible = 1`,
   kind `external`, naming the calendar where the subject goes (`calendar`
   in `--json`). A calendar the student keeps from the agent never appears.
 - **Settings → Calendars** (`CalendarsSection`) is one column with no
   scroller of its own: the title and Add calendar (once
   `ADD_CALENDAR_ITEMS` offers an item), the "Sync automatically" row
-  ([When calendars sync](#when-calendars-sync)), "Oculus in your calendar"
-  on macOS ([below](#oculus-in-the-macs-calendar)), then "Your calendars in
-  Oculus" once a calendar is connected: a title line carrying the **Show**
+  ([When calendars sync](#when-calendars-sync)), "Morfius in your calendar"
+  on macOS ([below](#morfius-in-the-macs-calendar)), then "Your calendars in
+  Morfius" once a calendar is connected: a title line carrying the **Show**
   and **Agent sees it** column labels, then a group per source with a
   calendar (Mac Calendar, then Calendar link), each under its mark and
   name. A row is its colour dot, its name over its account (or its event
@@ -159,7 +159,7 @@ never edited.
   error takes the account line's place. Both lists share one grid
   (`SWITCH_COLUMNS` in `columns.ts`): the name column truncates and the
   switch columns keep their width, so the switches line up down the page
-  (an Oculus calendar's switch sits under Show). In a section under 26rem
+  (a Morfius calendar's switch sits under Show). In a section under 26rem
   (a split pane, page zoom; `@container` on the section) the switch columns
   close in to the switch's width, the rows' indent shrinks, the column label
   reads "Agent", and Sync now and Add calendar keep only their icons (their
@@ -179,7 +179,7 @@ A pasted calendar address (Google's secret iCal address, Outlook's published
 `.ics`, a university timetable feed) is treated as a credential
 ([auth.md](./auth.md#calendar-links-live-in-keyd-under-calendarlinkid)): it is
 stored in keyd under `calendar.link.<id>` (or the keychain fallback
-`com.tchan.oculus.calendar` when keyd is absent), never in SQLite, logs or
+`com.tchan.morfius.calendar` when keyd is absent), never in SQLite, logs or
 errors.
 
 - **Parse and expand** (`app/src-tauri/src/sources/ics/`): pure Rust using
@@ -204,19 +204,19 @@ errors.
   (`AddLinkDialog`) fetches and parses the pasted address once
   (`calendar_link_probe`) before creating a row or saving the secret, filling
   an empty Name from `X-WR-CALNAME` (or `"Calendar link"`). An unreadable
-  address shows inline (`Oculus couldn't read that calendar: …`) without
+  address shows inline (`Morfius couldn't read that calendar: …`) without
   creating a row. After saving, the address is never shown again; **Change
   address…** (`ChangeLinkDialog`) validates a new address before replacing the
   stored secret and events.
 - **Refresh**: link calendars refresh on adding, on changing address, from a
   row's Refresh now in Settings, with every calendar sync that covers links
   ([When calendars sync](#when-calendars-sync)), and during the CLI's
-  `oculus run` calendar step (`bin/oculus/commands/run/scrape.rs`). A failed
+  `morfius run` calendar step (`bin/morfius/commands/run/scrape.rs`). A failed
   refresh records `last_error` and keeps the previous events.
 - **Off.** A link's Show switch in Settings sets `role = 'off'`: its events
   are kept but drawn nowhere (`getImportedEvents`), not listed in Display,
   never given to the agent, and every refresh skips it
-  (`refreshLinkCalendars`, and `store::link_calendars` for `oculus run`,
+  (`refreshLinkCalendars`, and `store::link_calendars` for `morfius run`,
   both read `role = 'import'` only). Its stored address stays, so Change
   address… and Remove work as on a shown link, and switching it back on
   refreshes it at once.
@@ -226,7 +226,7 @@ errors.
 On macOS, `app/src-tauri/src/sources/mac_calendar/` reads every account added in
 System Settings → Internet Accounts (iCloud, Google, Exchange, On My Mac)
 through `objc2-event-kit`. The module compiles out on other platforms, and
-neither the Mac Calendar group, "Oculus in your calendar" nor the Mac
+neither the Mac Calendar group, "Morfius in your calendar" nor the Mac
 Calendar Add calendar item renders on Windows.
 
 - **Permission and entitlements.** `app/src-tauri/Info.plist` supplies
@@ -239,7 +239,7 @@ Calendar Add calendar item renders on Windows.
   `requestAccessToEntityType:completion:` fallback before 14
   (`requestMacCalendarAccess`; `connectMacCalendar` asks through it, then
   lists the calendars). Denied, restricted or write-only access renders
-  "Oculus in your calendar" as "Oculus can't read your calendars" and an
+  "Morfius in your calendar" as "Morfius can't read your calendars" and an
   "Open Privacy settings" button (`MacCalendarDenied`) opening
   `x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars`
   through the opener (allowed in `app/src-tauri/capabilities/default.json`).
@@ -261,7 +261,7 @@ Calendar Add calendar item renders on Windows.
   inserts every visible calendar as `role = 'off'` with its colour mapped to the
   nearest `TAG_COLORS` entry in OKLab (`nearestTagColor`); switching a row's
   Show on fetches its events immediately. Any calendar owned by a `role = 'export'`
-  row is skipped, so none of Oculus's own three calendars is ever imported back
+  row is skipped, so none of Morfius's own three calendars is ever imported back
   or removed by a refresh.
 - **Window, spans and stable ids.** `mac_calendar_events` reads 180 days back
   and 400 days ahead in 180-day EventKit predicates, lets EventKit expand
@@ -280,25 +280,25 @@ Calendar Add calendar item renders on Windows.
   connection, and the Add calendar menu offers Mac Calendar until there is one.
   Disconnect in the group's ⋯ removes all Mac rows but the export rows, and their cached events; macOS
   access stays granted until revoked in System Settings → Privacy & Security →
-  Calendars. The unbundled `oculus` CLI never touches EventKit and reads the
+  Calendars. The unbundled `morfius` CLI never touches EventKit and reads the
   last import from SQLite.
 
-## Oculus in the Mac's Calendar
+## Morfius in the Mac's Calendar
 
-Export writes Oculus's own events into three calendars that Oculus makes, so
+Export writes Morfius's own events into three calendars that Morfius makes, so
 they reach the student's phone, each with its own colour, show/hide tick and
 alerts in Calendar:
 
 | Slot (`export_slot`) | Calendar | Colour | Layers it may carry | Direction |
 | --- | --- | --- | --- | --- |
-| `own` | Oculus | indigo | `note`, `task` | Notes both ways, tasks one way |
-| `classes` | Oculus Classes | teal | `class`, `lecture` (recordings off at first) | One way |
-| `deadlines` | Oculus Deadlines | rose | `due` | One way |
+| `own` | Morfius | indigo | `note`, `task` | Notes both ways, tasks one way |
+| `classes` | Morfius Classes | teal | `class`, `lecture` (recordings off at first) | One way |
+| `deadlines` | Morfius Deadlines | rose | `due` | One way |
 
 A layer belongs to exactly one calendar (`SLOT_LAYERS` in `slots.ts`), so a
 note never has two two-way copies: `parseExportLayers(raw, slot)` drops any
 layer outside the row's slot, and `setMacExportLayers` stores only the
-slot's layers the student chose plus, on Oculus, any layer from before the
+slot's layers the student chose plus, on Morfius, any layer from before the
 split that hasn't moved yet (it reads and writes under `exclusiveMacRows`,
 so it never writes back a layer the split or a turn-off cut meanwhile). An edit made to a one-way event in Calendar is overwritten. Each
 calendar is an `external_calendars` row with `role = 'export'`, its slot
@@ -308,12 +308,12 @@ and its `export_layers`; the slot's title and colour come from Rust's
 Calendar access: every `mac_calendar_*export*` command needs full access
 already and fails without it.
 
-- **Turning them on.** Settings → Calendars lists all three under "Oculus
-  in your calendar" (`OculusCalendars`), whatever is on: a colour dot, the
+- **Turning them on.** Settings → Calendars lists all three under "Morfius
+  in your calendar" (`MorfiusCalendars`), whatever is on: a colour dot, the
   name, a switch and a ⋯. One that is off keeps its row, its name muted,
   its switch off and its ⋯ disabled. Its switch calls
   `enableMacExport(slot)`, which makes that calendar (with no slot and no
-  Oculus calendar yet, it makes all three). While macOS has not yet asked for
+  Morfius calendar yet, it makes all three). While macOS has not yet asked for
   Calendar access the switch asks first (`requestMacCalendarAccess`, the
   request Add calendar → Mac Calendar makes) and goes on only once it is
   granted; with access denied, restricted or write-only the section shows
@@ -324,18 +324,18 @@ already and fails without it.
   (`pick_export_source`), and is made with its row under `exclusiveMacRows`
   (`makeSlotCalendar`). One that can't be made leaves the others made, and
   its error is raised after they run. A row starts with its slot's default
-  layers (Oculus: Notes and Tasks; Oculus Classes: Classes; Oculus
-  Deadlines: Deadlines), unless the Oculus row still holds that slot's
+  layers (Morfius: Notes and Tasks; Morfius Classes: Classes; Morfius
+  Deadlines: Deadlines), unless the Morfius row still holds that slot's
   layers from before the split: then it starts with those, and they leave
-  the Oculus row in the same step.
+  the Morfius row in the same step.
 - **Turning one off.** `disableMacExport(calendar)` (`turnOffRow`) never
-  deletes an event Oculus did not write, and changes nothing else in Oculus
+  deletes an event Morfius did not write, and changes nothing else in Morfius
   or in the other two. It waits out a run in flight and starts none until it
   is done (`runQueue`'s `whilePaused`); a run asked for meanwhile, or still
   owed when it began (a note's 2 s debounce keeps going), starts right
   after, so the other two end as a run leaves them. Under `exclusiveMacRows` it
   re-reads the row by id (the list's identifier can be stale; a row already
-  gone is left alone). With full access, Oculus first syncs one last time
+  gone is left alone). With full access, Morfius first syncs one last time
   (`finalSync`): it adopts lost copies and pulls, so an event the student
   added in Calendar becomes a note with a mapping, but makes or adopts no
   calendar and pushes nothing; a pull that fails or pauses only means more
@@ -345,34 +345,34 @@ already and fails without it.
   either side of now (EventKit caps a predicate at four years, so it asks in
   1,400-day spans) plus each mapped event by id, and removes the calendar
   only if every one is mapped, matched inside that calendar by item
-  identifier then UID (`plan_turn_off`). Otherwise it removes only Oculus's
+  identifier then UID (`plan_turn_off`). Otherwise it removes only Morfius's
   events, in one commit, and the calendar stays with what the student added
   (a student can add events to any of the three on their phone). It resolves
   with `ExportTurnOff`: `removed` (the calendar left Calendar), `kept`
-  (Oculus's events left, the calendar stays with the student's) or
+  (Morfius's events left, the calendar stays with the student's) or
   `unreachable` (no full access, or Calendar refused, so it is all still
-  there). Turning off Oculus Classes or Oculus Deadlines also cuts that
-  slot's layers from an Oculus row that still holds them from before the
+  there). Turning off Morfius Classes or Morfius Deadlines also cuts that
+  slot's layers from a Morfius row that still holds them from before the
   split, or the next split would make it again. The row's switch
   turns it off, and a toast says which of the three happened. Each row's ⋯
-  (`ExportRowMenu`) holds a checkbox per layer its slot carries (Oculus:
-  Notes, Tasks; Oculus Classes: Classes, Recordings; none for Oculus
+  (`ExportRowMenu`) holds a checkbox per layer its slot carries (Morfius:
+  Notes, Tasks; Morfius Classes: Classes, Recordings; none for Morfius
   Deadlines) and Refresh now. A row has no second line but its `last_error`:
   the paused notes (`NOTES_PAUSED_MESSAGE`) as an amber warning, anything
   else as an error.
-- **An install from before the three calendars** has one Oculus row whose
+- **An install from before the three calendars** has one Morfius row whose
   layers may include classes, recordings and deadlines; one that stored none
   (or unreadable ones) meant the four defaults, which migration 79 writes
   out (`["class","due","note","task"]`) before it sets the slot. The next run splits
   it first (`splitLegacyLayers`, under `exclusiveMacRows`): for each slot
-  whose layers the Oculus row holds, it makes that calendar with exactly
-  those layers if no row holds the slot, then cuts them from the Oculus row.
+  whose layers the Morfius row holds, it makes that calendar with exactly
+  those layers if no row holds the slot, then cuts them from the Morfius row.
   A layer the student had unticked makes no calendar. A calendar that can't
-  be made leaves its layers on the Oculus row, which keeps sending them and
-  says why, and the next run tries again; a run sends a layer from Oculus
+  be made leaves its layers on the Morfius row, which keeps sending them and
+  says why, and the next run tries again; a run sends a layer from Morfius
   only while its slot has no row (`effectiveLayers`), so a quit between
-  making a row and cutting Oculus's layers never sends it twice. The split
-  touches no note and no mapping: the old copies leave Oculus's set, so its
+  making a row and cutting Morfius's layers never sends it twice. The split
+  touches no note and no mapping: the old copies leave Morfius's set, so its
   push deletes them, and the new calendar's push creates them.
 - **What goes out** (`desiredEvents`): `loadCalendar`'s events in a row's
   layers from 30 days back to 400 ahead, never an `external` one. The title
@@ -383,14 +383,14 @@ already and fails without it.
   because Calendar draws a zero-length event as a sliver that can't be read
   or dragged. An all-day end is exclusive here and inclusive (23:59:59) in
   EventKit; `export_write_bounds` and `normalize_event_times` convert.
-- **One run syncs every export row** (`runExport`): Oculus Classes and
-  Oculus Deadlines first, Oculus last. Each row syncs on its own, with its
+- **One run syncs every export row** (`runExport`): Morfius Classes and
+  Morfius Deadlines first, Morfius last. Each row syncs on its own, with its
   mappings, its identifier and its own EventKit commit; a row that fails
   records its error on that row, the others still run, and the first error
-  is raised at the end. Oculus's sync is pull, then push; the others only
+  is raised at the end. Morfius's sync is pull, then push; the others only
   push, and an event the student adds to them is left alone. A sync reads
   the calendar's window plus every mapped event by id, so a note moved past
-  the window is still found. Each `calendar_exports` row maps an Oculus id
+  the window is still found. Each `calendar_exports` row maps a Morfius id
   (`local_<n>`, a Canvas id, `lecture_<id>`, `task_<id>`) to the event's
   `calendarItemIdentifier` and `calendarItemExternalIdentifier`
   (tab-separated in `external_id`), the fingerprint of what was last written
@@ -400,22 +400,22 @@ already and fails without it.
     by fingerprint (`adoptByFingerprint`: an event saved before its mapping
     was written, or one whose identifiers both changed). Only then is one
     gone. The UID fallback is confined to the row's own calendar, since
-    copies of an event in other calendars, Oculus's other two included, can
+    copies of an event in other calendars, Morfius's other two included, can
     share it.
-  - **Pull (Oculus only, notes only, and only when the Notes layer goes
-    out).** Changed in Calendar and not in Oculus → the note takes the
+  - **Pull (Morfius only, notes only, and only when the Notes layer goes
+    out).** Changed in Calendar and not in Morfius → the note takes the
     change (the code prefix stripped). Changed on both sides → the later of
     `lastModifiedDate` and `local_events.updated_at` wins; a tie, or no
-    Calendar time, keeps Oculus's. "Changed" means the fingerprint moved
+    Calendar time, keeps Morfius's. "Changed" means the fingerprint moved
     from the stored one, not a timestamp, so a CalDAV sync that only touches
     `lastModifiedDate` changes nothing. Gone from Calendar → the note is
-    deleted. An unmatched event in the Oculus calendar becomes a note with
+    deleted. An unmatched event in the Morfius calendar becomes a note with
     `source = 'calendar'` ("Added in Calendar" on its card). Pulled notes are
     written through `localEvents.ts`, so `updated_at` is set and the
     calendar reloads, without scheduling another run. A pulled update or
     delete is a compare-and-set against the note as the run read it
     (`updateLocalEventIfUnchanged`, `deleteLocalEventIfUnchanged`): a note
-    edited in Oculus during the run keeps that edit, and the push sends it.
+    edited in Morfius during the run keeps that edit, and the push sends it.
   - **Push.** Desired events are diffed against the row's `calendar_exports`
     by fingerprint: new ones are created, one whose fingerprint moved or
     whose event no longer matches it (an edit made in Calendar) is written
@@ -424,12 +424,12 @@ already and fails without it.
     note's update keeps whatever the student put there.
 - **Guards.**
   - Without full access a run reads and writes nothing; every export row
-    says "Oculus can't write to your calendars".
+    says "Morfius can't write to your calendars".
   - If a row's identifier finds no calendar, the run first looks for its
     calendar under a new identifier (a full CalDAV resync, or an account
     switched off and on, changes it): `mac_calendar_find_export` picks a
     writable calendar titled exactly as the slot's, the one holding most
-    mapped events first (`pick_adoptable`, so Oculus never adopts Oculus
+    mapped events first (`pick_adoptable`, so Morfius never adopts Morfius
     Classes), never one another export row holds. A row with mapped events
     adopts only a calendar holding at least one of them, so an old copy left
     in Calendar by a turn-off without access is never taken for the current
@@ -437,28 +437,28 @@ already and fails without it.
     its mappings, removing an Off row the import listed for it. Only when
     there is none (the student deleted it) does it make the calendar again,
     drop that row's mappings and push everything; no note is deleted, and
-    the row says "Oculus made its calendar again: it was gone from Calendar"
+    the row says "Morfius made its calendar again: it was gone from Calendar"
     until the next run. It first re-reads its own row by id and makes
     nothing if that calendar was turned off meanwhile. Finding or making the
     calendar and saving its identifier on the row run under
     `exclusiveMacRows`, as do the import's listing steps, so a refresh never
     adds the new calendar as an Off row with the export row's identifier.
-  - If more than half of Oculus's mapped notes, and at least two, are
+  - If more than half of Morfius's mapped notes, and at least two, are
     missing at once, nothing is deleted and no event becomes a note; edits
-    still come back, missing notes are not pushed again, and the Oculus row
-    says "Oculus paused syncing notes: many disappeared from Calendar"
+    still come back, missing notes are not pushed again, and the Morfius row
+    says "Morfius paused syncing notes: many disappeared from Calendar"
     (`last_error`) until a run finds them or it is turned off and on. One
     note deleted on its own is deleted.
   - A pull deletes only mapped notes, never one created before export or
     whose push failed, and only one still going out (in the window, with
     the Notes layer on) whose event was saved: a mapping left behind for a
     note whose event the push removed never deletes the note.
-  - Calendar commits before Oculus saves the mappings, so a push first
+  - Calendar commits before Morfius saves the mappings, so a push first
     writes each create as a planned mapping (no identifiers, the fingerprint
     it is written with) and takes the plans back if the batch fails. After a
     quit between the commit and the mappings, the next run adopts the event
     by that fingerprint even if the item changed since. An unmatched event
-    in Oculus that reads exactly as any one-way event in the window, in any
+    in Morfius that reads exactly as any one-way event in the window, in any
     layer and whichever calendars are on (`oneWayFingerprints`: a class or
     deadline copy left behind by the split, or a recording's with Recordings
     off), is never made a note and never deleted. Each step's mapping writes
@@ -495,7 +495,7 @@ starts nothing.
   have landed (`afterScrape`, under the `calendar` sync option: `all`), the calendar page's Refresh (`all`), the
   Sync now in Settings → Calendars (`all`), and Settings finding Calendar
   access turned on when the window comes back (`mac`). These run whatever the switch says.
-- **On their own** while Oculus is open and "Sync automatically" is on
+- **On their own** while Morfius is open and "Sync automatically" is on
   (`startAutoSync`, mounted once by `useCalendarAutoSync` in `AppLayout`
   after the store has read `settings`):
   - everything (`all`) once at launch, after the first page has painted;
@@ -520,8 +520,8 @@ starts nothing.
     timers.
 
   Each trigger reads the switch when it fires: turning it off lets a run in
-  flight finish and starts nothing new. Nothing runs while Oculus is closed,
-  and the CLI syncs links only in `oculus run`.
+  flight finish and starts nothing new. Nothing runs while Morfius is closed,
+  and the CLI syncs links only in `morfius run`.
 - **One at a time.** Runs never overlap (`scopeQueue`): calls during a run
   queue one more after it, covering every scope they asked for (`links` and
   `mac` make `all`), and each resolves with the failures of the run that
@@ -590,7 +590,7 @@ It uses the minute clock for the current index and discards stale reads after
 a subject change or unmount. The Lectures tab groups through this model;
 its download and progress events also reload the rows.
 
-## What Oculus owns lives outside the Canvas table
+## What Morfius owns lives outside the Canvas table
 
 - `local_events` is never touched by a sync and is merged by `loadCalendar`
   *after* Canvas and lectures, so a local `class` cannot suppress recordings.
@@ -598,7 +598,7 @@ its download and progress events also reload the rows.
   under a "Personal" key (`NO_SUBJECT`) that draws in neutral grey
   (`PERSONAL_COLOR`), matching Personal projects.
 - Chat cards address these rows as `local_<id>`, the same ids printed by
-  `oculus calendar` and `oculus project events`. Rust refuses other event ids
+  `morfius calendar` and `morfius project events`. Rust refuses other event ids
   for changes or deletes. A date-only start is all day; only `class` events
   accept an end. Apply and Undo share the proposal transaction and stale-row
   checks described in [projects.md](./projects.md#two-writers-enforce-the-same-rules).
@@ -633,7 +633,7 @@ and the card slides in (the list slides back the other way, focus on the row
 left). Every action closes the holding popover first.
 
 A Canvas deadline's card offers **Open assignment**: the subject's synced
-assignment or quiz page in Oculus (`findAssignmentFile` in
+assignment or quiz page in Morfius (`findAssignmentFile` in
 `app/src/lib/planning/calendar/assignmentFile.ts` matches the document whose
 Open in Canvas link is the event's URL, else its title, since a quiz's entry
 links to its assignment shell). With no synced page yet, it opens the Canvas
@@ -767,7 +767,7 @@ menu has a key, because the calendar has no list keys.
 - **Layers filter after `loadCalendar`**, so switching Classes off never
   brings a timetabled subject's recordings back.
 - **What persists**: the view, the hidden layers, the hidden calendars
-  (`hiddenCalendars`, by id), 24 hours and the subject filter, one JSON object in `localStorage` (`oculus-calendar-display-v1`),
+  (`hiddenCalendars`, by id), 24 hours and the subject filter, one JSON object in `localStorage` (`morfius-calendar-display-v1`),
   read field by field (`readCalDisplay`): an unknown field is dropped and a
   missing or spoiled one takes its default. The anchor date does not persist.
 

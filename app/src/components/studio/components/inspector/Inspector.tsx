@@ -34,7 +34,7 @@ export function Inspector({
   tokens: Record<string, unknown> | null;
   onChange: (values: PropValues) => void;
 }) {
-  const sections = useInspectorSections("oculus-studio-components-sections");
+  const sections = useInspectorSections("morfius-studio-components-sections");
   if (props.length === 0) {
     return <p className="py-3 text-[12.5px] text-muted-foreground">This component takes no props.</p>;
   }

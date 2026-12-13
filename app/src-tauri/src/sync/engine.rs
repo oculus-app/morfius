@@ -418,7 +418,7 @@ impl Engine {
             for n in 0..self.download_workers {
                 let (pool, trace) = (Arc::clone(&pool), trace.clone());
                 let spawned = std::thread::Builder::new()
-                    .name(format!("oculus-download-{n}"))
+                    .name(format!("morfius-download-{n}"))
                     .spawn_scoped(scope, move || {
                         let _trace = trace::bind_thread(trace);
                         self.download_worker(&pool);
@@ -440,7 +440,7 @@ impl Engine {
                 let trace = trace.clone();
                 // A worker the OS refuses leaves the others, and this thread, to it.
                 let spawned = std::thread::Builder::new()
-                    .name(format!("oculus-course-{n}"))
+                    .name(format!("morfius-course-{n}"))
                     .spawn_scoped(scope, move || {
                         let _trace = trace::bind_thread(trace);
                         work();
@@ -548,7 +548,7 @@ impl Engine {
                 .then(|| {
                     let tracing = trace::active();
                     std::thread::Builder::new()
-                        .name("oculus-ed".into())
+                        .name("morfius-ed".into())
                         .spawn_scoped(scope, move || {
                             let _trace = trace::bind_thread(tracing);
                             self.ed_phase(c);

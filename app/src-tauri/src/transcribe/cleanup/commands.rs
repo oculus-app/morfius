@@ -237,7 +237,7 @@ pub fn sweep_strays() {
     let found = s1::sweep();
     if !found.is_empty() {
         elog!(
-            "[oculus] ended {} stray S1-mini server process(es)",
+            "[morfius] ended {} stray S1-mini server process(es)",
             found.len()
         );
     }

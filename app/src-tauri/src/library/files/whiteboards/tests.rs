@@ -1,6 +1,6 @@
 use super::*;
-const DOCUMENT: &str = r#"{"type":"oculus-whiteboard","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"dots"}"#;
-const NOTEBOOK: &str = r##"{"type":"oculus-whiteboard","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"#e4e5ea","paper":{"pages":[{"id":"p1","width":595,"height":842,"template":"grid"}]}}"##;
+const DOCUMENT: &str = r#"{"type":"morfius-whiteboard","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"dots"}"#;
+const NOTEBOOK: &str = r##"{"type":"morfius-whiteboard","version":1,"elements":[],"viewport":{"x":0,"y":0,"zoom":1},"background":"#e4e5ea","paper":{"pages":[{"id":"p1","width":595,"height":842,"template":"grid"}]}}"##;
 
 #[test]
 fn whiteboard_lifecycle_is_atomic_and_scoped() {
@@ -177,7 +177,7 @@ fn each_kind_takes_its_extension_anywhere_in_the_own_files() {
     for rel in [
         "courses/X/Course/Files/a.notebook",
         "courses/X/course/a.whiteboard",
-        "courses/X/.oculus/a.notebook",
+        "courses/X/.morfius/a.notebook",
         "courses/X/.notebook",
         "courses/X/.hidden.notebook",
         "courses/X/../a.notebook",
@@ -195,8 +195,8 @@ fn each_kind_takes_its_extension_anywhere_in_the_own_files() {
         DOCUMENT,
     )
     .unwrap();
-    std::fs::create_dir_all(root.join("courses/X/.oculus")).unwrap();
-    std::fs::write(root.join("courses/X/.oculus/stray.notebook"), NOTEBOOK).unwrap();
+    std::fs::create_dir_all(root.join("courses/X/.morfius")).unwrap();
+    std::fs::write(root.join("courses/X/.morfius/stray.notebook"), NOTEBOOK).unwrap();
     assert!(list_at(&root, DrawingKind::Notebook, "X")
         .unwrap()
         .is_empty());
@@ -244,7 +244,7 @@ fn read_dir_names(root: &std::path::Path, rel: &str) -> Vec<String> {
 #[test]
 fn a_legacy_canvas_is_a_drawing_only_by_its_type_and_only_when_whole() {
     use legacy::{of_bytes, whiteboard_name, Contents};
-    let legacy_type = DOCUMENT.replace("oculus-whiteboard", "oculus-canvas");
+    let legacy_type = DOCUMENT.replace("morfius-whiteboard", "morfius-canvas");
     assert_eq!(of_bytes(legacy_type.as_bytes()), Contents::Drawing);
     assert_eq!(of_bytes(DOCUMENT.as_bytes()), Contents::Drawing);
     assert_eq!(of_bytes(br#"{"nodes":[],"edges":[]}"#), Contents::Other);
@@ -293,6 +293,6 @@ fn a_drawing_is_made_listed_and_renamed_at_the_top_level() {
     let renamed = rename_at(&root, "Ideas.whiteboard", "Plan").unwrap();
     assert_eq!(renamed.relative_path, "Plan.whiteboard");
     assert!(root.join("Plan.whiteboard").is_file());
-    assert!(create_in(&root, DrawingKind::Whiteboard, ".oculus", "x", DOCUMENT).is_err());
+    assert!(create_in(&root, DrawingKind::Whiteboard, ".morfius", "x", DOCUMENT).is_err());
     assert!(create_in(&root, DrawingKind::Whiteboard, "courses", "x", DOCUMENT).is_err());
 }

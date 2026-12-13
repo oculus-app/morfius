@@ -89,9 +89,9 @@ describe('SVG export', () => {
   test('a notebook has a clip path per page and wraps each run of elements in its page clip', () => {
     const svg = exportWhiteboardSvg(doc([overhang, box('two', 0, 250)]), measure, { notebook: true });
     expect(svg).toContain('viewBox="-82 -32 164 474"');
-    expect(svg).toContain('<clipPath id="oculus-page-0"><rect x="-50" y="0" width="100" height="200"/></clipPath>');
-    expect(svg).toContain('<clipPath id="oculus-page-1"><rect x="-50" y="210" width="100" height="200"/></clipPath>');
-    expect(svg).toMatch(/<g clip-path="url\(#oculus-page-0\)"><g transform="translate\(40,50\)">.*<\/g><\/g><g clip-path="url\(#oculus-page-1\)"><g transform="translate\(0,250\)">/);
+    expect(svg).toContain('<clipPath id="morfius-page-0"><rect x="-50" y="0" width="100" height="200"/></clipPath>');
+    expect(svg).toContain('<clipPath id="morfius-page-1"><rect x="-50" y="210" width="100" height="200"/></clipPath>');
+    expect(svg).toMatch(/<g clip-path="url\(#morfius-page-0\)"><g transform="translate\(40,50\)">.*<\/g><\/g><g clip-path="url\(#morfius-page-1\)"><g transform="translate\(0,250\)">/);
   });
   test('a whiteboard holding paper exports exactly as the same whiteboard without it: no pages, no clips', () => {
     const svg = exportWhiteboardSvg(doc([overhang]), measure);

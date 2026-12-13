@@ -20,7 +20,7 @@ const { SkillsAndMcpView } = await import("@/components/settings/skills/SkillsAn
 const { PluginsTab } = await import("@/components/settings/skills/PluginsTab");
 const { SkillRow } = await import("@/components/settings/skills/SkillRows");
 const { SKILL_GROUP_ICON, glyphFor, pluginGlyph, skillGlyph } = await import("@/components/settings/skills/glyphs");
-const { OculusIcon } = await import("@/components/icons/OculusIcon");
+const { MorfiusIcon } = await import("@/components/icons/MorfiusIcon");
 const { Lightning, PuzzlePiece, StripeLogo, Video } = await import("@phosphor-icons/react");
 if (bare) for (const key of ["window", "document"]) delete (globalThis as Record<string, unknown>)[key];
 
@@ -36,10 +36,10 @@ const EXTRAS: Extras = {
   ],
   skills: [
     {
-      name: "oculus-library",
+      name: "morfius-library",
       description: LONG,
-      group: "oculus",
-      path: "/lib/.oculus/agents/.claude/skills/oculus-library/SKILL.md",
+      group: "morfius",
+      path: "/lib/.morfius/agents/.claude/skills/morfius-library/SKILL.md",
       agents: ["claude", "codex"],
       userInvocable: true,
       origin: "folder",
@@ -154,7 +154,7 @@ describe("Skills tab", () => {
 
   test("groups with rows, each with its count, and the total in the toolbar", () => {
     expect(html).toContain("Search 4 skills");
-    expect(html).toContain('aria-label="Oculus"');
+    expect(html).toContain('aria-label="Morfius"');
     expect(html).toContain('aria-label="Personal"');
     expect(html).toContain('aria-label="Plugins"');
     expect(html).not.toContain('aria-label="Installed"');
@@ -167,7 +167,7 @@ describe("Skills tab", () => {
     expect(html).toContain('tabular-nums">2 skills<');
     expect(html).not.toContain("Builds with the AI SDK.");
     expect(html.split('aria-label="View the Vercel plugin"').length - 1).toBe(1);
-    expect(html).not.toContain('aria-label="Use Vercel in Oculus chats"');
+    expect(html).not.toContain('aria-label="Use Vercel in Morfius chats"');
     expect(html).toMatch(/aria-label="View the Vercel plugin"[^>]*>View plugin<svg/);
     expect(html).not.toContain("2 skills · 1 MCP server · hooks");
     expect(html).not.toContain('aria-label="Turn every switchable row in Plugins');
@@ -193,7 +193,7 @@ describe("Skills tab", () => {
   });
 
   test("a skill with a folder is a button; one without says why instead", () => {
-    expect(html).toContain('aria-label="Open oculus-library"');
+    expect(html).toContain('aria-label="Open morfius-library"');
     expect(html).not.toContain('aria-label="Open notion-notes"');
     expect(html).toContain("· Claude account");
   });
@@ -277,10 +277,10 @@ describe("switches", () => {
   const html = render("skills");
 
   test("every row has a switch named for it, outside the row's own button", () => {
-    expect(html).toContain('aria-label="Use oculus-library in Oculus chats"');
+    expect(html).toContain('aria-label="Use morfius-library in Morfius chats"');
     expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
     const plugins = render("plugins");
-    expect(plugins).toContain('aria-label="Use Vercel in Oculus chats"');
+    expect(plugins).toContain('aria-label="Use Vercel in Morfius chats"');
     expect(plugins).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
   });
 
@@ -298,7 +298,7 @@ describe("switches", () => {
       ...EXTRAS,
       skills: [{ ...EXTRAS.skills[0], locked: "Every chat's brief names it." }],
     });
-    expect(locked).toMatch(/aria-label="Use oculus-library in Oculus chats: on\. Every chat&#x27;s brief names it\."/);
+    expect(locked).toMatch(/aria-label="Use morfius-library in Morfius chats: on\. Every chat&#x27;s brief names it\."/);
     expect(locked).toMatch(/<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*disabled=""/);
     expect(locked).toMatch(/Every chat&#x27;s brief names it\."[^>]*><svg/);
   });
@@ -320,13 +320,13 @@ describe("switches", () => {
   test("a failed write is said inline, the rows kept", () => {
     const failed = render("skills", EXTRAS, null, { ...NO_SWITCHING, writeError: "disk full" });
     expect(failed).toContain("Couldn’t save that switch: disk full");
-    expect(failed).toContain("oculus-library");
+    expect(failed).toContain("morfius-library");
   });
 
   test("a plugin's server has no switch of its own: its row ends in a button to its plugin", () => {
     const mcp = render("mcp");
     expect(mcp).toContain("Vercel plugin");
-    expect(mcp).not.toContain('aria-label="Use Vercel in Oculus chats');
+    expect(mcp).not.toContain('aria-label="Use Vercel in Morfius chats');
     expect(mcp.split('aria-label="View the Vercel plugin"').length - 1).toBe(1);
     expect(mcp).not.toContain('aria-label="Turn every switchable row in From plugins');
     expect(mcp).toContain('tabular-nums">3 of 3 on<');
@@ -366,7 +366,7 @@ describe("MCP servers tab", () => {
 
 describe("row glyphs", () => {
   test("a built-in takes its own, a vendor's name its mark, and nothing else is guessed", () => {
-    expect(skillGlyph("oculus-lectures")).toBe(Video);
+    expect(skillGlyph("morfius-lectures")).toBe(Video);
     expect(skillGlyph("stripe-docs")).toBe(StripeLogo);
     expect(pluginGlyph("Stripe")).toBe(StripeLogo);
     expect(skillGlyph("pdf")).toBe(Lightning);
@@ -379,9 +379,9 @@ describe("row glyphs", () => {
     expect(glyphFor("Vercel_Assistant", Lightning)).not.toBe(Lightning);
   });
 
-  test("Oculus's own group wears the app's owl, drawn in the text colour", () => {
-    expect(SKILL_GROUP_ICON.oculus).toBe(OculusIcon);
-    expect(render("skills")).not.toContain("oculus-mark.svg");
+  test("Morfius's own group wears the app's owl, drawn in the text colour", () => {
+    expect(SKILL_GROUP_ICON.morfius).toBe(MorfiusIcon);
+    expect(render("skills")).not.toContain("morfius-mark.svg");
   });
 });
 
@@ -396,7 +396,7 @@ describe("loading and failure", () => {
   test("a failed refresh keeps the rows", () => {
     const html = render("skills", EXTRAS, "boom");
     expect(html).toContain("Couldn’t refresh: boom");
-    expect(html).toContain("oculus-library");
+    expect(html).toContain("morfius-library");
   });
 });
 
@@ -409,7 +409,7 @@ describe("installed skills", () => {
         name: "pptx",
         description: "Creates, edits and reads PowerPoint decks. Use when a .pptx file is involved.",
         group: "installed",
-        path: "/lib/.oculus/agents/skills-installed/pptx/SKILL.md",
+        path: "/lib/.morfius/agents/skills-installed/pptx/SKILL.md",
         agents: ["claude", "codex"],
         userInvocable: true,
         origin: "folder",
@@ -437,8 +437,8 @@ describe("installed skills", () => {
 
   test("an installed row has a remove action beside its switch; others do not", () => {
     expect(html).toContain('aria-label="Remove pptx"');
-    expect(html).not.toContain('aria-label="Remove oculus-library"');
-    expect(html).toContain('aria-label="Use pptx in Oculus chats"');
+    expect(html).not.toContain('aria-label="Remove morfius-library"');
+    expect(html).toContain('aria-label="Use pptx in Morfius chats"');
   });
 
   test("the toolbar has no Add skill button", () => {

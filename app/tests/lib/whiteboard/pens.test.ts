@@ -6,7 +6,7 @@ import { DEFAULT_DRAWING_STYLE, inspectorSections, newElementStyle, patchElement
 
 const stroke = (pen?: WhiteboardPen, points = [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 40, y: 20 }, { x: 60, y: 20 }]): WhiteboardElement =>
   ({ id: 'ink', type: 'freedraw', x: 5, y: 5, width: 60, height: 20, stroke: '#123456', fill: 'transparent', strokeWidth: 4, style: 'clean', seed: 2, points, ...(pen ? { pen } : {}) });
-const document = (elements: WhiteboardElement[]): WhiteboardDocument => ({ type: 'oculus-whiteboard', version: 1, elements, viewport: { x: 0, y: 0, zoom: 1 }, background: '#ffffff' });
+const document = (elements: WhiteboardElement[]): WhiteboardDocument => ({ type: 'morfius-whiteboard', version: 1, elements, viewport: { x: 0, y: 0, zoom: 1 }, background: '#ffffff' });
 /** The discs of an outline as [centre x, centre y, radius]. */
 const discs = (d: string) => [...d.matchAll(/M(-?[\d.]+) (-?[\d.]+)a([\d.]+)/g)].map(match => [Number(match[1]) + Number(match[3]), Number(match[2]), Number(match[3])]);
 

@@ -47,7 +47,7 @@ pub(in crate::harness) fn refresh(sink: Sink) {
             }
         })
     {
-        elog!("[oculus] antigravity quota worker: {e}");
+        elog!("[morfius] antigravity quota worker: {e}");
     }
 }
 
@@ -94,13 +94,13 @@ fn renewed() -> Option<Credentials> {
         Ok(run) if run.success => Credentials::load(),
         Ok(run) => {
             elog!(
-                "[oculus] antigravity sign-in renewal: {}",
+                "[morfius] antigravity sign-in renewal: {}",
                 run.stderr.trim()
             );
             None
         }
         Err(e) => {
-            elog!("[oculus] antigravity sign-in renewal: {e}");
+            elog!("[morfius] antigravity sign-in renewal: {e}");
             None
         }
     }

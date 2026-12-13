@@ -53,22 +53,22 @@ export interface ExportIo {
   /** Runs `step` while nothing lists Mac calendars into rows (`exclusiveMacRows`). */
   exclusive<T>(step: () => Promise<T>): Promise<T>;
   /** Removes a turned-off calendar, or only `known` when it holds an event
-   *  Oculus did not write (`mac_calendar_delete_export`). */
+   *  Morfius did not write (`mac_calendar_delete_export`). */
   removeCalendar(calendarIdentifier: string, known: MacExportKnownRef[]): Promise<MacExportTurnOff>;
 }
 
-export const EXPORT_DENIED_MESSAGE = "Oculus can't write to your calendars";
+export const EXPORT_DENIED_MESSAGE = "Morfius can't write to your calendars";
 
 /** A row's note after a run made its calendar again. */
-export const EXPORT_RECREATED_MESSAGE = "Oculus made its calendar again: it was gone from Calendar";
+export const EXPORT_RECREATED_MESSAGE = "Morfius made its calendar again: it was gone from Calendar";
 
 /**
- * One export run over every Oculus calendar: Oculus Classes and Oculus
- * Deadlines first, then Oculus, which pulls notes back before it pushes. Each
+ * One export run over every Morfius calendar: Morfius Classes and Morfius
+ * Deadlines first, then Morfius, which pulls notes back before it pushes. Each
  * row syncs on its own (its mappings, its identifier, its EventKit commit); a
  * row that fails records its error and the rest still run, and the first
  * error is raised at the end. Without full access nothing is read or
- * written. An Oculus row from before the split is split first.
+ * written. A Morfius row from before the split is split first.
  */
 export async function runExport(io: ExportIo, nowMs = Date.now()): Promise<void> {
   let rows = exportRows(await io.listCalendars());
@@ -100,7 +100,7 @@ export async function runExport(io: ExportIo, nowMs = Date.now()): Promise<void>
       io.changed();
     }
   }
-  // A calendar the split couldn't make: its layers still go to Oculus,
+  // A calendar the split couldn't make: its layers still go to Morfius,
   // whose row says why.
   const own = rows.find((r) => r.export_slot === "own");
   if (splitFailure && own && !failed.has(own.id)) {
@@ -113,8 +113,8 @@ export async function runExport(io: ExportIo, nowMs = Date.now()): Promise<void>
 
 /**
  * A row's last sync before it is turned off: adopts lost copies of its own
- * events and, on Oculus, pulls what was added or changed in Calendar into
- * notes with mappings, so every event Oculus has a note or item for is known.
+ * events and, on Morfius, pulls what was added or changed in Calendar into
+ * notes with mappings, so every event Morfius has a note or item for is known.
  * It makes or adopts no calendar and pushes nothing.
  */
 export async function finalSync(io: ExportIo, row: DbExternalCalendar, nowMs = Date.now()): Promise<void> {
@@ -168,7 +168,7 @@ async function sync(
     await io.writeMappings(row.id, adopted, []);
     mappings = withMappings(mappings, adopted);
 
-    // Only Oculus pulls; a one-way calendar's unmatched events stay there.
+    // Only Morfius pulls; a one-way calendar's unmatched events stay there.
     if (row.export_slot === "own" && layers.includes("note")) {
       const pull = planPull({
         calendarId: row.id,
@@ -181,18 +181,18 @@ async function sync(
       });
       paused = pull.paused;
       const writes: DbCalendarExport[] = [...pull.refreshes];
-      // A note edited in Oculus since it was read keeps that edit: the pull
-      // skips it, and the push sends the newer Oculus side.
+      // A note edited in Morfius since it was read keeps that edit: the pull
+      // skips it, and the push sends the newer Morfius side.
       const gone: string[] = [];
       for (const u of pull.updates) {
         if (await io.updateNote(u.localId, u.input, u.seen)) writes.push(u.mapping);
       }
       for (const c of pull.creates) {
         const id = await io.createNote(c.input);
-        writes.push({ ...c.mapping, oculus_id: `local_${id}` });
+        writes.push({ ...c.mapping, morfius_id: `local_${id}` });
       }
       for (const d of pull.deletes) {
-        if (await io.deleteNote(d.localId, d.seen)) gone.push(d.oculusId);
+        if (await io.deleteNote(d.localId, d.seen)) gone.push(d.morfiusId);
       }
       await io.writeMappings(row.id, writes, gone);
       mappings = withMappings(mappings, writes, gone);
@@ -213,11 +213,11 @@ async function sync(
   const { creates, updates, deletes } = push.batch;
   const writes: DbCalendarExport[] = [...push.refreshes];
   if (creates.length + updates.length + deletes.length > 0) {
-    const byId = new Map(desired.map((d) => [d.oculusId, d]));
+    const byId = new Map(desired.map((d) => [d.morfiusId, d]));
     const applied = await applyJournaled(io, row.id, identifier, push.batch, mappings, byId);
     for (const s of applied.saved) {
-      const d = byId.get(s.oculusId);
-      if (d) writes.push(mappingFor(row.id, s.oculusId, s, d.fingerprint));
+      const d = byId.get(s.morfiusId);
+      if (d) writes.push(mappingFor(row.id, s.morfiusId, s, d.fingerprint));
     }
   }
   await io.writeMappings(row.id, writes, push.dropped);
@@ -243,18 +243,18 @@ async function applyJournaled(
   mappings: readonly DbCalendarExport[],
   byId: ReadonlyMap<string, DesiredEvent>,
 ): Promise<MacExportApplyResult> {
-  const previous = new Map(mappings.map((m) => [m.oculus_id, m]));
+  const previous = new Map(mappings.map((m) => [m.morfius_id, m]));
   const planned = batch.creates.flatMap((c) => {
-    const d = byId.get(c.oculusId);
+    const d = byId.get(c.morfiusId);
     const unsaved = { itemId: "", externalId: null, lastModifiedAt: null };
-    return d ? [mappingFor(calendarId, c.oculusId, unsaved, d.fingerprint)] : [];
+    return d ? [mappingFor(calendarId, c.morfiusId, unsaved, d.fingerprint)] : [];
   });
   await io.writeMappings(calendarId, planned, []);
   try {
     return await io.apply(identifier, batch);
   } catch (err) {
-    const restore = planned.flatMap((p) => previous.get(p.oculus_id) ?? []);
-    const unplanned = planned.filter((p) => !previous.has(p.oculus_id)).map((p) => p.oculus_id);
+    const restore = planned.flatMap((p) => previous.get(p.morfius_id) ?? []);
+    const unplanned = planned.filter((p) => !previous.has(p.morfius_id)).map((p) => p.morfius_id);
     await io.writeMappings(calendarId, restore, unplanned);
     throw err;
   }

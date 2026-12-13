@@ -5,10 +5,10 @@
   "model": "gpt-6.1-sol",
   "capture_date": "2026-11-15",
   "source": "stage 2 Codex probe 02-command-decline.jsonl, frames 15-80 (turn 1)",
-  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Oculus bridge's for this permission mode.",
+  "redaction": "Server frames only. Home-folder paths become /Users/student and the probe's temp folder suffixes are removed; MCP startup, hook, remote-control, account and settings notifications from the student's own plugins are dropped. The probe sent its own turn/start (scratch sandbox, low effort); the expected outbound is the Morfius bridge's for this permission mode.",
   "scenario": "a command escalation declined",
   "frames": 47,
-  "sha256": "430f43005fe4d2cd6d0dac82fa273a2d7d0f36939f9fb1a4b21b67c0e1d919e8",
+  "sha256": "3860e863dfdd3ac1670f8d2958c8d5b8704d000bff31060db468efa262762510",
   "expected_outbound": [
     {
       "frame": {

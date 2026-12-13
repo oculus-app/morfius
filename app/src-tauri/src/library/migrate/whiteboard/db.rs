@@ -140,7 +140,7 @@ async fn files(tx: &mut Tx<'_>, rules: &[Rule]) -> Result<(usize, Vec<Rule>), St
         match updated {
             Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
                 elog!(
-                    "[oculus] whiteboard rename: files row {id} stays at {}: {} is another row's",
+                    "[morfius] whiteboard rename: files row {id} stays at {}: {} is another row's",
                     rule.old,
                     rule.new
                 );

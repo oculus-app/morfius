@@ -25,7 +25,7 @@ pub(in crate::harness) const FAILED_BEFORE: &str =
     "The turn before this failed, so the agent did not continue.";
 /// The claim's run could not be written to the thread's queue.
 pub(in crate::harness) const NOT_QUEUED: &str =
-    "Oculus could not queue the agent's next turn, so it did not continue.";
+    "Morfius could not queue the agent's next turn, so it did not continue.";
 
 /// Hold the thread's queue (`store::queue::hold`) and write `reason` on
 /// every card whose waiting continuation that cancelled. Returns those
@@ -187,7 +187,7 @@ pub(in crate::harness) async fn reconcile(pool: &SqlitePool) -> Result<(), Strin
 }
 
 /// What the continuation's run tells the agent, above "Cards in this thread"
-/// (which carries the card's outcome). Marked as Oculus's, not the student's.
+/// (which carries the card's outcome). Marked as Morfius's, not the student's.
 pub(in crate::harness) async fn prompt(pool: &SqlitePool, card: &str) -> Result<String, String> {
     let proposal = crate::db::proposals::get(pool, card).await?;
     let then = follow_up(&proposal.state).unwrap_or_default();
@@ -202,7 +202,7 @@ pub(in crate::harness) async fn prompt(pool: &SqlitePool, card: &str) -> Result<
         _ => "was applied by the student",
     };
     Ok(format!(
-        "(From Oculus, not typed by the student.) Your {} card {card} {outcome}; its outcome is under Cards in this thread. When you proposed it, you asked to continue afterwards with:\n\n{then}",
+        "(From Morfius, not typed by the student.) Your {} card {card} {outcome}; its outcome is under Cards in this thread. When you proposed it, you asked to continue afterwards with:\n\n{then}",
         proposal.kind
     ))
 }

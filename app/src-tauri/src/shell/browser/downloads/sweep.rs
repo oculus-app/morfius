@@ -16,7 +16,7 @@ pub(super) fn sweep(root: &Path, own: u32, alive: impl Fn(u32) -> bool) {
         Ok(entries) => entries,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
         Err(e) => {
-            elog!("[oculus] browser: could not read the download staging folder: {e}");
+            elog!("[morfius] browser: could not read the download staging folder: {e}");
             return;
         }
     };
@@ -31,7 +31,7 @@ pub(super) fn sweep(root: &Path, own: u32, alive: impl Fn(u32) -> bool) {
             std::fs::remove_file(&path)
         };
         if let Err(e) = removed {
-            elog!("[oculus] browser: could not clear a staged download: {e}");
+            elog!("[morfius] browser: could not clear a staged download: {e}");
         }
     }
 }

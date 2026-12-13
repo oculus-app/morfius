@@ -13,7 +13,7 @@ fn studio_creation_is_recognised_through_each_recorded_bridge() {
                     if matches!(key.as_str(), "command" | "CommandLine" | "Command")
                         && value.is_string()
                     {
-                        *value = Value::String("oculus studio new minimax --theme chalk".into());
+                        *value = Value::String("morfius studio new minimax --theme chalk".into());
                     } else {
                         replace(value);
                     }

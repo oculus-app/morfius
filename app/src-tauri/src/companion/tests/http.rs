@@ -109,8 +109,8 @@ async fn a_large_whiteboard_snapshot_arrives_whole_with_its_exact_length() {
     assert!(reply.header("transfer-encoding").is_none());
     assert_eq!(reply.body.len(), disk.len());
     assert!(reply.body == disk, "the snapshot is the file's bytes");
-    assert_eq!(reply.header("x-oculus-epoch"), Some(s.info.epoch.as_str()));
-    assert_eq!(reply.header("x-oculus-revision"), Some("0"));
+    assert_eq!(reply.header("x-morfius-epoch"), Some(s.info.epoch.as_str()));
+    assert_eq!(reply.header("x-morfius-revision"), Some("0"));
     assert_eq!(reply.header("cache-control"), Some("no-store"));
     assert_eq!(reply.header("referrer-policy"), Some("no-referrer"));
 }
@@ -133,7 +133,7 @@ async fn the_snapshot_names_the_file_kind_from_its_path() {
         )
         .await;
         assert_eq!(reply.status, 200);
-        assert_eq!(reply.header("x-oculus-kind"), Some(kind), "file {file}");
+        assert_eq!(reply.header("x-morfius-kind"), Some(kind), "file {file}");
     }
 }
 
@@ -264,7 +264,7 @@ async fn catch_up_comes_from_the_log_until_it_is_evicted() {
     let changes = |query: &str| format!("{}?{query}", s.path("changes"));
     let two = get(s.port, &changes("from=1"), &auth).await;
     assert_eq!(two.status, 200);
-    assert_eq!(two.header("x-oculus-revision"), Some("3"));
+    assert_eq!(two.header("x-morfius-revision"), Some("3"));
     let revisions: Vec<u64> = two
         .json()
         .as_array()

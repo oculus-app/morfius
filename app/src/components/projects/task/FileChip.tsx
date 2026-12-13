@@ -1,5 +1,5 @@
 import { ChipRemove } from "@/components/ui/ChipRemove";
-import { LeavesOculus } from "@/components/files/LeavesOculus";
+import { LeavesMorfius } from "@/components/files/LeavesMorfius";
 import { displayCode } from "@/lib/format/format";
 import { fileReferenceAppearance } from "@/lib/files/referenceAppearance";
 import { fileTitle, openLibraryPath } from "@/lib/files/openFile";
@@ -36,7 +36,7 @@ export function FileChip({ file, onRemove }: { file: DbTaskFile; onRemove: () =>
       >
         <Icon size={14} className={`shrink-0 ${tone}`} />
         <span className="truncate">{title}</span>
-        <LeavesOculus name={file.relative_path} className="-ml-1" />
+        <LeavesMorfius name={file.relative_path} className="-ml-1" />
         {code && <span className="shrink-0 text-[11px] text-muted-foreground">{code}</span>}
       </button>
       <ChipRemove

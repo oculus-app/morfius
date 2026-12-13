@@ -24,8 +24,8 @@ keyd keeps is not: WebKit's WebCrypto master key
 | Handing the session to the in-app browser; WebView2 write/readback sequencing | `app/src-tauri/src/shell/browser/seed.rs`, `app/src-tauri/src/shell/browser/windows.rs` |
 | Keychain entry lifecycle (the fallback for the Okta credentials and for MinerU, Voyage and Groq when keyd is absent) | `app/src-tauri/src/providers/credentials/keychain.rs` (`Secret`), `app/src-tauri/src/providers/credentials/mod.rs` |
 | keyd's login sessions: the vault entries, the cookie rule shared with the sign-in's jar, the two markers, the `session_*` ops and `sign_out`, the one-time import of the old session files | `app/keyd/core/src/session/`, `app/keyd/core/src/ops/session.rs`, `app/keyd/core/src/ops/legacy.rs` |
-| The `canvas` and `ed` routes of `forward` (cookie and `x-token` attached by keyd), its path rules and streaming; the Canvas route's sign-in on a rejected request | `app/keyd/core/src/forward/`, `app/keyd/core/src/ops/forward.rs` ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)) |
-| The `oculus-keyd` client, which the Voyage, MinerU and Groq keys and the Okta credentials and sign-in go through when keyd is installed | `app/keyd/core/src/client.rs` (`credentials::Credentialed`), `app/src-tauri/src/providers/credentials/mod.rs` (`CloudKey`) |
+| The `canvas` and `ed` routes of `forward` (cookie and `x-token` attached by keyd), its path rules and streaming; the Canvas route's sign-in on a rejected request | `app/keyd/core/src/forward/`, `app/keyd/core/src/ops/forward.rs` ([architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key)) |
+| The `morfius-keyd` client, which the Voyage, MinerU and Groq keys and the Okta credentials and sign-in go through when keyd is installed | `app/keyd/core/src/client.rs` (`credentials::Credentialed`), `app/src-tauri/src/providers/credentials/mod.rs` (`CloudKey`) |
 | Credential entry UI (Settings → Canvas, and onboarding's *Never sign in again*; internal builds) | `app/src/components/settings/web/AutoSignIn.tsx`, `app/src/components/onboarding/canvas/NeverSignInAgain.tsx` |
 | WebKit's WebCrypto master key: the per-build names and items, the key's text form, keyd's `webcrypto_key` and its import, the client call | `app/keyd/core/src/names.rs` (`WEBCRYPTO`), `app/keyd/core/src/webcrypto.rs`, `app/keyd/core/src/ops/webcrypto.rs`, `app/keyd/core/src/client/webcrypto.rs`, the app's reader `app/src-tauri/src/shell/webcrypto/mod.rs` (`fetch`) |
 | Calendar links (`.ics` addresses): the `calendar.link.<id>` name family, the shared HTTPS fetch policy, keyd's `fetch_link` op and client call, and the app's keychain fallback | `app/keyd/core/src/names.rs` (`is_calendar_link`), `app/keyd/core/src/link.rs`, `app/keyd/core/src/ops/link.rs`, `app/keyd/core/src/client/link.rs`, `app/src-tauri/src/sources/ics/store.rs` |
@@ -37,7 +37,7 @@ keyd keeps is not: WebKit's WebCrypto master key
 | The guard that no university or single region is named in app code | `app/tests/repo/uniAgnostic.test.ts` |
 | Start over | `app/src-tauri/src/library/storage/start_over.rs`, `app/src/components/settings/library/StartOver.tsx` |
 
-## Oculus works at any university
+## Morfius works at any university
 
 Every student types their own Canvas address, so nothing in app code may
 assume which university, or which region of a service, they are at.
@@ -78,7 +78,7 @@ read-change-write (`institution::learn`), holds one lock, taken after keyd's
 site lock, and lands through a unique temporary file.
 
 - **The student types one thing**, their Canvas address, in Settings → Canvas
-  or `oculus auth canvas <address>`. `institution::configure` keeps only the
+  or `morfius auth canvas <address>`. `institution::configure` keeps only the
   origin, proves it is Canvas (an anonymous `/api/v1/users/self` answers 401
   `{"status":"unauthenticated"}`), and walks the sign-in redirects with no
   session (`probe::walk`): `/login` first, then `/login/saml`. An internal
@@ -100,7 +100,7 @@ site lock, and lands through a unique temporary file.
   forgets the Okta credentials (an internal build), leaves a `start-over` marker in the state
   folder and restarts; the next launch empties the data dir before any thread
   or database handle exists, the student's own folders and files at its top
-  (My Drive) included, keeping (all in `.oculus/`) the two cloud usage
+  (My Drive) included, keeping (all in `.morfius/`) the two cloud usage
   files, the downloaded models (`models/`), keyd's vault, socket and `bin/`,
   and the lock a running keyd may hold on the sign-in attempt record
   (`canvas-session/sign-in.json.lock`), and beside it `.library-move/`, the
@@ -207,7 +207,7 @@ does — only an admin can issue one), so every request carries a snapshotted
   not running) stays connected. A keyd that cannot be asked reads as not
   signed in, logged once. `get_auth_status` is the flag or this run's
   in-memory state, read off the main thread.
-- Signing out (Settings or `oculus auth logout`) is keyd's `sign_out`: it
+- Signing out (Settings or `morfius auth logout`) is keyd's `sign_out`: it
   deletes the Canvas, SSO and Ed sessions and the flag, and writes
   `canvas-session/signed-out`. The SSO one goes too, or the in-app browser
   would pass through SSO and re-save a Canvas session. The app's sign-out
@@ -222,7 +222,7 @@ does — only an admin can issue one), so every request carries a snapshotted
 - Settings' sign-out first deletes the university's session cookies at
   Canvas and the SSO host (`shell::browser::clear_sessions`): those set on the
   host and those on a parent inside the university's own domain. Otherwise a
-  tab still signed in would save the session straight back. `oculus auth logout` cannot reach a running app's
+  tab still signed in would save the session straight back. `morfius auth logout` cannot reach a running app's
   jar, so a Canvas tab open there can still re-save the cookie.
 
 ## The in-app browser is seeded with the same sessions
@@ -303,7 +303,7 @@ clears the attempt guard's failures, pause and wait, by asking keyd
 (`okta_resume`, app only); the app writes the record itself only when keyd
 is absent. The headless
 sign-in has already updated the guard, and keyd has already set the flag, for
-every trigger, so `oculus auth auto` sets nothing. The login window captures
+every trigger, so `morfius auth auto` sets nothing. The login window captures
 cookies after a signed-in Canvas page finishes loading and reports success
 only once the stored session passes the Canvas API probe. A failed capture or
 probe leaves the window open, and another completed Canvas load can retry
@@ -314,7 +314,7 @@ where a browser tab may (`shell::browser::scheme::may_navigate`, its
 `about:` frames, never `file:`, `asset:`, a Tauri scheme or another app's
 ([viewers.md](./viewers.md#the-in-app-browser-is-a-native-page-per-tab-owned-by-rust)).
 
-`oculus auth login` opens the app and waits for a sign-in it did not make
+`morfius auth login` opens the app and waits for a sign-in it did not make
 itself. The signal is keyd's `session_status`: a sign-in is new when Canvas is
 held and the flag is on, and either was not true at the start or `generation`
 differs from the last reading (`auth::signed_in_since`). `generation` restarts
@@ -330,13 +330,13 @@ the attempt guard is compiled only into an internal team build. Every
 published build, the bundle CI and the release make, has none of it.
 
 - **One feature gates it, off by default**: keyd core's `okta`, and
-  `internal-okta` in keyd, `oculus-core`, `oculus-harness` and the app.
+  `internal-okta` in keyd, `morfius-core`, `morfius-harness` and the app.
   Without it keyd answers the `okta_*` ops and `ensure_signed_in` as unknown
   ops, the app registers no `okta_*` command, the CLI has no `auth
   setup|auto|forget|diagnose`, and Vite (`__INTERNAL_OKTA__`,
   `noInternalOktaInBuild`) puts neither `AutoSignIn` nor `NeverSignInAgain`
   in `dist/`.
-- **`bun run dev:internal` and `bun run build:internal` are the internal builds**: `dev:internal` runs `tauri dev --features internal-okta` with `OCULUS_INTERNAL_OKTA=1`, which keyd's dev build (`featuresOf` in `app/scripts/keyd-build.mjs`), the debug CLI (`cliBuildArgs` in `app/scripts/runtime.mjs`) and Vite read. `build:internal` adds `OCULUS_INTERNAL_BUNDLE=1` for an ad-hoc local `.app` bundle with `internal-okta` in the app, the bundled helper (`featuresOf("bundle")`), the release CLI and `vite build`; it refuses `CI` and any release signing identity (`APPLE_SIGNING_IDENTITY` other than `-`) so public bundles stay strictly Okta-free. Under normal `tauri build` or `CI`, neither variable turns Okta on, and the preflight/bundle scripts leave `docs/cli-reference.md`, the published CLI's, alone in internal mode. keyd's source hash covers the feature, so switching builds reinstalls keyd.
+- **`bun run dev:internal` and `bun run build:internal` are the internal builds**: `dev:internal` runs `tauri dev --features internal-okta` with `MORFIUS_INTERNAL_OKTA=1`, which keyd's dev build (`featuresOf` in `app/scripts/keyd-build.mjs`), the debug CLI (`cliBuildArgs` in `app/scripts/runtime.mjs`) and Vite read. `build:internal` adds `MORFIUS_INTERNAL_BUNDLE=1` for an ad-hoc local `.app` bundle with `internal-okta` in the app, the bundled helper (`featuresOf("bundle")`), the release CLI and `vite build`; it refuses `CI` and any release signing identity (`APPLE_SIGNING_IDENTITY` other than `-`) so public bundles stay strictly Okta-free. Under normal `tauri build` or `CI`, neither variable turns Okta on, and the preflight/bundle scripts leave `docs/cli-reference.md`, the published CLI's, alone in internal mode. keyd's source hash covers the feature, so switching builds reinstalls keyd.
 - **A published build signs in only in the window.** A rejected Canvas
   request is returned as it is, its `Set-Cookie` not absorbed;
   `client::SignInRefusal` has no values, so `RawResponse.signin` is always
@@ -370,7 +370,7 @@ an automatic sign-in, each through the
 - **The app's startup probe**, when the saved session is rejected.
 - **A browser tab** that lands on Okta's entry for a SAML app.
 
-`oculus auth auto` and Settings → Canvas → Connect are manual attempts.
+`morfius auth auto` and Settings → Canvas → Connect are manual attempts.
 
 A sign-in only works for an account whose factors are a password and TOTP;
 an org that offers only push or WebAuthn pauses automatic sign-in at the first
@@ -382,7 +382,7 @@ attempt (`LoginError::UnsupportedFactor`).
   `externalBin` in `tauri.conf.json` ("external" means prebuilt, not left out
   of the bundle), and `app/scripts/stage-cli.mjs` builds and stages it in
   `binaries/`. `tauri-build` validates every `externalBin`
-  path even while building `oculus` itself, so the script writes an empty
+  path even while building `morfius` itself, so the script writes an empty
   placeholder for that build and removes it on failure.
 - No sign-in beats an absolute session cap or a forced IdP re-auth.
 
@@ -408,7 +408,7 @@ replay the SAML app URL and POST the assertion to Canvas.
   Okta did offer.
 - The startup probe in `auth/startup.rs` calls `auth::okta::try_auto_recover` before declaring
   a session expired, and `useAuth().connect()` tries it before opening the
-  login window. Credentials come from Settings → Canvas or `oculus auth setup`.
+  login window. Credentials come from Settings → Canvas or `morfius auth setup`.
 - A credential read that is refused (keyd's master key, or an old keychain
   item) is `LoginError::UnreadableCredentials`, never `NotConfigured`: no
   attempt is made or recorded, `try_auto_recover` logs it, and Settings →
@@ -421,19 +421,19 @@ replay the SAML app URL and POST the assertion to Canvas.
 
 Internal builds only. `auth/okta/` in the app only routes. Saving, forgetting, the Settings status and
 every sign-in a client starts (Settings, the startup probe, the browser,
-`oculus auth auto`) are requests to `oculus-keyd` through
+`morfius auth auto`) are requests to `morfius-keyd` through
 `credentials::Credentialed` (ops `okta_save`, `okta_forget`, `okta_status`,
 `ensure_signed_in`, and `okta_resume` for the guard). Neither process reads the password or the seed back: no
 keyd op reads a stored secret back (the one key it hands out is WebKit's
 master key, from `webcrypto_key`),
-and `oculus auth setup` prints the code from the seed just typed.
+and `morfius auth setup` prints the code from the seed just typed.
 
 - **Only `KeydError::Absent` takes the old route, and only for the
-  credentials.** The keychain items (`com.oculus.unimelb-sso`: `username`,
+  credentials.** The keychain items (`com.morfius.unimelb-sso`: `username`,
   `password`, `totp_secret`) answer status, save and forget only when nothing
   is listening on keyd's endpoint (`keyd.sock` on macOS; a user-scoped named
   pipe on Windows). A sign-in with keyd absent is
-  `LoginError::Broker` ("oculus-keyd is not running …"): the session it would
+  `LoginError::Broker` ("morfius-keyd is not running …"): the session it would
   mint is one only keyd can use. Every other keyd error surfaces and starts
   no second route.
 - **Failures map to the sign-in's own errors.** `ensure_signed_in` carries a
@@ -441,7 +441,7 @@ and `oculus auth setup` prints the code from the seed just typed.
   it as they do in-process. A `keychain` error is
   `LoginError::UnreadableCredentials` (the operating system refused either
   this program or keyd's master key); any other keyd error is `LoginError::Broker` with the
-  client's description of it ("The sign-in request to oculus-keyd failed: …"),
+  client's description of it ("The sign-in request to morfius-keyd failed: …"),
   which is not a sign-in step.
 - **keyd validates a save.** The app sends the values as typed, and
   `validate_credentials` (the check the keychain route applies too) runs in
@@ -454,7 +454,7 @@ and `oculus auth setup` prints the code from the seed just typed.
   percent-decoded `secret=`; a link without one is a bad key. The vault holds
   the bare key either way. Google Authenticator's `otpauth-migration://`
   export link is refused with its own message, since it holds no single key.
-  `totp_now` takes the key as pasted too, so `oculus auth setup` prints the
+  `totp_now` takes the key as pasted too, so `morfius auth setup` prints the
   right code from a link.
 - **The vault holds `okta.username`, `okta.password` and `okta.totp_secret`.**
   On macOS the first `okta_status` or sign-in copies the old keychain items
@@ -492,7 +492,7 @@ rotation, and read by `forward`, `session_get` and `session_status`.
   itself, and neither route's reply carries `set-cookie`, `authorization` or
   `x-token`. With no session stored, `forward` answers `missing`.
   The routes, paths and streaming are in
-  [architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key).
+  [architecture.md](./architecture.md#morfius-keyd-is-the-only-process-meant-to-read-its-key).
 - **Cookies leave keyd only through `session_get`, to the app.** It returns
   `{"canvas", "sso"}` (a string or null each, never Ed's token) so the app can
   seed the in-app browser's cookie store; any other role gets `caller`.
@@ -549,9 +549,9 @@ its item.
 - **One key per WebKit application.** WebKit files the key under the app's
   bundle identifier, or else its executable's name: account
   `com.apple.WebKit.WebCrypto.master+app` for the dev build and
-  `…+com.tchan.oculus` for the bundle, a generic password with no service.
+  `…+com.tchan.morfius` for the bundle, a generic password with no service.
   Both builds share one vault, so each has its own entry,
-  `webkit.webcrypto.app` and `webkit.webcrypto.com.tchan.oculus`
+  `webkit.webcrypto.app` and `webkit.webcrypto.com.tchan.morfius`
   (`names::WEBCRYPTO`).
 - **`webcrypto_key {app}` replies `{"key", "source"}`, to the app only**, and
   only for the application the caller is: the peer check names it
@@ -599,8 +599,8 @@ its item.
   (`run_on_main_thread`), calls each handler exactly once, and is kept for
   every later ask (`cache.rs`), `None` included: a failed first read leaves
   WebKit on its keychain item until the app restarts. The log says
-  `webcrypto: store <uuid|default> asks Oculus for the master key` per store,
-  then `WebKit asked for its master key; asking oculus-keyd` and `answered N
+  `webcrypto: store <uuid|default> asks Morfius for the master key` per store,
+  then `WebKit asked for its master key; asking morfius-keyd` and `answered N
   waiting request(s) with keyd's key` (or `with nothing; …`).
 
 ## Calendar links live in keyd under `calendar.link.<id>`
@@ -624,7 +624,7 @@ can't panic and put itself in a panic message.
   the address.
 - **Keychain fallback**: only on `KeydError::Absent` (mirroring `CloudKey`),
   `app/src-tauri/src/sources/ics/store.rs` stores the address in keychain
-  service `com.tchan.oculus.calendar` under account `calendar.link.<id>` and
+  service `com.tchan.morfius.calendar` under account `calendar.link.<id>` and
   fetches it in-process through the same `keyd_core::link::fetch_url` policy.
   `Absent` also covers keyd restarting, so a link added then lands in the
   keychain: a fetch that keyd answers `missing` reads that item, stores it in
@@ -676,7 +676,7 @@ to a file host is never a rejection.
 ## Every sign-in attempt goes through one guard
 
 In an internal build, the startup probe, the browser, a rejected Canvas
-request in keyd and `oculus auth auto` each ask for a sign-in on their own, from three processes,
+request in keyd and `morfius auth auto` each ask for a sign-in on their own, from three processes,
 and Okta locks the account after too many attempts. So
 `keyd_core::okta::sign_in` checks one record, `canvas-session/sign-in.json`,
 before each attempt, and logs every attempt with its caller to
@@ -694,7 +694,7 @@ calls the flow around it. `sign_in` takes who asked: the trigger (`manual`,
   two failures in a row and 6 h after three, and stop at a pause. A success
   resets the count. A network failure waits but does not count: Okta gave no
   verdict.
-- **A manual attempt** (`Trigger::Manual`: Connect, `oculus auth auto`) skips
+- **A manual attempt** (`Trigger::Manual`: Connect, `morfius auth auto`) skips
   that back-off and the pause, because a person is waiting. After three
   failed manual attempts in a row, with no success or credential save between,
   it is held to the back-off and the pause like an automatic one.
@@ -702,7 +702,7 @@ calls the flow around it. `sign_in` takes who asked: the trigger (`manual`,
   manual attempt from the app lifts it, or saving credentials, or a person
   signing in in the login window or a browser tab. A manual request from the
   CLI is refused with `Paused` pointing at Settings → Canvas and
-  `oculus auth setup`, so a command (or an agent running one) cannot keep
+  `morfius auth setup`, so a command (or an agent running one) cannot keep
   retrying a locked account. A factor Okta offers that the flow cannot answer
   also pauses; any manual attempt lifts that one.
 - **Saving credentials or a person's sign-in** (`resume_automatic_sign_in`)
@@ -748,7 +748,7 @@ renewal's body carries the new token, which it hands to `session_put`. Every
 ([sync.md](./sync.md#ed-requests-are-paced)); the two direct requests do not. The Canvas legs of the
 walk go through the `canvas` route, the other hosts' cookies are jarred in the
 process, and `POST /api/login_token`, which has no session to attach, is a
-direct request. `oculus auth ed <TOKEN>` is a manual override: the token is
+direct request. `morfius auth ed <TOKEN>` is a manual override: the token is
 checked against `/api/user` directly, and only a good one is stored.
 
 ## Echo360 has no stored credential
@@ -797,7 +797,7 @@ existing query 403s, as does the bare URL.
 
 ## Gotchas
 
-- Never POST Echo360's `last-played-to-seconds`: an embed launch already records a view under the student's name, and Oculus reports no playback.
+- Never POST Echo360's `last-played-to-seconds`: an embed launch already records a view under the student's name, and Morfius reports no playback.
 - Every sign-in by a person must end in `auth::session_established` (`session_mark(true)`), and keyd's own sign-ins mark themselves — the startup probe reads the flag first, and without it a valid session opens disconnected.
 - keyd calls (`session_get`, `session_status`, `session_put`) can wait on the keychain prompt for 60 s: never from the main thread or a webview callback.
 - Holding a `canvas_session` is not success: Canvas issues an anonymous one before auth, so `complete_saml` accepts one only after posting an assertion and `sign_in` verifies it against `/api/v1/users/self` before writing it.
@@ -820,4 +820,4 @@ existing query 403s, as does the bare URL.
 - UniMelb's `/login` is a portal page, not its IdP — detection tries `/login/saml` after it, and UniMelb's profile keeps `/login/saml` as its login path.
 - Never let a release build turn on `internal-okta` (or keyd core's `okta`): `app/scripts/bundle-config.test.mjs` fails on it, and the published app must have no automated sign-in.
 - keyd's site follows `Institution::names_okta`, never `is_okta`: tying it to the build would make every switch between an internal and a published build a move that drops the sessions.
-- The keychain service `com.oculus.unimelb-sso` is an identifier: renaming it orphans every saved password and setup key.
+- The keychain service `com.morfius.unimelb-sso` is an identifier: renaming it orphans every saved password and setup key.

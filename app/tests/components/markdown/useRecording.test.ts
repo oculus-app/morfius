@@ -62,11 +62,11 @@ describe("recordingRow", () => {
     const off = rec.subscribeRecordings(() => {});
     try {
       row = { id: "14", video_path: `${L14}/source1.mp4` };
-      window.dispatchEvent(new CustomEvent("oculus:lecture-downloaded", { detail: "14" }));
+      window.dispatchEvent(new CustomEvent("morfius:lecture-downloaded", { detail: "14" }));
       await settle();
       expect(rec.recordingRow(L14)?.video_path).toBe(`${L14}/source1.mp4`);
       row = { id: "14", video_path: null };
-      window.dispatchEvent(new CustomEvent("oculus:lectures-changed"));
+      window.dispatchEvent(new CustomEvent("morfius:lectures-changed"));
       await settle();
       expect(rec.recordingRow(L14)?.video_path).toBeNull();
     } finally {

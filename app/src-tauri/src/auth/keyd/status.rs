@@ -1,4 +1,4 @@
-//! What `oculus keyd status` reports.
+//! What `morfius keyd status` reports.
 
 use std::path::{Path, PathBuf};
 

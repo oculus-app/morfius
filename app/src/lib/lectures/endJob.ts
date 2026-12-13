@@ -13,7 +13,7 @@ export interface LectureEndFinished {
 }
 
 /**
- * Find where a lecture's content ends (the `lectureEnd` job, as `oculus
+ * Find where a lecture's content ends (the `lectureEnd` job, as `morfius
  * lecture end`). Needs the transcript only. Returns once claimed; the end
  * arrives as `LECTURE_END_EVENT`.
  */

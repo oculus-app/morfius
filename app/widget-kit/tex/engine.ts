@@ -5,9 +5,9 @@
  * The wasm is fetched and compiled here (CSP `connect-src` and
  * `'wasm-unsafe-eval'`); the stylesheet sits beside `kit.css`.
  */
-import { initSync, renderToString } from "../../math-core/pkg/oculus_math.js";
+import { initSync, renderToString } from "../../math-core/pkg/morfius_math.js";
 
-const WASM = new URL("../../math-core/pkg/oculus_math_bg.wasm", import.meta.url);
+const WASM = new URL("../../math-core/pkg/morfius_math_bg.wasm", import.meta.url);
 
 async function engine() {
   const res = await fetch(WASM);
@@ -17,7 +17,7 @@ async function engine() {
 
 /** KaTeX's stylesheet, resolved against the `kit.css` link `srcdoc` marks. */
 function stylesheet(): Promise<void> {
-  const kit = document.querySelector<HTMLLinkElement>("link[data-oculus-kit]");
+  const kit = document.querySelector<HTMLLinkElement>("link[data-morfius-kit]");
   if (!kit) return Promise.reject(new Error("the frame has no kit stylesheet"));
   const link = document.createElement("link");
   link.rel = "stylesheet";

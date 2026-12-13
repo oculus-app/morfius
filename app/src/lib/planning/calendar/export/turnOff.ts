@@ -3,14 +3,14 @@ import { finalSync, type ExportIo } from "./run";
 import { cutFromOwn } from "./split";
 
 /** What turning a calendar off did: `removed`, it left Calendar; `kept`,
- *  Oculus's own events left it and it stays because it holds events Oculus
+ *  Morfius's own events left it and it stays because it holds events Morfius
  *  did not write; `unreachable`, no full access or the removal failed, so it
  *  is all still in Calendar. */
 export type ExportTurnOff = "removed" | "kept" | "unreachable";
 
 /**
  * Turns one export row off under `exclusive`, re-reading it by id (a row
- * already gone was turned off by an earlier call, which reported). Oculus
+ * already gone was turned off by an earlier call, which reported). Morfius
  * first pulls one last time (`finalSync`), so an event added in Calendar
  * becomes a note; a failed or paused pull only means more stays in Calendar.
  * Then the row and its mappings go, before Calendar is touched, so no run

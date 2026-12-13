@@ -17,7 +17,7 @@ const noop = () => {};
  *  docks at the bottom instead. */
 const DOCK_KEEP_WIDTH = 480;
 
-const DOCK_SIDE_KEY = "oculus-studio-video-dock-side";
+const DOCK_SIDE_KEY = "morfius-studio-video-dock-side";
 const SIDES: readonly Dock[] = ["right", "left", "top", "bottom"];
 
 /** A stored dock side; a video dock starts on the right. */

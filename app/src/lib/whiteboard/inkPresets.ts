@@ -12,7 +12,7 @@ export interface InkPreset { pen: WhiteboardPen; stroke: string; strokeWidth: nu
 export interface InkPresets { pens: InkPreset[]; pen: number; markers: InkPreset[]; marker: number }
 export type InkTool = 'freedraw' | 'highlighter';
 
-const STORAGE_KEY = 'oculus-whiteboard-ink-presets-v1';
+const STORAGE_KEY = 'morfius-whiteboard-ink-presets-v1';
 const ball = (stroke: string): InkPreset => ({ pen: 'ball', stroke, strokeWidth: 2, opacity: 1 });
 const marker = (stroke: string): InkPreset => ({ pen: 'roundMarker', stroke, strokeWidth: 16, opacity: 0.4 });
 export const DEFAULT_INK_PRESETS: InkPresets = {

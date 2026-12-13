@@ -17,7 +17,7 @@
 //!   (`downloads/`); a page lives until its downloads end.
 //!
 //! `canvas_session` is HttpOnly and session-scoped, so the browser loses it
-//! on quit; `seed_sessions` restores it and the SSO session from oculus-keyd
+//! on quit; `seed_sessions` restores it and the SSO session from morfius-keyd
 //! before any load on the university's hosts, and each signed-in Canvas page
 //! hands both back (see `docs/auth.md`).
 
@@ -31,8 +31,8 @@ pub(crate) mod downloads;
 mod favicon;
 mod layout;
 mod page;
-pub(crate) use oculus_core::shell::browser::scheme;
-pub(crate) use oculus_core::shell::browser::scope;
+pub(crate) use morfius_core::shell::browser::scheme;
+pub(crate) use morfius_core::shell::browser::scope;
 mod seed;
 mod teardown;
 #[cfg(test)]
@@ -41,7 +41,7 @@ mod tests;
 mod windows;
 
 pub use layout::{init, open_tab};
-pub use oculus_core::shell::browser::{LABEL_PREFIX, MAIN};
+pub use morfius_core::shell::browser::{LABEL_PREFIX, MAIN};
 pub use seed::{clear_sessions, seed_sessions};
 
 use std::collections::{HashMap, HashSet};

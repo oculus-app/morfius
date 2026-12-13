@@ -35,7 +35,7 @@ impl Engine {
 /// Where a backend's key comes from, if it needs one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CredentialSource {
-    /// `oculus-keyd` when it is installed and the API root is Voyage's own,
+    /// `morfius-keyd` when it is installed and the API root is Voyage's own,
     /// else the macOS keychain via `crate::providers::voyage`
     /// (`VoyageCloud::with_config`). The key never enters SQLite or the
     /// WebView.

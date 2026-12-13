@@ -14,7 +14,7 @@ let dest;
 let downloads;
 
 beforeEach(() => {
-  scratch = mkdtempSync(join(tmpdir(), "oculus-download-test-"));
+  scratch = mkdtempSync(join(tmpdir(), "morfius-download-test-"));
   dest = join(scratch, "binary");
   downloads = 0;
   process.argv.push("--force");

@@ -30,8 +30,8 @@ type ProjectTab = "overview" | "tasks";
 /** Three shapes of the same task rows. */
 type TaskView = "board" | "table" | "timeline";
 
-const TAB_KEY = "oculus-project-tab";
-const VIEW_KEY = "oculus-project-view";
+const TAB_KEY = "morfius-project-tab";
+const VIEW_KEY = "morfius-project-view";
 
 const TABS = [
   { value: "overview", label: "Overview" },

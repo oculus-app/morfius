@@ -110,7 +110,7 @@ export interface LectureSpanBacklog {
   frames: string[];
 }
 
-/** Lectures cut into spans (`oculus lecture spans`) whose slide frames have no
+/** Lectures cut into spans (`morfius lecture spans`) whose slide frames have no
  *  vector in the current space. Reads the database; sends nothing. */
 export function getLectureSpanBacklog(): Promise<LectureSpanBacklog[]> {
   return invoke<LectureSpanBacklog[]>("lecture_span_backlog");

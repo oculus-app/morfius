@@ -21,7 +21,7 @@ pub fn browser_download_choose(app: AppHandle, id: u32, dest: Dest) -> Result<()
         Dest::Discard => "discard",
     };
     let effects = with_state(&app, |s| s.downloads.choose(id, dest))?;
-    elog!("[oculus] browser: download {id} → {kind}");
+    elog!("[morfius] browser: download {id} → {kind}");
     run(&app, effects);
     broadcast(&app);
     Ok(())

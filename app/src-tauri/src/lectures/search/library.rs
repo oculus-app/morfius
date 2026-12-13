@@ -35,7 +35,7 @@ impl Recording {
     }
 }
 
-/// A passage and the recording it is in; what `oculus lecture search --json`
+/// A passage and the recording it is in; what `morfius lecture search --json`
 /// prints and the app's `search_lecture_text` returns.
 #[derive(Debug, Serialize)]
 pub struct Hit {

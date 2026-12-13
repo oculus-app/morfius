@@ -39,7 +39,7 @@ export function PdfNotice({
     if (action !== "reveal") return onAction?.(action);
     void loadDataDir()
       .then((dir) => revealItemInDir(`${dir}/${path}`))
-      .catch((e) => console.warn(`[oculus] reveal ${path}: ${e}`));
+      .catch((e) => console.warn(`[morfius] reveal ${path}: ${e}`));
   };
   const action = copy.action === "reveal" || onAction ? copy.action : undefined;
   return (

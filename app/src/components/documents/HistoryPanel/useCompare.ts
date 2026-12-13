@@ -9,7 +9,7 @@ const writeShow = (on: boolean) => (on ? "1" : "0");
 
 /** The version bar's compare choice and "Show changes", kept across notes. */
 export function useCompare() {
-  const [compare, setCompare] = useStoredState<CompareWith>("oculus-history-compare", readCompare);
-  const [showChanges, setShowChanges] = useStoredState("oculus-history-show-changes", readShow, writeShow);
+  const [compare, setCompare] = useStoredState<CompareWith>("morfius-history-compare", readCompare);
+  const [showChanges, setShowChanges] = useStoredState("morfius-history-show-changes", readShow, writeShow);
   return { compare, setCompare, showChanges, setShowChanges };
 }

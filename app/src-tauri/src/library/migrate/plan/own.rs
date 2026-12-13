@@ -2,7 +2,7 @@
 //! the subject's root, keeping everything below them. A file travels with
 //! what its parse made of it (its text, pictures, records, converted PDF), so
 //! a clash renames them together: `a.pdf` → `a (2).pdf` takes `a (2).md` and
-//! `a (2)_images/` with it. A name the layout keeps (`Course`, `.oculus`)
+//! `a (2)_images/` with it. A name the layout keeps (`Course`, `.morfius`)
 //! becomes `Course (mine)`. The notes' pictures folder takes its hidden name.
 
 use std::collections::HashSet;

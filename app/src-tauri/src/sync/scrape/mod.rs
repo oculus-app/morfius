@@ -52,7 +52,7 @@ impl Drop for ScrapeClaim {
 #[tauri::command]
 pub fn cancel_scrape(cancel: tauri::State<ScrapeCancel>) -> Result<(), String> {
     cancel.0.store(true, Ordering::SeqCst);
-    elog!("[oculus] cancel_scrape: signalled");
+    elog!("[morfius] cancel_scrape: signalled");
     Ok(())
 }
 
@@ -69,7 +69,7 @@ pub async fn scrape_content(
         return Err("No subjects selected.".to_string());
     }
 
-    // A missing session is not checked for: oculus-keyd signs in on demand, and
+    // A missing session is not checked for: morfius-keyd signs in on demand, and
     // a run that cannot says so through `canvas-auth-expired`.
     if let Err(e) = Canvas::open(&crate::library::paths::data_dir()).check_keyd() {
         return Err(e.to_string());
@@ -87,7 +87,7 @@ pub async fn scrape_content(
     let flag = Arc::clone(&cancel.0);
     flag.store(false, Ordering::SeqCst);
 
-    elog!("[oculus] scrape: {} subject(s)", targets.len());
+    elog!("[morfius] scrape: {} subject(s)", targets.len());
 
     // Returns immediately; the frontend follows the events.
     std::thread::spawn(move || {
@@ -106,7 +106,7 @@ pub async fn scrape_content(
         crate::sync::trace::finish();
         let cancelled = flag.load(Ordering::SeqCst);
 
-        elog!("[oculus] scrape finished: {count} subject(s), cancelled={cancelled}");
+        elog!("[morfius] scrape finished: {count} subject(s), cancelled={cancelled}");
         app.emit(
             "scrape-complete",
             serde_json::json!({ "count": count, "cancelled": cancelled }),
@@ -158,7 +158,7 @@ impl Reporter for AppReporter {
 
     fn file(&self, f: &FileEvent) {
         elog!(
-            "[oculus] {} {} ({} bytes)",
+            "[morfius] {} {} ({} bytes)",
             f.action,
             f.relative_path,
             f.size_bytes
@@ -171,7 +171,11 @@ impl Reporter for AppReporter {
     }
 
     fn file_failed(&self, f: &FileFailed) {
-        elog!("[oculus] download failed: {}: {}", f.relative_path, f.error);
+        elog!(
+            "[morfius] download failed: {}: {}",
+            f.relative_path,
+            f.error
+        );
         self.app.emit("scrape-file-failed", f).ok();
     }
 
@@ -245,9 +249,9 @@ pub fn parse_file(
         std::thread::spawn(move || {
             match crate::pages::sheets::index(&data_dir, &relative_path, subject_id) {
                 Ok(pages) => {
-                    elog!("[oculus] parse_file {relative_path}: {pages} sheet(s) as text")
+                    elog!("[morfius] parse_file {relative_path}: {pages} sheet(s) as text")
                 }
-                Err(e) => elog!("[oculus] parse_file {relative_path}: {e}"),
+                Err(e) => elog!("[morfius] parse_file {relative_path}: {e}"),
             }
         });
         return Ok(());
@@ -265,8 +269,8 @@ pub fn parse_file(
     let _ = subject_code;
     std::thread::spawn(move || {
         match crate::sync::parse_pdf(&data_dir, &relative_path, subject_id) {
-            Ok(summary) => elog!("[oculus] parse_file {relative_path}: {summary}"),
-            Err(e) => elog!("[oculus] parse_file {relative_path}: {e}"),
+            Ok(summary) => elog!("[morfius] parse_file {relative_path}: {summary}"),
+            Err(e) => elog!("[morfius] parse_file {relative_path}: {e}"),
         }
     });
     Ok(())
@@ -297,7 +301,7 @@ pub fn parse_skip(relative_path: String, subject_id: i64, skip: bool) -> Result<
 pub fn parse_prioritise(relative_path: String) -> Result<(), String> {
     let key = crate::sync::parse_key(&crate::library::paths::data_dir(), &relative_path);
     crate::parse::Priority::shared().prioritise(&key);
-    elog!("[oculus] parse prioritised: {relative_path}");
+    elog!("[morfius] parse prioritised: {relative_path}");
     Ok(())
 }
 

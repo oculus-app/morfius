@@ -1,10 +1,10 @@
 // Compares the generated CLI reference with the chat row registry. Gaps warn; a broken reference throws.
 // `bun scripts/check-cli-rows.ts [reference.md]` exits 1 only when the reference cannot be read or parsed.
 import { readFileSync } from "node:fs";
-import { cliExclusions, cliRegistry } from "../src/lib/harness/oculusCli";
+import { cliExclusions, cliRegistry } from "../src/lib/harness/morfiusCli";
 
 const reference = new URL("../../docs/cli-reference.md", import.meta.url);
-const registryFile = "app/src/lib/harness/oculusCli.ts";
+const registryFile = "app/src/lib/harness/morfiusCli.ts";
 // The reference holds about 130 command paths. The floor lets ordinary removals through
 // and catches a truncated or half-generated file.
 export const minimumPaths = 110;
@@ -18,22 +18,22 @@ function invalid(reason: string): never {
 export function commandPaths(markdown: string): Set<string> {
   const blocks = markdown.replace(/\r\n/g, "\n").trim().split(/^```$/m);
   if (blocks.length < 3 || blocks.length % 2 !== 1 || blocks.at(-1)?.trim()) invalid("expected fenced clap help");
-  if (!/^# The `oculus` CLI$/m.test(blocks[0])) invalid("missing root CLI heading");
+  if (!/^# The `morfius` CLI$/m.test(blocks[0])) invalid("missing root CLI heading");
 
   const paths = new Set<string>();
   const children = new Set<string>();
   for (let i = 0; i < blocks.length - 1; i += 2) {
     let path = "";
     if (i > 0) {
-      const heading = /^(#{2,}) `oculus ([\w-]+(?: [\w-]+)*)`$/.exec(blocks[i].trim());
+      const heading = /^(#{2,}) `morfius ([\w-]+(?: [\w-]+)*)`$/.exec(blocks[i].trim());
       if (!heading || heading[1].length !== heading[2].split(" ").length + 1) invalid(`malformed command heading: ${blocks[i].trim()}`);
       path = heading[2];
-      if (paths.has(path)) invalid(`duplicate heading for oculus ${path}`);
+      if (paths.has(path)) invalid(`duplicate heading for morfius ${path}`);
       paths.add(path);
     }
     const help = blocks[i + 1];
-    const usage = /^Usage: oculus((?: [a-z0-9][\w-]*)*)(?= |$)/m.exec(help);
-    if (!usage || usage[1].trim() !== path) invalid(`missing or mismatched usage for oculus ${path}`.trimEnd());
+    const usage = /^Usage: morfius((?: [a-z0-9][\w-]*)*)(?= |$)/m.exec(help);
+    if (!usage || usage[1].trim() !== path) invalid(`missing or mismatched usage for morfius ${path}`.trimEnd());
     const commands = help.split("\nCommands:\n")[1]?.split("\n\n", 1)[0];
     if (commands) {
       for (const match of commands.matchAll(/^  ([\w-]+)(?:\s|$)/gm)) {
@@ -42,8 +42,8 @@ export function commandPaths(markdown: string): Set<string> {
     }
   }
   if (paths.size < minimumPaths) invalid(`found ${paths.size} command paths, expected at least ${minimumPaths}`);
-  for (const child of children) if (!paths.has(child)) invalid(`missing heading for oculus ${child}`);
-  for (const path of paths) if (!children.has(path)) invalid(`oculus ${path} is absent from its parent's help`);
+  for (const child of children) if (!paths.has(child)) invalid(`missing heading for morfius ${child}`);
+  for (const path of paths) if (!children.has(path)) invalid(`morfius ${path} is absent from its parent's help`);
   return paths;
 }
 
@@ -81,9 +81,9 @@ export function compareCliRows(paths: Set<string>, registry: readonly RegistryKe
 /** One warning block for every gap, as a GitHub annotation on the registry under Actions. */
 export function formatGaps(gaps: ReturnType<typeof compareCliRows>, github: boolean): string | undefined {
   if (!gaps.length) return undefined;
-  const lines = gaps.map(([label, list]) => `${label}: ${list.map(path => "oculus " + path).join(", ")}`);
+  const lines = gaps.map(([label, list]) => `${label}: ${list.map(path => "morfius " + path).join(", ")}`);
   const message = [`Update ${registryFile} to match docs/cli-reference.md: give each command a row or an exclusion with its reason.`, ...lines].join("\n");
-  if (!github) return `[oculus CLI rows] ${message}`;
+  if (!github) return `[morfius CLI rows] ${message}`;
   const escaped = message.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
   return `::warning file=${registryFile}::${escaped}`;
 }
@@ -103,7 +103,7 @@ if (import.meta.main) {
   try {
     checkCliRows(process.argv[2] ? { file: process.argv[2] } : {});
   } catch (e) {
-    console.error(`[oculus CLI rows] ${(e as Error).message}`);
+    console.error(`[morfius CLI rows] ${(e as Error).message}`);
     process.exit(1);
   }
 }

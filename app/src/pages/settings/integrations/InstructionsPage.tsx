@@ -17,7 +17,7 @@ const PLACEHOLDER = [
 ].join("\n");
 
 /**
- * What Oculus calls the student, for Home's heading, and their own
+ * What Morfius calls the student, for Home's heading, and their own
  * instructions, which every new chat's brief carries to the agent
  * (docs/harness.md, "The student's instructions").
  */
@@ -56,7 +56,7 @@ export default function SettingsInstructionsPage() {
         <div className="settings-row flex items-start justify-between gap-6 py-2.5">
           <div className="min-w-0">
             <label htmlFor="profile-name" className="text-xs text-foreground">
-              What should Oculus call you?
+              What should Morfius call you?
             </label>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {form.fromCanvas

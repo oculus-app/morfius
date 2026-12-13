@@ -16,7 +16,7 @@ use serde::Deserialize;
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
-/// The two drawing documents. Both are the same `oculus-whiteboard` JSON; a
+/// The two drawing documents. Both are the same `morfius-whiteboard` JSON; a
 /// notebook has its own extension and always has
 /// `paper`. Only a notebook has pages: `paper` in a whiteboard is kept as written
 /// and means nothing, and the kind always comes from the path.

@@ -63,7 +63,7 @@ pub async fn copy_to_own_at(
         journal.commit();
         for (from, to) in notes {
             if let Err(e) = pictures::carry(&dir, &from, &to, true) {
-                elog!("[oculus] drive: pictures of {to}: {e}");
+                elog!("[morfius] drive: pictures of {to}: {e}");
             }
         }
         Ok(())

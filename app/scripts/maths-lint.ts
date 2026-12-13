@@ -1,7 +1,7 @@
 // Replays the chat history through the reply's maths pipeline and lists every
 // formula that would not render and every bit of TeX that renders as prose.
 // `bun scripts/maths-lint.ts [--data <dir>] [--thread <id>] [--json]` reads the
-// app's oculus.db read-only and exits 1 when it finds anything. Formulas go
+// app's morfius.db read-only and exits 1 when it finds anything. Formulas go
 // through KaTeX itself, which `app/math-core` ports.
 import { Database } from "bun:sqlite";
 import { join } from "node:path";
@@ -66,7 +66,7 @@ function lint(text: string): Omit<Finding, "thread" | "item" | "provider">[] {
   return out;
 }
 
-const db = new Database(join(dataDir(values.data), "oculus.db"), { readonly: true });
+const db = new Database(join(dataDir(values.data), "morfius.db"), { readonly: true });
 const rows = db
   .query<{ id: number; thread_id: number; provider: string; content: string }, [number | null]>(
     `SELECT i.id, i.thread_id, t.provider, i.content FROM harness_items i

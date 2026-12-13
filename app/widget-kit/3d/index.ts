@@ -1,4 +1,4 @@
-/** `oculus/3d`: a scene in maths coordinates (z up) and what is drawn in it,
+/** `morfius/3d`: a scene in maths coordinates (z up) and what is drawn in it,
  *  on three.js through react-three-fiber, a chunk of its own that loads only
  *  when a widget imports it. The contract is `widget.d.ts`. */
 export { Scene3D } from "./Scene3D";

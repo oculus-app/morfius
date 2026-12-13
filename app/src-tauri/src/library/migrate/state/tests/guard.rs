@@ -13,7 +13,7 @@ fn the_drive_journal_reader_refuses_the_guard(dir: &std::path::Path) {
     let journal = dir.join(".library-move/journal.json");
     let error = drive::load_at(&journal).unwrap_err();
     assert!(
-        error.ends_with("journal.json is from another version of Oculus (format 2)"),
+        error.ends_with("journal.json is from another version of Morfius (format 2)"),
         "{error}"
     );
 }
@@ -32,14 +32,14 @@ fn the_guard_is_written_before_the_first_rename_and_stays_for_good() {
         },
     };
     run(&dir, &stopped).unwrap_err();
-    assert!(dir.join("oculus.db").exists(), "nothing has moved yet");
+    assert!(dir.join("morfius.db").exists(), "nothing has moved yet");
     assert_eq!(read(&dir, ".library-move/done"), MOVING);
     let journal: serde_json::Value =
         serde_json::from_str(&read(&dir, ".library-move/journal.json")).unwrap();
     assert_eq!(journal["format"], 2);
     assert_eq!(journal["phase"], "moving");
-    assert_eq!(journal["moves"][0]["from"], "oculus.db");
-    assert_eq!(journal["moves"][0]["to"], ".oculus/oculus.db");
+    assert_eq!(journal["moves"][0]["from"], "morfius.db");
+    assert_eq!(journal["moves"][0]["to"], ".morfius/morfius.db");
     the_drive_journal_reader_refuses_the_guard(&dir);
 
     run(&dir, &env(&broker)).unwrap();

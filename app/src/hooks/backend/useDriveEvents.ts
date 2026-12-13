@@ -14,14 +14,14 @@ import { useTauriEvent } from "./useEvents";
 export function useDriveEvents() {
   useEffect(() => void followSavedPaths(), []);
   useTauriEvent<DriveChange>(DRIVE_CHANGED_BACKEND_EVENT, ({ payload }) => {
-    void followLibraryChange(payload).catch((e) => console.warn(`[oculus] following moved paths: ${e}`));
+    void followLibraryChange(payload).catch((e) => console.warn(`[morfius] following moved paths: ${e}`));
     if (!payload.subjectIds.length) return announceDriveChange();
     for (const id of payload.subjectIds) announceDriveChange(id);
   });
   useTauriEvent<{ relative_path: string; replaced: boolean }>(DOC_PDF_READY_EVENT, ({ payload }) => {
     useDocPdfStore.getState().land(payload.relative_path);
     if (payload.replaced) {
-      void reparseReplaced(payload.relative_path).catch((e) => console.warn(`[oculus] parsing ${payload.relative_path} again: ${e}`));
+      void reparseReplaced(payload.relative_path).catch((e) => console.warn(`[morfius] parsing ${payload.relative_path} again: ${e}`));
     }
   });
 }

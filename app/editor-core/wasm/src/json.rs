@@ -9,7 +9,7 @@
 //! its `from` and `to`, which mapping can leave as `from > to`; given them,
 //! the range is taken as CodeMirror holds it.
 
-use oculus_editor_core::text::{
+use morfius_editor_core::text::{
     ChangeDesc, ChangeSet, History, HistoryConfig, HistoryEvent, Isolate, Part, Selection,
     SelectionRange,
 };

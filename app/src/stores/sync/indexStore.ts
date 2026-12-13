@@ -40,7 +40,7 @@ import type { FollowedPath } from "@/lib/shell/pathFollow";
  * quit, so `restoreIndexQueue` can pick the approved work back up at boot.
  *
  * A lecture is a job too: the Index button queues, after the PDFs, every
- * lecture whose slide frames were cut (`oculus lecture spans`) and not yet
+ * lecture whose slide frames were cut (`morfius lecture spans`) and not yet
  * embedded. Its `relativePath` is a `lecture:<id>` key, not a library path,
  * and it has no row in `files`, so nothing persists it or shows it in the
  * pipeline table; the next press picks it up again.

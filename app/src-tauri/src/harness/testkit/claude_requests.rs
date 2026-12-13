@@ -13,9 +13,9 @@ use super::replay::Replay;
 use super::rig::Rig;
 use super::scenario::Scenario;
 
-/// What Oculus tells the agent when it declines unseen
+/// What Morfius tells the agent when it declines unseen
 /// (`providers/claude/approvals.rs`).
-const UNSEEN: &str = "Oculus declined this without asking the student. Do not retry it or try another way to do the same thing.";
+const UNSEEN: &str = "Morfius declined this without asking the student. Do not retry it or try another way to do the same thing.";
 
 /// A recording's name, the answers its prompts get in the order they are
 /// written (by the prompt's place in the recording), and whether the
@@ -570,7 +570,7 @@ fn dont_ask_saved_mid_turn_declines_the_next_prompt_unseen() {
     rig.finish();
 }
 
-/// How Oculus answers the prompt `write_into_library` feeds.
+/// How Morfius answers the prompt `write_into_library` feeds.
 #[derive(Clone, Copy, PartialEq)]
 enum Answer {
     /// It is shown, and the student declines it.
@@ -615,8 +615,8 @@ fn a_write_naming_a_protected_path_never_reaches_the_student() {
     // and a file whose `blocked_path` is in a protected folder.
     for (file, blocked) in [
         ("courses/notes.md", None),
-        (".oculus/settings.json", None),
-        (".oculus/agents/notes.md", Some("courses/notes.md")),
+        (".morfius/settings.json", None),
+        (".morfius/agents/notes.md", Some("courses/notes.md")),
     ] {
         let mut rig = write_into_library(file, blocked, Answer::Unseen);
         rig.open();
@@ -665,7 +665,7 @@ fn an_own_file_at_the_library_top_is_allowed_unseen_and_a_reserved_name_is_not()
 #[test]
 fn a_studio_file_is_allowed_unseen_and_the_rest_of_the_state_folder_is_not() {
     let mut rig = write_into_library(
-        ".oculus/studio/videos/demo/scene.tsx",
+        ".morfius/studio/videos/demo/scene.tsx",
         None,
         Answer::Allowed,
     );
@@ -678,7 +678,7 @@ fn a_studio_file_is_allowed_unseen_and_the_rest_of_the_state_folder_is_not() {
     assert_eq!(opened(&rig), 0, "a Studio file is never shown");
     rig.finish();
 
-    let mut rig = write_into_library(".oculus/notes.md", None, Answer::Asked);
+    let mut rig = write_into_library(".morfius/notes.md", None, Answer::Asked);
     rig.open();
     rig.until("asked");
     let row = requests(&rig).remove(0);

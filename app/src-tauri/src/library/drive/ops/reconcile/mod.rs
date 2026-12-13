@@ -164,7 +164,7 @@ async fn convert_drawings(
         Ok(done) => done,
         Err(e) => {
             elog!(
-                "[oculus] reconcile {code}: drawings left as they are: {}",
+                "[morfius] reconcile {code}: drawings left as they are: {}",
                 e.message
             );
             return (Vec::new(), HashSet::new());
@@ -186,7 +186,7 @@ async fn convert_drawings(
     if !row_moves.is_empty() {
         if let Err(e) = apply_moves(pool, &row_moves, None).await {
             elog!(
-                "[oculus] reconcile {code}: drawings put back as .canvas, their rows could not follow: {}",
+                "[morfius] reconcile {code}: drawings put back as .canvas, their rows could not follow: {}",
                 e.message
             );
             blocking(move || {
@@ -224,7 +224,7 @@ async fn convert_drawings(
         .collect();
     if !renames.is_empty() {
         if let Err(e) = old_path_rules(pool, &renames).await {
-            elog!("[oculus] reconcile {code}: no old-path rules for its drawings: {e}");
+            elog!("[morfius] reconcile {code}: no old-path rules for its drawings: {e}");
         }
     }
     let mut moved = Vec::new();
@@ -265,7 +265,10 @@ pub async fn reconcile_own_files(
     let result = reconcile_own_files_at(&data_dir, &pool, &subject_code).await;
     pool.close().await;
     let (subject, inserted, moved) = result.inspect_err(|e| {
-        elog!("[oculus] reconcile_own_files {subject_code}: {}", e.message);
+        elog!(
+            "[morfius] reconcile_own_files {subject_code}: {}",
+            e.message
+        );
     })?;
     if !inserted.is_empty() || !moved.is_empty() {
         emit(

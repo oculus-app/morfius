@@ -169,7 +169,7 @@ pub async fn studio_render(
                 .as_ref()
                 .map_or(report.path.as_path(), |d| d.path.as_path());
             elog!(
-                "[oculus] studio {name} render of {dir} wrote {} in {:.1} s",
+                "[morfius] studio {name} render of {dir} wrote {} in {:.1} s",
                 shown.display(),
                 report.ms as f64 / 1000.0
             );
@@ -180,11 +180,11 @@ pub async fn studio_render(
             });
         }
         Ok(None) => {
-            elog!("[oculus] studio {name} render of {dir} cancelled");
+            elog!("[morfius] studio {name} render of {dir} cancelled");
             emit(Step::Cancelled);
         }
         Err(error) => {
-            elog!("[oculus] studio {name} render of {dir} failed: {error}");
+            elog!("[morfius] studio {name} render of {dir} failed: {error}");
             emit(Step::Error { error });
         }
     }

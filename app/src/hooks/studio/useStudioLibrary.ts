@@ -12,7 +12,7 @@ const readStored = (raw: string | null) => raw ?? "";
  */
 export function useStudioLibrary() {
   const subjects = useHarnessStore((s) => s.subjects);
-  const [stored, setStored] = useStoredState("oculus-studio-components-library", readStored);
+  const [stored, setStored] = useStoredState("morfius-studio-components-library", readStored);
 
   useEffect(() => {
     void useHarnessStore.getState().loadSubjects();

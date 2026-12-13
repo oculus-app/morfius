@@ -1,5 +1,5 @@
-//! Canvas HTTP access for the app and the `oculus` CLI: requests through
-//! oculus-keyd's `canvas` route, which holds the session cookie and signs in
+//! Canvas HTTP access for the app and the `morfius` CLI: requests through
+//! morfius-keyd's `canvas` route, which holds the session cookie and signs in
 //! again when Canvas rejects it; retries; redirects; Link-header pagination.
 //! In Rust, not a WebView — see `docs/architecture.md`.
 
@@ -23,7 +23,7 @@ use governor::Governor;
 pub(crate) use transport::Hop;
 
 /// Bounds a request to a host other than Canvas. Canvas requests are bounded
-/// by oculus-keyd's own read timeout, and nothing above this layer has one.
+/// by morfius-keyd's own read timeout, and nothing above this layer has one.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(180);
 const RETRIES: u32 = 2;
 
@@ -87,10 +87,10 @@ enum SessionCheck {
     Done(ProbeOutcome),
 }
 
-/// One run's view of Canvas. It holds no session: oculus-keyd does, and
+/// One run's view of Canvas. It holds no session: morfius-keyd does, and
 /// attaches it to each request. The first `CanvasError::Expired` is kept, and
 /// every later request fails with it at once, so a run learns the session is
-/// gone from one place ([`Canvas::expired`]) and does not ask oculus-keyd to
+/// gone from one place ([`Canvas::expired`]) and does not ask morfius-keyd to
 /// sign in again for each request left. Open a new `Canvas` per run.
 pub struct Canvas {
     keyd: Credentialed,
@@ -114,9 +114,9 @@ pub struct Canvas {
 /// Outcome of pinging Canvas through the saved session.
 pub enum SessionProbe {
     Valid(String),
-    /// Canvas turned the session down, after oculus-keyd tried to sign in.
+    /// Canvas turned the session down, after morfius-keyd tried to sign in.
     Rejected(String),
-    /// No answer, a 5xx, or no oculus-keyd: the session may be fine.
+    /// No answer, a 5xx, or no morfius-keyd: the session may be fine.
     Unreachable(String),
 }
 
@@ -129,7 +129,7 @@ fn display_name(v: &serde_json::Value) -> String {
 }
 
 impl Canvas {
-    /// A client of the oculus-keyd serving `data_dir`, for the Canvas its
+    /// A client of the morfius-keyd serving `data_dir`, for the Canvas its
     /// institution profile names.
     pub fn open(data_dir: &Path) -> Self {
         let institution = crate::sources::institution::load(data_dir);
@@ -187,7 +187,7 @@ impl Canvas {
 
     pub(super) fn note_throttle(&self, status: u16) {
         if !self.throttle_logged.swap(true, Ordering::Relaxed) {
-            elog!("[oculus] canvas rate-limited (HTTP {status}); pacing requests");
+            elog!("[morfius] canvas rate-limited (HTTP {status}); pacing requests");
         }
     }
 
@@ -196,7 +196,7 @@ impl Canvas {
         self.institution.as_ref()
     }
 
-    /// Whether oculus-keyd holds a Canvas session right now. False when it
+    /// Whether morfius-keyd holds a Canvas session right now. False when it
     /// holds none or cannot be asked; a request still signs in on demand, so
     /// this is for display, not a gate ([`Canvas::check_keyd`] is one).
     pub fn has_session(&self) -> bool {
@@ -213,7 +213,7 @@ impl Canvas {
             })
     }
 
-    /// `KeydAbsent` (or another keyd error) when oculus-keyd cannot be asked.
+    /// `KeydAbsent` (or another keyd error) when morfius-keyd cannot be asked.
     pub fn check_keyd(&self) -> Result<(), CanvasError> {
         self.keyd
             .session_status()
@@ -244,7 +244,7 @@ impl Canvas {
     }
 
     /// GET an absolute URL or a Canvas-relative path, following up to five
-    /// redirects. A Canvas URL goes through oculus-keyd, which attaches the
+    /// redirects. A Canvas URL goes through morfius-keyd, which attaches the
     /// cookie; any other host (a `public_url` is a pre-signed S3 link) is
     /// fetched directly, over this client's pooled connections, without it.
     pub fn get(&self, url_or_path: &str) -> Result<Res, CanvasError> {
@@ -392,7 +392,7 @@ impl Canvas {
 
     /// Ping Canvas and classify the answer. Only `Rejected` means the session
     /// is dead: `Unreachable` covers a flat network, a Canvas outage and a
-    /// missing oculus-keyd, so none of them forces a fresh sign-in.
+    /// missing morfius-keyd, so none of them forces a fresh sign-in.
     pub fn probe(&self) -> SessionProbe {
         match self.get("/api/v1/users/self") {
             Ok(r) if r.ok() => match r.json() {

@@ -1,5 +1,5 @@
 export type ActivityView = "history" | "pipeline";
-export const VIEW_KEY = "oculus-sync-view";
+export const VIEW_KEY = "morfius-sync-view";
 /** How long a failed pipeline seed waits before trying again. */
 export const SEED_RETRY_MS = 5_000;
 

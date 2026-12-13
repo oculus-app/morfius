@@ -1,14 +1,14 @@
 //! The memory store the agents write back into, and the one writer for it.
 //!
 //! [`crate::agents`] scaffolds the layer and never writes a memory; this module
-//! does, on an agent's behalf, through `oculus memory`.
+//! does, on an agent's behalf, through `morfius memory`.
 //!
 //! A memory is two writes — the file and its line in `MEMORY.md` — and agents
 //! skip the second. So the index is **derived from the files** and rewritten on
 //! every write, and routing is a flag, not a path to reason out.
 //!
 //! Nothing here touches the database: a sandboxed in-app thread cannot write
-//! `oculus.db`, but may write files under `agents/`.
+//! `morfius.db`, but may write files under `agents/`.
 
 mod bucket;
 mod fold;
@@ -38,6 +38,6 @@ pub const CAP: usize = 12;
 
 /// The generated half of a `MEMORY.md` starts here; prose above it is kept.
 const INDEX_MARK: &str =
-    "<!-- Written by `oculus memory` from the files beside this one — edit a memory, not this list. -->";
+    "<!-- Written by `morfius memory` from the files beside this one — edit a memory, not this list. -->";
 
 const INDEX_NAME: &str = "MEMORY.md";

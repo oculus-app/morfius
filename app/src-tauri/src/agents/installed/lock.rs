@@ -54,7 +54,7 @@ pub fn read(installed: &Path) -> Lock {
         return Lock::default();
     };
     serde_json::from_str(&text).unwrap_or_else(|e| {
-        elog!("[oculus] skills-installed/lock.json is unreadable: {e}");
+        elog!("[morfius] skills-installed/lock.json is unreadable: {e}");
         Lock::default()
     })
 }

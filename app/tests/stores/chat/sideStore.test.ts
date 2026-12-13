@@ -175,16 +175,16 @@ describe("the windows", () => {
   });
 
   test("saved places that cannot be read are dropped", () => {
-    storage.set("oculus.chatSidePlaces", JSON.stringify({ 1: { "2:0": { x: 1 }, "4:0": box }, 2: "no" }));
+    storage.set("morfius.chatSidePlaces", JSON.stringify({ 1: { "2:0": { x: 1 }, "4:0": box }, 2: "no" }));
     expect(rig().store.getState().places).toEqual({ 1: { "4:0": box } });
-    storage.set("oculus.chatSidePlaces", "{");
+    storage.set("morfius.chatSidePlaces", "{");
     expect(rig().store.getState().places).toEqual({});
   });
 
   test("saved windows that cannot be read are dropped", () => {
-    storage.set("oculus.chatSideWindows", JSON.stringify({ 1: [{ since: "2:0" }, null], 2: "no" }));
+    storage.set("morfius.chatSideWindows", JSON.stringify({ 1: [{ since: "2:0" }, null], 2: "no" }));
     expect(rig().store.getState().windows).toEqual({});
-    storage.set("oculus.chatSideWindows", "{");
+    storage.set("morfius.chatSideWindows", "{");
     expect(rig().store.getState().windows).toEqual({});
   });
 });

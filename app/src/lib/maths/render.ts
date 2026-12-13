@@ -1,4 +1,4 @@
-import type { MathOptions } from "../../../math-core/pkg/oculus_math.js";
+import type { MathOptions } from "../../../math-core/pkg/morfius_math.js";
 import { callMaths } from "./engine";
 
 export type { MathOptions };

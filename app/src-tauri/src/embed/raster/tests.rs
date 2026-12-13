@@ -252,7 +252,7 @@ fn a_malformed_file_is_an_error_not_a_panic() {
 
 #[test]
 fn a_missing_file_is_an_error_not_a_panic() {
-    let missing = Path::new("/nonexistent/oculus/raster/missing.pdf");
+    let missing = Path::new("/nonexistent/morfius/raster/missing.pdf");
     assert!(matches!(
         render_pages(missing, None, |_| Ok(())),
         Err(RasterError::Unreadable(_))
@@ -276,11 +276,11 @@ fn an_empty_file_is_an_error_not_a_panic() {
     ));
 }
 
-/// Off unless `OCULUS_RASTER_PDF` points at a real library PDF.
+/// Off unless `MORFIUS_RASTER_PDF` points at a real library PDF.
 #[test]
 fn renders_a_real_library_pdf() {
-    let Some(path) = std::env::var_os("OCULUS_RASTER_PDF") else {
-        eprintln!("skipping: set OCULUS_RASTER_PDF to a real library PDF");
+    let Some(path) = std::env::var_os("MORFIUS_RASTER_PDF") else {
+        eprintln!("skipping: set MORFIUS_RASTER_PDF to a real library PDF");
         return;
     };
     let path = PathBuf::from(path);
@@ -303,8 +303,8 @@ fn renders_a_real_library_pdf() {
         first.png.len()
     );
 
-    // `OCULUS_RASTER_OUT` keeps page 1 for a visual check.
-    if let Some(out) = std::env::var_os("OCULUS_RASTER_OUT") {
+    // `MORFIUS_RASTER_OUT` keeps page 1 for a visual check.
+    if let Some(out) = std::env::var_os("MORFIUS_RASTER_OUT") {
         std::fs::write(&out, &first.png).unwrap();
         eprintln!("wrote {}", PathBuf::from(out).display());
     }

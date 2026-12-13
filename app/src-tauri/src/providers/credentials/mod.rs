@@ -1,4 +1,4 @@
-//! `Credentialed`, the client of `oculus-keyd` (`keyd_core::client`), and
+//! `Credentialed`, the client of `morfius-keyd` (`keyd_core::client`), and
 //! `CloudKey`, the Settings side of the three cloud keys keyd holds. The
 //! keychain items are the fallback while keyd is absent (`keychain.rs`).
 //! Callers own validation and probing; values never leave keyd or the

@@ -7,7 +7,7 @@
  */
 
 export const EXPANDABLE = "data-expandable";
-const EVENT = "oculus:expand";
+const EVENT = "morfius:expand";
 
 export type ExpandRequest = {
   /** Mount before returning (`flushSync`), so the caller reads a complete DOM. */

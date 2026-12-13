@@ -4,10 +4,10 @@ import { isCalView, type CalView } from "./views";
 /**
  * What the Calendar page draws and keeps: the view, the layers and imported
  * calendars switched off, 24 hours, and the subject filter. One JSON object in localStorage
- * (`oculus-calendar-display-v1`), read back field by field as Tasks' Display
+ * (`morfius-calendar-display-v1`), read back field by field as Tasks' Display
  * is, so an old or edited value costs only the field it spoils.
  */
-export const CAL_DISPLAY_KEY = "oculus-calendar-display-v1";
+export const CAL_DISPLAY_KEY = "morfius-calendar-display-v1";
 
 /** The layers, in the order Display lists them. Imported calendars are
  *  toggled one by one instead (`hiddenCalendars`), so `external` is not here. */

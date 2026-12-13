@@ -170,7 +170,7 @@ fn the_sync_writes_only_into_course() {
     for hostile in [
         "notes.md",
         "Exam prep/a.pdf",
-        ".oculus/agents/x.md",
+        ".morfius/agents/x.md",
         "../COMP20001/notes.md",
         "Course/../notes.md",
     ] {

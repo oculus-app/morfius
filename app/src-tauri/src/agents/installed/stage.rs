@@ -41,7 +41,7 @@ pub fn discard(data_dir: &Path, id: &str) {
     let dir = review_dir(data_dir, id);
     if let Err(e) = std::fs::remove_dir_all(&dir) {
         if e.kind() != std::io::ErrorKind::NotFound {
-            elog!("[oculus] cannot remove {}: {e}", dir.display());
+            elog!("[morfius] cannot remove {}: {e}", dir.display());
         }
     }
 }
@@ -60,7 +60,7 @@ pub fn sweep(data_dir: &Path, keep: Duration) {
             .is_some_and(|age| age > keep);
         if old {
             if let Err(err) = std::fs::remove_dir_all(e.path()) {
-                elog!("[oculus] cannot remove {}: {err}", e.path().display());
+                elog!("[morfius] cannot remove {}: {err}", e.path().display());
             }
         }
     }

@@ -1,4 +1,4 @@
-//! Writing a sync's lectures to `oculus.db`, the app's and the CLI's alike.
+//! Writing a sync's lectures to `morfius.db`, the app's and the CLI's alike.
 
 use std::path::{Path, PathBuf};
 
@@ -65,7 +65,7 @@ async fn measure_downloads(
         store::set_intro_secs(pool, id, *secs).await?;
     }
     elog!(
-        "[oculus] echo360: measured the intro left in {} downloaded lecture(s)",
+        "[morfius] echo360: measured the intro left in {} downloaded lecture(s)",
         measured.len()
     );
     Ok(())

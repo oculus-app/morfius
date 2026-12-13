@@ -3,7 +3,7 @@
 // instead of the shell (onboarding) renders at the same size.
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 
-const ZOOM_KEY = "oculus-zoom";
+const ZOOM_KEY = "morfius-zoom";
 export const DEFAULT_ZOOM = 1.15;
 export const ZOOM_MIN = 0.7;
 export const ZOOM_MAX = 1.8;

@@ -78,7 +78,7 @@ function elementSvg(element: WhiteboardElement, measure: TextMeasure): string {
   return `${group}${shape}${sketch}${label}</g>`;
 }
 
-const clipId = (page: PageRect) => `oculus-page-${page.index}`;
+const clipId = (page: PageRect) => `morfius-page-${page.index}`;
 
 /** A notebook's elements, each run on one page wrapped in a group clipped to that page, after a clip path per page. */
 function clippedSvg(paper: Paper, elements: readonly WhiteboardElement[], measure: TextMeasure): string {

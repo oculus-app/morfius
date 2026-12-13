@@ -3,11 +3,11 @@
 use std::path::PathBuf;
 
 use super::locate::well_known_dirs;
-use super::{binary, oculus_cli, PROVIDERS};
+use super::{binary, morfius_cli, PROVIDERS};
 
 /// The environment a provider child gets. API keys are stripped so a key in the
 /// user's shell cannot move a subscription onto per-token billing, or grow
-/// opencode a provider nobody chose. The `oculus` binary's dir heads PATH,
+/// opencode a provider nobody chose. The `morfius` binary's dir heads PATH,
 /// because `AGENTS.md` tells the agent to run it.
 pub fn child_env() -> Vec<(String, String)> {
     let mut env: Vec<(String, String)> = std::env::vars()
@@ -29,7 +29,7 @@ pub fn child_env() -> Vec<(String, String)> {
         .collect();
 
     let mut path_parts: Vec<PathBuf> = Vec::new();
-    if let Some(cli) = oculus_cli() {
+    if let Some(cli) = morfius_cli() {
         if let Some(d) = cli.parent() {
             path_parts.push(d.to_path_buf());
         }
@@ -54,8 +54,8 @@ pub fn child_env() -> Vec<(String, String)> {
         env.retain(|(k, _)| k != "PATH");
         env.push(("PATH".into(), joined.to_string_lossy().into_owned()));
     }
-    env.retain(|(key, _)| key != "OCULUS_AGENT");
-    env.push(("OCULUS_AGENT".into(), "1".into()));
+    env.retain(|(key, _)| key != "MORFIUS_AGENT");
+    env.push(("MORFIUS_AGENT".into(), "1".into()));
     env
 }
 
@@ -66,7 +66,7 @@ mod tests {
         let env = super::child_env();
         let agent: Vec<_> = env
             .iter()
-            .filter(|(key, _)| key == "OCULUS_AGENT")
+            .filter(|(key, _)| key == "MORFIUS_AGENT")
             .collect();
         assert_eq!(agent.len(), 1);
         assert_eq!(agent[0].1, "1");

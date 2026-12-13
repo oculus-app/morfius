@@ -14,7 +14,7 @@ pub fn source_hash_of(bin: &Path) -> Result<String, String> {
     let hash = String::from_utf8_lossy(&out.stdout).trim().to_string();
     if !out.status.success() || hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(format!(
-            "{} is not an oculus-keyd (source-hash gave {:?})",
+            "{} is not a morfius-keyd (source-hash gave {:?})",
             bin.display(),
             hash
         ));
@@ -38,7 +38,7 @@ pub fn candidate() -> Option<PathBuf> {
     #[cfg(windows)]
     if cfg!(debug_assertions) {
         return Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../keyd/target/signed/oculus-keyd.exe")
+            .join("../keyd/target/signed/morfius-keyd.exe")
             .canonicalize()
             .ok()
             .filter(|p| p.is_file());
@@ -65,8 +65,8 @@ pub(super) fn missing_bundled(exe: &Path, debug_build: bool) -> Option<String> {
         return None;
     }
     Some(format!(
-        "the bundled {BINARY} is missing ({}) — this Oculus install is broken, \
-         and credentials fall back to the keychain; reinstall Oculus",
+        "the bundled {BINARY} is missing ({}) — this Morfius install is broken, \
+         and credentials fall back to the keychain; reinstall Morfius",
         bundled.display()
     ))
 }

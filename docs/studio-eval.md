@@ -32,7 +32,7 @@ bun scripts/studio-eval tokens antigravity [<transcript.jsonl|thread.ndjson> ...
 ```
 
 `--data <dir>` names the app's data folder (default: where the app keeps it,
-`~/Library/Application Support/com.tchan.oculus` on macOS, as
+`~/Library/Application Support/com.tchan.morfius` on macOS, as
 `keyd_core::paths::data_dir`); `--ffmpeg <path>` names ffmpeg. The scripts
 only read the data folder.
 
@@ -101,7 +101,7 @@ height keeping the aspect (rounded to even), laid row by row in `--cols` by
 Both take session files or `--since` (and `--until`), which finds the
 sessions a CLI ran from `--cwd`. `--cwd` defaults to the data folder's
 `agents/`, where chat threads run. Without `--all`, only sessions that ran
-an `oculus studio` command are listed. A command counts where it can run: at
+an `morfius studio` command are listed. A command counts where it can run: at
 a line's start, after a shell operator or an opening quote, optionally
 behind a path. A name in prose, such as one in backticks in a heredoc, is
 not counted.
@@ -112,7 +112,7 @@ not counted.
   transcripts are `<session>/subagents/*.jsonl`. Per model, main and
   subagents apart: calls, input, output, cache write and cache read
   tokens. A message is counted once though Claude Code writes a line per
-  content block. Also the `oculus studio` commands, PNGs read
+  content block. Also the `morfius studio` commands, PNGs read
   (`READ_PNG`) and the subagent types started.
 - **`codex`** reads `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, or
   `.jsonl.zst` (`CODEX_HOME` moves `~/.codex`). A thread is a root rollout
@@ -120,7 +120,7 @@ not counted.
   rollout: model and effort, calls (token counts carrying a total), input,
   cached input and output tokens from the last total, images viewed, the
   primary rate-limit window's used % at the first and last report (the 5-hour
-  window), and the `oculus studio` commands. Explicit files print as one
+  window), and the `morfius studio` commands. Explicit files print as one
   group.
 - **`codex --context`** shows what fills a rollout's context: the input size
   of each call (first, median, last, peak) and the characters of tool calls
@@ -129,11 +129,11 @@ not counted.
   arrays are measured as compact JSON with inline images replaced.
 - **`antigravity`** reads Antigravity's native transcripts
   (`~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`,
-  or `$ANTIGRAVITY_APP_DATA_DIR/brain/...`) and Oculus's raw ACP thread logs
+  or `$ANTIGRAVITY_APP_DATA_DIR/brain/...`) and Morfius's raw ACP thread logs
   (`<data>/agents/threads/<id>.ndjson`). Per model (or `acp` for raw ACP
   logs): calls/turns, total input tokens (fresh + cached read), output and
   thought tokens, context progression (first, median, last, peak), PNGs
-  viewed, subagents started, and `oculus studio` commands. A transcript's
+  viewed, subagents started, and `morfius studio` commands. A transcript's
   steps are timed, so `--since`/`--until` count only the calls inside the
   window, for a found transcript and a named one alike; an ACP log has no
   times and is taken whole when its file was last written inside the window.

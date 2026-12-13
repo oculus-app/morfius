@@ -129,7 +129,7 @@ pub fn unix_to_utc_rfc3339(secs: f64) -> Option<String> {
     Some(dt.format("%Y-%m-%dT%H:%M:%SZ").to_string())
 }
 
-/// Normalises an EventKit event's start and end instants into Oculus's UTC `Z`
+/// Normalises an EventKit event's start and end instants into Morfius's UTC `Z`
 /// representation. EventKit represents all-day ends inclusively (`23:59:59`
 /// local); this converts them to the exclusive next local midnight.
 pub fn normalize_event_times(

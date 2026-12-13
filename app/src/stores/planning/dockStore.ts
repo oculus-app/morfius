@@ -8,9 +8,9 @@ import { isBox, type Box } from "@/lib/ui/floatingBox";
 export const EMPTY_SELECTED: readonly DockSelectedTask[] = [];
 
 /** Where the student left the open panel, for the whole Tasks section. */
-const BOX_KEY = "oculus-tasks-dock-box";
+const BOX_KEY = "morfius-tasks-dock-box";
 /** The threads the dock started, newest first. */
-const THREADS_KEY = "oculus-tasks-dock-threads";
+const THREADS_KEY = "morfius-tasks-dock-threads";
 /** How many of them the switcher lists. */
 export const DOCK_THREADS_KEPT = 12;
 

@@ -494,13 +494,13 @@ async fn a_sync_settles_transcripts_on_disk_once_and_learns_the_voice_over() {
     assert_eq!(saved_words(&dir), learned, "the reference is kept");
 }
 
-/// The real VTTs from whole downloads, when `OCULUS_WHOLE_VTTS` names their
+/// The real VTTs from whole downloads, when `MORFIUS_WHOLE_VTTS` names their
 /// folder: each is judged against the voice-over the rest teach. Run with
 /// `--ignored --nocapture`.
 #[test]
 #[ignore]
 fn real_vtts_split_by_their_opening() {
-    let Ok(root) = std::env::var("OCULUS_WHOLE_VTTS") else {
+    let Ok(root) = std::env::var("MORFIUS_WHOLE_VTTS") else {
         return;
     };
     let mut found = Vec::new();

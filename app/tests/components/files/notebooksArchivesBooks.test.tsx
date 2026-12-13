@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
 import { parseHTML } from "linkedom";
 import { act } from "react";
 import type { Root } from "react-dom/client";
-import { fileKindOf, leavesOculus } from "@/lib/files/kinds";
+import { fileKindOf, leavesMorfius } from "@/lib/files/kinds";
 import { previewViewer } from "@/lib/files/preview";
 
 // Notebooks, archives and e-books: which viewer each extension gets, a
@@ -75,7 +75,7 @@ async function mount(node: React.ReactNode): Promise<{ el: HTMLElement; root: Ro
 }
 
 describe("each extension resolves to its viewer", () => {
-  test("notebooks, archives and e-books open in Oculus; 7z, rar and jar don't", () => {
+  test("notebooks, archives and e-books open in Morfius; 7z, rar and jar don't", () => {
     const cases: [string, string][] = [
       ["lab4.ipynb", "jupyter"],
       ["lab2-starter.zip", "archive"],
@@ -90,9 +90,9 @@ describe("each extension resolves to its viewer", () => {
       ["tool.jar", "none"],
     ];
     for (const [name, viewer] of cases) expect([name, previewViewer(name)]).toEqual([name, viewer]);
-    for (const name of ["lab4.ipynb", "a.zip", "a.tgz", "reader.epub"]) expect([name, leavesOculus(name)]).toEqual([name, false]);
-    expect(leavesOculus("old.7z")).toBe(true);
-    // A notebook is still text for `oculus read` and a skill's folder.
+    for (const name of ["lab4.ipynb", "a.zip", "a.tgz", "reader.epub"]) expect([name, leavesMorfius(name)]).toEqual([name, false]);
+    expect(leavesMorfius("old.7z")).toBe(true);
+    // A notebook is still text for `morfius read` and a skill's folder.
     expect(fileKindOf("lab4.ipynb").source).toBe(true);
     expect(previewViewer("lab4.ipynb", "skill")).toBe("code");
   });
@@ -171,7 +171,7 @@ describe("an e-book's chapter frame", () => {
     const { EbookFileViewer } = await import("@/components/files/ebook/EbookFileViewer");
     const { el, root } = await mount(<EbookFileViewer path="courses/X/locked.epub" name="locked.epub" />);
     expect(el.querySelector("iframe")).toBeNull();
-    expect(el.textContent).toContain("This book is protected by DRM, so Oculus can't read it.");
+    expect(el.textContent).toContain("This book is protected by DRM, so Morfius can't read it.");
     act(() => root.unmount());
   });
 });

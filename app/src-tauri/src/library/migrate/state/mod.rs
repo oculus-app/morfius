@@ -40,7 +40,7 @@ use journal::{Journal, Move};
 /// every checkout shares the one live data folder, and a build from a
 /// checkout, debug or release, must never move it. The dev preflight sets it
 /// in the main checkout (docs/development.md).
-pub const ALLOW_ENV: &str = "OCULUS_STATE_MOVE";
+pub const ALLOW_ENV: &str = "MORFIUS_STATE_MOVE";
 
 /// What a run needs from outside: whether it may move at all, the broker,
 /// the running processes, and the test hooks.
@@ -141,7 +141,7 @@ pub fn at_startup(data_dir: &Path) -> Result<(), String> {
         hooks: Hooks::from_env(),
     };
     if let Outcome::Moved(summary) = run(data_dir, &env)? {
-        elog!("[oculus] {}", summary.line());
+        elog!("[morfius] {}", summary.line());
     }
     Ok(())
 }
@@ -178,10 +178,10 @@ fn plan(data_dir: &Path) -> Vec<Move> {
 fn refusal(data_dir: &Path) -> String {
     format!(
         "This library's own files (the database, the sign-in vault, the agents' folder) are \
-         still at the top of {}, and this build keeps them in {}. Only the installed Oculus \
+         still at the top of {}, and this build keeps them in {}. Only the installed Morfius \
          app moves them on its own; any other build, a development build or a CLI built from \
          a checkout, moves them only when {ALLOW_ENV}=1 is set, because every checkout shares \
-         this folder: quit Oculus everywhere, back the folder up, and open the installed app \
+         this folder: quit Morfius everywhere, back the folder up, and open the installed app \
          or start the main checkout's `bun run tauri dev`, which sets it. Nothing was changed",
         data_dir.display(),
         crate::library::paths::state_dir(data_dir).display()
@@ -192,13 +192,13 @@ fn refusal(data_dir: &Path) -> String {
 /// record is, and no build opens a fresh database over it.
 fn part_moved(data_dir: &Path, error: String) -> String {
     format!(
-        "{error}. The move is recorded in {} and resumes the next time Oculus opens",
+        "{error}. The move is recorded in {} and resumes the next time Morfius opens",
         journal::path(data_dir).display()
     )
 }
 
 /// Why an unmoved library cannot move now, found without moving or creating
-/// anything: a binary not told to, a target that is taken, another Oculus
+/// anything: a binary not told to, a target that is taken, another Morfius
 /// running, or another process with the database open.
 async fn refused(data_dir: &Path, env: &Env<'_>, journal: &Journal) -> Result<(), String> {
     if !env.allowed {
@@ -207,7 +207,7 @@ async fn refused(data_dir: &Path, env: &Env<'_>, journal: &Journal) -> Result<()
     if let Some(clash) = apply::taken(data_dir, journal) {
         return Err(clash);
     }
-    if let Some(other) = others::another_oculus(&(env.running)(), std::process::id()) {
+    if let Some(other) = others::another_morfius(&(env.running)(), std::process::id()) {
         return Err(format!("{NOT_ALONE} ({} is running)", other.exe.display()));
     }
     let database = data_dir.join(names::DATABASE);
@@ -252,7 +252,7 @@ async fn run_async(data_dir: &Path, env: &Env<'_>) -> Result<Outcome, String> {
         }
         Some(other) => {
             return Err(format!(
-                "{} says `{other}`: a newer version of Oculus arranged this library, and this \
+                "{} says `{other}`: a newer version of Morfius arranged this library, and this \
                  one cannot open it",
                 super::journal::dir(data_dir).join("done").display()
             ));
@@ -282,7 +282,7 @@ async fn finish(
     // Not fatal: the library is whole, and the app's launch installs keyd
     // again (`auth::keyd::ensure_installed`).
     if let Err(e) = env.broker.start(data_dir) {
-        elog!("[oculus] state move: could not register keyd at its new paths: {e}");
+        elog!("[morfius] state move: could not register keyd at its new paths: {e}");
     }
     after::remove_old_broker_files(data_dir);
     journal::mark(data_dir, DONE)?;

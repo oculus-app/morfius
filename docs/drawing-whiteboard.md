@@ -49,7 +49,7 @@ page.
 | A PDF's Draw button: a notebook or a whiteboard copy of its pages | `app/src/components/whiteboard/DrawOnCopy.tsx`, `app/src/lib/whiteboard/pdfCopy.ts` |
 | Page pictures for chat agents: change detection, writer, hook, Rust commands and manifest | `app/src/lib/whiteboard/snapshots.ts`, `app/src/hooks/whiteboard/useNotebookSnapshots.ts`, `app/src-tauri/src/library/files/whiteboards/snapshots.rs`, `app/src-tauri/src/library/paths/notebook.rs` |
 | Which notebooks are open, for the chat message | `app/src/lib/whiteboard/openNotebooks.ts` (read by `harnessSend` in `app/src/lib/harness/commands.ts`) |
-| `oculus read` on a notebook | `app/src-tauri/src/bin/oculus/commands/query/notebook.rs` |
+| `morfius read` on a notebook | `app/src-tauri/src/bin/morfius/commands/query/notebook.rs` |
 | PDF export | `app/src-tauri/src/library/files/whiteboards/export_pdf.rs`, `exportPdf` in `app/src/lib/whiteboard/platform/` |
 | Style fields, which element types take them, inspector sections | `app/src/lib/whiteboard/style.ts` |
 | The style bar's controls, its More styles and selection popovers, palettes and popover guards | `app/src/components/whiteboard/inspector/` |
@@ -93,7 +93,7 @@ subject's root. `list_whiteboards` walks the own files at any depth
 Both are the same JSON. The kind comes from the path (`DrawingKind::of`, the
 own-file guard, and `drawingKindOfPath`) or the row's category (`drawingKindOf`), never from what
 the document holds. `FilePage` passes it to `WhiteboardEditor`, the companion page
-reads it from the snapshot's `x-oculus-kind` header
+reads it from the snapshot's `x-morfius-kind` header
 ([device-sharing.md](./device-sharing.md)), and below the editor it is one
 boolean, `notebook`.
 
@@ -126,7 +126,7 @@ extension). Where no file is in view, as in Settings → Device sharing, it says
 
 ## The format is one open envelope
 
-The envelope is `type: oculus-whiteboard`, `version: 1`, with elements, a viewport
+The envelope is `type: morfius-whiteboard`, `version: 1`, with elements, a viewport
 and background. Element coordinates are world coordinates; viewport x/y
 translate in screen units before applying zoom. Polyline points are local to
 their element's x/y. IDs are unique within one document. Both serializers
@@ -135,7 +135,7 @@ minified JSON with a trailing newline, and both readers accept pretty-printed
 and minified JSON alike.
 
 Both readers (`parseWhiteboardDocument`, `validate` in `authority/model.rs`)
-also take `type: oculus-canvas` and write `oculus-whiteboard` on the next
+also take `type: morfius-canvas` and write `morfius-whiteboard` on the next
 save. A drawing file named `.canvas` is renamed to `.whiteboard` at launch or
 as Drive finds it ([library-move.md](./library-move.md#drawings-named-canvas)).
 
@@ -348,7 +348,7 @@ only those to `whiteboard_write_page_snapshots`. A whiteboard gets none of this.
   (also by Drive's delete) or reconciled away. The command refuses a path that
   is not a notebook's, a page the notebook does not have, anything but a PNG,
   and a symlinked folder.
-- **`oculus read <notebook>`** prints each page's picture path and how long
+- **`morfius read <notebook>`** prints each page's picture path and how long
   ago it was redrawn; `--pages` picks pages. A notebook never opened since it
   was made has no pictures and the command says so; a whiteboard is not text and
   says so. The agent opens the PNG with its own image tool, and a chat message
@@ -629,7 +629,7 @@ PNG and SVG export cover the whole drawing with padding, excluding editor
 chrome, selection, binding hints and grid. The surface saves an export and
 opens a PDF for import through `useWhiteboardPlatform()`
 (`lib/whiteboard/platform/`), so its own imports never reach Tauri. The default is
-a plain browser's: an export downloads, and Choose PDF says to open Oculus
+a plain browser's: an export downloads, and Choose PDF says to open Morfius
 desktop while image files still import. The desktop root (`main.tsx`) provides
 `tauriWhiteboardPlatform`, whose export command opens a native Save dialog and
 writes only the path selected there. Its library search uses
@@ -751,7 +751,7 @@ other camera. Damaged fields fall back to the defaults one by one.
 ## Images and PDF pages are saved inside the drawing
 
 Add image opens a modal for local PNG, JPEG, WebP or GIF images, or PDFs
-already in the Oculus library. Choose PDF opens an in-app search by filename
+already in the Morfius library. Choose PDF opens an in-app search by filename
 and subject code. The empty search lists library PDFs with current subjects
 and recently opened files first. The database filters to PDFs before limiting
 results; parsing is not required. Selecting a result opens its page thumbnails

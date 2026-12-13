@@ -4,7 +4,7 @@
 //! `oracle/history.ts` runs the same steps on an `EditorState` with
 //! `history()`.
 
-use oculus_editor_core::text::{
+use morfius_editor_core::text::{
     History, HistoryConfig, HistoryEvent, Isolate, Popped, Selection, SelectionRange, State, Text,
     Transaction,
 };

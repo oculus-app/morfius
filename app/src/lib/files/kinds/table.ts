@@ -65,7 +65,7 @@ const kind = (spec: Spec): KindSpec => ({
 });
 
 /**
- * Every file kind Oculus knows, the one place an extension is named
+ * Every file kind Morfius knows, the one place an extension is named
  * (`app/tests/repo/extensionLists.test.ts` holds the rest of `app/src` to
  * that). `app/tests/fixtures/files/kinds.json` mirrors the ids and their
  * extensions for Rust, which keeps its own `office`, `sheet` and `video`

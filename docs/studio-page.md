@@ -65,10 +65,10 @@ as Chat's New (`useNewVideoPicker`): Chat's subject picker (`NewThreadDialog`)
 opens over Studio, on the subject the Videos grid shows (that course code's
 current subject, else its newest) and unchosen while the grid shows All.
 Escape closes it and Studio stays as it was. A pick (`useOpenVideoChat`) opens
-a new chat (`openNewChat`), writes `/oculus-studio ` into its draft
+a new chat (`openNewChat`), writes `/morfius-studio ` into its draft
 (`newChatKey`), which the box turns into the skill chip once the skill
 catalogue loads, and opens `/chat?d=<id>&s=<scope>`.
-The agent makes the folder with `oculus studio new` and the app links it to
+The agent makes the folder with `morfius studio new` and the app links it to
 the thread ([studio.md](./studio.md#a-video-has-a-thread)).
 
 **The style chip** sits beside the skill chip in Chat's composer while the
@@ -85,7 +85,7 @@ subject brings its default. A theme picked by hand holds across a subject
 change, and picking the marked default again goes back to following it.
 Each theme row says where it comes from (an own version, the subject's,
 global, built in). The format and length are remembered
-(`oculus-studio-style`), a custom length as typed. Themes come from `studio_themes` for the chosen
+(`morfius-studio-style`), a custom length as typed. Themes come from `studio_themes` for the chosen
 subject; if the command rejects, the list is only "Default" and the popover
 prints the reason. The popover's last line is the narration voice with a link to
 Settings → Studio → Narration; while `setupProblems` finds anything missing it
@@ -104,7 +104,7 @@ stays in the box, and each missing piece shows under it with an "Open
 settings" link to the page that fixes it (Settings → Studio → Narration, or
 Word timing). `voiceProblem` and `setupProblems` mirror Rust's
 `voice::resolve` and the narrate checks, which stay the source of truth:
-`oculus studio new` refuses when no voice resolves, which covers a video
+`morfius studio new` refuses when no voice resolves, which covers a video
 asked for without the chip, and `narrate` refuses the rest.
 
 ## Renders live in a store, not in the page
@@ -151,15 +151,15 @@ unrelated video at a reserved slug standalone. A series filters by its own subje
 part's frame, the Parts row, the grid's part card and the chat's series
 card) calls `useMakeSeriesPart`'s `make`, which opens a new chat through
 `useNewVideoChat` with the request in its box, unsent, in the series'
-subject: ``/oculus-studio Make part 3 of the series `shor` (video `shor-3`).``
-(`seriesPartRequest`). The leading `/oculus-studio ` becomes the skill chip,
+subject: ``/morfius-studio Make part 3 of the series `shor` (video `shor-3`).``
+(`seriesPartRequest`). The leading `/morfius-studio ` becomes the skill chip,
 and the text names both slugs because the chat's first turn has no brief.
 The student adds instructions, picks the model and sends; nothing is sent
 from the Studio page.
 
 A part asked for in a chat that already holds the series is made by a
-subagent instead ([studio.md](./studio.md#agent-flow-a-chat-agent-makes-a-video-with-the-oculus-studio-skill)).
-Nothing here knows it is a child: its `oculus studio new --series` links the
+subagent instead ([studio.md](./studio.md#agent-flow-a-chat-agent-makes-a-video-with-the-morfius-studio-skill)).
+Nothing here knows it is a child: its `morfius studio new --series` links the
 part to the child chat, and from then on `part.video.threadId` names it, so
 the part's page, the outline, the grid and the series card follow the child
 as they would a part's own chat. Until that command runs, no chat is named
@@ -167,7 +167,7 @@ for the part and it does not read as being made.
 
 `seriesMakeStore` remembers which new chat each part was opened in
 (`{series, part} → {draftId, threadId}`), in localStorage under
-`oculus.studioPartChats` the way `draftStore` keeps drafts (read with
+`morfius.studioPartChats` the way `draftStore` keeps drafts (read with
 validation, written in a try/catch). Pressing the button again while that
 draft is unsent shows the same draft (`useShowNewChat`, which refills the box
 only if the student emptied it); a draft gone from Chat opens a fresh one.
@@ -206,7 +206,7 @@ the subject (`SubjectIcon` and display code, through `useSubjectCode`), scene co
 that is rendering carries a badge with its percentage and a bar. One whose
 video.json will not load shows the problem in place of its facts. Pills over
 the grid narrow by subject (shown when two or more subjects have a video or
-a series; the choice is remembered in `oculus-studio-subject`, which New
+a series; the choice is remembered in `morfius-studio-subject`, which New
 video also reads). With no video and no series the page offers New video;
 the header has no button.
 
@@ -224,7 +224,7 @@ card's own, never inside it. A part card being made (`partsBeingMade`) has
 "Making…" with a brand spinner in its frame in place of the button, and
 another part's card keeps its own state; the folder card itself draws only
 its slots and facts. Which folders are
-open is remembered (`oculus-studio-open-series`, `useOpenSeries`), and a
+open is remembered (`morfius-studio-open-series`, `useOpenSeries`), and a
 folder whose series leaves a successful read is forgotten.
 
 **An open folder is a tinted run.** The folder and its parts are consecutive
@@ -364,10 +364,10 @@ any render of the folder runs, and is off while a narration does), and
   the player's dock button, T and the dock's × fold it, its header drags it to
   an edge, its divider resizes it, and the side, size and open state are
   `playerPrefsStore`'s, shared with lectures ([viewers.md](./viewers.md)),
-  except the side: a video's dock keeps its own (`oculus-studio-video-dock-side`,
+  except the side: a video's dock keeps its own (`morfius-studio-video-dock-side`,
   `DockSide` passed to `useMediaPlayer`), on the right until moved. Its
   tabs, **Script** and **Scenes** (the tab is remembered in
-  `oculus-studio-video-dock-tab`), take the place of the lecture's Transcript:
+  `morfius-studio-video-dock-tab`), take the place of the lecture's Transcript:
   - **Script** (`ScriptPanel`) is the narration split by scene, with each
     scene's length. The scene under the playhead is lit, and the list follows
     it as the lecture transcript does (`FollowList`: nudge, Back to live,
@@ -496,7 +496,7 @@ opens the first. The page's library select (global, or a subject by course
 code) decides whose cascade `studio_components`, `studio_themes` and the
 frames read ([studio.md](./studio.md#the-playgrounds-commands)); a name the
 library lacks says so. The choice is one for this page and the Themes page
-(`useStudioLibrary`, remembered in `oculus-studio-components-library`). Three
+(`useStudioLibrary`, remembered in `morfius-studio-components-library`). Three
 columns:
 
 - **The list** groups the shells and the components. In a subject's library
@@ -519,7 +519,7 @@ columns:
 - **The stage** (`Workbench`) is one component's centre column and inspector.
   The theme select lists `studio_themes` with each one's swatch (a theme that
   does not parse is listed but cannot be picked; the choice is remembered in
-  `oculus-studio-components-theme`), the example pills pick a named example,
+  `morfius-studio-components-theme`), the example pills pick a named example,
   and the frame is `studio_component_frame` at the playhead `t`, for a scene
   length of 2, 4 or 8 s, at the stage's width in device pixels (a step of 80,
   320 to 2160). The props it sends are always the inspector's whole set, not
@@ -541,7 +541,7 @@ its header (`PaneToolbar`: the library select on the left) ends in
 `InspectorToggle`, which folds the whole column and the
 stage takes its width; dragging the seam resizes it (264 to 420 px; dragging
 it narrow folds it, as the nav column). The fold and width are remembered per page
-(`oculus-studio-components-inspector`, `oculus-studio-themes-inspector`). The
+(`morfius-studio-components-inspector`, `morfius-studio-themes-inspector`). The
 column's content keeps its unfolded width while it eases shut, so it is
 clipped, not reflowed. The stage's column may grow from 920 to 1080 px with
 the inspector folded, and `useStageWidth` measures the stage, so the frame
@@ -549,7 +549,7 @@ request follows (up to 2160 device pixels).
 
 **The props form** is in sections (`CollapsibleSection`, a caret, a name, a
 count, and a brand dot while a folded section holds a change) that fold, each
-remembered in `oculus-studio-components-sections` (`useInspectorSections`).
+remembered in `morfius-studio-components-sections` (`useInspectorSections`).
 `groupProps` (`lib/studio/props.ts`) derives them from the schema and the
 names, never from a component: a name that ends in a moment (`at`, `plotAt`,
 `revealEach`, `zoomDur`) is **Timing**; a colour (`token`), a closed choice
@@ -598,7 +598,7 @@ the box is docked at the bottom of the page's scroller
 stays in view while the stage scrolls under its fade. The text is
 `changeRequestText` (`lib/studio/changeRequest.ts`): a first line naming the
 component and its level, the request, then the instruction to use the
-oculus-studio skill, make a scratch video (`oculus studio new --scratch`,
+morfius-studio skill, make a scratch video (`morfius studio new --scratch`,
 which needs no narration), change the component in its
 `components/` folder, check it with `gallery` and `promote` it to the same
 level. The Themes page sends a theme's version of the same text. The thread is an ordinary one, so it shows in Chat ("Open thread"); its
@@ -641,8 +641,8 @@ built-in `default` under a name asked for. Three columns:
   change docked below.
 - **The inspector** (`inspector/`, in `InspectorColumn` as on the Components
   page: the toolbar's toggle folds it, the seam resizes it, both remembered
-  under `oculus-studio-themes-inspector`) edits the draft in sections that
-  fold (`oculus-studio-themes-sections`; Typography, Shape, Motion, Transition and
+  under `morfius-studio-themes-inspector`) edits the draft in sections that
+  fold (`morfius-studio-themes-sections`; Typography, Shape, Motion, Transition and
   Narration start folded). **Default for**: chips (Global, and the browsed
   subject) that make the theme that library's default or clear it
   (`studio_theme_set_default`, the library's `library.json`; a subject's own

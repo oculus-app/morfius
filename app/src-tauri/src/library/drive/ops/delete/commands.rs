@@ -80,7 +80,7 @@ pub fn finish_all_at_exit() {
         let Ok(pool) = pool().await else { return };
         for one in pending {
             if let Err(e) = super::finish::finish(&pool, one).await {
-                elog!("[oculus] drive: finishing a delete at exit: {}", e.message);
+                elog!("[morfius] drive: finishing a delete at exit: {}", e.message);
             }
         }
         pool.close().await;

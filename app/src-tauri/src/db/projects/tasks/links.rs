@@ -1,5 +1,5 @@
 //! Task → library file links (`task_files`, migration 47), addressed by the
-//! file's `relative_path` — what `oculus files` prints.
+//! file's `relative_path` — what `morfius files` prints.
 
 use serde::Serialize;
 use sqlx::{Row, SqliteConnection, SqlitePool};
@@ -49,7 +49,7 @@ async fn file_id_on(conn: &mut SqliteConnection, path: &str) -> Result<i64, Stri
     .map_err(|e| e.to_string())?;
     match rows.as_slice() {
         [] => Err(format!(
-            "no library file has the path \"{path}\" (oculus files lists them)"
+            "no library file has the path \"{path}\" (morfius files lists them)"
         )),
         [one] => Ok(one.get("id")),
         many => {

@@ -143,7 +143,7 @@ impl ExtrasOff {
         self.skills.retain(|s| {
             let keep = !locked.contains(&s.as_str());
             if !keep {
-                elog!("[oculus] extras: {s} stays on: the brief names it in every chat");
+                elog!("[morfius] extras: {s} stays on: the brief names it in every chat");
             }
             keep
         });
@@ -225,7 +225,7 @@ mod tests {
     #[test]
     fn a_row_parses_leniently_and_normalises() {
         let v = json!({
-            "skills": ["notes-kit", "", "notes-kit", 3, "oculus-studio"],
+            "skills": ["notes-kit", "", "notes-kit", 3, "morfius-studio"],
             "plugins": [
                 {"name": "vercel", "ids": [
                     {"provider": "codex", "id": "vercel@openai-curated"},
@@ -239,7 +239,7 @@ mod tests {
             "unknown": true
         });
         let off = ExtrasOff::parse(&v);
-        assert_eq!(off.skills, vec!["notes-kit", "oculus-studio"]);
+        assert_eq!(off.skills, vec!["morfius-studio", "notes-kit"]);
         assert_eq!(off.plugins.len(), 1);
         assert_eq!(
             off.plugin_ids(Provider::Claude).collect::<Vec<_>>(),
@@ -263,14 +263,14 @@ mod tests {
     #[test]
     fn a_locked_skill_and_a_plugins_server_are_never_stored() {
         let off = ExtrasOff::parse(&json!({
-            "skills": ["oculus-plan", "oculus-studio", "notes-kit"],
+            "skills": ["morfius-plan", "morfius-studio", "notes-kit"],
             "servers": [
                 {"id": "plugin:vercel:vercel", "sources": [{"provider": "claude", "name": "plugin:vercel:vercel"}]},
                 {"id": "own:notes-kit", "sources": [{"provider": "codex", "name": "notes-kit"}]}
             ]
         }))
         .validated();
-        assert_eq!(off.skills, vec!["notes-kit", "oculus-studio"]);
+        assert_eq!(off.skills, vec!["morfius-studio", "notes-kit"]);
         assert_eq!(off.servers.len(), 1);
         assert_eq!(off.servers[0].id, "own:notes-kit");
     }

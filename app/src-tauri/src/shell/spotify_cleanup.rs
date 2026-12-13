@@ -36,7 +36,7 @@ pub fn run() {
         store::delete_settings_blocking,
     );
     if let Err(why) = cleaned {
-        elog!("[oculus] could not delete the Spotify settings rows: {why}");
+        elog!("[morfius] could not delete the Spotify settings rows: {why}");
     }
 }
 
@@ -51,7 +51,7 @@ fn clean(
         return Ok(Cleaned::Nothing);
     }
     if let Err(why) = forget() {
-        elog!("[oculus] could not delete the stored Spotify login from keyd: {why}");
+        elog!("[morfius] could not delete the stored Spotify login from keyd: {why}");
     }
     delete(ROWS)?;
     Ok(Cleaned::Rows)

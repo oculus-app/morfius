@@ -1,5 +1,5 @@
 //! `narration/manifest.json`: for each narrated scene, the clip
-//! `oculus studio narrate` made for its script text and the clip's word
+//! `morfius studio narrate` made for its script text and the clip's word
 //! timings. studio-core reads only the manifest, never the audio: a narrated
 //! scene's length and its `word()` cues come from here, and a scene whose
 //! entry is missing or was made for other text fails instead of guessing.
@@ -116,7 +116,7 @@ impl Manifest {
     fn check(&self) -> Result<(), String> {
         if self.version != Self::VERSION {
             return Err(format!(
-                "version {} is not one this build reads ({}); run `oculus studio narrate` to rewrite it",
+                "version {} is not one this build reads ({}); run `morfius studio narrate` to rewrite it",
                 self.version,
                 Self::VERSION
             ));

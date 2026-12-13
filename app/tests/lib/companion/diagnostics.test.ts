@@ -77,8 +77,8 @@ test('real diagnostic worker reports a stalled main thread and its active phase 
 }, 6000);
 
 test('real receiver persists an authenticated batch, refuses foreign origins and cleans up config', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'oculus-input-diagnostics-'));
-  const proc = Bun.spawn(['bun', resolve('scripts/companion-diagnostics.ts'), root], { stdout: 'pipe', stderr: 'pipe', env: { ...process.env, OCULUS_DIAGNOSTICS_PORT: '0' } });
+  const root = await mkdtemp(join(tmpdir(), 'morfius-input-diagnostics-'));
+  const proc = Bun.spawn(['bun', resolve('scripts/companion-diagnostics.ts'), root], { stdout: 'pipe', stderr: 'pipe', env: { ...process.env, MORFIUS_DIAGNOSTICS_PORT: '0' } });
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
     const reader = proc.stdout.getReader();

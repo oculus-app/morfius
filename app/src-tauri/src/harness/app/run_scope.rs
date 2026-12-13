@@ -257,7 +257,7 @@ impl RunScope {
             .get(&thread_id)
             .is_some_and(|s| s.generation != generation || s.finished.contains(turn));
         if open.is_some_and(|o| o.turn.is_none()) && own.is_none() && !over {
-            elog!("[oculus] harness thread {thread_id}: turn {turn} ended a run bound to no turn");
+            elog!("[morfius] harness thread {thread_id}: turn {turn} ended a run bound to no turn");
             return Terminal::Run;
         }
         Terminal::Stray
@@ -386,7 +386,7 @@ impl RunScope {
         };
         let bound = rt.block_on(store::bind_session(pool, open.run_id, provider_session_id));
         if let Err(e) = bound {
-            elog!("[oculus] harness run {thread_id}: {e}");
+            elog!("[morfius] harness run {thread_id}: {e}");
         }
     }
 

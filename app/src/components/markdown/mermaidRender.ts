@@ -17,7 +17,7 @@ import {
 let seq = 0;
 
 export function mermaidId(): string {
-  return `oculus-mermaid-${++seq}`;
+  return `morfius-mermaid-${++seq}`;
 }
 
 /** The drawn size, read from the SVG's `viewBox`; falls back to its inline

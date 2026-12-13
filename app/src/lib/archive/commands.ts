@@ -25,7 +25,7 @@ export interface ArchiveListing {
   truncated: boolean;
   /** Entries whose names could leave their folder: never listed. */
   refused: number;
-  /** Why the entries can't be opened (a password, a compression Oculus
+  /** Why the entries can't be opened (a password, a compression Morfius
    *  can't read), though their names are listed. */
   unsupported: string | null;
 }

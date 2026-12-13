@@ -1,4 +1,4 @@
-/** `oculus/state`: state the parent keeps for this widget, by key. */
+/** `morfius/state`: state the parent keeps for this widget, by key. */
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import { getState, setValue, subscribe } from "./store";
 

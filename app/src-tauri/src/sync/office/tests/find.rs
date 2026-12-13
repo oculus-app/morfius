@@ -21,7 +21,7 @@ fn the_version_is_the_first_number_soffice_prints() {
     assert_eq!(version_in(""), None);
 }
 
-/// The managed copy, then `OCULUS_SOFFICE`, then the known install paths,
+/// The managed copy, then `MORFIUS_SOFFICE`, then the known install paths,
 /// then `PATH`; a candidate that is not an executable is passed over.
 #[cfg(unix)]
 #[test]

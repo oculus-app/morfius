@@ -42,17 +42,17 @@ type Shelves = Record<string, string[]>;
 /** The Chat page's new chats not yet sent: id → when it was opened (ms). */
 type NewChats = Record<string, number>;
 
-const KEY = "oculus.chatDrafts";
-const PASTES_KEY = "oculus.chatPastes";
-const SCOPES_KEY = "oculus.chatScopes";
-const SHELVES_KEY = "oculus.chatShelves";
-const NEW_CHATS_KEY = "oculus.chatNewChats";
-const TUTOR_MODES_KEY = "oculus.chatTutorModes";
-const TUTOR_TYPES_KEY = "oculus.chatTutorTypes";
-const LAST_TUTOR_TYPES_KEY = "oculus.chatLastTutorTypes";
-const SOURCES_KEY = "oculus.chatSources";
-const CODE_LANGUAGE_KEY = "oculus.chatCodeLanguages";
-const TUTOR_PICKS_KEY = "oculus.chatTutorPicks";
+const KEY = "morfius.chatDrafts";
+const PASTES_KEY = "morfius.chatPastes";
+const SCOPES_KEY = "morfius.chatScopes";
+const SHELVES_KEY = "morfius.chatShelves";
+const NEW_CHATS_KEY = "morfius.chatNewChats";
+const TUTOR_MODES_KEY = "morfius.chatTutorModes";
+const TUTOR_TYPES_KEY = "morfius.chatTutorTypes";
+const LAST_TUTOR_TYPES_KEY = "morfius.chatLastTutorTypes";
+const SOURCES_KEY = "morfius.chatSources";
+const CODE_LANGUAGE_KEY = "morfius.chatCodeLanguages";
+const TUTOR_PICKS_KEY = "morfius.chatTutorPicks";
 /** The single new-chat draft key from before each new chat had an id. */
 const LEGACY_NEW = "new:chat";
 
@@ -260,7 +260,7 @@ interface DraftState {
  * unmounts a composer) never loses them. In localStorage as well, because a
  * `tauri dev` rebuild relaunches the app. Long pastes held as cards
  * (`PastedText`) are kept the same way, under the same key, and so are the
- * pictures on its shelf (written to `.oculus/agents/attachments/` when attached) and
+ * pictures on its shelf (written to `.morfius/agents/attachments/` when attached) and
  * the scope a new Chat thread will start in (`ChatScope`), until it is sent.
  * Each new chat on the Chat page has an id (`newChats`), so several can wait
  * as rows above the thread list.

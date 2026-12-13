@@ -21,7 +21,7 @@ fn canvas_session_dir() -> std::path::PathBuf {
 }
 
 /// Opens the login window. On success it hands the webview's cookies to
-/// oculus-keyd, marks the app signed in, then hides itself.
+/// morfius-keyd, marks the app signed in, then hides itself.
 pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
     let inst = crate::sources::institution::current()
         .ok_or_else(|| crate::sources::institution::NOT_CONFIGURED.to_string())?;
@@ -49,7 +49,7 @@ pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
     let confirmation_load = Arc::clone(&confirmation);
 
     let builder = WebviewWindowBuilder::new(&app, "canvas-auth", WebviewUrl::External(url))
-        .title("Sign in to Canvas — Oculus")
+        .title("Sign in to Canvas — Morfius")
         .inner_size(900.0, 700.0)
         .center()
         .visible(true)
@@ -60,7 +60,7 @@ pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
         .on_new_window(move |url, _| {
             if !crate::shell::browser::scheme::is_web_page(&url) {
                 elog!(
-                    "[oculus] auth: login window asked for a {} popup; refused",
+                    "[morfius] auth: login window asked for a {} popup; refused",
                     url.scheme()
                 );
                 return NewWindowResponse::Deny;
@@ -105,10 +105,10 @@ pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
                     if let Some(w) = app.get_webview_window("canvas-auth") {
                         w.hide().ok();
                     }
-                    elog!("[oculus] auth success");
+                    elog!("[morfius] auth success");
                     return;
                 }
-                elog!("[oculus] auth: the saved Canvas session was not confirmed");
+                elog!("[morfius] auth: the saved Canvas session was not confirmed");
                 if confirmation.lock().unwrap().retry() {
                     continue;
                 }
@@ -125,7 +125,7 @@ pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
     let win = match result {
         Ok(w) => w,
         Err(e) => {
-            elog!("[oculus] failed to open canvas window: {e}");
+            elog!("[morfius] failed to open canvas window: {e}");
             return Err(format!("could not open the sign-in window: {e}"));
         }
     };

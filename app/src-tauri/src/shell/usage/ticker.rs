@@ -35,7 +35,7 @@ pub fn start(app: &AppHandle) {
                 Ok(()) => failing = false,
                 Err(e) => {
                     if !failing {
-                        elog!("[oculus] usage: {e}");
+                        elog!("[morfius] usage: {e}");
                     }
                     failing = true;
                 }

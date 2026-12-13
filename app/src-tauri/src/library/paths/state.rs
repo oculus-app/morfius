@@ -1,14 +1,14 @@
-//! The app's own folder, `<data dir>/.oculus/`: the database, the agents'
+//! The app's own folder, `<data dir>/.morfius/`: the database, the agents'
 //! workspace, Studio, models, keyd's vault and everything else that is not
 //! the student's. The rest of the data dir's top level is the library
 //! (docs/architecture.md, "The data directory"). The name and the folder are
-//! `keyd_core`'s, so `oculus-keyd` agrees.
+//! `keyd_core`'s, so `morfius-keyd` agrees.
 
 use std::path::{Path, PathBuf};
 
 pub use keyd_core::paths::{ensure_state_dir, state_dir, STATE_DIR};
 
-/// `.oculus/<name>`: a state path as rows, rules and the frontend spell it,
+/// `.morfius/<name>`: a state path as rows, rules and the frontend spell it,
 /// data-dir-relative with forward slashes.
 pub fn state_rel(name: &str) -> String {
     format!("{STATE_DIR}/{name}")
@@ -28,7 +28,7 @@ pub fn scratch_dir(data_dir: &Path) -> PathBuf {
 /// go to (an agent's Office file as its PDF), so none appears beside it.
 pub const VIEW_CACHE_DIR: &str = "view-cache";
 
-/// `.oculus/view-cache`, data-dir-relative.
+/// `.morfius/view-cache`, data-dir-relative.
 pub fn view_cache_rel() -> String {
     state_rel(VIEW_CACHE_DIR)
 }

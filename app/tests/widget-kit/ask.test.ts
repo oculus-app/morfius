@@ -4,15 +4,15 @@ import { hostMessage, isHostMessage } from "../../widget-kit/runtime/host";
 
 const reply = (id: string, result: { value: unknown } | { error: string }) =>
   "error" in result
-    ? ({ type: "oculus-host", kind: "reply", id, ok: false, error: result.error } as const)
-    : ({ type: "oculus-host", kind: "reply", id, ok: true, value: result.value } as const);
+    ? ({ type: "morfius-host", kind: "reply", id, ok: false, error: result.error } as const)
+    : ({ type: "morfius-host", kind: "reply", id, ok: true, value: result.value } as const);
 
 function capture() {
   const posted: (Outgoing & { id: string })[] = [];
   return { posted, post: (m: Outgoing & { id: string }) => posted.push(m) };
 }
 
-describe("oculus/ask's pending requests", () => {
+describe("morfius/ask's pending requests", () => {
   test("each request gets its own id and settles by it, in any order", async () => {
     const c = capture();
     const first = request({ kind: "ask", prompt: "p", schema: { type: "integer" } }, c.post);
@@ -49,12 +49,12 @@ describe("the runtime's host messages", () => {
     expect(isHostMessage(reply("r1", { error: "no" }))).toBe(true);
     expect(isHostMessage(reply("r1", { value: undefined }))).toBe(true);
     for (const bad of [
-      { type: "oculus-host", kind: "reply", id: "r1", ok: true },
-      { type: "oculus-host", kind: "reply", id: "r1", ok: false, error: 3 },
-      { type: "oculus-host", kind: "reply", id: "r1", ok: "yes", value: 1 },
-      { type: "oculus-host", kind: "reply", id: 1, ok: true, value: 1 },
-      { type: "oculus-host", kind: "reply", id: "bad id", ok: true, value: 1 },
-      { type: "oculus-widget", kind: "reply", id: "r1", ok: true, value: 1 },
+      { type: "morfius-host", kind: "reply", id: "r1", ok: true },
+      { type: "morfius-host", kind: "reply", id: "r1", ok: false, error: 3 },
+      { type: "morfius-host", kind: "reply", id: "r1", ok: "yes", value: 1 },
+      { type: "morfius-host", kind: "reply", id: 1, ok: true, value: 1 },
+      { type: "morfius-host", kind: "reply", id: "bad id", ok: true, value: 1 },
+      { type: "morfius-widget", kind: "reply", id: "r1", ok: true, value: 1 },
     ]) {
       expect(isHostMessage(bad)).toBe(false);
     }

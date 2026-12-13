@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
 /** `"own"` is the student's: they may add, rename, move and delete there.
- *  `"synced"` is what Oculus syncs, read-only to them. */
+ *  `"synced"` is what Morfius syncs, read-only to them. */
 export type DriveZone = "synced" | "own";
 
 export interface FolderEntry {
@@ -76,7 +76,7 @@ export const DRIVE_CHANGED_BACKEND_EVENT = "drive-changed";
 
 /** Fired after Drive adds, renames, moves or deletes entries, so listings,
  *  trees and file lists of those subjects reload. */
-export const DRIVE_CHANGED_EVENT = "oculus:drive-changed";
+export const DRIVE_CHANGED_EVENT = "morfius:drive-changed";
 
 export function announceDriveChange(subjectId?: number): void {
   window.dispatchEvent(new CustomEvent(DRIVE_CHANGED_EVENT, { detail: { subjectId } }));

@@ -342,7 +342,7 @@ fn a_missing_aligner_fails_before_any_tts_request() {
     )
     .unwrap_err();
     assert!(
-        error.message.contains("oculus studio aligner download"),
+        error.message.contains("morfius studio aligner download"),
         "{error}"
     );
     assert!(speaker.spoken().is_empty());

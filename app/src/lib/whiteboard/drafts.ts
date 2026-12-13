@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { adoptLegacyKey } from './storageKeys';
 
 const fileId = (key: string) => {
-  const match = /^oculus:whiteboard-draft:([1-9]\d*)$/.exec(key);
+  const match = /^morfius:whiteboard-draft:([1-9]\d*)$/.exec(key);
   const id = match ? Number(match[1]) : NaN;
   if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid whiteboard draft key');
   return id;

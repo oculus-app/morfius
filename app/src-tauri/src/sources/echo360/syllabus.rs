@@ -101,12 +101,12 @@ pub fn syllabus(
     }
     let dual = out.iter().filter(|l| l.has_second_source).count();
     elog!(
-        "[oculus] echo360 syllabus: {} lectures ({dual} with a second source)",
+        "[morfius] echo360 syllabus: {} lectures ({dual} with a second source)",
         out.len()
     );
     if !unknown.is_empty() {
         elog!(
-            "[oculus] warn: syllabus carried no file lists for {} lecture(s) — \
+            "[morfius] warn: syllabus carried no file lists for {} lecture(s) — \
              fell back to probing the download endpoint",
             unknown.len()
         );

@@ -2,7 +2,7 @@
   "type": "control_response",
   "response": {
     "subtype": "success",
-    "request_id": "oculus-skills",
+    "request_id": "morfius-skills",
     "response": {
       "commands": [
         {

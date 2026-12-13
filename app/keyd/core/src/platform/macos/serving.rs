@@ -3,7 +3,7 @@
 //! another listener on keyd's socket path.
 //!
 //! The rule follows the client's own signature: a client signed with a Team
-//! ID requires keyd's helper (`com.tchan.oculus.keyd`) signed by that team;
+//! ID requires keyd's helper (`com.tchan.morfius.keyd`) signed by that team;
 //! an ad-hoc client (dev builds, `cargo test`) requires a same-user process
 //! with a valid signature. Both require keyd's user, read from the audit
 //! token, since `getpeereid` on a client names whoever called `listen`.

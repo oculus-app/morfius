@@ -75,7 +75,7 @@ pub async fn transcribe_video(app: AppHandle, path: String) -> Result<String, St
         match &result {
             Ok(done) => {
                 elog!(
-                    "[oculus] transcribed {path} with {}: {} cue(s)",
+                    "[morfius] transcribed {path} with {}: {} cue(s)",
                     done.engine,
                     done.cues
                 );
@@ -88,7 +88,7 @@ pub async fn transcribe_video(app: AppHandle, path: String) -> Result<String, St
                 );
             }
             Err(e) => {
-                elog!("[oculus] transcription failed for {path}: {e}");
+                elog!("[morfius] transcription failed for {path}: {e}");
                 emit("error", None, chunk, chunks, Some(e));
             }
         }
@@ -174,14 +174,14 @@ pub async fn whisper_download_model(app: AppHandle, id: String) -> Result<(), St
         match &result {
             Ok(path) => {
                 elog!(
-                    "[oculus] downloaded Whisper model {id} to {}",
+                    "[morfius] downloaded Whisper model {id} to {}",
                     path.display()
                 );
                 emit("complete", received, total, None);
             }
             Err(e) if e == whisper_models::CANCELLED => emit("cancelled", received, total, None),
             Err(e) => {
-                elog!("[oculus] Whisper model {id} failed to download: {e}");
+                elog!("[morfius] Whisper model {id} failed to download: {e}");
                 emit("error", received, total, Some(e));
             }
         }

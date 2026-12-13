@@ -876,13 +876,13 @@ fn config_error_none(scratch: &Scratch) -> EmbedError {
     }
 }
 
-/// The one test that talks to Voyage, off unless `OCULUS_VOYAGE_LIVE=1`.
+/// The one test that talks to Voyage, off unless `MORFIUS_VOYAGE_LIVE=1`.
 /// Embeds three small pages with the keychain's key. Keep it small: on the
 /// free tier a 429 is the expected answer and the run retries through it.
 #[test]
 fn a_real_call_against_voyage() {
-    if std::env::var_os("OCULUS_VOYAGE_LIVE").is_none() {
-        eprintln!("skipping: set OCULUS_VOYAGE_LIVE=1 to spend real quota");
+    if std::env::var_os("MORFIUS_VOYAGE_LIVE").is_none() {
+        eprintln!("skipping: set MORFIUS_VOYAGE_LIVE=1 to spend real quota");
         return;
     }
     let client = match VoyageCloud::from_config() {

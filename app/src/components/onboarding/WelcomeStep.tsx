@@ -7,18 +7,18 @@ import { SetupOverview } from "./SetupOverview";
 import { StepFrame } from "./StepFrame";
 import type { StepProps } from "./types";
 
-/** The first step: what Oculus does, the steps ahead, the agents it works
+/** The first step: what Morfius does, the steps ahead, the agents it works
  *  with, and the data-flow acknowledgment Get started waits for. */
 export function WelcomeStep({ onNext }: StepProps) {
   const acknowledged = useOnboardingStore((s) => s.acknowledgedAt !== null);
   return (
     <StepFrame
-      title="Welcome to Oculus"
-      description="Oculus syncs your Canvas subjects, Ed threads and lecture recordings into one library on your computer, and a coding agent answers questions from it. Setup takes a few minutes."
+      title="Welcome to Morfius"
+      description="Morfius syncs your Canvas subjects, Ed threads and lecture recordings into one library on your computer, and a coding agent answers questions from it. Setup takes a few minutes."
       hero={
         <HeroHalo>
           <img
-            src="/oculus-mark.svg"
+            src="/morfius-mark.svg"
             alt=""
             draggable={false}
             className="size-16 rounded-[22.5%] shadow-md"

@@ -179,7 +179,7 @@ impl ClaudeSession {
         if !dirs.is_empty() {
             cmd.arg("--add-dir").args(dirs);
         }
-        // The TTS server, so `oculus studio narrate` can reach it; a one-off
+        // The TTS server, so `morfius studio narrate` can reach it; a one-off
         // turn has no tools to use it with.
         let hosts: Vec<String> = if cfg.one_off {
             Vec::new()
@@ -200,7 +200,7 @@ impl ClaudeSession {
             &settings_document(
                 &base.library,
                 &base.cwd,
-                cfg.oculus.as_deref(),
+                cfg.morfius.as_deref(),
                 &hosts,
                 sandbox.unsandboxed,
                 !cfg.one_off,
@@ -370,7 +370,7 @@ impl ClaudeSession {
         let id = self.request_ids.fetch_add(1, Ordering::SeqCst);
         self.proc.write_line(&serde_json::json!({
             "type": "control_request",
-            "request_id": format!("oculus-{id}"),
+            "request_id": format!("morfius-{id}"),
             "request": { "subtype": "interrupt" },
         }))
     }
@@ -388,7 +388,7 @@ impl ClaudeSession {
             None if v.pointer("/response/subtype").and_then(|s| s.as_str()) == Some("error") => {
                 let why = v.pointer("/response/error").and_then(|e| e.as_str());
                 elog!(
-                    "[oculus] claude refused control request {id}: {}",
+                    "[morfius] claude refused control request {id}: {}",
                     why.unwrap_or("?")
                 );
             }
@@ -409,11 +409,11 @@ impl ClaudeSession {
         let id = self.request_ids.fetch_add(1, Ordering::SeqCst);
         let sent = self.proc.write_line(&serde_json::json!({
             "type": "control_request",
-            "request_id": format!("oculus-{id}"),
+            "request_id": format!("morfius-{id}"),
             "request": { "subtype": "apply_flag_settings", "settings": settings },
         }));
         if let Err(e) = sent {
-            elog!("[oculus] claude: the sandbox could not be widened: {e}");
+            elog!("[morfius] claude: the sandbox could not be widened: {e}");
         }
     }
 
@@ -423,7 +423,10 @@ impl ClaudeSession {
     /// it missing the CLI refuses (`stale_target`) to cut past any later turn.
     /// Waits for the answer, because the rows are deleted on the strength of it.
     pub fn rewind(&self, target_message_uuid: &str, last_seen: Option<&str>) -> Result<(), String> {
-        let id = format!("oculus-{}", self.request_ids.fetch_add(1, Ordering::SeqCst));
+        let id = format!(
+            "morfius-{}",
+            self.request_ids.fetch_add(1, Ordering::SeqCst)
+        );
         let (tx, rx) = mpsc::channel();
         self.pending.lock().unwrap().insert(id.clone(), tx);
         let sent = self.proc.write_line(&serde_json::json!({

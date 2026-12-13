@@ -1,7 +1,7 @@
 // title: Bubble sort, one comparison at a time
 import { useEffect, useMemo, useState } from "react";
-import { Pill, Row, Slider, Value, Widget } from "oculus/ui";
-import { useWidgetState } from "oculus/state";
+import { Pill, Row, Slider, Value, Widget } from "morfius/ui";
+import { useWidgetState } from "morfius/state";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 const shuffled = () => Array.from({ length: 8 }, () => 1 + Math.floor(Math.random() * 9));
 function BubbleSort() {
@@ -145,4 +145,4 @@ function barColour(frame, k) {
 	return "var(--color-muted-foreground)";
 }
 
-const __oculusWidget = BubbleSort;
+const __morfiusWidget = BubbleSort;

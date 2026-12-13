@@ -31,7 +31,7 @@ pub fn read_usage(
     cwd: &Path,
     env: &[(String, String)],
 ) -> Result<Vec<RateWindow>, String> {
-    const REQUEST_ID: &str = "oculus-usage";
+    const REQUEST_ID: &str = "morfius-usage";
     let mut probe = control_probe(
         bin,
         cwd,

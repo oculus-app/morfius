@@ -1,7 +1,7 @@
 // title: Differentiate it step by step
-import { Column, Field, Note, Pages, Row, Slider, Tex, Value, Widget } from "oculus/ui";
-import { useWidgetState } from "oculus/state";
-import { derivative, formula, parse } from "oculus/math";
+import { Column, Field, Note, Pages, Row, Slider, Tex, Value, Widget } from "morfius/ui";
+import { useWidgetState } from "morfius/state";
+import { derivative, formula, parse } from "morfius/math";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 const d = (n) => derivative(n, "x").toTex();
 const dx = (tex) => `\\frac{d}{dx}\\left(${tex}\\right)`;
@@ -125,4 +125,4 @@ function rule(text) {
 	};
 }
 
-const __oculusWidget = DerivativeSteps;
+const __morfiusWidget = DerivativeSteps;

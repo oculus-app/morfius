@@ -92,10 +92,10 @@ fn a_password_zip_lists_its_names_and_says_it_cant_be_opened() {
 #[test]
 fn only_what_a_viewer_may_open_is_listed() {
     let dir = data("list-guard");
-    put(&dir, ".oculus/a.zip", &zip_bytes(&[File("a", b"a")]));
+    put(&dir, ".morfius/a.zip", &zip_bytes(&[File("a", b"a")]));
     put(&dir, "courses/X/Labs/broken.zip", b"not a zip");
     put(&dir, "courses/X/Labs/a.7z", b"7z");
-    assert_eq!(list(&dir, ".oculus/a.zip", 10), Err(OUTSIDE.into()));
+    assert_eq!(list(&dir, ".morfius/a.zip", 10), Err(OUTSIDE.into()));
     assert_eq!(list(&dir, "../a.zip", 10), Err(OUTSIDE.into()));
     assert_eq!(
         list(&dir, "courses/X/Labs/gone.zip", 10),

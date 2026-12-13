@@ -102,7 +102,7 @@ export function useOpencode(enabled: boolean) {
   );
 
   /** A `config` provider comes from the student's own `opencode.json`, which
-   *  Oculus never edits, so hiding is the only way to remove it. */
+   *  Morfius never edits, so hiding is the only way to remove it. */
   const setProviderHidden = useCallback(
     async (providerId: string, hidden: boolean) => {
       if (!catalogue) return;

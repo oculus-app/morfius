@@ -1,7 +1,7 @@
 //! `studio_videos`: which harness thread makes each Studio video, and the
 //! length it was asked for. The folder under `<data>/studio/videos/` is the
 //! video; a row here only links it to its thread. Rows are written where a
-//! thread's `oculus studio new` completes (`harness::store::studio`).
+//! thread's `morfius studio new` completes (`harness::store::studio`).
 
 use std::collections::HashMap;
 

@@ -3,7 +3,7 @@
 //! `##` section per worksheet holding its used range as a GFM table of values
 //! (merged blocks filled, `=FORMULA` where no result was stored), then its
 //! formulas, one line per copied-down or -across pattern. Each sheet is one
-//! `pages` row (page 1 is the first sheet), so `oculus read`, `oculus grep`
+//! `pages` row (page 1 is the first sheet), so `morfius read`, `morfius grep`
 //! and the lexical index see it. Nothing is sent to a parse service and
 //! nothing is embedded: a table has no page image worth ranking.
 //! See `docs/parsing.md`.

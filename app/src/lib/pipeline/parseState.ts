@@ -37,7 +37,7 @@ export interface ParseState {
 
 /** Only shown where `useQualitySweep` will actually retry: not under a latch,
  *  not for a non-retryable failure. */
-export const PARSE_SWEEP_NOTE = "Oculus retries outstanding files in the background.";
+export const PARSE_SWEEP_NOTE = "Morfius retries outstanding files in the background.";
 
 /**
  * Is this latching cause a token fixable in Settings → Parsing? (A spent quota
@@ -62,7 +62,7 @@ export function summaryOf(kind: string | undefined): string {
     case "missing_credentials": return "No MinerU token saved.";
     case "rejected_credentials": return "MinerU rejected the token.";
     case "unreadable_credentials": return "The credential store refused the MinerU token.";
-    case "credential_broker": return "oculus-keyd couldn't send the request.";
+    case "credential_broker": return "morfius-keyd couldn't send the request.";
     case "version_mismatch": return "Parser version mismatch.";
     case "no_libreoffice": return "Needs LibreOffice to become a PDF.";
     default: return "";

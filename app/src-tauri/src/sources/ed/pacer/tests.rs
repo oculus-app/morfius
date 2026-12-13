@@ -211,7 +211,7 @@ fn every_client_in_the_process_shares_one_pacer() {
     assert!(Arc::ptr_eq(&Pacer::shared(), &Pacer::shared()));
 }
 
-/// An oculus-keyd that answers every Ed request with `{}` and counts them.
+/// A morfius-keyd that answers every Ed request with `{}` and counts them.
 fn keyd_answering(dir: &Scratch) -> FakeKeyd {
     FakeKeyd::start(dir, |header, _| match header["op"].as_str().unwrap() {
         "forward" => (json!({"status": 200, "headers": []}), b"{}".to_vec()),

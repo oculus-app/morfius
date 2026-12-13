@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use super::Conn;
 
-/// Which part of Oculus a caller is. Ops check this, never a path or a
+/// Which part of Morfius a caller is. Ops check this, never a path or a
 /// signing identifier, so how an adapter tells them apart stays its own.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Role {
@@ -64,7 +64,7 @@ pub enum Policy {
     /// Same user is enough. Dev builds only: they have no install to check
     /// callers against.
     SameUser,
-    /// Same user, and an executable that belongs to keyd's own Oculus
+    /// Same user, and an executable that belongs to keyd's own Morfius
     /// install, which must verify as intact.
     Install,
 }

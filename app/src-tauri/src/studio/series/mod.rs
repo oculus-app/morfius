@@ -78,7 +78,7 @@ impl Outline {
             .ok_or_else(|| {
                 format!(
                     "video `{slug}` is not in series `{series}`; run \
-                 `oculus studio series add {series} --slug {slug} --title … --question …` first"
+                 `morfius studio series add {series} --slug {slug} --title … --question …` first"
                 )
             })
     }

@@ -132,7 +132,7 @@ impl Engine {
                 let (prefetch, trace) = (&prefetch, trace.clone());
                 // A thread the OS refuses leaves its keys to the walk.
                 let _ = std::thread::Builder::new()
-                    .name(format!("oculus-prefetch-{n}"))
+                    .name(format!("morfius-prefetch-{n}"))
                     .spawn_scoped(scope, move || {
                         let _trace = trace::bind_thread(trace);
                         self.prefetch_worker(c, prefetch);

@@ -9,7 +9,7 @@ use super::query::list;
 use super::slug::{name_from, slug};
 use super::{CAP, TYPES};
 
-/// What `oculus memory write` was asked for. Absent fields are kept from the
+/// What `morfius memory write` was asked for. Absent fields are kept from the
 /// existing file or derived.
 #[derive(Default)]
 pub struct WriteSpec {
@@ -66,7 +66,7 @@ impl fmt::Display for WriteError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BodyReplacementRequired { .. } => f.write_str(
-                "This memory already has text. Use `oculus memory append` to add a line or `oculus memory write --replace` to rewrite the whole body.",
+                "This memory already has text. Use `morfius memory append` to add a line or `morfius memory write --replace` to rewrite the whole body.",
             ),
             Self::InvalidExistingMemory { path } => {
                 write!(f, "cannot parse existing memory {path}")
@@ -273,9 +273,9 @@ pub(super) fn ensure_room(data_dir: &Path, code: Option<&str>) -> Result<(), Str
     let names: Vec<&str> = filed.iter().map(|e| e.front.name.as_str()).collect();
     Err(format!(
         "{} holds {} memories and keeps {CAP} at most, so this is not a new one. \
-         Add it as a line to the memory it belongs to (`oculus memory append <name> \"<line>\"`), \
-         deliberately rewrite it (`oculus memory write <name> --replace --body <file>`), \
-         or fold two that overlap (`oculus memory fold <a> <b> --into <a> --body <file>`). \
+         Add it as a line to the memory it belongs to (`morfius memory append <name> \"<line>\"`), \
+         deliberately rewrite it (`morfius memory write <name> --replace --body <file>`), \
+         or fold two that overlap (`morfius memory fold <a> <b> --into <a> --body <file>`). \
          Filed there: {}",
         code.unwrap_or("The cross-subject bucket"),
         filed.len(),

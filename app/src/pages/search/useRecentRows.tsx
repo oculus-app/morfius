@@ -94,7 +94,7 @@ export function useRecentRows(subjects: Subject[]): RecentRow[] {
         if (subjects.length > 0) recents.slice(0, RECENT_SHOWN * 2).forEach((e, i) => resolved.set(e.path, all[i]));
         setRows(finish(all));
       })
-      .catch((e) => console.error("[oculus] search recent", e));
+      .catch((e) => console.error("[morfius] search recent", e));
     return () => {
       live = false;
     };

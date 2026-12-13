@@ -46,7 +46,7 @@ pub fn ask(server: &CodexServer, cwd: &Path) -> CodexAnswer {
     let call = |c: ListCall| match server.list(c, cwd) {
         Ok(v) => Some(v),
         Err(_) => {
-            elog!("[oculus] extras: codex {c:?} list failed");
+            elog!("[morfius] extras: codex {c:?} list failed");
             None
         }
     };
@@ -147,7 +147,7 @@ fn config_toml(ctx: &Ctx) -> Option<Value> {
     match text.parse::<toml::Table>() {
         Ok(table) => serde_json::to_value(table).ok(),
         Err(_) => {
-            elog!("[oculus] extras: {} is not valid TOML", path.display());
+            elog!("[morfius] extras: {} is not valid TOML", path.display());
             None
         }
     }
@@ -330,7 +330,7 @@ fn listed_skill(ctx: &Ctx, s: &CodexSkill) -> AgentSkill {
             name: s.name.clone(),
             description: s.description.clone(),
             path: None,
-            oculus: false,
+            morfius: false,
             installed: false,
             user_invocable: true,
             account: false,

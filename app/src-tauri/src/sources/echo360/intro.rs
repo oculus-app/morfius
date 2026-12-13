@@ -51,32 +51,32 @@ pub fn course_intro(session: &Session, lesson_id: &str, ffmpeg: Option<&Path>) -
     let html = match page {
         Ok(html) => html,
         Err(e) => {
-            elog!("[oculus] warn: echo360 classroom page unavailable, intro unknown: {e}");
+            elog!("[morfius] warn: echo360 classroom page unavailable, intro unknown: {e}");
             return None;
         }
     };
     let clip = match intro_from_classroom(&html) {
         Ok(Some(clip)) => clip,
         Ok(None) => {
-            elog!("[oculus] echo360 intro: none");
+            elog!("[morfius] echo360 intro: none");
             return Some(0.0);
         }
         Err(e) => {
-            elog!("[oculus] warn: echo360 classroom page unreadable, intro unknown: {e}");
+            elog!("[morfius] warn: echo360 classroom page unreadable, intro unknown: {e}");
             return None;
         }
     };
     let measured = match (&clip.clip_url, ffmpeg) {
         (Some(url), Some(ffmpeg)) => {
             measured_once(url, clip.stated_secs, || measure_clip(ffmpeg, url))
-                .map_err(|e| elog!("[oculus] warn: echo360 intro clip not measured: {e}"))
+                .map_err(|e| elog!("[morfius] warn: echo360 intro clip not measured: {e}"))
                 .ok()
         }
         _ => None,
     };
     let secs = measured.map_or(clip.stated_secs, |(secs, _)| secs);
     elog!(
-        "[oculus] echo360 intro: {secs:.3} s ({})",
+        "[morfius] echo360 intro: {secs:.3} s ({})",
         match measured {
             Some((_, false)) => "measured",
             Some((_, true)) => "measured earlier",
@@ -117,7 +117,7 @@ fn measure_clip(ffmpeg: &Path, url: &str) -> Result<f64, String> {
     // Courses sync side by side, so two clips can be measured in one second.
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let tmp = std::env::temp_dir().join(format!(
-        "oculus-echo-intro-{}-{}-{}.mp4",
+        "morfius-echo-intro-{}-{}-{}.mp4",
         std::process::id(),
         crate::runtime::clock::now_secs(),
         NEXT.fetch_add(1, Ordering::Relaxed)
@@ -311,7 +311,7 @@ pub fn download_intro(
     if let (Some(m), Some(s)) = (measured, stated) {
         if cut <= 0.0 && (m - s).abs() > AGREE_SECS {
             elog!(
-                "[oculus] warn: {} holds {m:.3} s before its capture, Echo360 states a \
+                "[morfius] warn: {} holds {m:.3} s before its capture, Echo360 states a \
                  {s:.3} s intro",
                 file.display()
             );

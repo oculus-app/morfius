@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 /// Kept: each cloud's quota and spend guard belong to the student's API
 /// accounts, not to the library; the downloaded speech and voice models
-/// (`models/`, gigabytes) belong to no university; and oculus-keyd's vault
+/// (`models/`, gigabytes) belong to no university; and morfius-keyd's vault
 /// (the cloud keys), on Windows the DPAPI key that opens it and that key's
 /// lock (`platform/windows/secret_store.rs` in keyd core), socket, installed
 /// helper and the lock it takes around the sign-in attempt record are its
@@ -57,7 +57,7 @@ pub fn finish_start_over(data_dir: &Path) {
     kept.push(marker.clone());
     if clear(data_dir, &kept) {
         std::fs::remove_file(&marker).ok();
-        elog!("[oculus] start over: library cleared");
+        elog!("[morfius] start over: library cleared");
     }
 }
 
@@ -85,7 +85,7 @@ fn clear(dir: &Path, kept: &[PathBuf]) -> bool {
         };
         if let Err(e) = removed {
             elog!(
-                "[oculus] start over: could not remove {}: {e}",
+                "[morfius] start over: could not remove {}: {e}",
                 path.display()
             );
             cleared = false;
@@ -168,7 +168,7 @@ mod tests {
 
         std::fs::write(start_over_marker(&dir), b"1").unwrap();
         finish_start_over(&dir);
-        assert_eq!(names(&dir), [".library-move", ".oculus"]);
+        assert_eq!(names(&dir), [".library-move", ".morfius"]);
         assert_eq!(
             names(&state_dir(&dir)),
             [

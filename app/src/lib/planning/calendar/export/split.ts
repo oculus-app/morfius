@@ -3,13 +3,13 @@ import { parseExportLayers, storedExportLayers } from "./desired";
 import type { ExportIo } from "./run";
 import { SLOT_COLOR, SLOT_TITLE, slotOfLayer, slotRow, type ExportLayer, type ExportSlot } from "./slots";
 
-/** Whether an Oculus row still stores a layer another calendar carries: an
+/** Whether a Morfius row still stores a layer another calendar carries: an
  *  install from before the three calendars, or a split that failed. */
 export function hasLegacyLayers(row: DbExternalCalendar): boolean {
   return row.export_slot === "own" && storedExportLayers(row.export_layers, "own").some((l) => slotOfLayer(l) !== "own");
 }
 
-/** What a row sends this run: its slot's layers, and on Oculus a layer from
+/** What a row sends this run: its slot's layers, and on Morfius a layer from
  *  before the split whose calendar has no row yet, so each layer goes to one
  *  calendar. */
 export function effectiveLayers(row: DbExternalCalendar, rows: readonly DbExternalCalendar[]): ExportLayer[] {
@@ -21,7 +21,7 @@ export function effectiveLayers(row: DbExternalCalendar, rows: readonly DbExtern
   });
 }
 
-/** Cuts `slot`'s layers from the Oculus row's stored ones, so a layer from
+/** Cuts `slot`'s layers from the Morfius row's stored ones, so a layer from
  *  before the split never brings back a calendar that is off or sends twice.
  *  Run it under `exclusive`. */
 export async function cutFromOwn(
@@ -57,11 +57,11 @@ export async function makeSlotCalendar(
 }
 
 /**
- * Moves the layers an Oculus row stores for another calendar into that
+ * Moves the layers a Morfius row stores for another calendar into that
  * calendar: makes it with exactly those layers when no row holds its slot,
- * then cuts them from Oculus. A calendar that can't be made leaves its layers
- * on Oculus, which keeps sending them, and the next run tries again. No
- * mapping or note is touched: the copies leave Oculus's set, so its push
+ * then cuts them from Morfius. A calendar that can't be made leaves its layers
+ * on Morfius, which keeps sending them, and the next run tries again. No
+ * mapping or note is touched: the copies leave Morfius's set, so its push
  * deletes them, and the new calendar's push creates them.
  */
 export async function splitLegacyLayers(

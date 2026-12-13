@@ -30,7 +30,7 @@ impl Consumer {
         io: &mut impl ConsumerIo,
     ) {
         let Some(route) = route else {
-            elog!("[oculus] harness thread {thread_id}: a request with no way to answer it");
+            elog!("[morfius] harness thread {thread_id}: a request with no way to answer it");
             return;
         };
         let From::Session(generation) = from else {
@@ -54,7 +54,7 @@ impl Consumer {
         }
         if let Some(option) = policy::own_grant(&library, &cwd, &request) {
             elog!(
-                "[oculus] harness thread {thread_id}: allowed a {} request in the own zone",
+                "[morfius] harness thread {thread_id}: allowed a {} request in the own zone",
                 request.action.as_str()
             );
             return io.perform(Effect::Grant { route, option });
@@ -97,7 +97,7 @@ impl Consumer {
         let opened = match self.rt.block_on(saved) {
             Ok(opened) => opened,
             Err(e) => {
-                elog!("[oculus] harness thread {thread_id}: a request could not be saved: {e}");
+                elog!("[morfius] harness thread {thread_id}: a request could not be saved: {e}");
                 return io.perform(Effect::Withdraw {
                     routes: vec![route],
                 });
@@ -147,7 +147,7 @@ impl Consumer {
         let request = match self.rt.block_on(found) {
             Ok(Some(request)) => request,
             Ok(None) => return,
-            Err(e) => return elog!("[oculus] harness thread {thread_id}: request: {e}"),
+            Err(e) => return elog!("[morfius] harness thread {thread_id}: request: {e}"),
         };
         self.requests.remove(request.id);
         let changed = match request.status {
@@ -239,7 +239,7 @@ impl Consumer {
             Reply::Uncertain(_) => Delivery::Uncertain,
         };
         if let Reply::Failed(e) | Reply::Uncertain(e) = &reply {
-            elog!("[oculus] harness request {request_id}: the answer's write: {e}");
+            elog!("[morfius] harness request {request_id}: the answer's write: {e}");
         }
         match delivery {
             // Nothing arrived: the student may answer again.
@@ -319,7 +319,7 @@ impl Consumer {
             Ok(ids) if !ids.is_empty() => ids,
             Ok(_) => return Vec::new(),
             Err(e) => {
-                elog!("[oculus] harness thread {thread_id}: requests: {e}");
+                elog!("[morfius] harness thread {thread_id}: requests: {e}");
                 return Vec::new();
             }
         };
@@ -366,7 +366,7 @@ impl Consumer {
                     .collect()
             }
             Err(e) => {
-                elog!("[oculus] harness thread {thread_id}: requests: {e}");
+                elog!("[morfius] harness thread {thread_id}: requests: {e}");
                 Vec::new()
             }
         }
@@ -410,7 +410,7 @@ impl Consumer {
                     self.event(thread_id, provider, From::App, updated, None, io);
                 }
             }
-            Err(e) => elog!("[oculus] harness thread {thread_id}: requests: {e}"),
+            Err(e) => elog!("[morfius] harness thread {thread_id}: requests: {e}"),
         }
     }
 
@@ -434,7 +434,7 @@ impl Consumer {
         match self.rt.block_on(requests::store::waiting(pool, thread_id)) {
             Ok(n) => n,
             Err(e) => {
-                elog!("[oculus] harness thread {thread_id}: waiting requests: {e}");
+                elog!("[morfius] harness thread {thread_id}: waiting requests: {e}");
                 0
             }
         }
@@ -455,7 +455,7 @@ fn decline(
     io: &mut impl ConsumerIo,
 ) {
     elog!(
-        "[oculus] harness thread {thread_id}: declined a {} request: {why}",
+        "[morfius] harness thread {thread_id}: declined a {} request: {why}",
         request.action.as_str()
     );
     io.perform(Effect::Withdraw {

@@ -4,7 +4,7 @@ import { TOP_LEVEL } from "@/lib/files/libraryLayout";
 
 // A save end to end with Rust's copy stood in: the picker's answer is the
 // folder Rust is asked for, and the copy's row lands on that folder's home.
-const SVG = ".oculus/agents/outputs/dfa-even-zeros.svg";
+const SVG = ".morfius/agents/outputs/dfa-even-zeros.svg";
 const STAMP = { size: 6, modifiedMs: 1000 };
 const SUBJECT = { id: 3, code: "COMP30026_2026_SM2" } as db.Subject;
 

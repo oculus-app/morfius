@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 04-approval-write-deny.jsonl, lines 3-142, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "a Write outside the allowed folders declined",
   "frames": 139,
-  "sha256": "fad3d2257eb30f29875e7eb364403d9e86e6129a65d05514b9632a97bae6505a",
+  "sha256": "ac2c86fe8f819a94275fa106d529316b99372badf5aacf460da74b0f78821615",
   "expected_outbound": [
     {
       "frame": {

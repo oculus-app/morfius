@@ -216,7 +216,7 @@ fn write_lands_the_record_atomically_and_leaves_no_temp() {
 #[test]
 fn a_different_space_is_refused_and_names_both_sides() {
     let health = Health {
-        backend: "oculus-local".into(),
+        backend: "morfius-local".into(),
         model: "some-other-embedder".into(),
         dim: 768,
         ready: true,

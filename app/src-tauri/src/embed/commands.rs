@@ -25,7 +25,7 @@ const LOCAL_READY: bool = false;
 
 /// Shown under the disabled option, and as the refusal if it is chosen anyway.
 const LOCAL_UNAVAILABLE: &str =
-    "The local embedder is a separate program that runs on this computer, and Oculus does not ship \
+    "The local embedder is a separate program that runs on this computer, and Morfius does not ship \
      one yet.";
 
 /// One selectable backend. Labels live beside the refusal so they cannot drift.
@@ -43,7 +43,7 @@ pub struct EngineOption {
 
 /// What the account has spent, its programme, and the spend guard.
 ///
-/// Oculus's own count (`voyage-usage.json`), not Voyage's books: Voyage has no
+/// Morfius's own count (`voyage-usage.json`), not Voyage's books: Voyage has no
 /// usage endpoint. Pessimistic by construction, so it drifts high.
 #[derive(Serialize)]
 pub struct VoyageUsage {

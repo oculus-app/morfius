@@ -79,7 +79,7 @@ export function readClaudeSession(path: string): ClaudeSession {
 }
 
 /** Sessions run from `cwd` that started at or after `since` (and before
- *  `until`). Unless `all`, only those that ran an `oculus studio` command. */
+ *  `until`). Unless `all`, only those that ran an `morfius studio` command. */
 export function findClaudeSessions(cwd: string, since: string, until?: string, all = false): ClaudeSession[] {
   const dir = join(claudeProjects(), claudeProjectFolder(cwd));
   if (!existsSync(dir)) throw new Error(`no Claude Code sessions for ${cwd} (looked in ${dir})`);

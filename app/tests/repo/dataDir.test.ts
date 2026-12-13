@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-// On Windows, Oculus stores the library under `%USERPROFILE%\Oculus` rather
-// than `%APPDATA%\com.tchan.oculus`. Frontend code must read the shared root
+// On Windows, Morfius stores the library under `%USERPROFILE%\Morfius` rather
+// than `%APPDATA%\com.tchan.morfius`. Frontend code must read the shared root
 // through Rust's `get_data_dir` command (`useDataDir.ts`), never Tauri's
 // `appDataDir()`.
 

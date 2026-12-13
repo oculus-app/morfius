@@ -195,13 +195,13 @@ mod calibration {
     #[ignore]
     fn revision_provider_calibration() {
         let provider = Provider::parse(
-            &std::env::var("OCULUS_REVISION_EVAL_PROVIDER")
-                .expect("Set OCULUS_REVISION_EVAL_PROVIDER"),
+            &std::env::var("MORFIUS_REVISION_EVAL_PROVIDER")
+                .expect("Set MORFIUS_REVISION_EVAL_PROVIDER"),
         )
         .expect("Known provider");
         let model =
-            std::env::var("OCULUS_REVISION_EVAL_MODEL").expect("Set OCULUS_REVISION_EVAL_MODEL");
-        let limit = std::env::var("OCULUS_REVISION_EVAL_COUNT")
+            std::env::var("MORFIUS_REVISION_EVAL_MODEL").expect("Set MORFIUS_REVISION_EVAL_MODEL");
+        let limit = std::env::var("MORFIUS_REVISION_EVAL_COUNT")
             .ok()
             .and_then(|s| s.parse::<usize>().ok())
             .unwrap_or(30);
@@ -213,7 +213,7 @@ mod calibration {
         let selection = JobSelection {
             provider,
             model: model.clone(),
-            reasoning_effort: std::env::var("OCULUS_REVISION_EVAL_EFFORT").ok(),
+            reasoning_effort: std::env::var("MORFIUS_REVISION_EVAL_EFFORT").ok(),
         };
         let mut file =
             std::fs::File::create(dir.join(format!("results-{}.jsonl", provider.as_str())))

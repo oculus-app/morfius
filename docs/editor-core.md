@@ -17,13 +17,13 @@ editor in dev builds as a check. The editor itself is [editor.md](./editor.md).
 
 ## A Rust editor core is built beside the editor, not in it
 
-`app/editor-core/` is a standalone crate (`oculus-editor-core`) that ports
+`app/editor-core/` is a standalone crate (`morfius-editor-core`) that ports
 CodeMirror's text model — a rope counted in UTF-16 units, `ChangeSet`,
 selections, transactions and `history()` — and the note grammar's
 `@lezer/markdown` parser, incremental like Lezer's fragment reuse.
 `app/src-tauri` does not depend on it; the frontend runs it only as dev
 builds' shadow mode ([below](#shadow-mode-checks-the-rust-core-against-every-note-editor)),
-through the `oculus-editor-core-wasm` bridge crate in `app/editor-core/wasm/`
+through the `morfius-editor-core-wasm` bridge crate in `app/editor-core/wasm/`
 (one workspace, one `Cargo.lock`).
 
 The target is the app's behaviour, not a spec: oracle scripts in
@@ -70,7 +70,7 @@ actual (strings cut around their first difference) and a `replay`: the seed
 and the last 50 transactions as `Shadow` calls, which `runReplay`
 (`app/src/components/documents/editor/shadow/replay.ts`) rebuilds. That chain
 then stops. Any wasm exception logs `[editor-shadow] error` and stops it too;
-a trap stops every chain. `localStorage.setItem("oculus.editorShadow", "off")`
+a trap stops every chain. `localStorage.setItem("morfius.editorShadow", "off")`
 turns shadow mode off from the next load.
 
 **Release builds hold none of it**: everything sits behind

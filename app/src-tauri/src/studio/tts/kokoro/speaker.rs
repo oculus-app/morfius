@@ -101,11 +101,11 @@ impl KokoroSpeaker {
         let id = &self.voice.voice;
         if voices::find(id).is_some() {
             format!(
-                "Kokoro voice `{id}` is not downloaded: run `oculus studio voices download {id}`, or download it in Settings -> Studio -> Narration"
+                "Kokoro voice `{id}` is not downloaded: run `morfius studio voices download {id}`, or download it in Settings -> Studio -> Narration"
             )
         } else {
             format!(
-                "Kokoro voice `{id}` is not one of Kokoro's US voices, and {id}.bin is not in the voice folder; `oculus studio voices` lists the ones to download"
+                "Kokoro voice `{id}` is not one of Kokoro's US voices, and {id}.bin is not in the voice folder; `morfius studio voices` lists the ones to download"
             )
         }
     }

@@ -77,7 +77,7 @@ mod tests {
             .max_connections(1)
             .connect_with(
                 sqlx::sqlite::SqliteConnectOptions::new()
-                    .filename(dir.join("oculus.db"))
+                    .filename(dir.join("morfius.db"))
                     .create_if_missing(true),
             )
             .await

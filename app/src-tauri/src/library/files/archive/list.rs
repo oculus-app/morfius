@@ -27,7 +27,7 @@ pub struct Listing {
     /// `C:\x`): never listed or written.
     pub refused: usize,
     /// Why the entries can't be opened, though their names are listed: a
-    /// password, or a compression Oculus can't read.
+    /// password, or a compression Morfius can't read.
     pub unsupported: Option<String>,
 }
 

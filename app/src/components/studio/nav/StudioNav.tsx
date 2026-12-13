@@ -21,7 +21,7 @@ import { usePendingCount } from "@/stores/studio/pronunciationCountStore";
 /**
  * Studio's nav column: New video, which asks for a subject in Chat's picker
  * (the Videos grid's subject highlighted, when one is chosen) and on a pick
- * opens a Chat thread with the `oculus-studio` chip in its box (`useNewVideoPicker`), then Videos, Components,
+ * opens a Chat thread with the `morfius-studio` chip in its box (`useNewVideoPicker`), then Videos, Components,
  * Themes and Pronunciation with the count of suggestions waiting for review.
  */
 export function StudioNav({ panel }: { panel: ReturnType<typeof useSideNavPanel> }) {

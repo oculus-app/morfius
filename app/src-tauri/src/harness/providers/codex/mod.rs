@@ -77,7 +77,7 @@ pub struct CodexThreadOpts {
 /// `paths::agent_write_dirs`, then the student's own files and folders at
 /// the top of each subject and of the data dir as they stand now
 /// (`layout::own_top_level`, no symlinks): a writable root cannot exclude
-/// `Course/` or `.oculus/` beneath it, so neither a subject's folder nor the
+/// `Course/` or `.morfius/` beneath it, so neither a subject's folder nor the
 /// data dir is ever one. Read at each `turn/start`, so an entry made since
 /// the last turn is a root from the next; the app-server takes a sandbox
 /// policy per turn only. Existing paths only: Codex fails the whole turn on

@@ -50,10 +50,10 @@ pub(super) const DECLINED: &str =
 /// What the agent is told when the student dismisses its question.
 pub(super) const DISMISSED: &str = "The student dismissed the question without answering. Carry on with your best judgement, or ask in your reply.";
 
-/// What the agent is told when Oculus declines without asking: the chat is
-/// set to Don't ask, no turn is open, the call names a protected path, Oculus
+/// What the agent is told when Morfius declines without asking: the chat is
+/// set to Don't ask, no turn is open, the call names a protected path, Morfius
 /// does not ask about this kind of call, or its session has ended.
-pub(super) const DECLINED_UNSEEN: &str = "Oculus declined this without asking the student. Do not retry it or try another way to do the same thing.";
+pub(super) const DECLINED_UNSEEN: &str = "Morfius declined this without asking the student. Do not retry it or try another way to do the same thing.";
 
 /// A subagent the CLI started, from its `task_started`. Its requests carry
 /// the task's id as `agent_id`, not the Agent call's id.
@@ -234,7 +234,7 @@ fn mcp_names(tool: &str, request: &Value) -> Option<(String, String)> {
 }
 
 /// The request a `can_use_tool` prompt stands for, or `None` for a kind
-/// Oculus does not ask about. A file change is judged by the file it writes
+/// Morfius does not ask about. A file change is judged by the file it writes
 /// and the CLI's `blocked_path`, checked against the protected ones before
 /// the student sees it; the folder the CLI suggests granting is never
 /// granted, so it is not checked.
@@ -265,7 +265,7 @@ pub(super) fn request_of(
             let mut asked = match super::questions::request(input, json!(wire_id).to_string()) {
                 Ok(request) => request,
                 Err(e) => {
-                    elog!("[oculus] claude: unsupported question: {e}");
+                    elog!("[morfius] claude: unsupported question: {e}");
                     return None;
                 }
             };
@@ -314,7 +314,7 @@ impl ClaudeSession {
     /// A `control_request` from the CLI. A permission prompt goes to the
     /// chat, whose saved mode decides whether it is shown; it is declined
     /// at once on a one-off turn, while the turn is being stopped, or when
-    /// Oculus does not ask about its kind. Anything else is refused.
+    /// Morfius does not ask about its kind. Anything else is refused.
     pub(super) fn control_request(
         self: &Arc<Self>,
         v: &Value,
@@ -331,11 +331,11 @@ impl ClaudeSession {
                 "response": {
                     "subtype": "error",
                     "request_id": wire_id,
-                    "error": "Oculus does not answer this control request",
+                    "error": "Morfius does not answer this control request",
                 },
             });
             if let Err(e) = self.proc.write_line(&refused) {
-                elog!("[oculus] claude: refusing a control request: {e}");
+                elog!("[morfius] claude: refusing a control request: {e}");
             }
             return;
         }
@@ -346,12 +346,12 @@ impl ClaudeSession {
         };
         let Some(asked) = asked else {
             elog!(
-                "[oculus] claude: declined a {} prompt without asking",
+                "[morfius] claude: declined a {} prompt without asking",
                 s(request, "tool_name")
             );
             let line = response(wire_id, &Value::Null, Decision::Decline, DECLINED_UNSEEN);
             if let Err(e) = self.proc.write_line(&line) {
-                elog!("[oculus] claude: declining a prompt: {e}");
+                elog!("[morfius] claude: declining a prompt: {e}");
             } else if !self.one_off && !stopping {
                 sink(HarnessEvent::RequestDeclined {
                     reason: crate::harness::requests::Refusal::Other,

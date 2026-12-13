@@ -38,7 +38,7 @@ export function saveWords(state: NonNullable<SaveState>, look: SaveLook): { labe
   return { label, tip: state.failed ? driveErrorText(state.failed) : look === "icon" ? label : null };
 }
 
-/** The control for one workspace file (`.oculus/agents/…`). Nothing at all
+/** The control for one workspace file (`.morfius/agents/…`). Nothing at all
  *  outside a chat, for a file the student may not keep (the agent's own,
  *  which Rust's `savable` refuses), and while that is still being asked. */
 export function SaveToDriveAction({

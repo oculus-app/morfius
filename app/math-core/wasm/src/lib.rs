@@ -2,7 +2,7 @@
 #![allow(clippy::multiple_crate_versions)]
 //! The app's maths engine in WebAssembly: the katex fork behind KaTeX JS's
 //! `renderToString` and `parseError` (`render`), and `MathField`, the edit
-//! model (`oculus-math-edit`) of the visual maths field (`field`).
+//! model (`morfius-math-edit`) of the visual maths field (`field`).
 //!
 //! The JS surface counts UTF-16 code units, the edit model bytes;
 //! `boundary` converts between them and carries commands, steps and slots

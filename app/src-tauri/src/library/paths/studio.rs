@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-/// `<data dir>/.oculus/studio`: Studio's videos, series outlines and component and theme
+/// `<data dir>/.morfius/studio`: Studio's videos, series outlines and component and theme
 /// libraries (docs/studio.md). It holds no secrets.
 pub fn studio_dir(data_dir: &Path) -> PathBuf {
     super::state_dir(data_dir).join("studio")

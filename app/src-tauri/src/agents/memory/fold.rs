@@ -42,7 +42,7 @@ pub fn append(
         let Some((about, kind)) = start else {
             return Err(format!(
                 "no memory called {name} here — pass --about and --type to start it, \
-                 or `oculus memory list` for the names filed"
+                 or `morfius memory list` for the names filed"
             ));
         };
         if line.is_empty() {
@@ -148,7 +148,7 @@ pub fn fold(
         let entry = find(data_dir, name, code)?;
         if entry.subject.as_deref() != code {
             return Err(format!(
-                "{} is filed in {} — fold within one bucket, `oculus memory move` it first",
+                "{} is filed in {} — fold within one bucket, `morfius memory move` it first",
                 entry.front.name,
                 entry
                     .subject

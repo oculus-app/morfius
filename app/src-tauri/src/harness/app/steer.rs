@@ -14,7 +14,7 @@ pub(in crate::harness) async fn write(rt: &Runtime, steer: SteerWrite) {
     let (thread_id, provider, written) = (steer.thread_id, steer.provider, steer.written);
     let outcome = send(rt, steer).await;
     if let Steered::Declined(why) | Steered::Unknown(why) = &outcome {
-        elog!("[oculus] harness thread {thread_id}: steer: {why}");
+        elog!("[morfius] harness thread {thread_id}: steer: {why}");
     }
     let _ = rt.bus.send(BusMsg::Steered {
         thread_id,

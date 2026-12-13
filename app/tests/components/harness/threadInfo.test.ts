@@ -118,22 +118,22 @@ describe("EntryRow names the agents' own files", () => {
   };
 
   test("a memory has no row of its own kind: Made never lists one, so nothing names it as a memory", async () => {
-    const memory = await row(".oculus/agents/memories/COMP30024/exam-tips.md");
+    const memory = await row(".morfius/agents/memories/COMP30024/exam-tips.md");
     expect(memory).toContain(">exam-tips.md<");
     expect(memory).not.toContain("Memories");
   });
 
   test("an output by its file name, marked New", async () => {
-    const output = await row(".oculus/agents/outputs/plot.png");
+    const output = await row(".morfius/agents/outputs/plot.png");
     expect(output).toContain(">plot.png<");
     expect(output).toContain(">New<");
-    expect(output).not.toContain("Opens outside Oculus");
+    expect(output).not.toContain("Opens outside Morfius");
   });
 
   test("a file with no viewer carries ↗ after its name, before New", async () => {
-    const poster = await row(".oculus/agents/outputs/poster.psd");
-    expect(poster).toContain('title="Opens outside Oculus"');
-    expect(poster.indexOf(">poster.psd<")).toBeLessThan(poster.indexOf("Opens outside Oculus"));
-    expect(poster.indexOf("Opens outside Oculus")).toBeLessThan(poster.indexOf(">New<"));
+    const poster = await row(".morfius/agents/outputs/poster.psd");
+    expect(poster).toContain('title="Opens outside Morfius"');
+    expect(poster.indexOf(">poster.psd<")).toBeLessThan(poster.indexOf("Opens outside Morfius"));
+    expect(poster.indexOf("Opens outside Morfius")).toBeLessThan(poster.indexOf(">New<"));
   });
 });

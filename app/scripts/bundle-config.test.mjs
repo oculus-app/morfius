@@ -26,7 +26,7 @@ const paths = readFileSync(join(app, "keyd", "core", "src", "paths.rs"), "utf8")
 // The script in beforeBuildCommand that produces each sidecar.
 const producers = {
   "binaries/ffmpeg": "bun run ffmpeg",
-  "binaries/oculus": "bun run stage-cli",
+  "binaries/morfius": "bun run stage-cli",
   "binaries/apple-speech": "bun run speech",
   "binaries/whisper-cli": "bun run whisper",
   "binaries/llama-server": "bun run llama",
@@ -100,21 +100,21 @@ test("the bundled keyd is built without the dev feature, and the dev one with it
 /** Runs `body` with the environment of an internal dev build, outside CI. */
 function asInternalBuild(body) {
   const saved = {
-    okta: process.env.OCULUS_INTERNAL_OKTA,
-    bundle: process.env.OCULUS_INTERNAL_BUNDLE,
+    okta: process.env.MORFIUS_INTERNAL_OKTA,
+    bundle: process.env.MORFIUS_INTERNAL_BUNDLE,
     ci: process.env.CI,
     identity: process.env.APPLE_SIGNING_IDENTITY,
   };
-  process.env.OCULUS_INTERNAL_OKTA = "1";
-  delete process.env.OCULUS_INTERNAL_BUNDLE;
+  process.env.MORFIUS_INTERNAL_OKTA = "1";
+  delete process.env.MORFIUS_INTERNAL_BUNDLE;
   delete process.env.CI;
   delete process.env.APPLE_SIGNING_IDENTITY;
   try {
     body();
   } finally {
     for (const [key, name] of [
-      ["okta", "OCULUS_INTERNAL_OKTA"],
-      ["bundle", "OCULUS_INTERNAL_BUNDLE"],
+      ["okta", "MORFIUS_INTERNAL_OKTA"],
+      ["bundle", "MORFIUS_INTERNAL_BUNDLE"],
       ["ci", "CI"],
       ["identity", "APPLE_SIGNING_IDENTITY"],
     ]) {
@@ -127,13 +127,13 @@ function asInternalBuild(body) {
 test("no release turns on Okta automated sign-in", () => {
   const text = readFileSync(join(app, "..", ".github", "workflows", "release.yml"), "utf8");
   expect(text).not.toContain("internal-okta");
-  expect(text).not.toContain("OCULUS_INTERNAL_OKTA");
-  expect(text).not.toContain("OCULUS_INTERNAL_BUNDLE");
+  expect(text).not.toContain("MORFIUS_INTERNAL_OKTA");
+  expect(text).not.toContain("MORFIUS_INTERNAL_BUNDLE");
   expect(text).not.toContain("build:internal");
   expect(before).not.toContain("internal-okta");
   expect(before).not.toContain("dev:internal");
   expect(before).not.toContain("build:internal");
-  expect(before).not.toContain("OCULUS_INTERNAL_BUNDLE");
+  expect(before).not.toContain("MORFIUS_INTERNAL_BUNDLE");
 });
 
 test("the bundled keyd and CLI never take internal-okta, even in an internal dev environment", () => {
@@ -162,16 +162,16 @@ test("build:internal includes internal-okta only for ad-hoc local builds, never 
   const script = readFileSync(join(app, "scripts", "build-internal.mjs"), "utf8");
   expect(script).toContain("process.env.CI");
   expect(script).toContain("APPLE_SIGNING_IDENTITY");
-  expect(script).toContain('OCULUS_INTERNAL_BUNDLE: "1"');
+  expect(script).toContain('MORFIUS_INTERNAL_BUNDLE: "1"');
 
   const saved = {
-    okta: process.env.OCULUS_INTERNAL_OKTA,
-    bundle: process.env.OCULUS_INTERNAL_BUNDLE,
+    okta: process.env.MORFIUS_INTERNAL_OKTA,
+    bundle: process.env.MORFIUS_INTERNAL_BUNDLE,
     ci: process.env.CI,
     identity: process.env.APPLE_SIGNING_IDENTITY,
   };
-  process.env.OCULUS_INTERNAL_OKTA = "1";
-  process.env.OCULUS_INTERNAL_BUNDLE = "1";
+  process.env.MORFIUS_INTERNAL_OKTA = "1";
+  process.env.MORFIUS_INTERNAL_BUNDLE = "1";
   delete process.env.CI;
   delete process.env.APPLE_SIGNING_IDENTITY;
   try {
@@ -180,7 +180,7 @@ test("build:internal includes internal-okta only for ad-hoc local builds, never 
     expect(cliBuildArgs("release").join(" ")).toContain("--features internal-okta");
     const internalBuild = await config({ command: "build", mode: "production" });
     expect(internalBuild.define.__INTERNAL_OKTA__).toBe("true");
-    const strip = internalBuild.plugins.flat().find((p) => p?.name === "oculus:no-internal-okta-in-build");
+    const strip = internalBuild.plugins.flat().find((p) => p?.name === "morfius:no-internal-okta-in-build");
     for (const file of ["settings/web/AutoSignIn.tsx", "onboarding/canvas/NeverSignInAgain.tsx"]) {
       expect(strip.load(join(src, file))).toBeNull();
     }
@@ -202,8 +202,8 @@ test("build:internal includes internal-okta only for ad-hoc local builds, never 
     expect(strip.load(join(src, "onboarding/canvas/NeverSignInAgain.tsx"))).toMatch(/return null;/);
   } finally {
     for (const [key, name] of [
-      ["okta", "OCULUS_INTERNAL_OKTA"],
-      ["bundle", "OCULUS_INTERNAL_BUNDLE"],
+      ["okta", "MORFIUS_INTERNAL_OKTA"],
+      ["bundle", "MORFIUS_INTERNAL_BUNDLE"],
       ["ci", "CI"],
       ["identity", "APPLE_SIGNING_IDENTITY"],
     ]) {
@@ -215,18 +215,18 @@ test("build:internal includes internal-okta only for ad-hoc local builds, never 
 
 test("a Vite build drops Okta automated sign-in, even in an internal environment", async () => {
   const saved = {
-    okta: process.env.OCULUS_INTERNAL_OKTA,
-    bundle: process.env.OCULUS_INTERNAL_BUNDLE,
+    okta: process.env.MORFIUS_INTERNAL_OKTA,
+    bundle: process.env.MORFIUS_INTERNAL_BUNDLE,
     ci: process.env.CI,
   };
-  process.env.OCULUS_INTERNAL_OKTA = "1";
-  delete process.env.OCULUS_INTERNAL_BUNDLE;
+  process.env.MORFIUS_INTERNAL_OKTA = "1";
+  delete process.env.MORFIUS_INTERNAL_BUNDLE;
   delete process.env.CI;
   try {
     const { default: config } = await import(join(app, "vite.config.ts"));
     const build = await config({ command: "build", mode: "production" });
     expect(build.define.__INTERNAL_OKTA__).toBe("false");
-    const strip = build.plugins.flat().find((p) => p?.name === "oculus:no-internal-okta-in-build");
+    const strip = build.plugins.flat().find((p) => p?.name === "morfius:no-internal-okta-in-build");
     expect(strip.apply).toBe("build");
     const src = join(app, "src", "components");
     for (const file of ["settings/web/AutoSignIn.tsx", "onboarding/canvas/NeverSignInAgain.tsx"]) {
@@ -238,8 +238,8 @@ test("a Vite build drops Okta automated sign-in, even in an internal environment
     expect(serve.define.__INTERNAL_OKTA__).toBe("true");
   } finally {
     for (const [key, name] of [
-      ["okta", "OCULUS_INTERNAL_OKTA"],
-      ["bundle", "OCULUS_INTERNAL_BUNDLE"],
+      ["okta", "MORFIUS_INTERNAL_OKTA"],
+      ["bundle", "MORFIUS_INTERNAL_BUNDLE"],
       ["ci", "CI"],
     ]) {
       if (saved[key] === undefined) delete process.env[name];

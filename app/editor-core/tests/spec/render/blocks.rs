@@ -1,6 +1,6 @@
 //! The renderer's block half: containers, headings, code, lists, tables.
 
-use oculus_editor_core::markdown::{Node, NodeType as T};
+use morfius_editor_core::markdown::{Node, NodeType as T};
 
 use super::Renderer;
 use crate::text::{escape_html, unescape};

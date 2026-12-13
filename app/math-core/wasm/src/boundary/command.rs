@@ -1,8 +1,8 @@
 //! A command from JS: `FieldCommand`'s JSON, named as in
-//! `oculus_math_edit::Command` (`{"insert": "x"}`, `"backspace"`,
+//! `morfius_math_edit::Command` (`{"insert": "x"}`, `"backspace"`,
 //! `{"left": {"extend": true}}`, `{"up": [12.5, null]}`).
 
-use oculus_math_edit::Command;
+use morfius_math_edit::Command;
 use serde::Deserialize;
 
 #[derive(Deserialize)]

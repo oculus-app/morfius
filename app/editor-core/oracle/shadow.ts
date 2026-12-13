@@ -56,8 +56,8 @@ if (build.exitCode !== 0) {
   process.exit(build.exitCode ?? 1);
 }
 const pkg = join(app, "src/components/documents/editor/shadow/pkg");
-const glue = await import(join(pkg, "oculus_editor_core_wasm.js"));
-glue.initSync({ module: await Bun.file(join(pkg, "oculus_editor_core_wasm_bg.wasm")).arrayBuffer() });
+const glue = await import(join(pkg, "morfius_editor_core_wasm.js"));
+glue.initSync({ module: await Bun.file(join(pkg, "morfius_editor_core_wasm_bg.wasm")).arrayBuffer() });
 const real: ShadowWasm = {
   seed: (doc, selection, history) => glue.Shadow.seed(doc, selection, history),
   nodeNames: glue.Shadow.nodeNames(),

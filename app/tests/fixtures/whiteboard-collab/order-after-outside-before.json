@@ -1,7 +1,7 @@
 {
   "name": "order after outside before",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [
       {

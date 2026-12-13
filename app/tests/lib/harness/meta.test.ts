@@ -4,7 +4,7 @@ import { messageAt, parseErrorMeta, parsePermissionMeta, parseToolMeta, type Har
 describe("timeline metadata boundaries", () => {
   const row = (meta: string | null) => ({ meta }) as HarnessItem;
   test("tool fields are narrowed without discarding provider-specific input", () => {
-    const input = { CommandLine: "oculus read file.pdf" };
+    const input = { CommandLine: "morfius read file.pdf" };
     const item = row(JSON.stringify({ kind: "bash", name: "run", input, ok: false, output: "failed" }));
     expect(parseToolMeta(item)).toMatchObject({ kind: "bash", name: "run", input, ok: false, output: "failed" });
     expect(parseToolMeta(item)).toBe(parseToolMeta(item));

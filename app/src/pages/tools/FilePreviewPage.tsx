@@ -19,7 +19,7 @@ import { REVEAL_LABEL, revealPreview, type PreviewSource } from "@/lib/files/pre
 /**
  * `/preview?path=`: a data-dir file with no row, read-only in the viewer its
  * kind names (`FilePreview`) — what a chat agent wrote under
- * `.oculus/agents/`, or a library file before Drive gives it a row. The
+ * `.morfius/agents/`, or a library file before Drive gives it a row. The
  * header row is the trail (its folder, then its name, then what the viewer
  * says of it: a picture's pixel size); a page or an SVG gets a toolbar row
  * with the viewer's controls (an SVG's zoom), Preview/Source and Show in

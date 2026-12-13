@@ -18,7 +18,7 @@ type CredentialStatus = {
 };
 
 /**
- * Stores the credentials that let Oculus answer the Okta sign-in itself. The
+ * Stores the credentials that let Morfius answer the Okta sign-in itself. The
  * TOTP setup key can't be derived from codes, only from the enrolment screen.
  */
 export function AutoSignIn({

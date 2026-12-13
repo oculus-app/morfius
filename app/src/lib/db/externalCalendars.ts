@@ -5,11 +5,11 @@ import { getDb } from "./connection";
 export type ExternalSource = "link" | "mac";
 
 /** `import` draws its events; `off` is listed but not read; `export` is a
- *  calendar Oculus writes into. */
+ *  calendar Morfius writes into. */
 export type ExternalRole = "import" | "off" | "export";
 
-/** Which of Oculus's three calendars an export row is (migration 79): Oculus,
- *  Oculus Classes or Oculus Deadlines. */
+/** Which of Morfius's three calendars an export row is (migration 79): Morfius,
+ *  Morfius Classes or Morfius Deadlines. */
 export type ExportSlot = "own" | "classes" | "deadlines";
 
 /** An `external_calendars` row (migration 78), with how many events it holds. */

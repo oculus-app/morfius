@@ -20,7 +20,7 @@ const MAX = 64;
 
 /**
  * The widget's TSX as an ES module, through `widget_transpile` (oxc in Rust,
- * the same transform as `oculus widget check`). Its errors are strings
+ * the same transform as `morfius widget check`). Its errors are strings
  * (`"<line>:<col> <message>"`, or a refused import) and are kept like
  * results: the same source fails the same way. Cached by source, so a
  * remount (commit, theme, scrolling) never asks again.

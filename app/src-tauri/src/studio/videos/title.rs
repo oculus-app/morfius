@@ -1,5 +1,5 @@
 //! What a video is called: video.json's `title`, else its title card's
-//! text, else its slug spelled out. `oculus studio title` sets `title` in
+//! text, else its slug spelled out. `morfius studio title` sets `title` in
 //! the text (`edit`); the folder, and so the slug, never changes.
 
 use std::path::Path;

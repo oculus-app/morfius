@@ -1,6 +1,6 @@
 //! Text mode, command mode, and the queries the view asks.
 
-use oculus_math_edit::{Command, Mode};
+use morfius_math_edit::{Command, Mode};
 
 use super::harness::{Case, check_all, field};
 

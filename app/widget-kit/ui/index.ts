@@ -1,4 +1,4 @@
-/** `oculus/ui`: the components a widget is built from, styled by `kit.css`
+/** `morfius/ui`: the components a widget is built from, styled by `kit.css`
  *  from the app's tokens. The contract is `widget.d.ts`. */
 export { Widget, Row, Column, Note } from "./layout";
 export { Pages } from "./Pages";

@@ -114,7 +114,7 @@
         "title": "ls",
         "input": {
           "command": "/bin/zsh -lc ls",
-          "cwd": "/Users/tanatchanwangsa/Library/Application Support/com.tchan.oculus"
+          "cwd": "/Users/tanatchanwangsa/Library/Application Support/com.tchan.morfius"
         }
       }
     },
@@ -310,7 +310,7 @@
       "kind": "tool",
       "ref_id": "exec-68d68d18-ef70-4234-8310-393a012bf528",
       "content": "ls",
-      "meta": "{\"kind\":\"bash\",\"name\":\"commandExecution\",\"input\":{\"command\":\"/bin/zsh -lc ls\",\"cwd\":\"/Users/tanatchanwangsa/Library/Application Support/com.tchan.oculus\"},\"ok\":null,\"output\":null}",
+      "meta": "{\"kind\":\"bash\",\"name\":\"commandExecution\",\"input\":{\"command\":\"/bin/zsh -lc ls\",\"cwd\":\"/Users/tanatchanwangsa/Library/Application Support/com.tchan.morfius\"},\"ok\":null,\"output\":null}",
       "created_at": "2026-11-15 04:49:34",
       "anchor": null,
       "run_id": 1,

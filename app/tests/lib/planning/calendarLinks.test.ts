@@ -20,6 +20,7 @@ const sqlite = new SQLite(":memory:");
 sqlite.exec("CREATE TABLE local_events (id INTEGER PRIMARY KEY)");
 sqlite.exec(migration(78));
 sqlite.exec(migration(79));
+sqlite.exec(migration(82));
 
 type InvokeHandler = (cmd: string, args?: Record<string, unknown>) => unknown;
 let invokeHandler: InvokeHandler = () => {
@@ -57,7 +58,7 @@ beforeAll(async () => {
   Object.defineProperty(globalThis, "window", {
     value: {
       dispatchEvent: (ev: Event) => {
-        if (ev.type === "oculus:calendar-updated") updatedCount++;
+        if (ev.type === "morfius:calendar-updated") updatedCount++;
         return true;
       },
     },
@@ -301,7 +302,7 @@ describe("calendar links", () => {
 
   test("formatLinkDialogError uses the inline copy prefix", () => {
     expect(formatLinkDialogError(new Error("the server answered HTTP 404"))).toBe(
-      "Oculus couldn't read that calendar: the server answered HTTP 404",
+      "Morfius couldn't read that calendar: the server answered HTTP 404",
     );
   });
 });

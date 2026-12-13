@@ -490,12 +490,12 @@ fn write_text_pdf(path: &Path, lines: &[&str]) {
 /// cargo test --lib parse::mineru::local::tests::a_real_mineru -- --ignored --nocapture
 /// ```
 ///
-/// `OCULUS_MINERU_URL` moves the address; `OCULUS_MINERU_PDF` swaps in a
-/// real document; `OCULUS_MINERU_DUMP` writes the markdown and images out.
+/// `MORFIUS_MINERU_URL` moves the address; `MORFIUS_MINERU_PDF` swaps in a
+/// real document; `MORFIUS_MINERU_DUMP` writes the markdown and images out.
 #[test]
 #[ignore = "needs a MinerU 3.x server on 127.0.0.1:8000 — see the doc comment"]
 fn a_real_mineru_answers_the_way_this_client_expects() {
-    let base = std::env::var("OCULUS_MINERU_URL")
+    let base = std::env::var("MORFIUS_MINERU_URL")
         .unwrap_or_else(|_| crate::parse::LOCAL_BASE_URL.to_string());
     assert_eq!(
         probe(&base),
@@ -504,7 +504,7 @@ fn a_real_mineru_answers_the_way_this_client_expects() {
     );
 
     let dir = Scratch::new("local-live");
-    let pdf = match std::env::var("OCULUS_MINERU_PDF") {
+    let pdf = match std::env::var("MORFIUS_MINERU_PDF") {
         Ok(path) => PathBuf::from(path),
         Err(_) => {
             let path = dir.join("Live.pdf");
@@ -546,7 +546,7 @@ fn a_real_mineru_answers_the_way_this_client_expects() {
         output.page_count, output.image_count
     );
 
-    if let Ok(into) = std::env::var("OCULUS_MINERU_DUMP") {
+    if let Ok(into) = std::env::var("MORFIUS_MINERU_DUMP") {
         let into = PathBuf::from(into);
         fs::create_dir_all(&into).unwrap();
         for page in &output.pages {

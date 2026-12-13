@@ -1,4 +1,4 @@
-import type { FieldSlot } from "../../../../math-core/pkg/oculus_math.js";
+import type { FieldSlot } from "../../../../math-core/pkg/morfius_math.js";
 import type { MappedBox } from "./layout";
 
 /** What geometry reads of a `MathField`: its source, stops and slots. */

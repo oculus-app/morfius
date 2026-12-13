@@ -159,8 +159,8 @@ fn pdf_view_paths_stay_inside_the_library_roots() {
     let refused = [
         format!("{agents}/memories/a.pdf"),
         format!("{agents}/skills/s/a.pdf"),
-        ".oculus/a.pdf".to_string(),
-        ".oculus/vault.bin".to_string(),
+        ".morfius/a.pdf".to_string(),
+        ".morfius/vault.bin".to_string(),
         ".library-move/a.pdf".to_string(),
     ];
     for rel in allowed.iter().chain(&refused) {
@@ -179,8 +179,8 @@ fn pdf_view_paths_stay_inside_the_library_roots() {
         "/etc/passwd",
         "../a.pdf",
         "courses/../../a.pdf",
-        "Receipts/../.oculus/oculus.db",
-        ".oculus/oculus.db",
+        "Receipts/../.morfius/morfius.db",
+        ".morfius/morfius.db",
         ".library-move/done",
     ];
     for rel in refused.iter().map(String::as_str).chain(bad) {

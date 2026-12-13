@@ -31,7 +31,7 @@ import {
 import { AddCalendarMenu } from "./AddCalendarMenu";
 import { ImportedCalendars } from "./ImportedCalendars";
 import { MacCalendarDenied } from "./MacCalendarDenied";
-import { OculusCalendars } from "./OculusCalendars";
+import { MorfiusCalendars } from "./MorfiusCalendars";
 import { SyncRow } from "./SyncRow";
 import { ADD_CALENDAR_ITEMS, CALENDAR_SOURCES, SOURCE_ORDER } from "./sources";
 
@@ -39,7 +39,7 @@ import { ADD_CALENDAR_ITEMS, CALENDAR_SOURCES, SOURCE_ORDER } from "./sources";
 const changed = () => window.dispatchEvent(new CustomEvent(CALENDAR_UPDATED_EVENT));
 
 /**
- * Settings → Calendars: the sync row, Oculus's three calendars in the Mac's
+ * Settings → Calendars: the sync row, Morfius's three calendars in the Mac's
  * Calendar (macOS only), then the student's other calendars grouped by
  * source. The Add calendar button appears once a source offers an item
  * (`ADD_CALENDAR_ITEMS`). Failed writes are said in a line under the lists,
@@ -166,7 +166,7 @@ export function CalendarsSection() {
       <SyncRow onError={setError} />
 
       {isMacOS() && (
-        <OculusCalendars
+        <MorfiusCalendars
           calendars={calendars ?? []}
           denied={
             macDenied && macStatus ? <MacCalendarDenied status={macStatus} onError={setError} /> : undefined

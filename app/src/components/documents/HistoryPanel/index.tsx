@@ -84,7 +84,7 @@ export function HistoryPanel({
   const handleRef = useRef<VersionViewHandle>(null);
 
   /** The sidebar, kept across notes. */
-  const [listShown, setListShown] = useStoredState("oculus-history-list-shown", readListShown, writeListShown);
+  const [listShown, setListShown] = useStoredState("morfius-history-list-shown", readListShown, writeListShown);
   // Focusable, so a click on the read-only text keeps focus (and Esc) here.
   const pageRef = useRef<HTMLDivElement>(null);
   // With the sidebar hidden no row takes focus, so the page does, for Esc.

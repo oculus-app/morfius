@@ -8,14 +8,14 @@
   "redaction": "Existing committed recording reused unchanged; no new private thread content.",
   "scenario": "opencode-v1-error",
   "frames": 10,
-  "sha256": "2267423a755bf07e7e319b4101e1b0415a486301d5863695c4d2dcd9ba536daf",
+  "sha256": "e0e8562f07efb0d622e16f2727e15d9b4d5fbdb1be45e690246a22975acdfd26",
   "expected_outbound": [
     {
       "frame": {
         "method": "POST",
         "path": "/session/ses_f5227e04dffeFrDfMm54dmrVdl/prompt_async?directory=$SCRATCH/agents",
         "body": {
-          "agent": "oculus",
+          "agent": "morfius",
           "parts": [
             {
               "type": "text",
@@ -30,11 +30,11 @@
   "input": "../opencode-v1-error.ndjson",
   "native_session": "ses_f5227e04dffeFrDfMm54dmrVdl",
   "settings": {
-    "recorded_agent": "oculus-namer",
+    "recorded_agent": "morfius-namer",
     "recorded_variant": null,
     "replay_model": null,
     "replay_effort": null,
-    "replay_agent": "oculus",
+    "replay_agent": "morfius",
     "replay_scope": "existing recorded session route; scratch cwd; no startup/configuration probe"
   }
 }

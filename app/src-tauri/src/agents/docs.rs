@@ -3,14 +3,14 @@ use std::path::Path;
 use super::links::link_agent_skills;
 use super::{
     agents_dir, refresh_taste, skills_dir, Refresh, AGENTS_DOC_NAME, MEMORIES_DIR,
-    MEMORY_INDEX_NAME, OCULUS_DOC_NAME, SKILL_DOC_NAME, TASTE_DOC_NAME,
+    MEMORY_INDEX_NAME, MORFIUS_DOC_NAME, SKILL_DOC_NAME, TASTE_DOC_NAME,
 };
 
 /// One `AGENTS.md` for every subject. Per-subject additions go in that
-/// folder's `.oculus/agents/INSTRUCTIONS.md` (`layout::agents_rel`), which
+/// folder's `.morfius/agents/INSTRUCTIONS.md` (`layout::agents_rel`), which
 /// nothing here writes.
 pub const AGENTS_DOC: &str = include_str!("../../templates/AGENTS.template.md");
-const OCULUS_DOC: &str = include_str!("../../templates/OCULUS.template.md");
+const MORFIUS_DOC: &str = include_str!("../../templates/MORFIUS.template.md");
 pub(super) const TASTE_DOC: &str = include_str!("../../templates/TASTE.template.md");
 
 const MEMORY_INDEX_DOC: &str = include_str!("../../templates/MEMORY.template.md");
@@ -26,98 +26,98 @@ pub(super) struct Skill {
 /// skill index into the first prompt of every thread, headless jobs included.
 pub(super) const SKILLS: &[Skill] = &[
     Skill {
-        name: "oculus-lectures",
+        name: "morfius-lectures",
         files: &[(
             SKILL_DOC_NAME,
-            include_str!("../../templates/skills/oculus-lectures/SKILL.md"),
+            include_str!("../../templates/skills/morfius-lectures/SKILL.md"),
         )],
     },
     Skill {
-        name: "oculus-library",
+        name: "morfius-library",
         files: &[(
             SKILL_DOC_NAME,
-            include_str!("../../templates/skills/oculus-library/SKILL.md"),
+            include_str!("../../templates/skills/morfius-library/SKILL.md"),
         )],
     },
     Skill {
-        name: "oculus-plan",
+        name: "morfius-plan",
         files: &[(
             SKILL_DOC_NAME,
-            include_str!("../../templates/skills/oculus-plan/SKILL.md"),
+            include_str!("../../templates/skills/morfius-plan/SKILL.md"),
         )],
     },
     Skill {
-        name: "oculus-ui",
+        name: "morfius-ui",
         files: &[(
             SKILL_DOC_NAME,
-            include_str!("../../templates/skills/oculus-ui/SKILL.md"),
+            include_str!("../../templates/skills/morfius-ui/SKILL.md"),
         )],
     },
     Skill {
-        name: "oculus-revision",
+        name: "morfius-revision",
         files: &[(
             SKILL_DOC_NAME,
-            include_str!("../../templates/skills/oculus-revision/SKILL.md"),
+            include_str!("../../templates/skills/morfius-revision/SKILL.md"),
         )],
     },
     Skill {
-        name: "oculus-widgets",
+        name: "morfius-widgets",
         files: &[
             (
                 SKILL_DOC_NAME,
-                include_str!("../../templates/skills/oculus-widgets/SKILL.md"),
+                include_str!("../../templates/skills/morfius-widgets/SKILL.md"),
             ),
             // The kit's own contract, so the skill can't drift from it.
             (
                 "widget.d.ts",
                 include_str!("../../../widget-kit/widget.d.ts"),
             ),
-            // The gallery: each passes `oculus widget check` (agents/tests.rs).
+            // The gallery: each passes `morfius widget check` (agents/tests.rs).
             (
                 "bloch-sphere.tsx",
-                include_str!("../../templates/skills/oculus-widgets/bloch-sphere.tsx"),
+                include_str!("../../templates/skills/morfius-widgets/bloch-sphere.tsx"),
             ),
             (
                 "derivative-steps.tsx",
-                include_str!("../../templates/skills/oculus-widgets/derivative-steps.tsx"),
+                include_str!("../../templates/skills/morfius-widgets/derivative-steps.tsx"),
             ),
             (
                 "bubble-sort.tsx",
-                include_str!("../../templates/skills/oculus-widgets/bubble-sort.tsx"),
+                include_str!("../../templates/skills/morfius-widgets/bubble-sort.tsx"),
             ),
             (
                 "vector-field.tsx",
-                include_str!("../../templates/skills/oculus-widgets/vector-field.tsx"),
+                include_str!("../../templates/skills/morfius-widgets/vector-field.tsx"),
             ),
         ],
     },
     Skill {
-        name: "oculus-tutor",
+        name: "morfius-tutor",
         files: &[
             (
                 SKILL_DOC_NAME,
-                include_str!("../../templates/skills/oculus-tutor/SKILL.md"),
+                include_str!("../../templates/skills/morfius-tutor/SKILL.md"),
             ),
             (
                 "learn.md",
-                include_str!("../../templates/skills/oculus-tutor/learn.md"),
+                include_str!("../../templates/skills/morfius-tutor/learn.md"),
             ),
             (
                 "practice.md",
-                include_str!("../../templates/skills/oculus-tutor/practice.md"),
+                include_str!("../../templates/skills/morfius-tutor/practice.md"),
             ),
         ],
     },
     Skill {
-        name: "oculus-studio",
+        name: "morfius-studio",
         files: &[
             (
                 SKILL_DOC_NAME,
-                include_str!("../../templates/skills/oculus-studio/SKILL.md"),
+                include_str!("../../templates/skills/morfius-studio/SKILL.md"),
             ),
             (
                 "reference.md",
-                include_str!("../../templates/skills/oculus-studio/reference.md"),
+                include_str!("../../templates/skills/morfius-studio/reference.md"),
             ),
             // Beside the prelude it types, whose test keeps the two equal.
             (
@@ -145,7 +145,7 @@ pub struct LibraryDocs {
 /// Fill `agents/` with everything that does not need the CLI's own help tree.
 ///
 ///
-/// Idempotent, so `oculus docs` and every sync call it blind. `OCULUS-CLI.md`
+/// Idempotent, so `morfius docs` and every sync call it blind. `MORFIUS-CLI.md`
 /// needs clap's command tree, so only the binary writes it.
 pub fn ensure_library_docs(data_dir: &Path) -> Result<LibraryDocs, String> {
     ensure_library_docs_with(data_dir, &super::off_skills(data_dir))
@@ -169,7 +169,7 @@ pub fn ensure_library_docs_with(data_dir: &Path, off: &[String]) -> Result<Libra
     // Stubs: written once, then the user's. The memory index is stubbed so an
     // empty bucket says what goes in it.
     for (name, path, body) in [
-        (OCULUS_DOC_NAME, dir.join(OCULUS_DOC_NAME), OCULUS_DOC),
+        (MORFIUS_DOC_NAME, dir.join(MORFIUS_DOC_NAME), MORFIUS_DOC),
         (TASTE_DOC_NAME, dir.join(TASTE_DOC_NAME), TASTE_DOC),
         (
             "memories/MEMORY.md",

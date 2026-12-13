@@ -10,7 +10,7 @@ import type {
   RevisionSet,
   RevisionEntity,
 } from "./types";
-export const REVISION_UPDATED_EVENT = "oculus:revision-updated";
+export const REVISION_UPDATED_EVENT = "morfius:revision-updated";
 export function notifyRevisionUpdated() {
   window.dispatchEvent(new CustomEvent(REVISION_UPDATED_EVENT));
 }

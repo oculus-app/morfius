@@ -1,6 +1,6 @@
 /**
  * Loads the maths engine chunk once per frame, for every part of the kit that
- * typesets (`Tex` in `oculus/ui`, labels in `oculus/2d`). A failure is posted
+ * typesets (`Tex` in `morfius/ui`, labels in `morfius/2d`). A failure is posted
  * as a kit error, once.
  */
 import { describe, post } from "../runtime/post";

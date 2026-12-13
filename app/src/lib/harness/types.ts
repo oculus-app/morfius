@@ -25,7 +25,7 @@ type HarnessEvent =
    *  background task); `after` names those tasks. Holds the thread until its
    *  `turn_finished`, like a sent message. */
   | { type: "unprompted_turn"; after: string[] }
-  /** A run Oculus started after a card settled, in place of a question
+  /** A run Morfius started after a card settled, in place of a question
    *  (docs/harness.md, "A card can continue the agent"). `text` is its
    *  timeline line; `proposal` the card's id. Holds the thread like a send. */
   | { type: "continued"; text: string; proposal: string }

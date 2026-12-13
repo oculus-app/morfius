@@ -1,7 +1,7 @@
 {
   "name": "idempotent replay",
   "document": {
-    "type": "oculus-whiteboard",
+    "type": "morfius-whiteboard",
     "version": 1,
     "elements": [
       {
@@ -111,7 +111,7 @@
   },
   "expect": {
     "ok": {
-      "type": "oculus-whiteboard",
+      "type": "morfius-whiteboard",
       "version": 1,
       "elements": [
         {

@@ -19,7 +19,7 @@
   padding-inline: 4px;
 }
 
-/* Text still at work (a live thought, a running oculus command): a
+/* Text still at work (a live thought, a running morfius command): a
    foreground band sweeps across muted text. Only the background moves, so no
    compositing layer is gained or dropped (docs/ui.md, icon jitter). The band
    stays neutral: a brand band over body text reads as a link.

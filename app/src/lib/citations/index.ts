@@ -1,6 +1,6 @@
 /**
  * How an agent cites the library, as one grammar: the path spellings it
- * writes (`courses/…`, `../../courses/…`, absolute, `.oculus/agents/…`,
+ * writes (`courses/…`, `../../courses/…`, absolute, `.morfius/agents/…`,
  * agent-cwd-relative, and the `../courses/…` and `agents/…` older chats
  * hold), a line or page suffix, and the partial spellings
  * (course-relative, bare filename) that need a lookup. Parsing is shape-only

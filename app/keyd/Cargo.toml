@@ -1,5 +1,5 @@
 [package]
-name = "oculus-keyd"
+name = "morfius-keyd"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -14,7 +14,7 @@ build = "build.rs"
 exclude = ["core"]
 
 [[bin]]
-name = "oculus-keyd"
+name = "morfius-keyd"
 path = "src/main.rs"
 
 [features]
@@ -29,12 +29,12 @@ internal-okta = ["keyd_core/okta"]
 
 [dependencies]
 # Everything but `main`: the ops, the server loop and the OS adapter.
-keyd_core = { package = "oculus-keyd-core", path = "core", features = ["server"] }
+keyd_core = { package = "morfius-keyd-core", path = "core", features = ["server"] }
 
 [dev-dependencies]
 serde_json = "=1.0.151"
 # The scripted Canvas and Okta the binary-level test signs in against.
-keyd_core = { package = "oculus-keyd-core", path = "core", features = ["server", "test-support"] }
+keyd_core = { package = "morfius-keyd-core", path = "core", features = ["server", "test-support"] }
 
 [build-dependencies]
 sha2 = "=0.10.9"

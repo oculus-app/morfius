@@ -1,8 +1,8 @@
-//! The LaunchAgent `com.tchan.oculus.keyd`: launchd owns keyd's socket and
+//! The LaunchAgent `com.tchan.morfius.keyd`: launchd owns keyd's socket and
 //! starts keyd on the first connect. The plist names a fixed program, never
 //! a build tree, and has no `KeepAlive`: keyd exits when idle. It names the
 //! app as its owner (`AssociatedBundleIdentifiers`), so Login Items and the
-//! background-activity notice show it under Oculus.
+//! background-activity notice show it under Morfius.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +13,7 @@ use crate::platform::{Registrar, Registration};
 mod launchd;
 use launchd::{bootout, gui_domain, is_loaded, launchctl};
 
-const LABEL: &str = "com.tchan.oculus.keyd";
+const LABEL: &str = "com.tchan.morfius.keyd";
 
 pub(crate) struct Launchd;
 
@@ -91,7 +91,7 @@ fn plist_path() -> Result<PathBuf, String> {
 }
 
 fn log_path() -> Result<PathBuf, String> {
-    Ok(home()?.join("Library/Logs/oculus-keyd.log"))
+    Ok(home()?.join("Library/Logs/morfius-keyd.log"))
 }
 
 fn xml_escape(s: &str) -> String {
@@ -172,7 +172,7 @@ mod tests {
     fn the_plist_escapes_paths_and_round_trips_the_program() {
         let dir = scratch("plist");
         let program = Path::new(
-            "/Users/a&b/Library/Application Support/com.tchan.oculus/bin/Oculus Helper.app/Contents/MacOS/Oculus Helper",
+            "/Users/a&b/Library/Application Support/com.tchan.morfius/bin/Morfius Helper.app/Contents/MacOS/Morfius Helper",
         );
         let body = plist_body(
             program,
@@ -197,14 +197,14 @@ mod tests {
     #[test]
     fn the_agent_is_socket_activated_and_not_kept_alive() {
         let body = plist_body(
-            Path::new("/d/bin/oculus-keyd"),
-            Path::new("/d/.oculus/keyd.sock"),
+            Path::new("/d/bin/morfius-keyd"),
+            Path::new("/d/.morfius/keyd.sock"),
             Path::new("/l.log"),
         );
         assert!(
-            body.contains("<string>/d/bin/oculus-keyd</string>\n        <string>serve</string>")
+            body.contains("<string>/d/bin/morfius-keyd</string>\n        <string>serve</string>")
         );
-        assert!(body.contains("<key>Listeners</key>\n        <dict>\n            <key>SockPathName</key>\n            <string>/d/.oculus/keyd.sock</string>"));
+        assert!(body.contains("<key>Listeners</key>\n        <dict>\n            <key>SockPathName</key>\n            <string>/d/.morfius/keyd.sock</string>"));
         assert!(body.contains("<integer>384</integer>"));
         assert!(body.contains(&format!("<string>{LABEL}</string>")));
         assert!(!body.contains("KeepAlive"));
@@ -216,7 +216,7 @@ mod tests {
     #[test]
     fn the_agent_names_the_app_as_its_owner() {
         let body = plist_body(
-            Path::new("/d/bin/oculus-keyd"),
+            Path::new("/d/bin/morfius-keyd"),
             Path::new("/d/keyd.sock"),
             Path::new("/l.log"),
         );
@@ -229,7 +229,7 @@ mod tests {
     #[test]
     fn only_a_helper_nested_in_an_app_runs_in_place() {
         let dir = scratch("bundle");
-        let nested = dir.join("Oculus.app/Contents/Helpers/Oculus Helper.app");
+        let nested = dir.join("Morfius.app/Contents/Helpers/Morfius Helper.app");
         std::fs::create_dir_all(nested.join("Contents/MacOS")).unwrap();
         assert!(Launchd.runs_in_place(&paths::helper_program(&nested)));
 
@@ -240,7 +240,7 @@ mod tests {
         assert!(!Launchd.runs_in_place(&dir.join("bin").join(paths::BINARY)));
 
         // Not keyd's own executable, even inside the app.
-        let macos = dir.join("Oculus.app/Contents/MacOS");
+        let macos = dir.join("Morfius.app/Contents/MacOS");
         std::fs::create_dir_all(&macos).unwrap();
         assert!(!Launchd.runs_in_place(&macos.join(paths::BINARY)));
         assert!(!Launchd.runs_in_place(&nested.join("Contents/MacOS/other")));
@@ -251,7 +251,7 @@ mod tests {
     fn a_data_dir_too_deep_for_a_socket_is_refused() {
         assert!(Launchd
             .check(Path::new(
-                "/Users/x/Library/Application Support/com.tchan.oculus"
+                "/Users/x/Library/Application Support/com.tchan.morfius"
             ))
             .is_ok());
         let deep = PathBuf::from("/").join("d".repeat(paths::SUN_PATH));

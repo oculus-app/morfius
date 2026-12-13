@@ -132,7 +132,7 @@ pub(super) fn too_old(version: &str) -> bool {
     }
 }
 
-/// With Oculus's folder guard, agy's terminal sandbox cannot nest inside it.
+/// With Morfius's folder guard, agy's terminal sandbox cannot nest inside it.
 /// Other sessions use agy's own command sandbox. A one-off turn's workspace
 /// is its empty folder alone (agy reads inside an `--add-dir` without
 /// asking), and it runs on [`ONE_OFF_AGENT`].
@@ -152,10 +152,10 @@ pub(super) fn launch_args(base: &ThreadSpawn, guarded: bool, one_off: bool) -> V
 /// The custom agent a one-off turn runs on. `tools: []` offers the model no
 /// tool (agy still adds `manage_task`, which reaches only the session's own
 /// background tasks), and nothing of the student's skills, rules or MCP.
-pub(super) const ONE_OFF_AGENT: &str = "oculus-one-off";
+pub(super) const ONE_OFF_AGENT: &str = "morfius-one-off";
 
 const ONE_OFF_AGENT_MD: &str = "---
-name: oculus-one-off
+name: morfius-one-off
 description: Answers one message in prose, with no tools.
 tools: []
 excludeDefaultComponents: true
@@ -163,7 +163,7 @@ inheritCustomizations: false
 inheritMcp: false
 ---
 
-# oculus-one-off
+# morfius-one-off
 
 You have no tools in this turn. Answer from the message alone.
 ";
@@ -273,7 +273,7 @@ impl AcpSession {
             json!({
                 "protocolVersion": 1,
                 "clientCapabilities": capabilities,
-                "clientInfo": { "name": "oculus", "title": "Oculus", "version": env!("CARGO_PKG_VERSION") },
+                "clientInfo": { "name": "morfius", "title": "Morfius", "version": env!("CARGO_PKG_VERSION") },
             }),
         )?;
         let version = init["agentInfo"]["version"].as_str().unwrap_or("");
@@ -399,9 +399,9 @@ impl AcpSession {
             let text = if self.guarded {
                 "Antigravity's Auto is not available on this sign-in, so it asks."
             } else {
-                "Antigravity's Auto needs Oculus's folder guard, which is not available here, so it asks."
+                "Antigravity's Auto needs Morfius's folder guard, which is not available here, so it asks."
             };
-            elog!("[oculus] agy: {text}");
+            elog!("[morfius] agy: {text}");
             (self.sink)(HarnessEvent::SessionNotice { text: text.into() });
         }
         Ok(())
@@ -525,10 +525,10 @@ impl AcpSession {
             ("session/request_permission", Some(id)) => self.permission(id, &v["params"]),
             ("elicitation/create", Some(id)) => self.question(id, &v["params"]),
             (method, Some(id)) => {
-                elog!("[oculus] agy: refused its {method} request");
-                let message = format!("Oculus does not answer {method}");
+                elog!("[morfius] agy: refused its {method} request");
+                let message = format!("Morfius does not answer {method}");
                 if let Err(e) = self.rpc.refuse(id, -32601, &message) {
-                    elog!("[oculus] agy: refusing {method}: {e}");
+                    elog!("[morfius] agy: refusing {method}: {e}");
                 }
             }
             _ => {}
@@ -544,9 +544,9 @@ impl AcpSession {
         let reject = options.reject.clone();
         let tool = params["toolCall"]["name"].as_str().unwrap_or("a tool");
         let refuse = |why: &str, reason: Option<Refusal>| {
-            elog!("[oculus] agy: declined a {tool} request without asking: {why}");
+            elog!("[morfius] agy: declined a {tool} request without asking: {why}");
             if let Err(e) = self.rpc.answer(id, outcome(reject.as_deref())) {
-                elog!("[oculus] agy: declining a request: {e}");
+                elog!("[morfius] agy: declining a request: {e}");
             } else if let Some(reason) = reason {
                 (self.sink)(HarnessEvent::RequestDeclined { reason });
             }
@@ -570,7 +570,7 @@ impl AcpSession {
         match judge(params, &self.library, &self.cwd) {
             Verdict::Allow => {
                 if let Err(e) = self.rpc.answer(id, outcome(Some(&allow))) {
-                    elog!("[oculus] agy: allowing a request: {e}");
+                    elog!("[morfius] agy: allowing a request: {e}");
                 }
             }
             Verdict::Protected(path) => refuse(
@@ -610,7 +610,7 @@ impl AcpSession {
             .notify("session/cancel", json!({ "sessionId": self.session_id() }))?;
         for callback in self.end_callbacks() {
             if let Err(e) = self.rpc.answer(&callback.id, callback.cancel) {
-                elog!("[oculus] agy: cancelling a request: {e}");
+                elog!("[morfius] agy: cancelling a request: {e}");
             }
         }
         Ok(())

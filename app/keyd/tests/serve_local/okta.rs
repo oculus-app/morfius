@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use crate::harness::{call_at, Keyd, DEADLINE};
 
 /// Under `dev`, the role comes from the caller's file name, so the Okta ops
-/// run in a copy of this test binary named `oculus`. This is that copy's
+/// run in a copy of this test binary named `morfius`. This is that copy's
 /// half: it does nothing unless the parent test set the endpoint.
 #[test]
 fn okta_calls_made_as_the_cli() {
@@ -58,13 +58,13 @@ fn the_binary_saves_credentials_and_signs_in_for_the_cli_only() {
     let mut keyd = Keyd::start_by_name(
         60,
         &[
-            ("OCULUS_KEYD_NOW", &now),
+            ("MORFIUS_KEYD_NOW", &now),
             (
-                "OCULUS_KEYD_CANVAS_ORIGIN",
+                "MORFIUS_KEYD_CANVAS_ORIGIN",
                 &format!("http://127.0.0.1:{port}"),
             ),
             (
-                "OCULUS_KEYD_SSO_ORIGIN",
+                "MORFIUS_KEYD_SSO_ORIGIN",
                 &format!("http://localhost:{port}"),
             ),
         ],
@@ -79,7 +79,7 @@ fn the_binary_saves_credentials_and_signs_in_for_the_cli_only() {
 
     let cli = keyd
         .dir
-        .join(format!("oculus{}", std::env::consts::EXE_SUFFIX));
+        .join(format!("morfius{}", std::env::consts::EXE_SUFFIX));
     std::fs::copy(std::env::current_exe().unwrap(), &cli).unwrap();
     // Output goes to files, so a full pipe cannot stall the child while this
     // side polls for its exit.

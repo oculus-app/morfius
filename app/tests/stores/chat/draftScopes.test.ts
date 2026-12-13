@@ -46,8 +46,8 @@ test("a deleted subject's id reads as unchosen", () => {
 });
 
 test("damaged stored entries are dropped on load", () => {
-  storage.set("oculus.chatScopes", JSON.stringify({ a: "general", b: 4, c: null, d: "4", e: -1, f: 1.5, g: "General" }));
+  storage.set("morfius.chatScopes", JSON.stringify({ a: "general", b: 4, c: null, d: "4", e: -1, f: 1.5, g: "General" }));
   expect(storedScopes()).toEqual({ a: "general", b: 4 });
-  storage.set("oculus.chatScopes", "[1]");
+  storage.set("morfius.chatScopes", "[1]");
   expect(storedScopes()).toEqual({});
 });

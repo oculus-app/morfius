@@ -5,10 +5,10 @@
   "model": "claude-haiku-5-5",
   "capture_date": "2026-11-15",
   "source": "stage 2 Claude probe 02-approval-escape-deny.jsonl, lines 3-143, inbound frames",
-  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Oculus bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
+  "redaction": "CLI stdout frames only, as recorded (tokens, account ids and emails were already removed by the probe). The probe's temp-folder suffixes are removed and any home path becomes /Users/student. The expected outbound is the Morfius bridge's for this permission mode, not the probe driver's messages. Recorded with a private CLAUDE_CONFIG_DIR, --setting-sources '' and --strict-mcp-config.",
   "scenario": "the same escape declined: the command does not run",
   "frames": 140,
-  "sha256": "ba639422e19d27106e570903df523a2b6995d5b6b5cd0ccf4e96c25a22516e0f",
+  "sha256": "ec37ef01d5f8f3ee707c24537191279a6bd470de7470849fa27089ae9840d94c",
   "expected_outbound": [
     {
       "frame": {

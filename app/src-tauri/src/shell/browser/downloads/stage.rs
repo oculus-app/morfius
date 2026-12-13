@@ -92,7 +92,7 @@ fn requested(app: &AppHandle, page: u32, url: &url::Url, destination: &mut PathB
         on_main_later(app, move |app| close_tab(app, page));
     }
     let Some(staged) = staged else {
-        elog!("[oculus] browser: download {id} {from} refused: a streaming playlist");
+        elog!("[morfius] browser: download {id} {from} refused: a streaming playlist");
         broadcast(app);
         return false;
     };
@@ -102,13 +102,13 @@ fn requested(app: &AppHandle, page: u32, url: &url::Url, destination: &mut PathB
         .ok_or_else(|| "no staging folder".to_string())
         .and_then(|dir| std::fs::create_dir_all(dir).map_err(|e| e.to_string()));
     if let Err(e) = made {
-        elog!("[oculus] browser: download {id} {from} could not be staged: {e}");
+        elog!("[morfius] browser: download {id} {from} could not be staged: {e}");
         with_state(app, |s| s.downloads.unstaged(id, NOT_STAGED));
         broadcast(app);
         return false;
     }
     *destination = staged;
-    elog!("[oculus] browser: download {id} {from}");
+    elog!("[morfius] browser: download {id} {from}");
     if with_state(app, |s| s.downloads.start_polling()) {
         start_poller(app);
     }
@@ -119,7 +119,7 @@ fn requested(app: &AppHandle, page: u32, url: &url::Url, destination: &mut PathB
 fn finished(app: &AppHandle, page: u32, url: &url::Url, path: Option<&Path>, success: bool) {
     if success && path.is_none() {
         elog!(
-            "[oculus] browser: a download from {} finished WITHOUT ITS PATH: the vendored wry is \
+            "[morfius] browser: a download from {} finished WITHOUT ITS PATH: the vendored wry is \
              not in effect (`cargo tree -i wry` must print vendor/wry). Matching it by URL",
             origin(url)
         );
@@ -153,7 +153,7 @@ fn finished(app: &AppHandle, page: u32, url: &url::Url, path: Option<&Path>, suc
     }
     for done in settled {
         elog!(
-            "[oculus] browser: download {} {}",
+            "[morfius] browser: download {} {}",
             done.id,
             if done.success { "finished" } else { "failed" }
         );
@@ -201,7 +201,7 @@ fn start_poller(app: &AppHandle) {
             }
         });
     if let Err(e) = spawned {
-        elog!("[oculus] browser: no download progress: {e}");
+        elog!("[morfius] browser: no download progress: {e}");
         with_state(&app, |s| s.downloads.stop_polling());
     }
 }

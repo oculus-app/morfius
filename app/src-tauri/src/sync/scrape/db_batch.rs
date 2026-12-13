@@ -101,7 +101,7 @@ impl FileBatcher {
         });
         let worker_shared = Arc::clone(&shared);
         let spawned = std::thread::Builder::new()
-            .name("oculus-db-batch".into())
+            .name("morfius-db-batch".into())
             .spawn(move || run_writer(worker_shared, data_dir, run_id, emit, parse))
             .ok();
         if spawned.is_none() {
@@ -188,7 +188,7 @@ fn run_writer(
         .ok();
     let pool = runtime.as_ref().and_then(|rt| {
         rt.block_on(crate::db::store::open(&data_dir))
-            .map_err(|e| elog!("[oculus] db batcher: {e}"))
+            .map_err(|e| elog!("[morfius] db batcher: {e}"))
             .ok()
     });
 
@@ -235,7 +235,7 @@ fn run_writer(
                     match rt.block_on(crate::db::store::upsert_files_batch(pool, run_id, &events)) {
                         Ok(removed) => removed.into_iter().collect(),
                         Err(e) => {
-                            elog!("[oculus] db batch commit failed: {e}");
+                            elog!("[morfius] db batch commit failed: {e}");
                             BTreeMap::new()
                         }
                     }

@@ -43,7 +43,7 @@ pub fn media_server_info(state: tauri::State<MediaServer>) -> MediaServerInfo {
 }
 
 pub fn start_media_server(data_dir: PathBuf, kit: Kit) -> MediaServer {
-    let server = Server::http("127.0.0.1:0").expect("[oculus] failed to start media HTTP server");
+    let server = Server::http("127.0.0.1:0").expect("[morfius] failed to start media HTTP server");
     let port = server
         .server_addr()
         .to_ip()
@@ -51,7 +51,7 @@ pub fn start_media_server(data_dir: PathBuf, kit: Kit) -> MediaServer {
         .port();
     let token = random_token();
 
-    elog!("[oculus] media HTTP server on 127.0.0.1:{port}");
+    elog!("[morfius] media HTTP server on 127.0.0.1:{port}");
 
     let server = Arc::new(server);
     let kit = Arc::new(kit);
@@ -311,10 +311,10 @@ mod tests {
             "Videos/clip.mp4".into(),
             format!("{agents}/{}/render.mp4", crate::agents::OUTPUTS_DIR),
             format!("{agents}/{}/a.png", crate::agents::ATTACHMENTS_DIR),
-            ".oculus/vault.bin".into(),
+            ".morfius/vault.bin".into(),
             format!("{agents}/{}/m.md", crate::agents::MEMORIES_DIR),
             format!("{agents}/skills/s/SKILL.md"),
-            ".oculus/oculus.db".into(),
+            ".morfius/morfius.db".into(),
         ];
         for rel in &files {
             crate::test_support::write_creating(data.join(rel), "x");
@@ -333,7 +333,7 @@ mod tests {
         #[cfg(unix)]
         {
             let link = ws.join(crate::agents::OUTPUTS_DIR).join("vault.mp4");
-            std::os::unix::fs::symlink(data.join(".oculus/vault.bin"), &link).unwrap();
+            std::os::unix::fs::symlink(data.join(".morfius/vault.bin"), &link).unwrap();
             assert!(!scoped(&format!(
                 "{agents}/{}/vault.mp4",
                 crate::agents::OUTPUTS_DIR

@@ -4,7 +4,7 @@ import { create } from "zustand";
 export const RAIL_SECTIONS = ["home", "chat", "calendar", "tasks", "subjects", "drive", "studio", "revision"] as const;
 export type RailSection = (typeof RAIL_SECTIONS)[number];
 
-const KEY = "oculus-rail-order";
+const KEY = "morfius-rail-order";
 
 /** Read tolerantly: unknown and duplicate entries are dropped, and a section
  *  the stored order predates is appended. */

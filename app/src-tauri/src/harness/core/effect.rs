@@ -140,7 +140,7 @@ pub(in crate::harness) fn run(
                 let asked =
                     crate::runtime::blocking::run(move || harness.interrupt(thread_id)).await;
                 if let Err(e) = asked {
-                    elog!("[oculus] harness thread {thread_id}: interrupt: {e}");
+                    elog!("[morfius] harness thread {thread_id}: interrupt: {e}");
                 }
             }
             Effect::ForceStop { thread_id } => rt.harness.force_stop(thread_id),
@@ -178,9 +178,9 @@ pub(in crate::harness) fn run(
                     Ok(crate::harness::requests::Reply::Acknowledged)
                     | Ok(crate::harness::requests::Reply::Written) => {}
                     Ok(other) => {
-                        elog!("[oculus] harness: an own-zone grant was not written: {other:?}")
+                        elog!("[morfius] harness: an own-zone grant was not written: {other:?}")
                     }
-                    Err(e) => elog!("[oculus] harness: an own-zone grant was not written: {e}"),
+                    Err(e) => elog!("[morfius] harness: an own-zone grant was not written: {e}"),
                 }
             }
             Effect::Withdraw { routes } => {

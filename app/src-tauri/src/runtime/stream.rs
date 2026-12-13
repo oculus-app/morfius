@@ -9,7 +9,7 @@ pub const CANCELLED: &str = "cancelled";
 /// Copy `body` into a new file at `dest` in 256 KiB chunks, reporting the
 /// bytes written so far after each and polling `cancelled` before each.
 /// `total` is the announced length: a body that ends short of it is refused,
-/// since some hosts (and oculus-keyd) end a stream early without an error.
+/// since some hosts (and morfius-keyd) end a stream early without an error.
 /// The caller removes `dest` on failure.
 pub fn copy_to_file(
     body: &mut dyn Read,

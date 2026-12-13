@@ -28,7 +28,7 @@ export const useModelStars = create<{
             : [...s.stars, star],
         })),
     }),
-    { name: "oculus-model-stars" },
+    { name: "morfius-model-stars" },
   ),
 );
 

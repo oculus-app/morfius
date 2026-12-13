@@ -10,7 +10,7 @@ export interface MentionFile {
   subject_id: number;
   subject_code: string;
   filename: string;
-  /** Library-root path (`courses/<subject>/…`), as `oculus read` takes it. */
+  /** Library-root path (`courses/<subject>/…`), as `morfius read` takes it. */
   relative_path: string;
   category: string | null;
 }

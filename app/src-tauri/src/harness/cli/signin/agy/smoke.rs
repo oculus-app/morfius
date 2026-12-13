@@ -3,13 +3,13 @@
 //! Never completes a sign-in.
 //!
 //! Ignored, and refuses to run unless `HOME` is a scratch home named again in
-//! `OCULUS_AGY_SMOKE_HOME`, so the student's own signed-in agy is never
+//! `MORFIUS_AGY_SMOKE_HOME`, so the student's own signed-in agy is never
 //! started. Put a logging `open` first on `PATH` so no browser tab opens, and
-//! point `OCULUS_ANTIGRAVITY_BIN` at agy (discovery looks under `HOME`):
+//! point `MORFIUS_ANTIGRAVITY_BIN` at agy (discovery looks under `HOME`):
 //!
 //! ```text
-//! HOME=$S/agyhome OCULUS_AGY_SMOKE_HOME=$S/agyhome PATH=$S/shim:$PATH \
-//!   OCULUS_ANTIGRAVITY_BIN=~/.local/bin/agy \
+//! HOME=$S/agyhome MORFIUS_AGY_SMOKE_HOME=$S/agyhome PATH=$S/shim:$PATH \
+//!   MORFIUS_ANTIGRAVITY_BIN=~/.local/bin/agy \
 //!   target/debug/deps/app_lib-… agy::smoke --ignored --nocapture
 //! ```
 
@@ -52,10 +52,10 @@ fn describe(ev: &SignInLine) -> String {
 #[ignore = "runs the real agy; see the module docs"]
 fn a_bogus_code_is_refused_and_cancel_ends_the_run() {
     let home = std::env::var("HOME").unwrap_or_default();
-    let guard = std::env::var("OCULUS_AGY_SMOKE_HOME").unwrap_or_default();
+    let guard = std::env::var("MORFIUS_AGY_SMOKE_HOME").unwrap_or_default();
     assert!(
         !home.is_empty() && home == guard,
-        "HOME must be a scratch home, named again in OCULUS_AGY_SMOKE_HOME"
+        "HOME must be a scratch home, named again in MORFIUS_AGY_SMOKE_HOME"
     );
 
     let (tx, rx) = mpsc::channel();

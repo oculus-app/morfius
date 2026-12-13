@@ -30,7 +30,7 @@ pub fn classify(name: &str, input: &serde_json::Value) -> (ToolKind, String) {
         "run_command" => {
             let cmd = any(&["CommandLine", "Command"]);
             let kind = if codex::cli_chain(&cmd) {
-                ToolKind::OculusCli
+                ToolKind::MorfiusCli
             } else {
                 ToolKind::Bash
             };
@@ -74,7 +74,7 @@ pub fn classify(name: &str, input: &serde_json::Value) -> (ToolKind, String) {
         "Bash" | "bash" => {
             let cmd = s("command");
             let kind = if codex::cli_chain(&cmd) {
-                ToolKind::OculusCli
+                ToolKind::MorfiusCli
             } else {
                 ToolKind::Bash
             };
@@ -157,27 +157,27 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classifies_oculus_commands_by_word() {
+    fn classifies_morfius_commands_by_word() {
         let (k, t) = classify(
             "Bash",
-            &serde_json::json!({"command": "oculus grep foo -s COMP30026"}),
+            &serde_json::json!({"command": "morfius grep foo -s COMP30026"}),
         );
-        assert_eq!(k, ToolKind::OculusCli);
-        assert_eq!(t, "oculus grep foo -s COMP30026");
+        assert_eq!(k, ToolKind::MorfiusCli);
+        assert_eq!(t, "morfius grep foo -s COMP30026");
         let (k, _) = classify(
             "Bash",
-            &serde_json::json!({"command": "/usr/local/bin/oculus files X"}),
+            &serde_json::json!({"command": "/usr/local/bin/morfius files X"}),
         );
-        assert_eq!(k, ToolKind::OculusCli);
-        let (k, _) = classify("Bash", &serde_json::json!({"command": "ls myoculus"}));
+        assert_eq!(k, ToolKind::MorfiusCli);
+        let (k, _) = classify("Bash", &serde_json::json!({"command": "ls mymorfius"}));
         assert_eq!(k, ToolKind::Bash);
-        assert!(codex::cli_chain(r"C:\Oculus\oculus.exe search foo"));
-        assert!(codex::cli_chain("oculus.exe task add"));
+        assert!(codex::cli_chain(r"C:\Morfius\morfius.exe search foo"));
+        assert!(codex::cli_chain("morfius.exe task add"));
         assert!(codex::cli_chain(
-            "cd library && A=1 B=2 C=3 oculus widget check x"
+            "cd library && A=1 B=2 C=3 morfius widget check x"
         ));
-        assert!(!codex::cli_chain("echo oculus quiz add"));
-        assert!(!codex::cli_chain("myoculus.exe task add"));
+        assert!(!codex::cli_chain("echo morfius quiz add"));
+        assert!(!codex::cli_chain("mymorfius.exe task add"));
     }
 
     #[test]
@@ -208,8 +208,8 @@ mod tests {
             (ToolKind::Other, "customize-opencode".into())
         );
         assert_eq!(
-            classify("bash", &json!({"command": "oculus files COMP30026"})),
-            (ToolKind::OculusCli, "oculus files COMP30026".into())
+            classify("bash", &json!({"command": "morfius files COMP30026"})),
+            (ToolKind::MorfiusCli, "morfius files COMP30026".into())
         );
         assert_eq!(
             classify(

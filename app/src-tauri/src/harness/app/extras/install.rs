@@ -383,14 +383,14 @@ mod tests {
     /// nothing else has, is listed by a strict Claude Code probe and by
     /// Codex's `skills/list` (each the test's own process, killed after),
     /// and no longer once removed. No turn, no model request.
-    /// `cargo test -p oculus-harness --lib installed_skill_reaches_claude_and_codex -- --ignored --nocapture`
+    /// `cargo test -p morfius-harness --lib installed_skill_reaches_claude_and_codex -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn installed_skill_reaches_claude_and_codex() {
         use crate::harness::codex::{CodexServer, CodexSpawn, ListCall};
         use crate::harness::discover;
         use crate::harness::Provider;
-        const NAME: &str = "oculus-live-pdf";
+        const NAME: &str = "morfius-live-pdf";
         let root = Scratch::new("skill-live-sessions");
         let data = root.join("data");
         crate::agents::ensure_library_docs(&data).unwrap();

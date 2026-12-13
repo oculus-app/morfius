@@ -1,6 +1,6 @@
 //! The LibreOffice on this machine converting six generated files in one
 //! run, a broken one among them, compared with converting each alone. Run with
-//! `cargo test -p oculus-core --lib one_run_matches -- --ignored --nocapture`.
+//! `cargo test -p morfius-core --lib one_run_matches -- --ignored --nocapture`.
 
 use std::io::Write;
 use std::path::Path;

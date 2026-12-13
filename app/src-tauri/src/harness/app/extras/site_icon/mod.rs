@@ -111,7 +111,7 @@ async fn lookup(
             })
             .await
             .unwrap_or_else(|_| {
-                elog!("[oculus] site icon for {logged_site}: worker failed");
+                elog!("[morfius] site icon for {logged_site}: worker failed");
                 None
             });
             (group.keys, icon)

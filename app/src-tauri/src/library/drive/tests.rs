@@ -71,13 +71,13 @@ fn the_folder_of_subjects_lists_subject_folders_only() {
     assert!(listing.folders.iter().all(|f| f.writable && !f.editable));
 }
 
-/// The data dir as it is once the app's state sits under `.oculus/`.
+/// The data dir as it is once the app's state sits under `.morfius/`.
 fn top_level(name: &str) -> Scratch {
     let root = Scratch::new(name);
     put(&root, &files_rel("a.pdf"), b"%PDF");
     mkdir(&root, &course_rel("INFO30006_2026_SM2"));
-    put(&root, ".oculus/oculus.db", b"db");
-    put(&root, ".oculus/agents/AGENTS.md", b"x");
+    put(&root, ".morfius/morfius.db", b"db");
+    put(&root, ".morfius/agents/AGENTS.md", b"x");
     put(&root, ".library-move/done", b"done");
     put(&root, ".DS_Store", b"x");
     put(&root, "Videos/talk.mp4", b"mp4");
@@ -91,7 +91,7 @@ fn top_level(name: &str) -> Scratch {
 fn the_top_level_lists_subjects_first_then_the_students_own() {
     let root = top_level("drive-top");
     #[cfg(unix)]
-    std::os::unix::fs::symlink(".oculus/agents", root.join("linked")).unwrap();
+    std::os::unix::fs::symlink(".morfius/agents", root.join("linked")).unwrap();
 
     let listing = list(&root, "");
     assert_eq!(
@@ -121,9 +121,9 @@ fn a_top_level_folder_lists_like_any_own_folder() {
     put(&root, "Videos/slides.pdf", b"%PDF");
     put(&root, "Videos/slides.md", b"parsed");
     assert!(
-        root.join(".oculus/derived/Videos/slides.pages.json")
+        root.join(".morfius/derived/Videos/slides.pages.json")
             .is_file(),
-        "a top-level file's parse record sits under the top level's .oculus"
+        "a top-level file's parse record sits under the top level's .morfius"
     );
 
     let listing = list(&root, "Videos");
@@ -137,10 +137,10 @@ fn a_top_level_folder_lists_like_any_own_folder() {
 fn app_state_is_never_listed_or_opened() {
     let root = top_level("drive-top-hidden");
     for rel in [
-        ".oculus",
-        ".oculus/agents",
+        ".morfius",
+        ".morfius/agents",
         ".library-move",
-        "Videos/../.oculus",
+        "Videos/../.morfius",
     ] {
         assert!(list_folder_at(&root, rel, false, &[]).is_err(), "{rel}");
     }
@@ -358,19 +358,19 @@ fn paths_outside_what_drive_shows_are_refused() {
     let root = Scratch::new("drive-refuse");
     put(&root, &files_rel("a.pdf"), b"%PDF");
     put(&root, &format!("{}/memory.md", agents_rel(CODE)), b"x");
-    mkdir(&root, &format!("{}/.oculus", course_rel(CODE)));
-    mkdir(&root, ".oculus/studio");
+    mkdir(&root, &format!("{}/.morfius", course_rel(CODE)));
+    mkdir(&root, ".morfius/studio");
     put(&root, "timetable.png", b"png");
 
     for rel in [
         "/etc",
         "../x",
-        ".oculus",
-        ".oculus/studio",
+        ".morfius",
+        ".morfius/studio",
         "timetable.png",
         "Missing",
         &agents_rel(CODE),
-        &format!("{}/.oculus", course_rel(CODE)),
+        &format!("{}/.morfius", course_rel(CODE)),
         &files_rel("a.pdf"),
         &format!("{}/missing", course_rel(CODE)),
     ] {

@@ -63,7 +63,7 @@ fn a_cli_that_ignores_stop_is_force_stopped_while_another_chat_keeps_streaming()
     let other = scenario.fixture.expected_outbound[0].clone();
     let mut interrupt = scenario.fixture.expected_outbound[0].clone();
     interrupt.frame = json!({
-        "type": "control_request", "request_id": "oculus-1",
+        "type": "control_request", "request_id": "morfius-1",
         "request": {"subtype": "interrupt"},
     });
     scenario

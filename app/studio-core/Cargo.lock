@@ -778,6 +778,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "morfius-studio-core"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "katex-rs",
+ "oxc",
+ "parley",
+ "rquickjs",
+ "serde",
+ "serde_json",
+ "sha2",
+ "skrifa",
+ "taffy",
+ "thiserror",
+ "vello_cpu",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -863,24 +881,6 @@ checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
 dependencies = [
  "bitflags",
  "objc2",
-]
-
-[[package]]
-name = "oculus-studio-core"
-version = "0.1.0"
-dependencies = [
- "image",
- "katex-rs",
- "oxc",
- "parley",
- "rquickjs",
- "serde",
- "serde_json",
- "sha2",
- "skrifa",
- "taffy",
- "thiserror",
- "vello_cpu",
 ]
 
 [[package]]

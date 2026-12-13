@@ -2,9 +2,9 @@ use std::fmt;
 
 /// The master key's item in the OS secret store. The label is what an
 /// access prompt quotes.
-pub const MASTER_SERVICE: &str = "com.tchan.oculus.keyd";
+pub const MASTER_SERVICE: &str = "com.tchan.morfius.keyd";
 pub const MASTER_ACCOUNT: &str = "master";
-pub const MASTER_LABEL: &str = "Oculus keys";
+pub const MASTER_LABEL: &str = "Morfius keys";
 
 #[derive(Clone)]
 pub struct MasterKey(pub(super) [u8; 32]);

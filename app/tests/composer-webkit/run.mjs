@@ -24,7 +24,7 @@ const filters = process.argv.slice(2);
 function playwrightDir() {
   if (process.env.PLAYWRIGHT_CORE_DIR) return process.env.PLAYWRIGHT_CORE_DIR;
   const cache = platform() === "darwin" ? join(homedir(), "Library/Caches") : join(homedir(), ".cache");
-  return join(cache, "oculus-composer-webkit");
+  return join(cache, "morfius-composer-webkit");
 }
 
 function loadPlaywright() {

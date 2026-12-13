@@ -15,13 +15,13 @@ describe('whiteboard document format', () => {
     expect(parseWhiteboardDocument(saved)).toEqual(doc);
     expect(doc.elements[0].height).toBe(-40);
   });
-  test('reads the legacy oculus-canvas type and writes oculus-whiteboard', () => {
-    const legacy = JSON.stringify({ ...createWhiteboardDocument(), type: 'oculus-canvas', elements: [element] });
+  test('reads the legacy morfius-canvas type and writes morfius-whiteboard', () => {
+    const legacy = JSON.stringify({ ...createWhiteboardDocument(), type: 'morfius-canvas', elements: [element] });
     const doc = parseWhiteboardDocument(legacy);
-    expect(doc.type).toBe('oculus-whiteboard');
+    expect(doc.type).toBe('morfius-whiteboard');
     expect(doc.elements).toEqual([element]);
-    expect(JSON.parse(serializeWhiteboardDocument(doc)).type).toBe('oculus-whiteboard');
-    expect(() => parseWhiteboardDocument(JSON.stringify({ ...createWhiteboardDocument(), type: 'oculus-board' }))).toThrow('not an Oculus drawing');
+    expect(JSON.parse(serializeWhiteboardDocument(doc)).type).toBe('morfius-whiteboard');
+    expect(() => parseWhiteboardDocument(JSON.stringify({ ...createWhiteboardDocument(), type: 'morfius-board' }))).toThrow('not a Morfius drawing');
   });
   test('refuses unknown versions and element types instead of destroying data', () => {
     expect(() => parseWhiteboardDocument(JSON.stringify({ ...createWhiteboardDocument(), version: 2 }))).toThrow('Unsupported drawing version');

@@ -55,7 +55,7 @@ pub(super) async fn finish(pool: &SqlitePool, pending: Pending) -> DriveResult<(
                 if let Err(e) =
                     crate::library::files::whiteboards::snapshots::remove_at(&pending.data_dir, id)
                 {
-                    elog!("[oculus] drive: page pictures of file {id}: {e}");
+                    elog!("[morfius] drive: page pictures of file {id}: {e}");
                 }
             }
         }
@@ -81,6 +81,6 @@ fn remove(data_dir: &Path, path: &Path) {
         std::fs::remove_file(path)
     };
     if let Err(e) = removed {
-        elog!("[oculus] drive: could not remove {}: {e}", path.display());
+        elog!("[morfius] drive: could not remove {}: {e}", path.display());
     }
 }

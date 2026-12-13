@@ -201,7 +201,7 @@ export const Unprompted = memo(function Unprompted({ item }: { item: HarnessItem
   );
 });
 
-/** Heads a card's continuation run: Oculus's line about the card that
+/** Heads a card's continuation run: Morfius's line about the card that
  *  settled, never drawn as the student's message. */
 export const Continued = memo(function Continued({ item }: { item: HarnessItem }) {
   return <SystemDivider icon={ArrowBendDownRight} label={item.content ?? ""} />;

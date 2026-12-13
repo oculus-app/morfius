@@ -1,5 +1,5 @@
-//! `oculus-core`: everything the agent harness (`harness_root.rs`) and the app
-//! shell (`lib.rs`) build on. Its own manifest is `crates/oculus-core/`; its
+//! `morfius-core`: everything the agent harness (`harness_root.rs`) and the app
+//! shell (`lib.rs`) build on. Its own manifest is `crates/morfius-core/`; its
 //! modules stay here under `src/`, so an edit to the harness or the shell
 //! never recompiles them (docs/development.md#the-rust-crates).
 //!
@@ -28,7 +28,7 @@ pub mod transcribe;
 
 /// Files of the upper crates' modules that core uses, compiled here at the
 /// same module path so a `crate::harness::attach` reads alike in every crate.
-/// The owning module re-exports each (`pub use oculus_core::harness::attach`).
+/// The owning module re-exports each (`pub use morfius_core::harness::attach`).
 pub mod harness {
     pub mod attach;
 }

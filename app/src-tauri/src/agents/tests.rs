@@ -35,10 +35,10 @@ fn linking_removes_the_retired_root_link_but_never_the_students_own() {
     );
     // The bucket is under the workspace; the course folder gets a link to it.
     assert!(subject_memories(&root, "fresh").is_dir());
-    let link = courses.join("fresh/.oculus/agents/memories");
+    let link = courses.join("fresh/.morfius/agents/memories");
     assert_eq!(
         std::fs::read_link(&link).unwrap(),
-        PathBuf::from("../../../../.oculus/agents/memories/fresh")
+        PathBuf::from("../../../../.morfius/agents/memories/fresh")
     );
     assert!(link.is_dir(), "the link resolves");
     // Named for the subject, so the bucket a memory lands in is unambiguous.
@@ -58,7 +58,7 @@ fn linking_removes_the_retired_root_link_but_never_the_students_own() {
 #[test]
 fn a_memories_link_into_the_old_workspace_is_re_pointed() {
     let root = Scratch::new("agents-relink");
-    let course_agents = root.join("courses/X/.oculus/agents");
+    let course_agents = root.join("courses/X/.morfius/agents");
     std::fs::create_dir_all(&course_agents).unwrap();
     std::fs::create_dir_all(subject_memories(&root, "X")).unwrap();
     std::fs::write(subject_memories(&root, "X").join("fact.md"), "kept").unwrap();
@@ -71,7 +71,7 @@ fn a_memories_link_into_the_old_workspace_is_re_pointed() {
     link_all(&root).unwrap();
     assert_eq!(
         std::fs::read_link(course_agents.join("memories")).unwrap(),
-        PathBuf::from("../../../../.oculus/agents/memories/X")
+        PathBuf::from("../../../../.morfius/agents/memories/X")
     );
     assert_eq!(
         std::fs::read_to_string(course_agents.join("memories/fact.md")).unwrap(),
@@ -83,7 +83,7 @@ fn a_memories_link_into_the_old_workspace_is_re_pointed() {
 #[test]
 fn memories_filed_in_a_course_folder_are_adopted() {
     let root = Scratch::new("agents-adopt");
-    let old = root.join("courses/INFO30006_2026_SM2/.oculus/agents/memories");
+    let old = root.join("courses/INFO30006_2026_SM2/.morfius/agents/memories");
     std::fs::create_dir_all(&old).unwrap();
     std::fs::write(old.join("info30006-mst.md"), "the MST is week 7").unwrap();
     std::fs::write(
@@ -132,7 +132,7 @@ fn a_sync_links_scraped_subjects_and_invents_no_folders() {
         );
     }
     assert!(root
-        .join("courses/COMP30026_2026_SM2/.oculus/agents/memories")
+        .join("courses/COMP30026_2026_SM2/.morfius/agents/memories")
         .is_dir());
 
     // A scrape that wrote nothing must not leave an empty course folder.
@@ -158,7 +158,7 @@ fn a_sync_leaves_no_agent_doc_among_the_students_files() {
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
         .collect();
-    assert_eq!(names, [".oculus"]);
+    assert_eq!(names, [".morfius"]);
     assert_eq!(
         std::fs::read_to_string(agents_dir(&root).join(AGENTS_DOC_NAME)).unwrap(),
         AGENTS_DOC
@@ -176,7 +176,7 @@ fn taste_keeps_its_bullets_and_takes_the_new_guidance() {
     // A stub from an older build, with two preferences written into it.
     std::fs::write(
             &path,
-            "# Preferences\n\nOculus reads this file into the chat's prompt on every message.\n\n## Writing\n\n- Lead with the verdict.\n\n## Working\n\n- Use bun, never npm.\n\n## Study\n",
+            "# Preferences\n\nMorfius reads this file into the chat's prompt on every message.\n\n## Writing\n\n- Lead with the verdict.\n\n## Working\n\n- Use bun, never npm.\n\n## Study\n",
         )
         .unwrap();
 
@@ -236,7 +236,7 @@ fn stubs_are_written_once_and_then_left_alone() {
     let first = ensure_library_docs(&root).unwrap();
     assert_eq!(
         first.created,
-        ["OCULUS.md", "TASTE.md", "memories/MEMORY.md"]
+        ["MORFIUS.md", "TASTE.md", "memories/MEMORY.md"]
     );
 
     std::fs::write(agents_dir(&root).join("TASTE.md"), "my notes").unwrap();
@@ -246,14 +246,14 @@ fn stubs_are_written_once_and_then_left_alone() {
         second.generated,
         [
             AGENTS_DOC_NAME,
-            "oculus-lectures",
-            "oculus-library",
-            "oculus-plan",
-            "oculus-ui",
-            "oculus-revision",
-            "oculus-widgets",
-            "oculus-tutor",
-            "oculus-studio"
+            "morfius-lectures",
+            "morfius-library",
+            "morfius-plan",
+            "morfius-ui",
+            "morfius-revision",
+            "morfius-widgets",
+            "morfius-tutor",
+            "morfius-studio"
         ]
     );
     assert_eq!(
@@ -268,17 +268,17 @@ fn skills_are_rewritten_over_whatever_is_there() {
     let root = Scratch::new("agents-skills");
     ensure_library_docs(&root).unwrap();
 
-    let plan = skills_dir(&root).join("oculus-plan/SKILL.md");
+    let plan = skills_dir(&root).join("morfius-plan/SKILL.md");
     assert!(plan.is_file());
     assert!(std::fs::read_to_string(&plan)
         .unwrap()
-        .contains("name: oculus-plan"));
+        .contains("name: morfius-plan"));
 
     std::fs::write(&plan, "do whatever you like").unwrap();
     ensure_library_docs(&root).unwrap();
     assert!(std::fs::read_to_string(&plan)
         .unwrap()
-        .contains("name: oculus-plan"));
+        .contains("name: morfius-plan"));
 }
 
 /// A skill is a folder: every file it ships lands, and anything else in the
@@ -286,7 +286,7 @@ fn skills_are_rewritten_over_whatever_is_there() {
 #[test]
 fn every_skill_file_lands_and_stale_ones_are_removed() {
     let root = Scratch::new("agents-skill-files");
-    let studio = skills_dir(&root).join("oculus-studio");
+    let studio = skills_dir(&root).join("morfius-studio");
     std::fs::create_dir_all(studio.join("old")).unwrap();
     std::fs::write(studio.join("old/notes.md"), "stale").unwrap();
     std::fs::write(studio.join("retired.md"), "stale").unwrap();
@@ -315,7 +315,7 @@ fn every_skill_file_lands_and_stale_ones_are_removed() {
     }
     let studio_files: Vec<&str> = SKILLS
         .iter()
-        .find(|s| s.name == "oculus-studio")
+        .find(|s| s.name == "morfius-studio")
         .unwrap()
         .files
         .iter()
@@ -329,7 +329,7 @@ fn every_skill_file_lands_and_stale_ones_are_removed() {
 
 /// The widgets skill's gallery, `(file, source)`.
 fn widget_gallery() -> Vec<(&'static str, &'static str)> {
-    let skill = SKILLS.iter().find(|s| s.name == "oculus-widgets").unwrap();
+    let skill = SKILLS.iter().find(|s| s.name == "morfius-widgets").unwrap();
     let files: Vec<&str> = skill.files.iter().map(|(f, _)| *f).collect();
     assert_eq!(
         files,
@@ -424,7 +424,7 @@ fn every_skill_opens_with_its_own_name_and_a_description() {
 /// (`countResults` in `tutorCards.ts`).
 #[test]
 fn the_tutor_withdraws_only_an_unanswered_card_when_a_session_ends() {
-    let tutor = SKILLS.iter().find(|s| s.name == "oculus-tutor").unwrap();
+    let tutor = SKILLS.iter().find(|s| s.name == "morfius-tutor").unwrap();
     let doc = tutor.files[0]
         .1
         .split_whitespace()
@@ -479,11 +479,11 @@ fn all_three_clis_reach_the_one_skills_directory() {
     for scanned in SCANNED_SKILL_DIRS {
         let link = agents_dir(&root)
             .join(scanned)
-            .join("skills/oculus-lectures");
+            .join("skills/morfius-lectures");
         #[cfg(unix)]
         assert_eq!(
             std::fs::read_link(&link).unwrap(),
-            PathBuf::from("../../skills/oculus-lectures"),
+            PathBuf::from("../../skills/morfius-lectures"),
             "{scanned}: relative, so the library stays movable"
         );
         assert_eq!(
@@ -513,7 +513,7 @@ fn all_three_clis_reach_the_one_skills_directory() {
 
     // opencode takes a config key instead (`harness/providers/opencode/config.rs`).
     assert!(skills_dir(&root)
-        .join("oculus-lectures")
+        .join("morfius-lectures")
         .join(SKILL_DOC_NAME)
         .is_file());
 
@@ -522,7 +522,7 @@ fn all_three_clis_reach_the_one_skills_directory() {
     for scanned in SCANNED_SKILL_DIRS {
         let link = agents_dir(&root)
             .join(scanned)
-            .join("skills/oculus-lectures");
+            .join("skills/morfius-lectures");
         assert!(link.join(SKILL_DOC_NAME).is_file(), "{scanned}");
     }
 }
@@ -542,7 +542,7 @@ fn nothing_is_written_outside_the_library() {
         home.join(".codex/skills").display()
     );
     assert!(agents_dir(&root)
-        .join(".agents/skills/oculus-plan/SKILL.md")
+        .join(".agents/skills/morfius-plan/SKILL.md")
         .is_file());
 }
 
@@ -553,19 +553,19 @@ fn a_real_skill_on_the_link_path_is_left_alone() {
     let root = Scratch::new("agents-skill-mine");
     let into = agents_dir(&root).join(".agents/skills");
     std::fs::create_dir_all(&into).unwrap();
-    std::fs::write(into.join("oculus-plan"), "mine").unwrap();
+    std::fs::write(into.join("morfius-plan"), "mine").unwrap();
     // And a stale link, which is ours and must be repointed.
-    std::os::unix::fs::symlink("/nowhere", into.join("oculus-lectures")).unwrap();
+    std::os::unix::fs::symlink("/nowhere", into.join("morfius-lectures")).unwrap();
 
     ensure_library_docs(&root).unwrap();
 
     assert_eq!(
-        std::fs::read_to_string(into.join("oculus-plan")).unwrap(),
+        std::fs::read_to_string(into.join("morfius-plan")).unwrap(),
         "mine"
     );
     assert_eq!(
-        std::fs::read_link(into.join("oculus-lectures")).unwrap(),
-        PathBuf::from("../../skills/oculus-lectures")
+        std::fs::read_link(into.join("morfius-lectures")).unwrap(),
+        PathBuf::from("../../skills/morfius-lectures")
     );
 }
 
@@ -598,7 +598,7 @@ fn windows_memories_are_junctions_and_a_retired_course_doc_copy_is_removed() {
     // The copy an earlier layout managed goes with its marker; an edited one stays.
     let (doc, marker) = (
         course.join("AGENTS.md"),
-        course.join("AGENTS.md.oculus-managed"),
+        course.join("AGENTS.md.morfius-managed"),
     );
     std::fs::write(&doc, "old doc").unwrap();
     let hash: String = ring::digest::digest(&ring::digest::SHA256, b"old doc")
@@ -626,7 +626,7 @@ fn the_agent_docs_spell_the_layout_they_describe() {
     };
     let harness = include_str!("../../templates/HARNESS.template.md");
     let skill = |name: &str| SKILLS.iter().find(|s| s.name == name).unwrap().files[0].1;
-    let (library, lectures) = (skill("oculus-library"), skill("oculus-lectures"));
+    let (library, lectures) = (skill("morfius-library"), skill("morfius-lectures"));
 
     for kind in [
         SyncedKind::Files,
@@ -690,8 +690,8 @@ fn the_agent_docs_spell_the_layout_they_describe() {
     let docs = [
         ("AGENTS.md", AGENTS_DOC),
         ("the brief", harness),
-        ("oculus-library", library),
-        ("oculus-lectures", lectures),
+        ("morfius-library", library),
+        ("morfius-lectures", lectures),
     ];
     let legacy_own = LEGACY.own_dirs.iter().map(|(_, dir)| format!("{dir}/"));
     let legacy_synced = LEGACY.synced_dirs.iter().map(|(_, dir)| format!("/{dir}/"));

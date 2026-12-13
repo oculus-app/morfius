@@ -41,7 +41,7 @@ pub(super) unsafe fn install(window: *mut AnyObject) {
     let name = class.name().to_string_lossy();
     let selector = sel!(makeFirstResponder:);
     let Some(method) = class.instance_method(selector) else {
-        elog!("[oculus] native layer: {name} has no makeFirstResponder:; hidden pages can take the keyboard");
+        elog!("[morfius] native layer: {name} has no makeFirstResponder:; hidden pages can take the keyboard");
         return;
     };
     // SAFETY: NSWindow's `- (BOOL)makeFirstResponder:(NSResponder *)responder`.

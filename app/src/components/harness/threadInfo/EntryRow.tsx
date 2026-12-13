@@ -4,8 +4,8 @@ import { fileTitle, folderTitle, pathFile } from "@/lib/files/openFile";
 import { fileReferenceAppearance } from "@/lib/files/referenceAppearance";
 import { formatPages, formatTimes, type InfoEntry } from "@/lib/harness/threadInfo";
 import { parsedSourceOf } from "@/lib/citations/parse";
-import { LeavesOculusMark } from "@/components/files/LeavesOculus";
-import { fileKindOf, leavesOculus } from "@/lib/files/kinds";
+import { LeavesMorfiusMark } from "@/components/files/LeavesMorfius";
+import { fileKindOf, leavesMorfius } from "@/lib/files/kinds";
 import { InfoRow } from "./InfoRow";
 import { openTarget } from "./openTarget";
 import { recordingOf } from "@/lib/files/libraryLayout";
@@ -70,7 +70,7 @@ export function EntryRow({
       icon={icon}
       label={label}
       // A file with no viewer opens on its no-viewer page: ↗ says so first.
-      mark={entry.target.kind === "library" && leavesOculus(entry.target.path) ? <LeavesOculusMark /> : undefined}
+      mark={entry.target.kind === "library" && leavesMorfius(entry.target.path) ? <LeavesMorfiusMark /> : undefined}
       trailing={save?.saved ? undefined : trailing}
       action={
         save ? (

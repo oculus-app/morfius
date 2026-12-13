@@ -32,7 +32,7 @@ export function folderItem(entry: FolderEntry, subjects: readonly Subject[]): Dr
   };
 }
 
-/** The folder of subjects or one subject's folder: Oculus's own, which the
+/** The folder of subjects or one subject's folder: Morfius's own, which the
  *  student never renames, moves or deletes, and which says nothing of it. */
 export function isFixedFolder(item: DriveItem): boolean {
   return item.type === "folder" && (!!item.subject || !!item.subjects || isSubjectsFolder(parentRel(item.key)));

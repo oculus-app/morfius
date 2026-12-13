@@ -74,7 +74,7 @@ impl Rig {
     /// nothing sent yet.
     pub fn start(scenario: Scenario) -> Self {
         let scratch = super::guard::scratch("turn-replay");
-        let database = assert_scratch(&scratch.join("oculus.db"), &scratch);
+        let database = assert_scratch(&scratch.join("morfius.db"), &scratch);
         let runtime = Runtime::new().unwrap();
         let pool = runtime.block_on(async {
             let pool = db::migrated(&scratch).await;

@@ -52,13 +52,13 @@ import { SkillRow } from "./SkillRows";
 
 export type { SkillScope };
 
-const FOLDED_KEY = "oculus-settings-skills-folded";
+const FOLDED_KEY = "morfius-settings-skills-folded";
 
 /**
- * Every skill the installed agents load, in the groups Oculus, Installed,
+ * Every skill the installed agents load, in the groups Morfius, Installed,
  * Personal and Plugins, each under a band that stays in view and folds. A
  * skill with a folder opens read-only in `SkillDialog`. Each row has a
- * switch for Oculus chats, and each group a "Turn all" for the rows it
+ * switch for Morfius chats, and each group a "Turn all" for the rows it
  * shows. Plugins holds one row a plugin, opening in place on its skills;
  * they follow the plugin's switch, so the row ends in a button to that
  * plugin's row on the Plugins tab instead (`onPlugin`, with the plugin's
@@ -134,7 +134,7 @@ export function SkillsTab({
 
   const empty =
     total === 0 ? (
-      <TableEmpty message="No skills yet. Oculus writes its own into your library at the first sync." />
+      <TableEmpty message="No skills yet. Morfius writes its own into your library at the first sync." />
     ) : sections.length + plugins.length > 0 ? null : trimmed ? (
       <TableEmpty message={`No skill matches “${trimmed}”${filtering ? " under these filters" : ""}.`}>
         <Button variant="outline" size="sm" onClick={() => setQuery("")}>

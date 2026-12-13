@@ -39,7 +39,7 @@ impl Source {
     pub(crate) fn video(&self) -> Result<PathBuf, String> {
         let path = self.video.as_deref().ok_or_else(|| {
             format!(
-                "{} is not downloaded — `oculus run -l --videos` fetches it",
+                "{} is not downloaded — `morfius run -l --videos` fetches it",
                 self.title
             )
         })?;
@@ -223,8 +223,8 @@ pub(crate) fn reconcile_status<F>(
         };
         match swept {
             Ok(0) => {}
-            Ok(n) => elog!("[oculus] {tag}: cleared {n} interrupted run(s)"),
-            Err(e) => elog!("[oculus] {tag}: could not clear interrupted runs: {e}"),
+            Ok(n) => elog!("[morfius] {tag}: cleared {n} interrupted run(s)"),
+            Err(e) => elog!("[morfius] {tag}: could not clear interrupted runs: {e}"),
         }
     });
 }

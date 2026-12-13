@@ -1,9 +1,9 @@
-//! Another running Oculus, found by its executable: the app, installed or a
-//! build from a checkout, or an `oculus` command. The SQLite probe (`alone`)
+//! Another running Morfius, found by its executable: the app, installed or a
+//! build from a checkout, or an `morfius` command. The SQLite probe (`alone`)
 //! sees only open connections, and an app idle past its pool's timeout holds
 //! none, so the move also refuses while one of these runs, a parent of this
-//! process included: an app or `oculus` that ran `at_launch` before spawning
-//! this one would have moved the library already, so an Oculus parent on an
+//! process included: an app or `morfius` that ran `at_launch` before spawning
+//! this one would have moved the library already, so a Morfius parent on an
 //! unmoved library is one that does not know the move (an older app still
 //! running), and it must not have the library moved under it.
 
@@ -16,15 +16,15 @@ pub struct Running {
     pub exe: PathBuf,
 }
 
-/// The first process in `all` that is an Oculus, other than `me` itself.
-pub fn another_oculus(all: &[Running], me: u32) -> Option<&Running> {
-    all.iter().find(|p| p.pid != me && is_oculus(&p.exe))
+/// The first process in `all` that is a Morfius, other than `me` itself.
+pub fn another_morfius(all: &[Running], me: u32) -> Option<&Running> {
+    all.iter().find(|p| p.pid != me && is_morfius(&p.exe))
 }
 
-/// The app's or the CLI's executable: `oculus` anywhere; the binary of an
-/// `Oculus.app` bundle (not its keyd helper's own bundle); the app as cargo
-/// builds it, `target/<profile>/app`; the installed `Oculus.exe`.
-pub fn is_oculus(exe: &Path) -> bool {
+/// The app's or the CLI's executable: `morfius` anywhere; the binary of an
+/// `Morfius.app` bundle (not its keyd helper's own bundle); the app as cargo
+/// builds it, `target/<profile>/app`; the installed `Morfius.exe`.
+pub fn is_morfius(exe: &Path) -> bool {
     let name = |p: Option<&Path>| {
         p.and_then(|p| p.file_name())
             .map(|n| n.to_string_lossy().to_ascii_lowercase())
@@ -32,14 +32,14 @@ pub fn is_oculus(exe: &Path) -> bool {
     };
     let file = name(Some(exe));
     let stem = file.strip_suffix(".exe").unwrap_or(&file);
-    if stem == "oculus" {
+    if stem == "morfius" {
         return true;
     }
     let dir = exe.parent();
     let up = dir.and_then(Path::parent);
     if name(dir) == "macos"
         && name(up) == "contents"
-        && name(up.and_then(Path::parent)) == "oculus.app"
+        && name(up.and_then(Path::parent)) == "morfius.app"
     {
         return true;
     }

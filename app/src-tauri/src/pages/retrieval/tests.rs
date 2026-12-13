@@ -139,7 +139,7 @@ async fn add_page(
 #[tokio::test]
 async fn the_scan_never_sees_another_models_vectors() {
     let scratch = Scratch::new("retrieval-space");
-    let db = fixture(&scratch.join("oculus.db")).await;
+    let db = fixture(&scratch.join("morfius.db")).await;
     add_file(&db, 1, 10, "current.pdf").await;
     add_file(&db, 2, 10, "retired.pdf").await;
     // Current space, a middling match.
@@ -159,7 +159,7 @@ async fn the_scan_never_sees_another_models_vectors() {
     db.close().await;
 
     let hits = rank(
-        &scratch.join("oculus.db"),
+        &scratch.join("morfius.db"),
         &axis(0),
         embed::EMBED_MODEL,
         embed::EMBED_DIM as i64,
@@ -177,13 +177,13 @@ async fn the_scan_never_sees_another_models_vectors() {
 #[tokio::test]
 async fn a_truncation_is_a_different_space_too() {
     let scratch = Scratch::new("retrieval-dim");
-    let db = fixture(&scratch.join("oculus.db")).await;
+    let db = fixture(&scratch.join("morfius.db")).await;
     add_file(&db, 1, 10, "narrow.pdf").await;
     add_page(&db, 1, 1, &axis(0), embed::EMBED_MODEL, 256).await;
     db.close().await;
 
     let hits = rank(
-        &scratch.join("oculus.db"),
+        &scratch.join("morfius.db"),
         &axis(0),
         embed::EMBED_MODEL,
         embed::EMBED_DIM as i64,
@@ -199,7 +199,7 @@ async fn a_truncation_is_a_different_space_too() {
 #[tokio::test]
 async fn the_subject_filter_still_applies_within_the_space() {
     let scratch = Scratch::new("retrieval-subject");
-    let db = fixture(&scratch.join("oculus.db")).await;
+    let db = fixture(&scratch.join("morfius.db")).await;
     add_file(&db, 1, 10, "mine.pdf").await;
     add_file(&db, 2, 20, "theirs.pdf").await;
     add_page(
@@ -223,7 +223,7 @@ async fn the_subject_filter_still_applies_within_the_space() {
     db.close().await;
 
     let hits = rank(
-        &scratch.join("oculus.db"),
+        &scratch.join("morfius.db"),
         &axis(0),
         embed::EMBED_MODEL,
         embed::EMBED_DIM as i64,
@@ -243,7 +243,7 @@ async fn the_subject_filter_still_applies_within_the_space() {
 async fn a_top_level_files_pages_are_ranked_with_every_subjects() {
     let top = crate::db::store::TOP_LEVEL_SUBJECT_ID;
     let scratch = Scratch::new("retrieval-top-level");
-    let db = fixture(&scratch.join("oculus.db")).await;
+    let db = fixture(&scratch.join("morfius.db")).await;
     add_file(&db, 1, 10, "lecture.pdf").await;
     add_file(&db, 2, top, "receipt.pdf").await;
     let mut lukewarm = axis(0);
@@ -269,7 +269,7 @@ async fn a_top_level_files_pages_are_ranked_with_every_subjects() {
     db.close().await;
 
     let search = |ids: &'static [i64]| {
-        let db = scratch.join("oculus.db");
+        let db = scratch.join("morfius.db");
         async move {
             rank(
                 &db,
@@ -293,7 +293,7 @@ async fn a_top_level_files_pages_are_ranked_with_every_subjects() {
 #[tokio::test]
 async fn a_current_artifact_ingests_without_a_backend_and_preserves_existing_text() {
     let scratch = Scratch::new("retrieval-cached");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let pdf = scratch.join("cached.pdf");
     std::fs::write(&pdf, b"fixture: no PDF rendering is needed").unwrap();
     let parsed = crate::parse::ParseOutput::new(&pdf, 1, vec![], None, 0);
@@ -366,7 +366,7 @@ fn packed_dot_product_matches_decoding_without_allocating_a_vector() {
 #[tokio::test]
 async fn limited_ranking_hydrates_the_best_pages_in_score_order() {
     let scratch = Scratch::new("retrieval-top");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let db = fixture(&path).await;
     add_file(&db, 1, 10, "ranked.pdf").await;
     for page in 1..=80 {
@@ -420,7 +420,7 @@ async fn limited_ranking_hydrates_the_best_pages_in_score_order() {
 #[tokio::test]
 async fn stats_separate_searchable_from_merely_stored() {
     let scratch = Scratch::new("retrieval-stats");
-    let db = fixture(&scratch.join("oculus.db")).await;
+    let db = fixture(&scratch.join("morfius.db")).await;
     add_file(&db, 1, 10, "old.pdf").await;
     add_file(&db, 2, 10, "new.pdf").await;
     for page in 1..=3 {
@@ -445,7 +445,7 @@ async fn stats_separate_searchable_from_merely_stored() {
     .await;
     db.close().await;
 
-    let stats = stats(&scratch.join("oculus.db")).await.unwrap();
+    let stats = stats(&scratch.join("morfius.db")).await.unwrap();
     assert_eq!(stats.pages_embedded, 1, "stale pages counted as searchable");
     assert_eq!(stats.files_embedded, 1);
     assert_eq!(stats.pages_stored, 4);
@@ -460,8 +460,8 @@ async fn stats_separate_searchable_from_merely_stored() {
 #[tokio::test]
 async fn an_empty_index_is_zero_everywhere() {
     let scratch = Scratch::new("retrieval-empty");
-    fixture(&scratch.join("oculus.db")).await.close().await;
-    let stats = stats(&scratch.join("oculus.db")).await.unwrap();
+    fixture(&scratch.join("morfius.db")).await.close().await;
+    let stats = stats(&scratch.join("morfius.db")).await.unwrap();
     assert_eq!(stats.pages_embedded, 0);
     assert_eq!(stats.pages_stored, 0);
     assert_eq!(stats.pages_stale, 0);
@@ -474,7 +474,7 @@ async fn an_empty_index_is_zero_everywhere() {
 #[tokio::test]
 async fn a_file_filter_is_applied_before_the_best_pages_are_taken() {
     let scratch = Scratch::new("retrieval-files");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let db = fixture(&path).await;
     for (id, name) in [(1, "best.pdf"), (2, "wanted.pdf"), (3, "also.pdf")] {
         add_file(&db, id, 10, name).await;
@@ -510,7 +510,7 @@ async fn a_file_filter_is_applied_before_the_best_pages_are_taken() {
 #[tokio::test]
 async fn a_scope_with_nothing_to_rank_never_embeds_the_query() {
     let scratch = Scratch::new("retrieval-unranked");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let db = fixture(&path).await;
     for (id, name) in [(1, "ranked.pdf"), (2, "retired.pdf"), (3, "notes.md")] {
         add_file(&db, id, 10, name).await;
@@ -533,7 +533,7 @@ async fn a_scope_with_nothing_to_rank_never_embeds_the_query() {
 #[tokio::test]
 async fn moments_rank_in_the_pages_space_and_scope_and_read_in_lecture_time() {
     let scratch = Scratch::new("retrieval-moments");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let db = fixture(&path).await;
     add_span(&db, "lec-a", 10, 114, &axis(0), embed::EMBED_MODEL).await;
     add_span(&db, "lec-a", 10, 174, &axis(1), embed::EMBED_MODEL).await;
@@ -566,7 +566,7 @@ async fn moments_rank_in_the_pages_space_and_scope_and_read_in_lecture_time() {
 #[tokio::test]
 async fn pages_and_moments_merge_by_score() {
     let scratch = Scratch::new("retrieval-merge");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let db = fixture(&path).await;
     add_file(&db, 1, 10, "deck.pdf").await;
     let mut lukewarm = axis(0);
@@ -610,7 +610,7 @@ async fn pages_and_moments_merge_by_score() {
 #[tokio::test]
 async fn a_moment_alone_makes_a_scope_rankable_but_not_a_file_scope() {
     let scratch = Scratch::new("retrieval-moment-scope");
-    let path = scratch.join("oculus.db");
+    let path = scratch.join("morfius.db");
     let db = fixture(&path).await;
     add_span(&db, "lec-a", 10, 0, &axis(0), embed::EMBED_MODEL).await;
     db.close().await;
