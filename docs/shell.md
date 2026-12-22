@@ -215,8 +215,8 @@ or folder that moved follow it
 
 `app/src/components/sidebar/Sidebar.tsx` is a 52px column of icon buttons,
 each named by a tooltip on its right: Search (the Search tab, below; ⌘K does the same), then Home, Chat,
-Calendar, Tasks, Subjects, Drive (a folder), Studio and Revision, and Sync and
-Settings pinned to the foot under a short hairline. The eight sections drag into any order on `useStripReorder`'s
+Calendar, Tasks, Subjects, Drive (a folder), Studio, Revision and Research,
+and Sync and Settings pinned to the foot under a short hairline. The nine sections drag into any order on `useStripReorder`'s
 vertical axis, and the order is kept in `localStorage` (`railOrderStore`); a
 section the stored order lacks is appended. A `RailItem` is a button with `data-tab-href` that goes
 through `navigateActive`, since the sidebar sits outside every pane's router,
@@ -235,7 +235,7 @@ a sync runs or the index builds, a brand dot on Subjects while any subject has n
 
 ## Page navigation overlays narrow panes
 
-Chat, Subjects, Drive, Tasks, Studio and Settings use `SideNavShell` with
+Chat, Subjects, Drive, Tasks, Studio, Research and Settings use `SideNavShell` with
 `useSideNavPanel`. Below 768 CSS pixels of the shell's own width, navigation
 starts closed and opens over the page with a dismissing backdrop that dims
 and blurs the page. Split panes and page zoom follow the same rule. Switching

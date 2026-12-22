@@ -264,7 +264,9 @@ morfius memory write --type reference --about "…" --text "…" -s COMP30026
 Use `morfius-library` for retrieval, `morfius-lectures` for recordings
 (`morfius lecture search "<words>" -s CODE` finds the moment across them, and
 a moment is cited as its recording's folder with `#t=<seconds>`),
-`morfius-revision` for practice material, and `morfius-studio` for videos.
+`morfius-revision` for practice material, `morfius-studio` for videos, and
+`morfius-research` for a research topic (a `Research/<topic>/` folder:
+literature search, screening, reading notes and a cited review).
 In-app output rules, including how to show a slide or a lecture clip in a
 reply, and confirmation rules come from the Morfius chat instructions.
 

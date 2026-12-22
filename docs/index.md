@@ -24,6 +24,7 @@ the root `CLAUDE.md` holds only the rules.
 | [generative-ui.md](./generative-ui.md) | ` ```ui ` fences: streamed sanitised HTML and inline SVG drawn in place via repair, allow-list sanitisation and DOM morphing, static vocabulary on semantic tokens, maths, tables, folded replies, copy and find |
 | [calendar.md](./calendar.md) | Class times, deadlines, recordings and the student's other calendars on one grid; Morfius written into the Mac's Calendar, notes both ways; Settings → Calendars |
 | [revision.md](./revision.md) | Cheat sheet rows, draft questions, FSRS reviews, practice quizzes, written-answer marking and saved widgets |
+| [research.md](./research.md) | Research topics: a `Research/<Topic>/` folder in four views (the supervisor's Overview from `supervision.md`, Literature, Writing, Project), the sources table and screening, stages read from the files, pandoc citations checked against the sources and `references.bib`, and the `morfius-research` agent started beside it |
 | [projects.md](./projects.md) | Projects and tasks: the Overview, board, table, timeline and the universal Tasks view |
 | [chapters.md](./chapters.md) | Lecture chapters and where a lecture ends: the detector and the two model jobs |
 | [onboarding.md](./onboarding.md) | First-run setup: the launch gate, the `onboarding` settings row, the steps, *Run setup again* |

@@ -404,7 +404,8 @@ database (`agents::off_builtin_skills`) and never relinks an off skill,
 whichever caller runs it. The built-ins the brief names
 (`agents::locked_skills`, read from `HARNESS.template.md`: morfius-plan,
 morfius-ui, morfius-widgets, morfius-revision, morfius-tutor) are locked on; `agents::USED_BY`
-says which feature needs one (Studio's New video, `morfius-studio`).
+says which feature needs one (Studio's New video, `morfius-studio`;
+Research's stages and supervisor, `morfius-research`, [research.md](./research.md)).
 
 Measured, no turn (the `#[ignore]`d `switches_hide_them_from_a_real_claude`
 and `switches_reach_a_real_codex_thread`): on Claude Code 2.1.332 one
@@ -495,7 +496,9 @@ lists them).
 
 **A skill is a folder of files.** `agents::docs::SKILLS` lists each skill's
 name and its files, `SKILL.md` first; `morfius-tutor` also ships `learn.md`
-and `practice.md`, one per mode, `morfius-studio` ships
+and `practice.md`, one per mode, `morfius-research` ships `reference.md` (the topic files' formats and the
+paper databases) and `supervisor.md` (check-ins, critiques, draft reviews),
+`morfius-studio` ships
 `reference.md` and `studio.d.ts` (`app/studio-core/studio.d.ts`),
 and `morfius-widgets` ships `widget.d.ts` (`app/widget-kit/widget.d.ts`) and
 four gallery widgets ([widgets.md](./widgets.md#the-agent-learns-widgets-from-morfius-widgets)),

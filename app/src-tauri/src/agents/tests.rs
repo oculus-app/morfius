@@ -253,6 +253,7 @@ fn stubs_are_written_once_and_then_left_alone() {
             "morfius-revision",
             "morfius-widgets",
             "morfius-tutor",
+            "morfius-research",
             "morfius-studio"
         ]
     );

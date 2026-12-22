@@ -5,6 +5,7 @@ import {
   ArrowsClockwise,
   BookOpen,
   FilmSlate,
+  Flask,
   Folder,
   Lightbulb,
   ListChecks,
@@ -134,6 +135,7 @@ function Sections() {
     ),
     drive: <RailItem to="/drive" icon={Folder} label="Drive" />,
     revision: <RailItem to="/revision" icon={Lightbulb} label="Revision" />,
+    research: <RailItem to="/research" icon={Flask} label="Research" />,
     studio: (
       <RailItem
         to="/studio"

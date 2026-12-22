@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(osascript -e 'quit app \"Oculus\"')",
+      "Bash(rm -rf /Applications/Oculus.app)",
+      "Bash(cp -R /Users/andre/Desktop/oculus/app/src-tauri/target/release/bundle/macos/Oculus.app /Applications/Oculus.app)",
+      "Bash(shasum -a 256 /Applications/Oculus.app/Contents/MacOS/app /Users/andre/Desktop/oculus/app/src-tauri/target/release/bundle/macos/Oculus.app/Contents/MacOS/app)",
+      "Bash(awk '{print $1}')",
+      "Bash(open -a /Applications/Oculus.app)"
+    ]
+  }
+}

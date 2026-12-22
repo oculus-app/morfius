@@ -109,6 +109,23 @@ pub(super) const SKILLS: &[Skill] = &[
         ],
     },
     Skill {
+        name: "morfius-research",
+        files: &[
+            (
+                SKILL_DOC_NAME,
+                include_str!("../../templates/skills/morfius-research/SKILL.md"),
+            ),
+            (
+                "reference.md",
+                include_str!("../../templates/skills/morfius-research/reference.md"),
+            ),
+            (
+                "supervisor.md",
+                include_str!("../../templates/skills/morfius-research/supervisor.md"),
+            ),
+        ],
+    },
+    Skill {
         name: "morfius-studio",
         files: &[
             (

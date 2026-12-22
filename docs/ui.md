@@ -830,7 +830,7 @@ themes are opt-in and keep the same structure.
   `SideNavSearch`, the pill search field under the header. Rows that are not
   links take its exported row classes. `SideNavShell` and `useSideNavPanel`
   own the responsive behavior ([shell.md](./shell.md#page-navigation-overlays-narrow-panes)).
-  The subject, Chat, Drive, Tasks, Studio and Revision columns are drag-resizable and
+  The subject, Chat, Drive, Tasks, Studio, Revision and Research columns are drag-resizable and
   fold away to nothing (`useResizablePanel`, width and fold remembered) from
   ⌘⌥B, from `SideNavCollapseToggle` at the start of the
   page's 48px header row, beside its title, or by dragging it narrow. The
@@ -1161,7 +1161,9 @@ clears a sticky band over the rows. The Tasks list's keys are in
   ancestor moves with the scroller, so a jump to a row slides the whole app up
   under the window, toolbar and tabs gone. Set the scroller's own `scrollTop`:
   `centreInScroller` (`app/src/lib/ui/scrollWithin.ts`) centres an element in
-  its nearest scroller; `revealInScroller` scrolls it the least to show it. `block: "nearest"` on a row already in a list is safe.
+  its nearest scroller; `revealInScroller` scrolls it the least to show it, and
+  `revealSideways` does that along a sideways scroller (a narrow pane's tab
+  strip). `block: "nearest"` on a row already in a list is safe.
 - **`scrollbar-gutter` is a no-op in WebKit** — reserve the gutter with
   `overflow-y: scroll` (`page-scroll`, `GridTable`, the lightbox, every chat
   timeline's scroller), or a fold that starts the overflow narrows the column.

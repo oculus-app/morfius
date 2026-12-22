@@ -8,6 +8,7 @@ import RevisionLayout from "@/layouts/RevisionLayout";
 import StudioLayout from "@/layouts/StudioLayout";
 import TasksLayout from "@/layouts/TasksLayout";
 import DriveLayout from "@/layouts/DriveLayout";
+import ResearchLayout from "@/layouts/ResearchLayout";
 import HomePage from "@/pages/start/HomePage";
 import SubjectTasksRedirect from "@/pages/work/SubjectTasksRedirect";
 import SubjectsRedirect from "@/pages/start/SubjectsRedirect";
@@ -122,6 +123,17 @@ export const routes: RouteObject[] = [
           { path: "themes/:name", lazy: page(() => import("@/pages/studio/ThemesPage")) },
           { path: "pronunciation", lazy: page(() => import("@/pages/studio/PronunciationPage")) },
           { path: "*", element: <Navigate to="/studio/videos" replace /> },
+        ],
+      },
+      {
+        // Research topics: the nav column (`ResearchLayout`) beside the index
+        // or one topic, a folder under `Research/` (docs/research.md).
+        path: "research",
+        element: <ResearchLayout />,
+        children: [
+          { index: true, lazy: page(() => import("@/pages/research/ResearchIndexPage")) },
+          { path: ":topic", lazy: page(() => import("@/pages/research/TopicPage")) },
+          { path: "*", element: <Navigate to="/research" replace /> },
         ],
       },
       { path: "preview", lazy: page(() => import("@/pages/tools/FilePreviewPage")) },

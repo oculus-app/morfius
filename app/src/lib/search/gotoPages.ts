@@ -6,6 +6,7 @@ import {
   ClockCounterClockwise,
   Cube,
   Exam,
+  Flask,
   Folder,
   House,
   Kanban,
@@ -144,6 +145,14 @@ const SECTIONS: readonly GotoPage[] = [
     icon: SquaresFour,
     description: "Interactive pages you made to study from",
     words: ["interactive", "explainer", "visual", "diagram", "html", "study aid", "saved", "generated"],
+  },
+  {
+    path: "/research",
+    crumbs: ["Research"],
+    group: "Sections",
+    icon: Flask,
+    description: "Research topics: papers, screening, notes and a cited review",
+    words: ["literature review", "papers", "related work", "thesis", "sources", "citations", "references", "survey", "arxiv", "scholar", "new research", "agent"],
   },
   {
     path: "/sync",

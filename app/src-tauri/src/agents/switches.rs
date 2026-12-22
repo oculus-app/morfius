@@ -16,7 +16,10 @@ const BRIEF: &str = include_str!("../../templates/HARNESS.template.md");
 
 /// The features that start a chat with a built-in skill, and what the row
 /// says about it.
-pub const USED_BY: &[(&str, &str)] = &[("morfius-studio", "Studio's New video uses this")];
+pub const USED_BY: &[(&str, &str)] = &[
+    ("morfius-studio", "Studio's New video uses this"),
+    ("morfius-research", "Research's agent uses this"),
+];
 
 /// Every built-in skill's name.
 pub fn builtin_skills() -> impl Iterator<Item = &'static str> {

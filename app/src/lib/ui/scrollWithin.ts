@@ -32,3 +32,18 @@ export function revealInScroller(el: HTMLElement, top = 0): void {
   if (over < 0) scroller.scrollTop += over / scale;
   else if (under > 0) scroller.scrollTop += under / scale;
 }
+
+/**
+ * Scrolls the sideways `scroller` the least that shows all of `el`, moving
+ * that scroller only. `edge` keeps that much of each end clear, so `el` stops
+ * outside a scroll fade's ramp.
+ */
+export function revealSideways(scroller: HTMLElement, el: HTMLElement, edge = 0): void {
+  const box = scroller.getBoundingClientRect();
+  const item = el.getBoundingClientRect();
+  const scale = (scroller.offsetWidth > 0 ? box.width / scroller.offsetWidth : 1) || 1;
+  const before = item.left - (box.left + edge * scale);
+  const after = item.right - (box.right - edge * scale);
+  if (before < 0) scroller.scrollLeft += before / scale;
+  else if (after > 0) scroller.scrollLeft += after / scale;
+}

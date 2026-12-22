@@ -11,6 +11,7 @@ import {
   ClockCounterClockwise,
   Cube,
   FilmSlate,
+  Flask,
   Folder,
   FolderSimple,
   GearSix,
@@ -27,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import { browseId, hostOf, type BrowserTab } from "@/lib/browser";
 import { faviconFor } from "@/hooks/shell/useBrowserTabs";
+import { parseTopicRoute } from "@/lib/research/paths";
 import { useSubjects } from "@/hooks/data/useSubjects";
 import { useBrowserStore } from "@/stores/shell/browserStore";
 import { SubjectIcon } from "@/components/subjects/SubjectIcon";
@@ -133,6 +135,11 @@ export function tabInfo(
     const subject = typeof scope === "number" ? subjects.find(s => s.id === scope) : null;
     const title = scope === "personal" ? "Personal · Tasks" : subject ? `${displayCode(subject.code)} · Tasks` : "Tasks";
     return { title, icon: <ListChecks size={size} /> };
+  }
+  if (pathname === "/research" || pathname.startsWith("/research/")) {
+    // A topic's folder name is its title.
+    const topic = parseTopicRoute(pathname);
+    return { title: topic ?? "Research", icon: <Flask size={size} /> };
   }
   if (pathname.startsWith("/studio")) {
     // A video is titled by `?n=` when the link carries it, else by its slug.
