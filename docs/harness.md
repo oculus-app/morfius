@@ -443,16 +443,24 @@ The app is not involved: once keyd is installed, launchd starts it on the first
 connect, so a chat agent's `oculus search` works with the app closed.
 
 **The TTS server is the one network host a thread is granted.** `oculus
-studio narrate` calls the server in Settings → Studio → Narration. At each spawn the
-bridges read the `voice` row (`studio::voice::server_host`: the base URL's
-host and port, or nothing without a row, a URL or a host; never a
-wildcard), so a changed server reaches the next spawn. The Kokoro engine
-needs no grant: it reads its packs from `<app data>/models/voice/` and
-makes no request.
+studio narrate` calls the server in Settings → Studio → Narration. At each spawn
+the bridge reads the grant (`studio::voice::granted_host`: the base URL's host
+and port, or nothing without a URL or a host; never a wildcard), so a changed
+server reaches the next spawn. The grant is not read from the `voice` row: an
+agent can edit `oculus.db`, so a host written there would be granted to every
+later thread (a Claude thread's sandbox is otherwise without network beyond
+loopback). It is its own record, `.oculus/voice-server.json` (`studio/voice/grant.rs`),
+written by `studio_set_voice_settings` when the student saves the voice and by
+nothing else but a one-time carry-over at launch of a server an earlier build
+kept only in the row; its `*.json` name is under the state folder's deny on
+every bridge and in no Codex root. An agent that rewrites the row still
+changes what `oculus studio narrate` dials, but the sandbox grants nothing
+for it. The Kokoro engine needs no grant: it reads its packs from
+`<app data>/models/voice/` and makes no request.
 
 | CLI | Grant | What reaches the server |
 | --- | --- | --- |
-| Claude | `sandbox.network.allowedDomains: ["<host>:<port>"]` (omitted with no row; the CLI matches the port too); none on a one-off turn | A loopback server (`localhost`, `127.0.0.1`, `::1`) needs no entry on macOS: with `allowLocalBinding` a sandboxed command may connect to any localhost port, and the CLI sets `NO_PROXY` so loopback is dialled directly (Claude Code's sandboxing docs, "A command fails to reach a server on localhost"). Any other host is reachable only through the sandbox's filtering proxy (`HTTP(S)_PROXY`/`ALL_PROXY`), where the entry admits it; `oculus`'s TTS client (ureq 2) reads no proxy variable and dials directly, so a non-loopback server is not reached from a Claude thread |
+| Claude | `sandbox.network.allowedDomains: ["<host>:<port>"]` (omitted with no saved server; the CLI matches the port too); none on a one-off turn | A loopback server (`localhost`, `127.0.0.1`, `::1`) needs no entry on macOS: with `allowLocalBinding` a sandboxed command may connect to any localhost port, and the CLI sets `NO_PROXY` so loopback is dialled directly (Claude Code's sandboxing docs, "A command fails to reach a server on localhost"). Any other host is reachable only through the sandbox's filtering proxy (`HTTP(S)_PROXY`/`ALL_PROXY`), where the entry admits it; `oculus`'s TTS client (ureq 2) reads no proxy variable and dials directly, so a non-loopback server is not reached from a Claude thread |
 | Codex | none needed: the `workspace-write` policy's `networkAccess` is already on (for keyd's socket) | Any host |
 | opencode | none: no sandbox | Any host |
 | Antigravity | none: Oculus writes no rules | Not measured: agy's docs say sandboxed commands have no network by default |

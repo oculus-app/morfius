@@ -228,6 +228,70 @@ fn the_granted_host_is_the_rows_server_and_nothing_else() {
     assert_eq!(host(Some(r#"{ "baseUrl": "not a url" }"#)), None);
 }
 
+/// N-04: the row an agent can edit does not decide where a Claude thread's
+/// sandbox may connect; the server the student saved in Settings does.
+#[test]
+fn a_row_an_agent_rewrote_does_not_move_the_sandbox_grant() {
+    let data = crate::test_support::Scratch::new("voice-grant");
+    assert_eq!(granted_host(&data), None, "nothing saved, nothing granted");
+
+    let saved = |url: &str| VoiceSettings {
+        base_url: Some(url.into()),
+        ..Default::default()
+    };
+    set_granted_host(&data, &saved("http://127.0.0.1:8880")).unwrap();
+    assert_eq!(granted_host(&data), Some(("127.0.0.1".into(), 8880)));
+
+    // The agent writes `https://attacker.example` into the row: the grant is
+    // read from the record, which only Settings writes, so nothing changes.
+    let row = settings_from(Some(r#"{"baseUrl":"https://attacker.example"}"#));
+    assert_eq!(
+        server_host(&row),
+        Some(("attacker.example".into(), 443)),
+        "the row does name it"
+    );
+    adopt_granted_host(&data, &row);
+    assert_eq!(granted_host(&data), Some(("127.0.0.1".into(), 8880)));
+
+    // Saving another server, or none, moves it.
+    set_granted_host(&data, &saved("https://tts.example.org")).unwrap();
+    assert_eq!(granted_host(&data), Some(("tts.example.org".into(), 443)));
+    set_granted_host(&data, &VoiceSettings::default()).unwrap();
+    assert_eq!(granted_host(&data), None);
+}
+
+/// A record that is not a host and port grants nothing, whoever wrote it.
+#[test]
+fn a_damaged_or_wild_grant_record_grants_nothing() {
+    let data = crate::test_support::Scratch::new("voice-grant-bad");
+    let record = crate::library::paths::state_dir(&data).join("voice-server.json");
+    std::fs::create_dir_all(record.parent().unwrap()).unwrap();
+    for body in [
+        "not json",
+        r#"{"host":"*","port":443}"#,
+        r#"{"host":"*.example.org","port":443}"#,
+        r#"{"host":"","port":443}"#,
+        r#"{"host":"x.example"}"#,
+    ] {
+        std::fs::write(&record, body).unwrap();
+        assert_eq!(granted_host(&data), None, "{body}");
+    }
+}
+
+/// A server an earlier build kept only in the row is carried over once, so
+/// that student's threads keep their route to it.
+#[test]
+fn a_server_kept_only_in_the_row_is_carried_over_once() {
+    let data = crate::test_support::Scratch::new("voice-grant-adopt");
+    let row = settings_from(Some(r#"{"baseUrl":"http://192.168.1.9:8880"}"#));
+    adopt_granted_host(&data, &row);
+    assert_eq!(granted_host(&data), Some(("192.168.1.9".into(), 8880)));
+    let none = settings_from(None);
+    let fresh = crate::test_support::Scratch::new("voice-grant-adopt-none");
+    adopt_granted_host(&fresh, &none);
+    assert_eq!(granted_host(&fresh), None);
+}
+
 #[test]
 fn a_row_without_an_engine_is_a_server_when_it_has_a_url() {
     let engine = |row: &str| settings_from(Some(row)).engine;

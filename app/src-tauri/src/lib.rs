@@ -153,6 +153,12 @@ pub fn run() {
                 // An earlier build kept a local parse engine in the database,
                 // which an agent can edit: keyd keeps the choice now.
                 parse::adopt_chosen_engine();
+                // The TTS server Claude's sandbox may reach: Settings' record,
+                // not the row an agent can edit.
+                studio::voice::adopt_granted_host(
+                    &library::paths::data_dir(),
+                    &studio::voice::settings(),
+                );
                 // An install that played Spotify: its keyd login and settings rows.
                 shell::spotify_cleanup::run();
                 // Replay the stored session with a server-side ping.
