@@ -1771,6 +1771,13 @@ without a dark theme retain their own colours.
   only `blob:`, `data:`, `about:blank` and `about:srcdoc`, which a site's own
   frames use (WebKit asks for every frame). `file:`, `asset:`, `tauri:`,
   `ipc:` and any other scheme are refused.
+- **The app's own webview is guarded the other way round.** A plugin
+  `on_navigation` in `lib.rs` runs `may_navigate_app` on the `main` webview
+  only: `tauri://localhost` (WebView2's `tauri.localhost`, the dev server in a
+  debug build), `about:blank`/`srcdoc`, `http://127.0.0.1:<port>` and
+  `https://player.vimeo.com` — the frames the CSP's `frame-src` names — and
+  nothing else. A link that gets past `AppLayout`'s click net therefore cannot
+  replace the window with a remote page; the refusal is logged.
 
 ### Downloads wait for a destination while their bytes arrive
 
