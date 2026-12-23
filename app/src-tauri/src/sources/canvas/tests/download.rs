@@ -52,6 +52,42 @@ fn a_body_shorter_than_its_content_length_is_refused() {
 }
 
 #[test]
+fn a_capped_download_refuses_a_body_past_its_cap_announced_or_not() {
+    const MB: usize = 1024 * 1024;
+    let body = vec![1u8; 2 * MB + 5];
+    let sent = body.clone();
+    let r = rig(move |_, _| answer(200, &[("content-length", &with_length(sent.len()))], &sent));
+    let err = r
+        .canvas
+        .download_capped("/f", &r.dir.join("a.zip"), 2 * MB as u64, &|_| {}, &|| {
+            false
+        })
+        .unwrap_err();
+    assert_eq!(err, "the download is over 2 MB");
+
+    // No length announced: the copy stops one byte past the cap.
+    let sent = body.clone();
+    let r = rig(move |_, _| answer(200, &[], &sent));
+    let dest = r.dir.join("b.zip");
+    let err = r
+        .canvas
+        .download_capped("/f", &dest, 2 * MB as u64, &|_| {}, &|| false)
+        .unwrap_err();
+    assert_eq!(err, "the download is over 2 MB");
+    assert_eq!(std::fs::metadata(&dest).unwrap().len(), 2 * MB as u64 + 1);
+
+    let sent = body;
+    let r = rig(move |_, _| answer(200, &[("content-length", &with_length(sent.len()))], &sent));
+    let n = r
+        .canvas
+        .download_capped("/f", &r.dir.join("c.zip"), 3 * MB as u64, &|_| {}, &|| {
+            false
+        })
+        .unwrap();
+    assert_eq!(n, 2 * MB as u64 + 5);
+}
+
+#[test]
 fn a_cancelled_download_says_so() {
     let r = rig(|_, _| answer(200, &[("content-length", "4")], b"mp4!"));
     let err = r

@@ -8,8 +8,10 @@ use super::lesson_md::{
 };
 use super::lessons::{order_lessons, slide_statuses_of, workspace_host};
 use super::threads::thread_url;
-use super::workspace::{prune, resolve, unpack, Keep, Pruned, MAX_ENTRY_BYTES};
-use super::Ed;
+use super::workspace::{
+    prune, resolve, Keep, Pruned, MAX_ENTRIES, MAX_ENTRY_BYTES, MAX_WORKSPACE_BYTES,
+};
+use super::{Ed, Workspace};
 use crate::sync::slug;
 use crate::test_support::{FakeKeyd, Scratch};
 use serde_json::{json, Value};
@@ -648,10 +650,12 @@ fn the_workspace_keeps_safe_small_visible_files() {
         ("data/big.bin", Some(&big)),
         ("notes.txt", Some(b"hi")),
     ]);
-    let (files, skipped) = unpack(&zip).unwrap();
-    let paths: Vec<&str> = files.iter().map(|f| f.path.as_str()).collect();
+    let mut workspace = Workspace::open(std::io::Cursor::new(zip)).unwrap();
+    let paths: Vec<&str> = workspace.files.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(paths, ["src/main.py", "notes.txt"]);
-    assert_eq!(files[0].bytes, b"print(1)\n");
+    let first = workspace.files[0].clone();
+    assert_eq!(workspace.read(&first).unwrap(), b"print(1)\n");
+    let skipped = workspace.skipped;
     assert!(
         skipped
             .iter()
@@ -664,7 +668,54 @@ fn the_workspace_keeps_safe_small_visible_files() {
             .any(|s| s.to_string() == "data/big.bin: over 20 MB, skipped"),
         "{skipped:?}"
     );
-    assert!(unpack(b"not a zip").is_err());
+    assert!(Workspace::open(std::io::Cursor::new(b"not a zip".to_vec())).is_err());
+}
+
+/// Zero-filled files deflate ~1000:1: the zip is small, what it unpacks to is
+/// not.
+fn zeros_zip(entries: usize, each: usize) -> Vec<u8> {
+    let zeros = vec![0u8; each];
+    let names: Vec<String> = (0..entries).map(|i| format!("pad/{i}.bin")).collect();
+    let entries: Vec<(&str, Option<&[u8]>)> = names
+        .iter()
+        .map(|n| (n.as_str(), Some(zeros.as_slice())))
+        .collect();
+    zip_of(&entries)
+}
+
+#[test]
+fn a_workspace_that_unpacks_past_the_budget_is_refused_before_anything_is_kept() {
+    // 20 entries one byte under the per-file cap: each passes `MAX_ENTRY_BYTES`,
+    // together they are 400 MB of a ~400 KB zip.
+    let each = MAX_ENTRY_BYTES as usize - 1;
+    let zip = zeros_zip(20, each);
+    assert!(zip.len() < 2 * 1024 * 1024, "{} bytes", zip.len());
+    assert!(20 * each as u64 > MAX_WORKSPACE_BYTES);
+    let refused = Workspace::open(std::io::Cursor::new(zip)).err().unwrap();
+    assert!(refused.contains("unpacked"), "{refused}");
+
+    // Under the budget, the same shape opens, and reads back one file at a time.
+    let mut ok = Workspace::open(std::io::Cursor::new(zeros_zip(12, each))).unwrap();
+    assert_eq!(ok.files.len(), 12);
+    let last = ok.files[11].clone();
+    assert_eq!(ok.read(&last).unwrap().len(), each);
+}
+
+#[test]
+fn a_workspace_with_too_many_entries_is_refused() {
+    let names: Vec<String> = (0..=MAX_ENTRIES).map(|i| format!("f/{i}.txt")).collect();
+    let entries: Vec<(&str, Option<&[u8]>)> =
+        names.iter().map(|n| (n.as_str(), Some(&b""[..]))).collect();
+    let refused = Workspace::open(std::io::Cursor::new(zip_of(&entries)))
+        .err()
+        .unwrap();
+    assert!(refused.contains("files"), "{refused}");
+
+    let names = &names[..MAX_ENTRIES];
+    let entries: Vec<(&str, Option<&[u8]>)> =
+        names.iter().map(|n| (n.as_str(), Some(&b""[..]))).collect();
+    let ok = Workspace::open(std::io::Cursor::new(zip_of(&entries))).unwrap();
+    assert_eq!(ok.files.len(), MAX_ENTRIES);
 }
 
 #[test]
