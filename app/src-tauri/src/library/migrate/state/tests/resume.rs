@@ -29,7 +29,7 @@ fn a_run_killed_after_any_rename_finishes_on_the_next_launch() {
     run(&whole, &env(&FakeBroker::default())).unwrap();
     let want = settled(&whole);
 
-    for stop_after in [0, 1, 4, 9, 15] {
+    for stop_after in [0, 1, 4, 9, 14] {
         let dir = library("state-move-killed");
         let broker = FakeBroker::default();
         let hooks = Hooks {

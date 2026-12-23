@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::AppHandle;
 
-use super::{session, session_established, Via};
+use super::{session, session_established};
 use crate::providers::credentials::Credentialed;
 
 static CONFIRMING: AtomicBool = AtomicBool::new(false);
@@ -21,7 +21,7 @@ pub(super) fn confirm_browser_sign_in(app: &AppHandle, keyd: &Credentialed) {
     match crate::sources::canvas::Canvas::open(&dir).whoami() {
         Ok(name) => {
             elog!("[oculus] signed in from a browser tab as {name}");
-            session_established(app, &dir, Via::Browser);
+            session_established(app, &dir);
         }
         Err(e) => {
             elog!("[oculus] browser tab looked signed in, but Canvas refused the session: {e}")

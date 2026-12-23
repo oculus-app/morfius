@@ -1,7 +1,5 @@
 //! The client side of `oculus-keyd`: `has`, `store`, `delete` and `forward`
-//! (buffered with `send`, streamed with `send_stream`), `okta_*` and
-//! `ensure_signed_in` for the Okta sign-in (`okta`, only in a build with the
-//! `okta` feature), `session_*` for the login
+//! (buffered with `send`, streamed with `send_stream`), `session_*` for the login
 //! sessions (`session`), `site_set` for the university (`site`), the check
 //! every credential call passes first (`bound`),
 //! `webcrypto_key` for WebKit's master key (`webcrypto`), pooling idle
@@ -12,10 +10,7 @@
 //! `KeydError::Absent` (nothing at the endpoint, or nothing listening on it)
 //! means keyd is not installed, and is the only error a caller may answer by
 //! going to the keychain itself. Every other error surfaces, and a login
-//! session has no such fallback: it is only ever used through keyd. A sign-in
-//! that keyd ran and that failed is not an error here: it is
-//! `Ok(Err(LoginError))`. Without the `okta` feature no reply is read as a
-//! refused sign-in, and `SignInRefusal` has no values.
+//! session has no such fallback: it is only ever used through keyd.
 
 use std::fmt;
 use std::io::{self, BufRead, BufReader};
@@ -26,12 +21,10 @@ use std::time::Duration;
 use serde_json::{json, Value};
 
 use crate::framing::{self, MAX_REPLY_LINE};
-#[cfg(feature = "okta")]
-use crate::okta::refused_signin_from_wire;
 use crate::paths;
 use crate::platform::{self, Conn, ConnectError};
 
-/// For `has`, `store`, `delete` and the `okta_*` ops: long enough to answer
+/// For `has`, `store` and `delete`: long enough to answer
 /// the keychain prompt keyd raises on its first read after an update.
 pub const OP_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -40,16 +33,11 @@ pub const OP_TIMEOUT: Duration = Duration::from_secs(60);
 const PING_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// For a request through a session route (`canvas`, `ed`). The timeout bounds
-/// each read, and a rejected Canvas request goes quiet while keyd signs in:
-/// up to a dozen Okta steps of 45 s each, a wait for a fresh TOTP window, and
-/// possibly another caller's attempt ahead of it. Ten minutes covers the
-/// worst of that; keyd's own stall detector (180 s) bounds a download.
+/// each read; keyd's own stall detector (180 s) bounds a download.
 pub const SESSION_TIMEOUT: Option<Duration> = Some(Duration::from_secs(600));
 
 pub mod bound;
 mod link;
-#[cfg(feature = "okta")]
-mod okta;
 mod session;
 mod site;
 mod stream;
@@ -72,31 +60,6 @@ pub use crate::session::Kind as SessionKind;
 
 /// Maximum idle connections held per `Client` (shared across clones).
 const MAX_IDLE: usize = 8;
-
-/// Why keyd could not make a session for a rejected request: the sign-in's
-/// own error, in a build with the Okta sign-in.
-#[cfg(feature = "okta")]
-pub type SignInRefusal = crate::okta::LoginError;
-
-/// Without the Okta sign-in keyd never signs in for a request, so there is
-/// no refusal to carry: `RawResponse::signin` is always `None` and
-/// `KeydError::NoSession` cannot be made.
-#[cfg(not(feature = "okta"))]
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SignInRefusal {}
-
-#[cfg(not(feature = "okta"))]
-impl fmt::Display for SignInRefusal {
-    fn fmt(&self, _: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match *self {}
-    }
-}
-
-/// A refused sign-in beside a reply; none is ever read without the sign-in.
-#[cfg(not(feature = "okta"))]
-fn refused_signin_from_wire(_reply: &Value) -> Option<SignInRefusal> {
-    None
-}
 
 type Connect = dyn Fn() -> Result<Conn, ConnectError> + Send + Sync;
 
@@ -122,9 +85,6 @@ pub enum KeydError {
     Absent,
     Keychain(String),
     Missing(String),
-    /// A session route had no session, and keyd's attempt to make one was
-    /// refused or failed. Carries keyd's description and the sign-in's error.
-    NoSession(String, SignInRefusal),
     Upstream(String),
     Request(String),
     Caller(String),
@@ -141,12 +101,6 @@ impl fmt::Display for KeydError {
             KeydError::Absent => f.write_str("oculus-keyd is not installed"),
             KeydError::Keychain(d) => write!(f, "the keychain refused oculus-keyd ({d})"),
             KeydError::Missing(d) => write!(f, "oculus-keyd holds no such key ({d})"),
-            KeydError::NoSession(d, why) => {
-                write!(
-                    f,
-                    "oculus-keyd has no session to use ({d}) and could not sign in: {why}"
-                )
-            }
             KeydError::Upstream(d) => write!(f, "oculus-keyd got no answer ({d})"),
             KeydError::Request(d) => write!(f, "oculus-keyd refused the request ({d})"),
             KeydError::Caller(d) => write!(f, "oculus-keyd refused this program ({d})"),
@@ -158,15 +112,12 @@ impl fmt::Display for KeydError {
 }
 
 /// What the origin answered through `forward`, whatever the status. Header
-/// names are lowercase. `signin` is set when the session route's request was
-/// rejected, keyd tried to sign in and could not: the answer is the
-/// rejection, and this says why there is no new session.
+/// names are lowercase.
 #[derive(Debug, Clone)]
 pub struct RawResponse {
     pub status: u16,
     pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,
-    pub signin: Option<SignInRefusal>,
 }
 
 impl RawResponse {
@@ -203,8 +154,6 @@ impl AttemptError {
 fn repeatable(header: &Value) -> bool {
     match header["op"].as_str() {
         Some("ping" | "has" | "session_get" | "session_status") => true,
-        #[cfg(feature = "okta")]
-        Some("okta_status") => true,
         Some("forward") => header["method"].as_str() == Some("GET"),
         _ => false,
     }
@@ -301,8 +250,7 @@ impl Client {
     /// or `ed`) with keyd adding the credential, and the whole answer
     /// buffered. `timeout` bounds each read and write, as the caller's own
     /// HTTP timeout did; `None` waits for ever, for a caller that has no
-    /// timeout of its own. A session route takes `SESSION_TIMEOUT`, because a
-    /// `canvas` request that is rejected waits while keyd signs in. An answer
+    /// timeout of its own. A session route takes `SESSION_TIMEOUT`. An answer
     /// of any status is `Ok`; a redirect is returned, never followed.
     pub fn send(
         &self,
@@ -315,12 +263,11 @@ impl Client {
     ) -> Result<RawResponse, KeydError> {
         let header = forward_header(route, method, path, headers, body.len(), false)?;
         let (reply, body) = self.exchange(&header, body, timeout)?;
-        let (status, headers, signin) = forward_head(&reply)?;
+        let (status, headers) = forward_head(&reply)?;
         Ok(RawResponse {
             status,
             headers,
             body,
-            signin,
         })
     }
 
@@ -474,10 +421,7 @@ impl Client {
                 .to_string();
             return Err(AttemptError::Other(match kind {
                 "keychain" => KeydError::Keychain(detail),
-                "missing" => match refused_signin_from_wire(&reply) {
-                    Some(why) => KeydError::NoSession(detail, why),
-                    None => KeydError::Missing(detail),
-                },
+                "missing" => KeydError::Missing(detail),
                 "upstream" => KeydError::Upstream(detail),
                 "request" => KeydError::Request(detail),
                 "caller" => KeydError::Caller(detail),
@@ -522,8 +466,8 @@ fn forward_header(
     Ok(header)
 }
 
-/// A `forward` reply's status, headers and refused sign-in, if any.
-type ForwardHead = (u16, Vec<(String, String)>, Option<SignInRefusal>);
+/// A `forward` reply's status and headers.
+type ForwardHead = (u16, Vec<(String, String)>);
 
 fn forward_head(reply: &Value) -> Result<ForwardHead, KeydError> {
     let status = reply
@@ -545,7 +489,7 @@ fn forward_head(reply: &Value) -> Result<ForwardHead, KeydError> {
                 .collect()
         })
         .unwrap_or_default();
-    Ok((status, headers, refused_signin_from_wire(reply)))
+    Ok((status, headers))
 }
 
 impl KeydError {
@@ -554,7 +498,7 @@ impl KeydError {
         match self {
             KeydError::Absent => "absent",
             KeydError::Keychain(_) => "keychain",
-            KeydError::Missing(_) | KeydError::NoSession(..) => "missing",
+            KeydError::Missing(_) => "missing",
             KeydError::Upstream(_) => "upstream",
             KeydError::Request(_) => "request",
             KeydError::Caller(_) => "caller",
@@ -567,7 +511,6 @@ impl KeydError {
     fn detail(&self) -> &str {
         match self {
             KeydError::Absent => "",
-            KeydError::NoSession(d, _) => d,
             KeydError::Keychain(d)
             | KeydError::Missing(d)
             | KeydError::Upstream(d)
@@ -583,8 +526,6 @@ impl KeydError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(feature = "okta")]
-    use crate::okta::{LoginError, OktaStatus, Trigger};
     use crate::platform::memory;
     use std::io::Write;
     use std::sync::Mutex;
@@ -842,114 +783,19 @@ mod tests {
         assert_eq!(err, "/d/keyd.sock: No such file or directory");
     }
 
-    #[cfg(feature = "okta")]
     #[test]
-    fn the_okta_ops_send_their_requests_and_read_the_answers() {
-        let (broker, seen) = fake_keyd(|req, _| match req["op"].as_str().unwrap() {
-            "okta_status" => (
-                json!({"username": "s1234567", "has_password": true, "has_totp": false}),
-                vec![],
-            ),
-            "okta_save" => (json!({"saved": true}), vec![]),
-            "okta_forget" => (json!({"existed": true}), vec![]),
-            _ => (
-                json!({"result": "error", "code": "waiting", "wait_secs": 125}),
-                vec![],
-            ),
-        });
-        assert_eq!(
-            broker.okta_status().unwrap(),
-            OktaStatus {
-                username: Some("s1234567".into()),
-                has_password: true,
-                has_totp: false,
-            }
-        );
-        broker.okta_save("s1234567", "pw", "GEZD").unwrap();
-        assert!(broker.okta_forget().unwrap());
-        let outcome = broker.ensure_signed_in(Trigger::Startup).unwrap();
-        assert_eq!(outcome, Err(LoginError::Waiting(125)));
-        assert_eq!(
-            outcome.unwrap_err().to_string(),
-            LoginError::Waiting(125).to_string()
-        );
-
-        let seen = seen.lock().unwrap();
-        let sent: Vec<&Value> = seen.iter().map(|(h, _)| h).collect();
-        assert_eq!(sent[0], &json!({"op": "okta_status"}));
-        assert_eq!(
-            sent[1],
-            &json!({"op": "okta_save", "username": "s1234567", "password": "pw", "totp_secret": "GEZD"})
-        );
-        assert_eq!(sent[2], &json!({"op": "okta_forget"}));
-        assert_eq!(
-            sent[3],
-            &json!({"op": "ensure_signed_in", "trigger": "startup"})
-        );
-    }
-
-    #[cfg(feature = "okta")]
-    #[test]
-    fn okta_resume_sends_its_op_and_surfaces_a_refusal() {
-        let (broker, seen) = fake_keyd(|_, _| (json!({"resumed": true}), vec![]));
-        broker.okta_resume().unwrap();
-        assert_eq!(seen.lock().unwrap()[0].0, json!({"op": "okta_resume"}));
-
-        let (broker, _) = fake_keyd(|_, _| {
-            (
-                json!({"error": "caller", "detail": "this op is for the Oculus app only"}),
-                vec![],
-            )
-        });
-        assert!(matches!(broker.okta_resume(), Err(KeydError::Caller(_))));
-        let (broker, _) = fake_keyd(|_, _| {
-            (
-                json!({"error": "record", "detail": "saving sign-in.json: disk full"}),
-                vec![],
-            )
-        });
-        assert!(matches!(broker.okta_resume(), Err(KeydError::Broken(_))));
-        let absent = unreachable(ConnectError::Absent("ENOENT".into()));
-        assert_eq!(absent.okta_resume().unwrap_err(), KeydError::Absent);
-    }
-
-    #[test]
-    fn ensure_signed_in_sets_no_socket_timeout_and_every_other_op_sets_one() {
+    fn every_op_but_a_forward_sets_the_op_timeout() {
         let (broker, _, timeouts) = fake_keyd_timed(|req, _| match req["op"].as_str().unwrap() {
             "has" => (json!({"has": true}), vec![]),
-            "okta_status" => (
-                json!({"username": null, "has_password": false, "has_totp": false}),
-                vec![],
-            ),
-            "ensure_signed_in" => (json!({"result": "signed_in"}), vec![]),
             "forward" => (json!({"status": 200, "headers": [], "body_len": 0}), vec![]),
-            _ => (
-                json!({"stored": true, "existed": false, "saved": true}),
-                vec![],
-            ),
+            _ => (json!({"stored": true, "existed": false}), vec![]),
         });
         let set = || std::mem::take(&mut *timeouts.lock().unwrap());
-
-        // A sign-in can wait for a fresh TOTP window, or on another caller's
-        // attempt: it never applies a finite timeout.
-        #[cfg(feature = "okta")]
-        {
-            broker.ensure_signed_in(Trigger::Manual).unwrap().unwrap();
-            assert_eq!(set(), [None]);
-        }
 
         broker.has("voyage").unwrap();
         broker.store("voyage", "pa-x").unwrap();
         broker.delete("voyage").unwrap();
-        #[cfg(feature = "okta")]
-        {
-            broker.okta_status().unwrap();
-            broker.okta_save("u", "p", "GEZD").unwrap();
-            broker.okta_forget().unwrap();
-            broker.okta_resume().unwrap();
-        }
-        let ops = if cfg!(feature = "okta") { 7 } else { 3 };
-        assert_eq!(set(), vec![Some(OP_TIMEOUT); ops]);
+        assert_eq!(set(), vec![Some(OP_TIMEOUT); 3]);
 
         // A forward keeps the caller's own timeout, or none.
         let own = Duration::from_secs(300);
@@ -960,65 +806,6 @@ mod tests {
             .send("voyage", "GET", "/v1/x", &[], b"", None)
             .unwrap();
         assert_eq!(set(), [Some(own), None]);
-    }
-
-    #[cfg(feature = "okta")]
-    #[test]
-    fn a_signed_in_outcome_is_just_success() {
-        let (broker, _) = fake_keyd(|_, _| (json!({"result": "signed_in"}), vec![]));
-        assert_eq!(broker.ensure_signed_in(Trigger::Manual).unwrap(), Ok(()));
-    }
-
-    #[cfg(feature = "okta")]
-    #[test]
-    fn a_save_refusal_keeps_keyds_message_intact() {
-        let (broker, _) = fake_keyd(|_, _| {
-            (
-                json!({"error": "request", "detail": "Username is required."}),
-                vec![],
-            )
-        });
-        assert_eq!(
-            broker.okta_save("", "pw", "GEZD").unwrap_err(),
-            KeydError::Request("Username is required.".into())
-        );
-    }
-
-    #[cfg(feature = "okta")]
-    #[test]
-    fn transport_failures_stay_errors_and_are_not_outcomes() {
-        let (broker, _) = fake_keyd(|_, _| {
-            (
-                json!({"error": "keychain", "detail": "OSStatus -128"}),
-                vec![],
-            )
-        });
-        assert_eq!(
-            broker.okta_status().unwrap_err(),
-            KeydError::Keychain("OSStatus -128".into())
-        );
-        assert_eq!(
-            broker.ensure_signed_in(Trigger::Manual).unwrap_err(),
-            KeydError::Keychain("OSStatus -128".into())
-        );
-        // A reply this code cannot read is a broken keyd, never a sign-in result.
-        let (broker, _) = fake_keyd(|_, _| (json!({"result": "from the future"}), vec![]));
-        assert!(matches!(
-            broker.ensure_signed_in(Trigger::Manual),
-            Err(KeydError::Broken(_))
-        ));
-        assert!(matches!(broker.okta_status(), Err(KeydError::Broken(_))));
-        let absent = unreachable(ConnectError::Absent("ENOENT".into()));
-        assert_eq!(absent.okta_status().unwrap_err(), KeydError::Absent);
-        assert_eq!(absent.okta_forget().unwrap_err(), KeydError::Absent);
-        assert_eq!(
-            absent.ensure_signed_in(Trigger::Startup).unwrap_err(),
-            KeydError::Absent
-        );
-        assert_eq!(
-            absent.okta_save("u", "p", "GEZD").unwrap_err(),
-            KeydError::Absent
-        );
     }
 
     #[test]
@@ -1278,229 +1065,5 @@ mod tests {
         assert!(matches!(err, KeydError::Broken(_)), "{err:?}");
         assert_eq!(connects.load(Ordering::SeqCst), 2, "timeout never retries");
         assert_eq!(client.idle_count(), 0);
-    }
-}
-
-/// The client against the real server loop and ops, in memory.
-#[cfg(all(test, feature = "server", feature = "okta"))]
-mod against_keyd {
-    use super::*;
-    use crate::okta::{LoginError, Trigger};
-    use crate::ops::State;
-    use crate::platform::memory;
-    use crate::platform::Role;
-    use crate::server::Server;
-    use crate::test_support::okta_fake::{
-        code_from_t0, script, COOKIE, PASSWORD, SEED, T0, USERNAME,
-    };
-    use crate::test_support::{FakeOrigin, Peers, Scratch, TestClock, BUILD};
-    use crate::vault::{MasterKey, NoLegacy, StaticKey};
-
-    fn serve(role: Role, fake: &FakeOrigin) -> (Client, Scratch, TestClock) {
-        let clock = TestClock::at(T0);
-        let dir = Scratch::new("client-keyd");
-        let client = serve_on(role, fake, &dir, &clock);
-        (client, dir, clock)
-    }
-
-    /// A keyd for `role` over `dir`, on `clock`; two of them share the data
-    /// dir, and so the attempt record, as the app's and the CLI's calls do.
-    fn serve_on(role: Role, fake: &FakeOrigin, dir: &Scratch, clock: &TestClock) -> Client {
-        let port = fake.origin.rsplit(':').next().unwrap();
-        let state = State::new(
-            BUILD,
-            dir.0.clone(),
-            Box::new(StaticKey(MasterKey::from_bytes([5; 32]))),
-            Box::new(NoLegacy),
-        )
-        .with_clock(clock.clock())
-        .with_origins(
-            Some(&format!("http://127.0.0.1:{port}")),
-            Some(&format!("http://localhost:{port}")),
-        )
-        .unwrap();
-        let (listener, connector) = memory::listener();
-        let server = Arc::new(Server::new(
-            state,
-            Box::new(Peers::admit_as(role)),
-            Duration::from_secs(60),
-        ));
-        std::thread::spawn(move || server.run(&[listener]));
-        Client::with_connector(
-            PathBuf::from("memory"),
-            Arc::new(move || Ok(connector.connect())),
-        )
-    }
-
-    #[test]
-    fn save_status_sign_in_and_forget_over_the_wire() {
-        let fake = FakeOrigin::start(script(code_from_t0));
-        let (keyd, dir, clock) = serve(Role::App, &fake);
-
-        let empty = keyd.okta_status().unwrap();
-        assert_eq!(
-            (empty.username, empty.has_password, empty.has_totp),
-            (None, false, false)
-        );
-        assert_eq!(
-            keyd.okta_save(" ", PASSWORD, SEED).unwrap_err(),
-            KeydError::Request("Username is required.".into())
-        );
-        assert!(matches!(
-            keyd.ensure_signed_in(Trigger::Manual).unwrap(),
-            Err(LoginError::NotConfigured)
-        ));
-
-        keyd.okta_save(USERNAME, PASSWORD, SEED).unwrap();
-        let status = keyd.okta_status().unwrap();
-        assert_eq!(status.username.as_deref(), Some(USERNAME));
-        assert!(status.has_password && status.has_totp);
-
-        assert_eq!(keyd.ensure_signed_in(Trigger::Startup).unwrap(), Ok(()));
-        let cookies = keyd.session_get().unwrap();
-        assert_eq!(cookies.canvas.as_deref(), Some(COOKIE));
-        assert_eq!(cookies.sso.as_deref(), Some("JSESSIONID=js1; sid=sess1"));
-        assert!(keyd.session_status().unwrap().authenticated);
-        assert!(!paths::cookie(&dir.0).exists(), "no cookie file");
-        // The guard's wait comes back as the same variant and text an
-        // in-process sign-in would give.
-        let Err(waiting @ LoginError::Waiting(secs)) =
-            keyd.ensure_signed_in(Trigger::Browser).unwrap()
-        else {
-            panic!("expected the guard's wait");
-        };
-        assert_eq!(waiting.to_string(), LoginError::Waiting(secs).to_string());
-        // A manual attempt skips that wait, but not the minute.
-        assert!(matches!(
-            keyd.ensure_signed_in(Trigger::Manual).unwrap(),
-            Err(LoginError::Waiting(60))
-        ));
-        clock.advance(60);
-        assert!(keyd.ensure_signed_in(Trigger::Manual).unwrap().is_ok());
-
-        assert!(keyd.okta_forget().unwrap());
-        assert!(!keyd.okta_forget().unwrap());
-        assert_eq!(keyd.okta_status().unwrap().username, None);
-    }
-
-    #[test]
-    fn a_rejected_password_comes_back_as_the_same_error_and_is_forgotten() {
-        let fake = FakeOrigin::start(script(code_from_t0));
-        let (keyd, _dir, _clock) = serve(Role::Cli, &fake);
-        keyd.okta_save(USERNAME, "wrong", SEED).unwrap();
-        let outcome = keyd.ensure_signed_in(Trigger::Manual).unwrap();
-        let expected = LoginError::BadPassword("Password is incorrect".into());
-        assert_eq!(outcome.clone().unwrap_err(), expected);
-        assert_eq!(outcome.unwrap_err().to_string(), expected.to_string());
-        let status = keyd.okta_status().unwrap();
-        assert_eq!((status.has_password, status.has_totp), (false, true));
-    }
-
-    #[test]
-    fn a_caller_of_no_role_is_refused_every_call_but_ping() {
-        let fake = FakeOrigin::start(script(code_from_t0));
-        let (keyd, dir, _clock) = serve(Role::Unknown, &fake);
-        assert!(matches!(keyd.okta_status(), Err(KeydError::Caller(_))));
-        assert!(matches!(keyd.okta_forget(), Err(KeydError::Caller(_))));
-        assert!(matches!(
-            keyd.okta_save(USERNAME, PASSWORD, SEED),
-            Err(KeydError::Caller(_))
-        ));
-        assert!(matches!(
-            keyd.ensure_signed_in(Trigger::Manual),
-            Err(KeydError::Caller(_))
-        ));
-        assert!(matches!(
-            keyd.has("okta.password"),
-            Err(KeydError::Caller(_))
-        ));
-        assert!(matches!(keyd.has("voyage"), Err(KeydError::Caller(_))));
-        assert!(matches!(
-            keyd.store("voyage", "pa-x"),
-            Err(KeydError::Caller(_))
-        ));
-        assert!(matches!(keyd.delete("voyage"), Err(KeydError::Caller(_))));
-        assert!(matches!(
-            keyd.send("voyage", "GET", "/v1/x", &[], b"", Some(OP_TIMEOUT)),
-            Err(KeydError::Caller(_))
-        ));
-        assert!(!paths::vault(&dir.0).exists());
-        assert!(fake.hits().is_empty());
-        assert_eq!(keyd.ping().unwrap()["version"], BUILD.version);
-    }
-
-    #[test]
-    fn a_lockout_pause_is_lifted_by_a_manual_sign_in_from_the_app_and_not_from_the_cli() {
-        let fake = FakeOrigin::start(script(code_from_t0));
-        let dir = Scratch::new("client-roles");
-        let clock = TestClock::at(T0);
-        let app = serve_on(Role::App, &fake, &dir, &clock);
-        let cli = serve_on(Role::Cli, &fake, &dir, &clock);
-        app.okta_save(USERNAME, PASSWORD, SEED).unwrap();
-        let record = paths::sign_in_record(&dir.0);
-        std::fs::create_dir_all(record.parent().unwrap()).unwrap();
-        std::fs::write(
-            &record,
-            format!(
-                r#"{{"last":{},"failures":1,"paused":"The account is locked or blocked: x","credentials_paused":true}}"#,
-                T0 - 7200
-            ),
-        )
-        .unwrap();
-
-        let paused = cli.ensure_signed_in(Trigger::Manual).unwrap().unwrap_err();
-        assert!(matches!(paused, LoginError::Paused(_)), "{paused:?}");
-        // The text tells the person where to fix it.
-        let text = paused.to_string();
-        assert!(
-            text.contains("Settings → Canvas") && text.contains("oculus auth setup"),
-            "{text}"
-        );
-        assert!(fake.hits().is_empty());
-
-        assert_eq!(app.ensure_signed_in(Trigger::Manual).unwrap(), Ok(()));
-        clock.advance(60);
-        assert_eq!(cli.ensure_signed_in(Trigger::Manual).unwrap(), Ok(()));
-    }
-
-    #[test]
-    fn a_second_manual_sign_in_within_a_minute_waits_for_either_caller() {
-        let fake = FakeOrigin::start(script(code_from_t0));
-        let dir = Scratch::new("client-spacing");
-        let clock = TestClock::at(T0);
-        let app = serve_on(Role::App, &fake, &dir, &clock);
-        let cli = serve_on(Role::Cli, &fake, &dir, &clock);
-        app.okta_save(USERNAME, PASSWORD, SEED).unwrap();
-
-        assert_eq!(cli.ensure_signed_in(Trigger::Manual).unwrap(), Ok(()));
-        let requests = fake.hits().len();
-        for client in [&cli, &app] {
-            assert_eq!(
-                client.ensure_signed_in(Trigger::Manual).unwrap(),
-                Err(LoginError::Waiting(60))
-            );
-        }
-        assert_eq!(fake.hits().len(), requests);
-    }
-
-    #[test]
-    fn only_the_app_may_resume_the_attempt_guard_over_the_wire() {
-        let fake = FakeOrigin::start(script(code_from_t0));
-        let dir = Scratch::new("client-resume");
-        let clock = TestClock::at(T0);
-        let app = serve_on(Role::App, &fake, &dir, &clock);
-        let cli = serve_on(Role::Cli, &fake, &dir, &clock);
-        app.okta_save(USERNAME, PASSWORD, SEED).unwrap();
-        let record = paths::sign_in_record(&dir.0);
-        std::fs::create_dir_all(record.parent().unwrap()).unwrap();
-        std::fs::write(&record, r#"{"last":5,"failures":3,"paused":"locked"}"#).unwrap();
-
-        assert!(matches!(cli.okta_resume(), Err(KeydError::Caller(_))));
-        assert!(matches!(
-            cli.ensure_signed_in(Trigger::Startup).unwrap(),
-            Err(LoginError::Paused(_))
-        ));
-        app.okta_resume().unwrap();
-        assert_eq!(cli.ensure_signed_in(Trigger::Startup).unwrap(), Ok(()));
     }
 }

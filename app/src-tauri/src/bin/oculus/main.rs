@@ -68,17 +68,6 @@ fn main() {
             AuthAction::Login => ctx.login(),
             AuthAction::Logout => ctx.logout(),
             AuthAction::Status => ctx.auth_status(),
-            #[cfg(feature = "internal-okta")]
-            AuthAction::Setup => ctx.auth_setup(),
-            #[cfg(feature = "internal-okta")]
-            AuthAction::Auto => ctx.auth_auto(),
-            #[cfg(feature = "internal-okta")]
-            AuthAction::Forget => ctx.auth_forget(),
-            #[cfg(feature = "internal-okta")]
-            AuthAction::Diagnose => {
-                print!("{}", app_lib::auth::okta::diagnose());
-                Ok(())
-            }
             AuthAction::Ed { token } => ctx.auth_ed(token.as_deref()),
         },
         Some(Command::Keyd { action }) => match action {
@@ -172,18 +161,6 @@ fn fail_with_json(json: bool, e: &str, details: impl FnOnce() -> serde_json::Val
     std::process::exit(1);
 }
 
-#[cfg(feature = "internal-okta")]
-fn read_line(prompt: &str) -> Result<String, String> {
-    use std::io::Write;
-    print!("{prompt}");
-    std::io::stdout().flush().ok();
-    let mut line = String::new();
-    std::io::stdin()
-        .read_line(&mut line)
-        .map_err(|e| e.to_string())?;
-    Ok(line.trim().to_string())
-}
-
 /// `-` reads stdin; a path reads UTF-8, with the command's name on stdin errors.
 fn read_input(source: &str, what: &str) -> Result<String, String> {
     if source != "-" {
@@ -193,19 +170,6 @@ fn read_input(source: &str, what: &str) -> Result<String, String> {
     std::io::Read::read_to_string(&mut std::io::stdin(), &mut buffer)
         .map_err(|e| format!("reading the {what} from stdin: {e}"))?;
     Ok(buffer)
-}
-
-/// Prompt without echoing; echo is restored even if the read fails.
-#[cfg(feature = "internal-okta")]
-fn read_secret(prompt: &str) -> Result<String, String> {
-    let value = rpassword::prompt_password(prompt)
-        .map_err(|e| format!("cannot read hidden input: {e}"))?
-        .trim()
-        .to_string();
-    if value.is_empty() {
-        return Err("nothing entered".to_string());
-    }
-    Ok(value)
 }
 
 /// Rust ignores SIGPIPE, which turns `oculus list | head` into a panic.

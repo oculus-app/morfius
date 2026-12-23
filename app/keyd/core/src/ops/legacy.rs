@@ -64,15 +64,12 @@ impl State {
 mod tests {
     use serde_json::json;
 
-    #[cfg(feature = "okta")]
-    use super::super::testing::op_as;
     use super::super::testing::{call, cli, key};
     use super::super::State;
     use crate::names;
     use crate::test_support::{OldItems, Reads, Removed, Scratch, BUILD};
     use crate::vault::{KeyError, StaticKey, Vault};
 
-    const SSO: &str = "com.oculus.unimelb-sso";
     const VOYAGE: (&str, &str) = ("com.tchan.oculus.voyage", "voyage");
 
     fn state_over(dir: &Scratch, items: OldItems) -> (State, Removed) {
@@ -202,56 +199,11 @@ mod tests {
         assert!(!reply.to_string().contains("boom"));
     }
 
-    #[cfg(feature = "okta")]
-    #[test]
-    fn forgetting_okta_removes_the_three_old_items() {
-        let dir = Scratch::new("legacy-okta");
-        let (state, removed) = state_over(
-            &dir,
-            items(vec![
-                ((SSO, "username"), "u"),
-                ((SSO, "password"), "p"),
-                ((SSO, "totp_secret"), "t"),
-                (VOYAGE, "pa-old"),
-            ]),
-        );
-        let reply = op_as(&state, "okta_forget");
-        assert_eq!(reply, json!({"existed": false, "legacy": "removed"}));
-        let mut gone = removed.lock().unwrap().clone();
-        gone.sort();
-        assert_eq!(
-            gone,
-            ["password", "totp_secret", "username"]
-                .map(|a| (SSO.to_string(), a.to_string()))
-                .to_vec()
-        );
-        for name in names::OKTA {
-            assert!(vault_of(&dir)
-                .get(&names::imported(name))
-                .unwrap()
-                .is_some());
-        }
-        assert_eq!(op_as(&state, "okta_forget")["legacy"], "absent");
-    }
-
-    #[cfg(feature = "okta")]
-    #[test]
-    fn a_refusal_on_the_first_okta_item_stops_the_rest() {
-        let dir = Scratch::new("legacy-okta-refused");
-        let (state, removed) = state_over(
-            &dir,
-            items(vec![((SSO, "username"), "u")])
-                .failing_removal(KeyError::Refused("cancelled".into())),
-        );
-        assert_eq!(op_as(&state, "okta_forget")["legacy"], "refused");
-        assert!(removed.lock().unwrap().is_empty());
-    }
-
     #[test]
     fn the_generic_ops_still_refuse_the_managed_names() {
         let dir = Scratch::new("legacy-managed");
-        let (state, removed) = state_over(&dir, items(vec![((SSO, "password"), "p")]));
-        for name in names::OKTA.iter().chain(names::SESSIONS) {
+        let (state, removed) = state_over(&dir, items(vec![(VOYAGE, "pa-old")]));
+        for name in names::SESSIONS {
             let err = call_err(&state, name);
             assert_eq!(err, "request", "{name}");
         }

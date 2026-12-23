@@ -1,5 +1,4 @@
-//! `site_set` and `sign_out` one at a time, in a build without the Okta
-//! sign-in: `okta::Flight` does this where keyd can also be signing in.
+//! `site_set` and `sign_out` one at a time.
 
 use std::sync::Mutex;
 

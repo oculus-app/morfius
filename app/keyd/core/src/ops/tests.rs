@@ -119,14 +119,6 @@ fn every_op() -> Vec<(&'static str, Value)> {
             json!({"secret": "voyage", "method": "POST", "path": "/v1/x"}),
         ),
         ("fetch_link", json!({"name": "calendar.link.1"})),
-        (
-            "okta_save",
-            json!({"username": "u", "password": "p", "totp_secret": "GEZD"}),
-        ),
-        ("okta_forget", json!({})),
-        ("okta_status", json!({})),
-        ("ensure_signed_in", json!({"trigger": "manual"})),
-        ("okta_resume", json!({})),
         ("session_get", json!({})),
         (
             "session_put",
@@ -166,7 +158,6 @@ fn every_op_but_ping_refuses_a_caller_of_no_role_before_anything_runs() {
     );
     assert_eq!(reads.load(std::sync::atomic::Ordering::SeqCst), 0);
     assert!(!crate::paths::vault(&dir.0).exists());
-    assert!(!crate::paths::sign_in_record(&dir.0).exists());
 
     // ping is the one op that answers everyone, for diagnostics.
     let ping = state.dispatch(&nobody, "ping", &json!({}), b"").unwrap();
@@ -185,44 +176,15 @@ fn the_app_and_the_cli_get_past_the_role_gate_for_every_op() {
         };
         for (op, req) in every_op() {
             // Whatever else the op says, it is not a refusal of the caller,
-            // except that lifting a lockout pause and reading a cookie or a
-            // value back are the app's alone.
+            // except that reading a cookie or a value back is the app's alone.
             let refused = matches!(
                 state.dispatch(&caller, op, &req, b""),
                 Err(OpError { kind: "caller", .. })
             );
-            let apps_alone = matches!(op, "session_get" | "webcrypto_key")
-                || (cfg!(feature = "okta") && op == "okta_resume");
+            let apps_alone = matches!(op, "session_get" | "webcrypto_key");
             assert_eq!(refused, role == Role::Cli && apps_alone, "{role:?} {op}");
         }
     }
-}
-
-/// A build without the sign-in has none of its ops: each is an unknown op,
-/// and none reads the vault or writes the attempt record.
-#[cfg(not(feature = "okta"))]
-#[test]
-fn without_the_sign_in_its_ops_are_unknown() {
-    let dir = Scratch::new("no-okta-ops");
-    let reads = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let state = State::new(
-        BUILD,
-        dir.0.clone(),
-        Box::new(Counting(reads.clone())),
-        Box::new(NoLegacy),
-    );
-    for role in [Role::App, Role::Cli] {
-        for (op, req) in every_op()
-            .into_iter()
-            .filter(|(op, _)| op.starts_with("okta_") || *op == "ensure_signed_in")
-        {
-            let err = state.dispatch(&as_role(role), op, &req, b"").unwrap_err();
-            assert_eq!(err.kind, "request", "{role:?} {op}");
-            assert!(err.detail.contains("unknown op"), "{op}: {}", err.detail);
-        }
-    }
-    assert_eq!(reads.load(std::sync::atomic::Ordering::SeqCst), 0);
-    assert!(!crate::paths::sign_in_record(&dir.0).exists());
 }
 
 #[test]

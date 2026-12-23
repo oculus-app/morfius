@@ -1,5 +1,5 @@
-//! The `session_*` ops and `sign_out`: the Canvas cookie, the Okta cookie and
-//! Ed's token, which keyd holds. A session is used through `forward`; these
+//! The `session_*` ops and `sign_out`: the Canvas cookie, the SSO host's
+//! cookie and Ed's token, which keyd holds. A session is used through `forward`; these
 //! hand one over, drop it, report it present, or set the markers beside it.
 
 use std::fmt;
@@ -28,7 +28,7 @@ impl fmt::Debug for SessionCookies {
 
 /// Which sessions keyd holds, and the two markers beside them: `authenticated`
 /// (the app believes it is signed in, which its startup probe reads) and
-/// `signed_out` (automatic sign-in is off until a session is established).
+/// `signed_out` (a sign-out with no session established since).
 /// `generation` counts the changes to a session since this keyd started; it
 /// restarts from zero when keyd does, so compare it only with `==`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,7 +56,7 @@ fn text(reply: &Value, field: &str) -> Option<String> {
 }
 
 impl Client {
-    /// The Canvas and Okta cookie headers. App only: any other caller gets
+    /// The Canvas and SSO host cookie headers. App only: any other caller gets
     /// `KeydError::Caller`. The one call that returns a cookie.
     pub fn session_get(&self) -> Result<SessionCookies, KeydError> {
         bound::canvas()?;
@@ -67,7 +67,7 @@ impl Client {
         })
     }
 
-    /// Replaces the whole session `kind`: a cookie header for Canvas or Okta,
+    /// Replaces the whole session `kind`: a cookie header for Canvas or the SSO host,
     /// the token for Ed. A value keyd could not carry (empty, over
     /// `session::MAX_VALUE`, or holding a control or non-ASCII character) is
     /// `KeydError::Request`, without a round trip. The put names the Canvas
@@ -131,7 +131,7 @@ impl Client {
     /// A person signed in (`true`: sets the authenticated flag and lifts the
     /// signed-out marker) or the app found its session dead (`false`: clears
     /// the flag). Call it after `session_put`ting the cookies a browser or
-    /// login window signed in with; keyd's own sign-ins mark it themselves.
+    /// login window signed in with.
     pub fn session_mark(&self, authenticated: bool) -> Result<(), KeydError> {
         self.exchange(
             &json!({"op": "session_mark", "authenticated": authenticated}),
@@ -141,9 +141,8 @@ impl Client {
         .map(|_| ())
     }
 
-    /// Drops every session and the authenticated flag, and stands automatic
-    /// sign-in down until a session is established again. The attempt record
-    /// stays. True when there was anything to drop.
+    /// Drops every session and the authenticated flag, and writes the
+    /// signed-out marker. True when there was anything to drop.
     pub fn sign_out(&self) -> Result<bool, KeydError> {
         let (reply, _) = self.exchange(&json!({"op": "sign_out"}), &[], Some(OP_TIMEOUT))?;
         reply

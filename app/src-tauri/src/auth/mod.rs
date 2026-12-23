@@ -7,8 +7,6 @@ pub mod commands;
 mod cookies;
 pub mod keyd;
 mod login_window;
-#[cfg(feature = "internal-okta")]
-pub mod okta;
 mod session;
 mod startup;
 mod tab;
@@ -29,8 +27,8 @@ pub use watch::{signed_in_since, SignInWatch};
 
 pub struct AuthState(pub Arc<Mutex<bool>>);
 
-/// Drops every session oculus-keyd holds, the authenticated flag, and stands
-/// automatic sign-in down. True when there was something to drop.
+/// Drops every session oculus-keyd holds and the authenticated flag. True
+/// when there was something to drop.
 pub fn sign_out(data_dir: &std::path::Path) -> Result<bool, String> {
     session::sign_out(&Credentialed::at(data_dir))
 }
@@ -63,23 +61,12 @@ pub fn saved_session_probe() -> AuthProbe {
     probe
 }
 
-/// How a sign-in happened, for the one place every sign-in in the app ends.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Via {
-    Window,
-    Browser,
-    #[cfg(feature = "internal-okta")]
-    Headless,
-}
-
 /// Records and announces a sign-in once its session is in oculus-keyd: the
 /// authenticated flag (which also lifts a sign-out), the in-memory state and
-/// the UI event. A headless sign-in is keyd's own and has marked itself; a
-/// person's is marked here, and clears the attempt guard's wait and pause. If
-/// keyd cannot record it, the app is not signed in: the UI is told the
-/// sign-in did not complete.
-pub fn session_established(app: &AppHandle, dir: &std::path::Path, via: Via) -> bool {
-    if !record_sign_in(app, dir, via) {
+/// the UI event. If keyd cannot record it, the app is not signed in: the UI
+/// is told the sign-in did not complete.
+pub fn session_established(app: &AppHandle, dir: &std::path::Path) -> bool {
+    if !record_sign_in(app, dir) {
         return false;
     }
     announce_sign_in(app);
@@ -88,20 +75,12 @@ pub fn session_established(app: &AppHandle, dir: &std::path::Path, via: Via) -> 
 
 /// The blocking part of establishment, separated so a login window can
 /// check cancellation before publishing success after the socket answers.
-fn record_sign_in(app: &AppHandle, dir: &std::path::Path, via: Via) -> bool {
-    #[cfg(feature = "internal-okta")]
-    if via == Via::Headless {
-        return true;
-    }
-    #[cfg(not(feature = "internal-okta"))]
-    let _ = via;
+fn record_sign_in(app: &AppHandle, dir: &std::path::Path) -> bool {
     if let Err(e) = session::mark_signed_in(&Credentialed::at(dir)) {
         session::report("could not record the sign-in", &e);
         app.emit("canvas-auth-cancelled", "cancelled").ok();
         return false;
     }
-    #[cfg(feature = "internal-okta")]
-    crate::auth::okta::resume_automatic_sign_in(dir);
     true
 }
 

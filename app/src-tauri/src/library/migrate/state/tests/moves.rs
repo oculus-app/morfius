@@ -33,7 +33,6 @@ fn one_run_leaves_the_library_the_record_and_the_state_folder_at_the_top() {
         "vault.bin",
         "vault.bin.lock",
         "canvas-session/authenticated",
-        "okta-sign-in.log",
         "institution.json",
         "ed-courses.json",
         "file-manifest.json",

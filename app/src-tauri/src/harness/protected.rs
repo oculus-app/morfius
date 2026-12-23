@@ -191,11 +191,7 @@ mod tests {
         }
         // The temp file a vault write goes through (`vault/store.rs`).
         assert!(covered("/l/.oculus/.vault.bin.4242.a1b2c3d4e5f6.tmp"));
-        for file in [
-            paths::cookie(lib),
-            paths::ed_token(lib),
-            paths::sign_in_log(lib),
-        ] {
+        for file in [paths::cookie(lib), paths::ed_token(lib)] {
             let path = crate::library::paths::slash_path(&file);
             assert!(covered(&path), "no state glob covers {path}");
         }

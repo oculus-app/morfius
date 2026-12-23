@@ -8,7 +8,6 @@ use super::{accept, apply, current, host_of, keyd, library_exists, normalise, pr
 pub struct InstitutionView {
     pub canvas: Option<String>,
     pub host: Option<String>,
-    pub okta: bool,
     pub sso_host: Option<String>,
     /// The address cannot change while a library exists.
     pub locked: bool,
@@ -18,7 +17,6 @@ async fn view() -> Result<InstitutionView, String> {
     let inst = current();
     Ok(InstitutionView {
         host: inst.as_ref().and_then(|i| host_of(&i.canvas)),
-        okta: inst.as_ref().is_some_and(|i| i.is_okta()),
         sso_host: inst.as_ref().and_then(|i| i.sso_host.clone()),
         canvas: inst.map(|i| i.canvas),
         locked: library_exists().await?,

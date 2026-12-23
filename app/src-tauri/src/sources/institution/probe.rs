@@ -83,13 +83,6 @@ pub(super) fn walk(start: &str) -> Result<(url::Url, String), String> {
     Err("the sign-in redirects loop".to_string())
 }
 
-/// Whether a landing is Okta's sign-in widget: the one IdP an internal build
-/// can sign in to headlessly (`keyd_core::okta`).
-#[cfg(feature = "internal-okta")]
-pub(super) fn is_okta_page(html: &str) -> bool {
-    keyd_core::okta::is_okta_page(html)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

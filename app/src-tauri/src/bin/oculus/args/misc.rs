@@ -61,28 +61,6 @@ pub(crate) enum AuthAction {
     Logout,
     /// Whether the saved session still works
     Status,
-    /// Store the credentials that let Oculus sign in without a browser
-    ///
-    /// Needs a TOTP factor (Google Authenticator) enrolled and its setup key.
-    /// A code cannot be derived from other codes, so the key must come from
-    /// the enrolment screen — re-enrol the factor if you never copied it.
-    #[cfg(feature = "internal-okta")]
-    Setup,
-    /// Sign in headlessly with the stored credentials, now
-    ///
-    /// A manual sign-in: it skips the 10 min to 6 h wait between automatic
-    /// attempts, but no two attempts start within a minute, and three failed
-    /// manual attempts in a row wait like automatic ones. It cannot lift the
-    /// pause a lockout or a rejected password leaves: fix the credentials in
-    /// the app (Settings → Canvas) or run `oculus auth setup`.
-    #[cfg(feature = "internal-okta")]
-    Auto,
-    /// Forget the stored sign-in credentials
-    #[cfg(feature = "internal-okta")]
-    Forget,
-    /// Report what the Okta sign-in page looks like, when `auto` fails
-    #[cfg(feature = "internal-okta")]
-    Diagnose,
     /// Show the Ed Discussion session status, or set a token manually
     ///
     /// Normally unnecessary — syncs mint the Ed session from the Canvas

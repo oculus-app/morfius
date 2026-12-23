@@ -66,7 +66,7 @@ fn a_saved_profile_round_trips_and_defaults_missing_fields() {
 }
 
 #[test]
-fn keyd_gets_okta_only_for_an_okta_university() {
+fn keyd_gets_an_sso_origin_only_for_an_okta_university() {
     let site = unimelb().site();
     assert_eq!(site, keyd_core::site::Site::unimelb());
     site.check().unwrap();
@@ -87,10 +87,7 @@ fn keyd_gets_okta_only_for_an_okta_university() {
     assert_eq!(site.ed, "https://us.edstem.org");
     site.check().unwrap();
 
-    // Only an internal build signs in headlessly, but keyd's site is the
-    // same in both, so neither build reads the other's as a move.
     assert!(unimelb().names_okta());
-    assert_eq!(unimelb().is_okta(), cfg!(feature = "internal-okta"));
 }
 
 /// A Canvas whose `/login` is a portal page and whose `/login/saml` goes to
@@ -133,18 +130,13 @@ fn a_portal_on_login_gives_the_path_that_reaches_the_idp() {
 }
 
 #[test]
-fn okta_is_detected_only_in_an_internal_build() {
+fn okta_is_never_detected() {
     let base = sign_in_fixture(r#"<div id="okta-signin-widget-container"></div>"#);
-    let idp = if cfg!(feature = "internal-okta") {
-        Idp::Okta
-    } else {
-        Idp::Other
-    };
     assert_eq!(
         configure::detect_sign_in(&base),
         (
             "/login/saml".to_string(),
-            idp,
+            Idp::Other,
             Some("localhost".to_string())
         )
     );

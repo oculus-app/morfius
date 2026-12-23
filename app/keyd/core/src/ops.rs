@@ -11,8 +11,6 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 
-#[cfg(feature = "okta")]
-use crate::clock::Clock;
 use crate::forward::{Routes, Upstream};
 use crate::names;
 use crate::platform::{Caller, Role};
@@ -26,15 +24,10 @@ pub struct Build {
     pub source_hash: &'static str,
 }
 
-#[cfg(not(feature = "okta"))]
 mod exclusive;
 mod forward;
 mod legacy;
 mod link;
-#[cfg(feature = "okta")]
-mod okta;
-#[cfg(all(test, feature = "okta"))]
-mod resign_tests;
 mod session;
 mod session_import;
 mod site;
@@ -44,24 +37,10 @@ mod testing;
 mod tests;
 mod webcrypto;
 
-#[cfg(not(feature = "okta"))]
 use exclusive::Flight;
-#[cfg(feature = "okta")]
-use okta::Flight;
 
 /// Secrets whose old keychain item keyd copies into the vault the first time
-/// an op touches them (`State::import_once`): the three cloud keys and, in a
-/// build with the Okta sign-in, the three Okta values.
-#[cfg(feature = "okta")]
-const IMPORTED_ON_USE: &[&str] = &[
-    names::VOYAGE,
-    names::MINERU,
-    names::GROQ,
-    names::OKTA_USERNAME,
-    names::OKTA_PASSWORD,
-    names::OKTA_TOTP_SECRET,
-];
-#[cfg(not(feature = "okta"))]
+/// an op touches them (`State::import_once`): the three cloud keys.
 const IMPORTED_ON_USE: &[&str] = &[names::VOYAGE, names::MINERU, names::GROQ];
 
 pub struct State {
@@ -75,16 +54,11 @@ pub struct State {
     importing: Mutex<()>,
     routes: Routes,
     upstream: Upstream,
-    /// Canvas's and Okta's origins as a debug build moved them; `None` is the
-    /// site's (`State::site`).
+    /// Canvas's origin as a debug build moved it; `None` is the site's
+    /// (`State::site`).
     canvas_base: Option<String>,
-    sso_base: Option<String>,
-    /// One sign-in at a time, and `site_set` and `sign_out` with none
-    /// running; see `okta::Flight` (`exclusive::Flight` without the sign-in).
+    /// `site_set` and `sign_out` one at a time.
     flight: Flight,
-    /// The time the sign-in and its attempt guard see.
-    #[cfg(feature = "okta")]
-    clock: Clock,
     /// Counts every change to a login session (`session::Generation`).
     generation: crate::session::Generation,
     /// Set once the old session files have been dealt with (`ops/legacy.rs`).
@@ -101,22 +75,17 @@ pub struct State {
 /// `caller` (refused: the peer check, or any op but `ping` asked by a program
 /// that is neither the app nor the CLI, or `webcrypto_key` asked for another
 /// build's key), `keychain` (the master key, an old item being imported, or
-/// WebKit's WebCrypto item was refused, failed or held no key), `vault`, `record` (`okta_resume`:
-/// the sign-in attempt record could not be replaced; `session_mark` and
-/// `sign_out` use it for a marker file they could not write; a client reads
+/// WebKit's WebCrypto item was refused, failed or held no key), `vault`, `record` (`session_mark` and
+/// `sign_out`: a marker file could not be written; a client reads
 /// it as `Broken`), `missing` (`forward` for a key or session the vault does not hold),
 /// `upstream` (`forward` got no answer: DNS, connect, TLS, a reset, or a
 /// session route's origin stalled), `site` (a `session_put` or `forward` for
 /// a Canvas origin that is not the site's, or a `forward` whose site moved
-/// while it was in flight). A `missing` session may also carry the
-/// `signin` outcome of the attempt to make one.
+/// while it was in flight).
 #[derive(Debug)]
 pub struct OpError {
     pub kind: &'static str,
     pub detail: String,
-    /// The refused or failed sign-in beside a `missing` session, in
-    /// `outcome_to_wire`'s shape.
-    pub signin: Option<Value>,
 }
 
 impl OpError {
@@ -124,16 +93,11 @@ impl OpError {
         OpError {
             kind,
             detail: detail.into(),
-            signin: None,
         }
     }
 
     pub fn to_json(&self) -> Value {
-        let mut error = json!({"error": self.kind, "detail": self.detail});
-        if let Some(signin) = &self.signin {
-            error["signin"] = signin.clone();
-        }
-        error
+        json!({"error": self.kind, "detail": self.detail})
     }
 }
 
@@ -200,10 +164,7 @@ impl State {
             routes: Routes::compiled(),
             upstream: Upstream::new(),
             canvas_base: None,
-            sso_base: None,
             flight: Flight::default(),
-            #[cfg(feature = "okta")]
-            clock: crate::clock::system(),
             generation: crate::session::Generation::default(),
             sessions_imported: std::sync::atomic::AtomicBool::new(false),
             #[cfg(debug_assertions)]
@@ -216,14 +177,6 @@ impl State {
     /// How many times a login session has changed since keyd started.
     pub fn session_generation(&self) -> u64 {
         self.generation.get()
-    }
-
-    /// Moves the sign-in's clock. Debug builds only, like `with_origins`: a
-    /// release keyd always reads the wall clock.
-    #[cfg(all(debug_assertions, feature = "okta"))]
-    pub fn with_clock(mut self, clock: Clock) -> Self {
-        self.clock = clock;
-        self
     }
 
     /// Debug builds only, like `Routes::with_origin`.
@@ -242,18 +195,12 @@ impl State {
         self
     }
 
-    /// Points the sign-in, and the `canvas` route, at fake Canvas and Okta
-    /// servers: Canvas is one origin to both. Debug builds only, like
+    /// Points the `canvas` route at a fake Canvas. Debug builds only, like
     /// `with_routes`: a release keyd cannot move an origin.
     #[cfg(debug_assertions)]
-    pub fn with_origins(mut self, canvas: Option<&str>, sso: Option<&str>) -> Result<Self, String> {
-        if let Some(origin) = canvas {
-            self.canvas_base = Some(test_origin(origin)?);
-            self.routes.set_origin(crate::forward::CANVAS, origin);
-        }
-        if let Some(origin) = sso {
-            self.sso_base = Some(test_origin(origin)?);
-        }
+    pub fn with_canvas_origin(mut self, origin: &str) -> Result<Self, String> {
+        self.canvas_base = Some(test_origin(origin)?);
+        self.routes.set_origin(crate::forward::CANVAS, origin);
         Ok(self)
     }
 
@@ -351,18 +298,8 @@ impl State {
                 })
             }
             "webcrypto_key" => self.webcrypto_key(caller, req),
-            "forward" => self.forward(caller, req, body),
+            "forward" => self.forward(req, body),
             "fetch_link" => self.fetch_link(req),
-            #[cfg(feature = "okta")]
-            "okta_save" => self.okta_save(req),
-            #[cfg(feature = "okta")]
-            "okta_forget" => self.okta_forget(),
-            #[cfg(feature = "okta")]
-            "okta_status" => self.okta_status(),
-            #[cfg(feature = "okta")]
-            "ensure_signed_in" => self.ensure_signed_in(caller, req),
-            #[cfg(feature = "okta")]
-            "okta_resume" => self.okta_resume(),
             "session_get" => self.session_get(),
             "session_put" => self.session_put(req),
             "session_clear" => self.session_clear(req),
@@ -417,35 +354,16 @@ impl State {
         })?;
         Ok(None)
     }
-
-    /// Removes the three Okta values from the vault and marks them imported,
-    /// so no old keychain item is copied back: `okta_forget`'s vault half,
-    /// and what `site_set` does on a move in every build, so a vault an
-    /// internal build wrote holds no login for the old university. Whether
-    /// any value was there.
-    fn drop_okta_entries(vault: &Vault) -> Result<bool, OpError> {
-        Ok(vault.update(|e| {
-            let mut any = false;
-            for name in names::OKTA {
-                any |= e.remove(name);
-                e.insert(&names::imported(name), "1");
-            }
-            any
-        })?)
-    }
 }
 
 /// The one place an op's caller is judged, so a new op cannot forget it.
 /// `ping` answers whoever the peer check admitted, for diagnostics; the rest
-/// are for the app and the CLI, except `okta_resume`, which lifts a lockout
-/// pause, `session_get`, the one reply that carries a cookie, and
-/// `webcrypto_key`, which carries a stored key, so those three are for the
-/// app alone.
+/// are for the app and the CLI, except `session_get`, the one reply that
+/// carries a cookie, and `webcrypto_key`, which carries a stored key, so those
+/// two are for the app alone.
 fn require_role(op: &str, role: Role) -> Result<(), OpError> {
     let (allowed, who) = match op {
         "ping" => return Ok(()),
-        #[cfg(feature = "okta")]
-        "okta_resume" => (role == Role::App, "app"),
         "session_get" | "webcrypto_key" => (role == Role::App, "app"),
         _ => (matches!(role, Role::App | Role::Cli), "app and CLI"),
     };
@@ -464,14 +382,10 @@ fn imported_marker(name: &str) -> Option<String> {
         .then(|| names::imported(name))
 }
 
-/// The generic `store` and `delete` leave the Okta values, the sessions and
-/// WebKit's keys to their own ops, which validate what they write. A build
-/// without the sign-in still refuses the Okta values, so nothing but an
-/// internal build's `okta_save` ever writes one.
+/// The generic `store` and `delete` leave the sessions and WebKit's keys to
+/// their own ops, which validate what they write.
 fn refuse_managed(name: &str, saving: bool) -> Result<(), OpError> {
-    let how = if names::OKTA.contains(&name) {
-        okta_how(saving)
-    } else if names::SESSIONS.contains(&name) {
+    let how = if names::SESSIONS.contains(&name) {
         if saving {
             "written with session_put"
         } else {
@@ -488,22 +402,7 @@ fn refuse_managed(name: &str, saving: bool) -> Result<(), OpError> {
     ))
 }
 
-#[cfg(feature = "okta")]
-fn okta_how(saving: bool) -> &'static str {
-    if saving {
-        "saved with okta_save"
-    } else {
-        "removed with okta_forget"
-    }
-}
-
-#[cfg(not(feature = "okta"))]
-fn okta_how(_saving: bool) -> &'static str {
-    "kept for the automatic sign-in, which this build does not include"
-}
-
-/// A fake service's origin: loopback `http` only, `127.0.0.1` or `localhost`
-/// (two hosts, so one server can play both Canvas and Okta).
+/// A fake service's origin: loopback `http` only, `127.0.0.1` or `localhost`.
 #[cfg(debug_assertions)]
 fn test_origin(origin: &str) -> Result<String, String> {
     let port = origin

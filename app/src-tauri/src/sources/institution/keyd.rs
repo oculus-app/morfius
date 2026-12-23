@@ -80,16 +80,11 @@ pub(super) fn tell_held(
     let site = inst.site();
     match Credentialed::at(data_dir).site_set(&site) {
         Ok(change) => {
-            if !change.cleared.is_empty() || change.forgot_okta {
+            if !change.cleared.is_empty() {
                 elog!(
-                    "[oculus] oculus-keyd moved to {}: dropped {} session(s){}",
+                    "[oculus] oculus-keyd moved to {}: dropped {} session(s)",
                     inst.canvas,
-                    change.cleared.len(),
-                    if change.forgot_okta {
-                        " and the Okta credentials"
-                    } else {
-                        ""
-                    }
+                    change.cleared.len()
                 );
             }
             told.site = Some(site);

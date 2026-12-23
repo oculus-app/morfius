@@ -57,12 +57,10 @@ export function useAuth() {
   useTauriEvent("canvas-auth-expired", () => setStatus("expired"));
   useTauriEvent("canvas-signed-out", () => setStatus("disconnected"));
 
-  /** With no Canvas address yet, opens Settings → Canvas to enter one. In an
-   *  internal build at an Okta university it tries headless sign-in with
-   *  stored credentials first;
-   *  anything that cannot answer (push, biometrics, no creds, another IdP)
-   *  falls through to the window. A window that cannot open (no keyd that
-   *  knows the university, a university change in flight) sets `error`. */
+  /** With no Canvas address yet, opens Settings → Canvas to enter one.
+   *  Otherwise opens the sign-in window. A window that cannot open (no keyd
+   *  that knows the university, a university change in flight) sets
+   *  `error`. */
   const connect = async () => {
     setError(null);
     const institution = await currentInstitution().catch(() => null);
@@ -71,15 +69,6 @@ export function useAuth() {
       return;
     }
     setStatus("pending");
-    if (__INTERNAL_OKTA__ && institution.okta) {
-      try {
-        await invoke<string>("okta_sign_in");
-        setStatus("connected");
-        return;
-      } catch (err) {
-        console.warn("[oculus] headless sign-in unavailable:", err);
-      }
-    }
     try {
       await invoke("launch_canvas_auth");
     } catch (err) {

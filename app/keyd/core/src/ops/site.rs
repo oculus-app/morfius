@@ -1,9 +1,8 @@
 //! The `site_set` op and the site every other op reads (`crate::site`).
 //!
 //! A site keyd was never given is UniMelb's, which every install from before
-//! the op was. Moving Canvas's or Okta's origin is moving to another
-//! university: every session, the authenticated flag and the Okta credentials
-//! go with it, so nothing made for one origin is ever sent to another. Moving
+//! the op was. Moving Canvas's or the SSO host's origin is moving to another
+//! university: every session and the authenticated flag go with it, so nothing made for one origin is ever sent to another. Moving
 //! only Ed's origin drops only Ed's token.
 
 use serde_json::{json, Value};
@@ -12,7 +11,7 @@ use super::{OpError, Reply, State};
 use crate::names;
 use crate::session::{markers, store, Kind};
 use crate::site::Site;
-use crate::vault::{Entries, Vault};
+use crate::vault::Entries;
 
 /// The site as `site_set` stored it, or UniMelb's.
 fn stored(entries: &Entries) -> Result<Site, OpError> {
@@ -49,7 +48,7 @@ fn check_claim(site: &Site, req: &Value) -> Result<(), OpError> {
 
 /// `check_claim` against the site `entries` holds. The claim names the
 /// university, so it is judged by the stored site, never by an origin a
-/// debug build moved (`with_origins`).
+/// debug build moved (`with_canvas_origin`).
 pub(super) fn check_claim_in(entries: &Entries, req: &Value) -> Result<(), OpError> {
     check_claim(&stored(entries)?, req)
 }
@@ -65,10 +64,10 @@ fn printable(claimed: &str) -> String {
 }
 
 impl State {
-    /// The site the routes and the sign-in use, with any origin a debug build
-    /// moved (`with_origins`).
-    #[cfg(any(feature = "okta", test))]
-    pub(super) fn site(&self, vault: &Vault) -> Result<Site, OpError> {
+    /// The site the routes use, with any origin a debug build moved
+    /// (`with_canvas_origin`).
+    #[cfg(test)]
+    pub(super) fn site(&self, vault: &crate::vault::Vault) -> Result<Site, OpError> {
         self.site_in(&vault.load()?)
     }
 
@@ -79,16 +78,12 @@ impl State {
         if let Some(canvas) = &self.canvas_base {
             site.canvas = canvas.clone();
         }
-        if let Some(sso) = &self.sso_base {
-            site.sso = Some(sso.clone());
-        }
         Ok(site)
     }
 
-    /// `{"site": {canvas, login_path, sso, ed}}` in; `{"changed", "cleared",
-    /// "forgot_okta"}` out, naming what the move dropped. It waits for a
-    /// sign-in already running, which would otherwise save a session for the
-    /// old site after this.
+    /// `{"site": {canvas, login_path, sso, ed}}` in; `{"changed", "cleared"}`
+    /// out, naming what the move dropped. It waits for a `sign_out` already
+    /// running.
     pub(super) fn site_set(&self, req: &Value) -> Result<Reply, OpError> {
         let next = req.get("site").and_then(Site::from_wire).ok_or_else(|| {
             OpError::new(
@@ -109,9 +104,7 @@ impl State {
             } else {
                 &[]
             };
-            let mut forgot_okta = false;
             if moved {
-                forgot_okta = self.forget_okta_on_move(&vault)?;
                 markers::clear_authenticated(&self.data_dir)
                     .map_err(|e| OpError::new("record", format!("the authenticated flag: {e}")))?;
             }
@@ -124,26 +117,9 @@ impl State {
             let cleared: Vec<&str> = cleared.into_iter().map(Kind::wire).collect();
             Ok(Reply {
                 note: Some(format!("moved={moved} cleared={}", cleared.join(","))),
-                ..json!({"changed": before != next, "cleared": cleared, "forgot_okta": forgot_okta})
-                    .into()
+                ..json!({"changed": before != next, "cleared": cleared}).into()
             })
         })
-    }
-}
-
-impl State {
-    /// The Okta credentials belong to the old university's IdP. With the
-    /// sign-in built in this is `okta_forget`'s work, old keychain items
-    /// included; without it, only the vault entries an internal build may
-    /// have left go.
-    #[cfg(feature = "okta")]
-    fn forget_okta_on_move(&self, vault: &Vault) -> Result<bool, OpError> {
-        Ok(self.forget_okta(vault)?.0)
-    }
-
-    #[cfg(not(feature = "okta"))]
-    fn forget_okta_on_move(&self, vault: &Vault) -> Result<bool, OpError> {
-        State::drop_okta_entries(vault)
     }
 }
 
@@ -179,26 +155,6 @@ mod tests {
             call(state, "session_put", json!({"kind": kind, "value": value})).unwrap();
         }
         call(state, "session_mark", json!({"authenticated": true})).unwrap();
-        // As an internal build's `okta_save` leaves them, so a build without
-        // the sign-in is held to dropping them too.
-        state
-            .vault()
-            .unwrap()
-            .update(|e| {
-                for name in names::OKTA {
-                    e.insert(name, "v");
-                }
-            })
-            .unwrap();
-    }
-
-    fn okta_held(state: &State) -> Vec<&'static str> {
-        let entries = state.vault().unwrap().load().unwrap();
-        names::OKTA
-            .iter()
-            .copied()
-            .filter(|n| entries.contains(n))
-            .collect()
     }
 
     #[test]
@@ -211,10 +167,7 @@ mod tests {
         );
         fill(&state);
         let reply = set(&state, &Site::unimelb()).unwrap();
-        assert_eq!(
-            reply,
-            json!({"changed": false, "cleared": [], "forgot_okta": false})
-        );
+        assert_eq!(reply, json!({"changed": false, "cleared": []}));
         let status = held(&state);
         assert_eq!(
             (&status["canvas"], &status["authenticated"]),
@@ -223,20 +176,19 @@ mod tests {
     }
 
     #[test]
-    fn moving_canvas_drops_every_session_the_flag_and_the_okta_credentials() {
+    fn moving_canvas_drops_every_session_and_the_flag() {
         let dir = Scratch::new("site-move");
         let state = state_in(&dir);
         fill(&state);
         let reply = set(&state, &rmit()).unwrap();
         assert_eq!(
             reply,
-            json!({"changed": true, "cleared": ["canvas", "sso", "ed"], "forgot_okta": true})
+            json!({"changed": true, "cleared": ["canvas", "sso", "ed"]})
         );
         let status = held(&state);
         for field in ["canvas", "sso", "ed", "authenticated"] {
             assert_eq!(status[field], json!(false), "{field}");
         }
-        assert!(okta_held(&state).is_empty());
         assert_eq!(state.site(&state.vault().unwrap()).unwrap(), rmit());
     }
 
@@ -250,10 +202,7 @@ mod tests {
             ..Site::unimelb()
         };
         let reply = set(&state, &site).unwrap();
-        assert_eq!(
-            reply,
-            json!({"changed": true, "cleared": ["ed"], "forgot_okta": false})
-        );
+        assert_eq!(reply, json!({"changed": true, "cleared": ["ed"]}));
         let status = held(&state);
         assert_eq!(
             (&status["canvas"], &status["ed"]),
@@ -280,20 +229,9 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "okta")]
     #[test]
-    fn a_site_without_okta_answers_a_sign_in_with_not_okta() {
-        let dir = Scratch::new("site-not-okta");
-        let state = state_in(&dir);
-        set(&state, &rmit()).unwrap();
-        let reply = call(&state, "ensure_signed_in", json!({"trigger": "manual"})).unwrap();
-        assert_eq!(reply["code"], "not_okta");
-        assert_eq!(reply["detail"], "https://rmit.instructure.com");
-    }
-
-    #[test]
-    fn a_non_okta_site_keeps_its_sessions_across_a_broker_restart_and_startup_site_set() {
-        let dir = Scratch::new("site-not-okta-restart");
+    fn a_site_keeps_its_sessions_across_a_broker_restart_and_startup_site_set() {
+        let dir = Scratch::new("site-restart");
         {
             let state = state_in(&dir);
             set(&state, &rmit()).unwrap();
@@ -307,7 +245,6 @@ mod tests {
         for field in ["canvas", "sso", "ed", "authenticated"] {
             assert_eq!(status[field], true, "{field}");
         }
-        assert_eq!(okta_held(&state).len(), 3);
         assert_eq!(
             store::get(&state.vault().unwrap(), Kind::Canvas)
                 .unwrap()

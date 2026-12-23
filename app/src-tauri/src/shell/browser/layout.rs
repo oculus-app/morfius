@@ -7,8 +7,6 @@ use super::favicon::ensure_favicon;
 use super::page::refresh_nav;
 use super::scheme::{is_web_page, may_navigate};
 use super::seed::wants_sessions;
-#[cfg(feature = "internal-okta")]
-use super::seed::{is_sso_app_entry, recover_sso};
 use super::teardown::{destroy, park};
 #[cfg(not(target_os = "windows"))]
 use super::PAGE_USER_AGENT;
@@ -182,10 +180,6 @@ pub(super) fn create_page(app: &AppHandle, id: u32, url: url::Url) -> Result<(),
                 // someone signed in here, so connect it.
                 if crate::auth::is_authenticated_url(payload.url()) {
                     crate::auth::save_browser_session(webview.app_handle());
-                }
-                #[cfg(feature = "internal-okta")]
-                if is_sso_app_entry(payload.url()) {
-                    recover_sso(&load_app, id);
                 }
                 ensure_favicon(&load_app, payload.url());
             }

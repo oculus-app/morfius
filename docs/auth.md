@@ -11,10 +11,6 @@ keyd keeps is not: WebKit's WebCrypto master key
 | --- | --- |
 | The app's side of the sign-in: login window, hand-over from a login window or browser tab, startup restore, sign-out, the CLI's sign-in watch | `app/src-tauri/src/auth/` |
 | Canvas requests through keyd's `canvas` route; session probe (`Valid`/`Rejected`/`Unreachable`) | `app/src-tauri/src/sources/canvas/` |
-| The internal-only gate on Okta automated sign-in: the features, the internal dev and local bundle entries, the frontend stub, the checks | `internal-okta` in `app/src-tauri/Cargo.toml` and `app/keyd/Cargo.toml`, `okta` in `app/keyd/core/Cargo.toml`, `app/scripts/dev-internal.mjs`, `app/scripts/build-internal.mjs`, `noInternalOktaInBuild` in `app/vite.config.ts`, `app/scripts/bundle-config.test.mjs` |
-| The app's Okta commands and calls (internal builds): each goes to keyd; only the credential calls fall back to the keychain when keyd is absent | `app/src-tauri/src/auth/okta/` |
-| The sign-in flow, TOTP and the attempt guard (internal builds); it runs only inside keyd | `app/keyd/core/src/okta/` |
-| keyd's Okta ops (internal builds): the vault entries, the old-item import, one sign-in at a time; the role check every op passes; `site_set` and `sign_out` one at a time without them | `app/keyd/core/src/ops/okta.rs`, `app/keyd/core/src/ops.rs`, `app/keyd/core/src/ops/exclusive.rs` |
 | Staging the CLI into the bundle | `app/scripts/stage-cli.mjs` |
 | Startup probe | `app/src-tauri/src/auth/startup.rs` |
 | Ed token minting via LTI | `app/src-tauri/src/sources/ed/lti.rs` |
@@ -22,11 +18,10 @@ keyd keeps is not: WebKit's WebCrypto master key
 | Echo360 page embeds: per-link launch, Bearer, CDN signing; the shared Bearer | `app/src-tauri/src/sources/echo360/embed/`, `app/src-tauri/src/sync/scrape/embeds/state.rs` |
 | Frontend auth state | `app/src/hooks/sync/useAuth.ts` |
 | Handing the session to the in-app browser; WebView2 write/readback sequencing | `app/src-tauri/src/shell/browser/seed.rs`, `app/src-tauri/src/shell/browser/windows.rs` |
-| Keychain entry lifecycle (the fallback for the Okta credentials and for MinerU, Voyage and Groq when keyd is absent) | `app/src-tauri/src/providers/credentials/keychain.rs` (`Secret`), `app/src-tauri/src/providers/credentials/mod.rs` |
-| keyd's login sessions: the vault entries, the cookie rule shared with the sign-in's jar, the two markers, the `session_*` ops and `sign_out`, the one-time import of the old session files | `app/keyd/core/src/session/`, `app/keyd/core/src/ops/session.rs`, `app/keyd/core/src/ops/legacy.rs` |
-| The `canvas` and `ed` routes of `forward` (cookie and `x-token` attached by keyd), its path rules and streaming; the Canvas route's sign-in on a rejected request | `app/keyd/core/src/forward/`, `app/keyd/core/src/ops/forward.rs` ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)) |
-| The `oculus-keyd` client, which the Voyage, MinerU and Groq keys and the Okta credentials and sign-in go through when keyd is installed | `app/keyd/core/src/client.rs` (`credentials::Credentialed`), `app/src-tauri/src/providers/credentials/mod.rs` (`CloudKey`) |
-| Credential entry UI (Settings → Canvas, and onboarding's *Never sign in again*; internal builds) | `app/src/components/settings/web/AutoSignIn.tsx`, `app/src/components/onboarding/canvas/NeverSignInAgain.tsx` |
+| Keychain entry lifecycle (the fallback for MinerU, Voyage and Groq when keyd is absent) | `app/src-tauri/src/providers/credentials/keychain.rs` (`Secret`), `app/src-tauri/src/providers/credentials/mod.rs` |
+| keyd's login sessions: the vault entries, the cookie rule, the two markers, the `session_*` ops and `sign_out`, the one-time import of the old session files | `app/keyd/core/src/session/`, `app/keyd/core/src/ops/session.rs`, `app/keyd/core/src/ops/legacy.rs` |
+| The `canvas` and `ed` routes of `forward` (cookie and `x-token` attached by keyd), its path rules and streaming; the Canvas route's judging of a rejected request | `app/keyd/core/src/forward/`, `app/keyd/core/src/ops/forward.rs` ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)) |
+| The `oculus-keyd` client, which the Voyage, MinerU and Groq keys go through when keyd is installed | `app/keyd/core/src/client.rs` (`credentials::Credentialed`), `app/src-tauri/src/providers/credentials/mod.rs` (`CloudKey`) |
 | WebKit's WebCrypto master key: the per-build names and items, the key's text form, keyd's `webcrypto_key` and its import, the client call | `app/keyd/core/src/names.rs` (`WEBCRYPTO`), `app/keyd/core/src/webcrypto.rs`, `app/keyd/core/src/ops/webcrypto.rs`, `app/keyd/core/src/client/webcrypto.rs`, the app's reader `app/src-tauri/src/shell/webcrypto/mod.rs` (`fetch`) |
 | Calendar links (`.ics` addresses): the `calendar.link.<id>` name family, the shared HTTPS fetch policy, keyd's `fetch_link` op and client call, and the app's keychain fallback | `app/keyd/core/src/names.rs` (`is_calendar_link`), `app/keyd/core/src/link.rs`, `app/keyd/core/src/ops/link.rs`, `app/keyd/core/src/client/link.rs`, `app/src-tauri/src/sources/ics/store.rs` |
 | Handing the key to WebKit: the data-store delegate, its once-per-process cache, where it is installed | `app/src-tauri/src/shell/webcrypto/delegate.rs`, `app/src-tauri/src/shell/webcrypto/cache.rs`, `install_default` in `app/src-tauri/src/shell/webcrypto/mod.rs` (called first in `app/src-tauri/src/lib.rs`'s setup) |
@@ -53,7 +48,9 @@ assume which university, or which region of a service, they are at.
 - **What a launch reveals is learned, then saved to the profile**: Ed's API
   host and web region from the page its LTI launch lands on, the Echo360
   tool from the course's tabs, and the words of the intro's voice-over from
-  two lectures' captions ([sync.md](./sync.md#saved-transcripts-are-in-lecture-time)). A feature that needs one before any launch
+  two lectures' captions
+  ([sync.md](./sync.md#saved-transcripts-are-in-lecture-time)). A feature that
+  needs one before any launch
   says so in its error rather than guessing a region.
 - **A regional service is checked against all of its regions**, never one:
   Echo360's hosts are listed in `app/src-tauri/src/sources/echo360/embed/region.rs`, and
@@ -81,56 +78,47 @@ site lock, and lands through a unique temporary file.
   or `oculus auth canvas <address>`. `institution::configure` keeps only the
   origin, proves it is Canvas (an anonymous `/api/v1/users/self` answers 401
   `{"status":"unauthenticated"}`), and walks the sign-in redirects with no
-  session (`probe::walk`): `/login` first, then `/login/saml`. An internal
-  build stops at the first that reaches Okta's widget. Otherwise the login
-  path and the SSO host are the first path, and its landing off Canvas, that
+  session (`probe::walk`): `/login` first, then `/login/saml`. The login path
+  and the SSO host are the first path, and its landing off Canvas, that
   answers a sign-in request (a SAML, OAuth/OIDC or CAS URL,
   `is_idp_request`): a portal page that offers a choice of providers
   (Oxford's, NUS's) is not one, and none found leaves the host unset and the
   path `/login`.
 - **An install older than the profile is UniMelb's.** A missing file beside an
-  old cookie file, keyd's authenticated flag or signed-out marker, an attempt
-  record or a non-empty `courses/` gets the UniMelb profile written
+  old cookie file, keyd's authenticated flag or signed-out marker, or a non-empty `courses/` gets the UniMelb profile written
   (`institution::unimelb`). A fresh install has none of those (the database
   alone is no evidence — the app creates it before anyone signs in), so Canvas
   stays unset until the student enters an address.
 - **The address cannot change under a library.** Subject rows are keyed by
   Canvas course id, which another Canvas reuses, so a new address is refused
-  while `subjects` has rows. Start over (Settings → Storage) signs out,
-  forgets the Okta credentials (an internal build), leaves a `start-over` marker in the state
+  while `subjects` has rows. Start over (Settings → Storage) signs out, leaves a
+  `start-over` marker in the state
   folder and restarts; the next launch empties the data dir before any thread
   or database handle exists, the student's own folders and files at its top
   (My Drive) included, keeping (all in `.oculus/`) the two cloud usage
-  files, the downloaded models (`models/`), keyd's vault, socket and `bin/`,
-  and the lock a running keyd may hold on the sign-in attempt record
-  (`canvas-session/sign-in.json.lock`), and beside it `.library-move/`, the
-  record of which layout the folder is in.
-  The marker is written only once sign-out (and an internal build's
-  forgetting of the Okta credentials) has succeeded, so a failed Start over
+  files, the downloaded models (`models/`), keyd's vault, socket and `bin/`, and
+  beside it `.library-move/`, the record of which layout the folder is in. The
+  marker is written only once sign-out has succeeded, so a failed Start over
   deletes nothing. The frontend clears its library-scoped
   `localStorage` keys first and puts them back if the command fails.
 - Saving checks the address before changing anything (`institution::probe`),
   then has keyd take the new site (`institution::accept`): a keyd that refuses
-  it leaves the session, the Okta credentials and the profile as they were.
-  A different address then signs out (`auth::commands::end_session`, while
-  the old hosts are still the profile's, so the browser jar loses the old
-  session) and, in an internal build, clears the Okta credentials, which
-  belong to the old IdP (`institution::apply`); a failure there stops before
-  the profile is saved.
-- Re-saving the same address re-detects the sign-in, except that a probe
-  that misses Okta at a university the profile names as Okta
-  (`Institution::names_okta`) keeps the stored profile: dropping the Okta
-  origin would be a move to keyd, which drops every session and the
-  authenticator key. A published build never detects Okta, so it always
-  keeps such a profile.
+  it leaves the session and the profile as they were. A different address then
+  signs out (`auth::commands::end_session`, while the old hosts are still the
+  profile's, so the browser jar loses the old session) (`institution::apply`); a
+  failure there stops before the profile is saved.
+- Re-saving the same address re-detects the sign-in, except that a university
+  the profile names as Okta (`Institution::names_okta`) keeps the stored
+  profile: detection never finds Okta, and dropping the SSO origin would be a
+  move to keyd, which drops every session.
 
 ## keyd sends the session only to the profile's university
 
 keyd holds its own copy of the origins it may send to, the *site*
-(`keyd_core::site::Site`: Canvas, the login path, Okta's origin when the IdP is
+(`keyd_core::site::Site`: Canvas, the login path, the SSO origin when the IdP is
 Okta, Ed), sealed in the vault as `keyd.site`, so no file another process can
-edit decides where a cookie goes. The `canvas` and `ed` routes and the sign-in
-read it; a vault without one is UniMelb's.
+edit decides where a cookie goes. The `canvas` and `ed` routes read it; a vault
+without one is UniMelb's.
 
 - The app sets it with `site_set` (app and CLI only) from the profile
   (`Institution::site`): before saving a new address, when a launch learns
@@ -140,8 +128,8 @@ read it; a vault without one is UniMelb's.
 - **Nothing goes through a keyd that has not taken the profile's site.** The
   app and the CLI register `institution::bound` with keyd's client
   (`keyd_core::client::bound`), which runs it before `session_put`,
-  `session_get`, `okta_save`, `ensure_signed_in` and every `canvas` or `ed`
-  request. It passes once keyd has taken the profile's site in this process,
+  `session_get` and every `canvas` or `ed` request. It passes once keyd has
+  taken the profile's site in this process,
   telling it first when it has not (keyd was absent at launch, or the CLI
   moved it). A keyd too old for `site_set` serves UniMelb and passes only
   there; anywhere else every call fails with `KeydError::Site` saying keyd
@@ -157,20 +145,14 @@ read it; a vault without one is UniMelb's.
   began, and absorbs a rotated cookie only while the site is still that one,
   so an answer from the old university never lands in the new one's session.
   `site_set` drops the sessions and stores the site in one vault write.
-- **Moving Canvas's or Okta's origin is moving university**: under the
-  sign-in's single flight (`exclusive::Flight` in a published keyd), keyd
-  drops all three sessions, the authenticated flag and any Okta credentials
-  in the vault (and, in an internal keyd, their old keychain items). Moving
-  only Ed's origin drops only Ed's token. A cookie or password is never sent
-  to an origin other than the one it was made for.
+- **Moving Canvas's or the SSO host's origin is moving university**: under
+  `exclusive::Flight`, keyd drops all three sessions and the authenticated flag.
+  Moving only Ed's origin drops only Ed's token. A cookie is never sent to an
+  origin other than the one it was made for.
 - `site_set` refuses an origin that is not a bare `https://host` and a login
   path that is not a plain path on Canvas.
-- A site with no Okta origin answers every sign-in with `LoginError::NotOkta`
-  (internal builds).
-- **The site follows the profile's IdP in every build.** `Institution::site`
-  sends Okta's origin when the profile says `okta` (`names_okta`), whether or
-  not the build signs in there, so switching between an internal and a
-  published build is never a move.
+- **The site follows the profile's IdP.** `Institution::site` sends the SSO
+  origin when the profile says `okta` (`names_okta`).
 
 
 ## Canvas authenticates by session cookie only
@@ -186,9 +168,9 @@ does — only an admin can issue one), so every request carries a snapshotted
   opened at the profile's login path. It waits only for a signed-in Canvas URL
   on the profile's host, so it is the same for every IdP. The session lives in
   keyd's vault ([below](#with-keyd-installed-keyd-holds-the-login-sessions)):
-  the headless sign-in stores it there itself, and the login window and
-  browser tabs read their webview's Canvas and SSO cookies and hand them to
-  keyd with `session_put` (`auth::save_session_cookie`), skipping any host with
+  the login window and browser tabs read their webview's Canvas and SSO cookies
+  and hand them to keyd with `session_put` (`auth::save_session_cookie`),
+  skipping any host with
   no cookie yet and logging a refused put. Capture reads the whole jar and
   selects cookies for each host: the host's own, and a parent domain's only
   when it is the university's own (`institution_domain`; never `.google.com`
@@ -198,8 +180,7 @@ does — only an admin can issue one), so every request carries a snapshotted
   the exact domain and can omit cookies the browser sends. An authenticated
   flag, which keyd owns, means "we believe we have a session".
 - The session has no cookie-side expiry: the server extends it on use. There
-  is no remember-me cookie — once dead, it is rebuilt by hand, or in an
-  internal build by [automated sign-in](#okta-sign-in-runs-headless-in-rust).
+  is no remember-me cookie — once dead, it is rebuilt by signing in again in the window.
 - On launch a thread asks keyd for the flag; with it present the app starts
   connected while the thread probes the session: `Valid` confirms, `Rejected`
   clears the flag through `session_mark(false)` (keeping the SSO session) and
@@ -212,24 +193,20 @@ does — only an admin can issue one), so every request carries a snapshotted
   `canvas-session/signed-out`. The SSO one goes too, or the in-app browser
   would pass through SSO and re-save a Canvas session. The app's sign-out
   (`auth::commands::end_session`) emits `canvas-signed-out` for every
-  `useAuth`. The
-  [attempt record](#every-sign-in-attempt-goes-through-one-guard) stays, so a
-  lockout pause outlives a sign-out. With keyd absent there is nothing to
-  drop.
-- The marker keeps every automatic sign-in off (`LoginError::SignedOut`)
-  until a session is established again: `session_mark(true)` removes it, and
-  so does every sign-in keyd runs.
+  `useAuth`. With keyd absent there is nothing to drop.
+- `session_mark(true)` removes the `signed-out` marker.
 - Settings' sign-out first deletes the university's session cookies at
   Canvas and the SSO host (`shell::browser::clear_sessions`): those set on the
   host and those on a parent inside the university's own domain. Otherwise a
-  tab still signed in would save the session straight back. `oculus auth logout` cannot reach a running app's
+  tab still signed in would save the session straight back. `oculus auth logout`
+  cannot reach a running app's
   jar, so a Canvas tab open there can still re-save the cookie.
 
 ## The in-app browser is seeded with the same sessions
 
 `canvas_session` is HttpOnly and session-scoped, so the browser keeps it in
 memory only and keyd's copy is the one that survives a restart. The SSO host's
-cookies are kept beside it (written by a headless sign-in and by the browser),
+cookies are kept beside it (written by the browser),
 so a page that redirects to SSO passes straight through.
 
 - `shell::browser::seed_sessions` asks keyd for both (`session_get`, app only) on a
@@ -273,12 +250,6 @@ so a page that redirects to SSO passes straight through.
 - Canvas cookies always replace the jar's; the SSO host's only fill gaps,
   unless keyd's header differs from the last one seeded this run (compared by
   hash) — while the app runs, the browser's own SSO session is the freshest.
-- In an internal build at an Okta university, a page that lands on Okta's entry for any SAML app
-  (`/app/…/sso/saml`, the sign-in form when Okta has no session) asks
-  `/api/v1/sessions/me` with the browser's Okta cookies. On a 404 it runs the
-  [headless sign-in](#okta-sign-in-runs-headless-in-rust), seeds the Okta
-  session it saved and reloads the page, subject to the
-  [attempt guard](#every-sign-in-attempt-goes-through-one-guard).
 - A signed-in Canvas page (`auth::is_authenticated_url`) hands both cookie
   sets to keyd, deduped by name, so the scraper inherits the fresher cookie. A
   signed-out page never does: it would store Canvas's anonymous cookie over the
@@ -290,20 +261,14 @@ so a page that redirects to SSO passes straight through.
 
 ## Every sign-in ends in one place
 
-The login window, a browser tab and the headless flow each store their session
-their own way, then use the shared recording and announcement in `auth`.
-Tabs and headless flows call `auth::session_established`; the window separates
-the blocking recording from the announcement so closing it can cancel a
-pending confirmation. For a person's sign-in
-(window or tab) it sets the flag with `session_mark(true)`, which also removes
-the signed-out marker; if keyd cannot record that, the app is not signed in
-and the UI gets `canvas-auth-cancelled`. It then sets the in-memory state and
-emits `canvas-auth-success`. In an internal build a sign-in by a person also
-clears the attempt guard's failures, pause and wait, by asking keyd
-(`okta_resume`, app only); the app writes the record itself only when keyd
-is absent. The headless
-sign-in has already updated the guard, and keyd has already set the flag, for
-every trigger, so `oculus auth auto` sets nothing. The login window captures
+The login window and a browser tab each store their session their own way, then
+use the shared recording and announcement in `auth`. Tabs call
+`auth::session_established`; the window separates the blocking recording from
+the announcement so closing it can cancel a pending confirmation. Both set the
+flag with `session_mark(true)`, which also removes the signed-out marker; if
+keyd cannot record that, the app is not signed in and the UI gets
+`canvas-auth-cancelled`. They then set the in-memory state and emit
+`canvas-auth-success`. The login window captures
 cookies after a signed-in Canvas page finishes loading and reports success
 only once the stored session passes the Canvas API probe. A failed capture or
 probe leaves the window open, and another completed Canvas load can retry
@@ -322,169 +287,25 @@ when keyd does, so a restart that lands on the same number is caught by the
 flag flipping on. A Canvas cookie rotating also changes `generation`, so the
 command confirms with Canvas before reporting success.
 
-## Okta automated sign-in is internal-only
+## The CLI ships beside the app
 
-Everything on this page about saving Okta credentials, the headless sign-in,
-keyd signing in for a rejected request, the startup and browser recovery and
-the attempt guard is compiled only into an internal team build. Every
-published build, the bundle CI and the release make, has none of it.
-
-- **One feature gates it, off by default**: keyd core's `okta`, and
-  `internal-okta` in keyd, `oculus-core`, `oculus-harness` and the app.
-  Without it keyd answers the `okta_*` ops and `ensure_signed_in` as unknown
-  ops, the app registers no `okta_*` command, the CLI has no `auth
-  setup|auto|forget|diagnose`, and Vite (`__INTERNAL_OKTA__`,
-  `noInternalOktaInBuild`) puts neither `AutoSignIn` nor `NeverSignInAgain`
-  in `dist/`.
-- **`bun run dev:internal` and `bun run build:internal` are the internal builds**: `dev:internal` runs `tauri dev --features internal-okta` with `OCULUS_INTERNAL_OKTA=1`, which keyd's dev build (`featuresOf` in `app/scripts/keyd-build.mjs`), the debug CLI (`cliBuildArgs` in `app/scripts/runtime.mjs`) and Vite read. `build:internal` adds `OCULUS_INTERNAL_BUNDLE=1` for an ad-hoc local `.app` bundle with `internal-okta` in the app, the bundled helper (`featuresOf("bundle")`), the release CLI and `vite build`; it refuses `CI` and any release signing identity (`APPLE_SIGNING_IDENTITY` other than `-`) so public bundles stay strictly Okta-free. Under normal `tauri build` or `CI`, neither variable turns Okta on, and the preflight/bundle scripts leave `docs/cli-reference.md`, the published CLI's, alone in internal mode. keyd's source hash covers the feature, so switching builds reinstalls keyd.
-- **A published build signs in only in the window.** A rejected Canvas
-  request is returned as it is, its `Set-Cookie` not absorbed;
-  `client::SignInRefusal` has no values, so `RawResponse.signin` is always
-  `None`; the startup probe clears the flag at once; a browser tab at
-  Okta's sign-in is left to the student; and `Institution::is_okta` is
-  false, so Settings offers no credentials.
-- **Both builds share the vault.** A published keyd refuses `okta.*` to
-  `store` and `delete`, never imports or reads those entries, and drops them
-  on a move like an internal one, so a vault an internal build wrote serves
-  every other key and session unchanged.
-- CI runs the published build everywhere and the internal one beside it
-  (clippy and tests with `internal-okta`, keyd core with `--all-features`);
-  `app/scripts/bundle-config.test.mjs` checks the release workflow, the
-  bundle's build arguments and the built `dist/`.
-
-## A dead session is rebuilt when something needs it
-
-In an internal build; a published one waits for the student to sign in in
-the window ([above](#okta-automated-sign-in-is-internal-only)). Nothing pings
-Canvas on a timer and no LaunchAgent signs in for the app. Three things start
-an automatic sign-in, each through the
-[attempt guard](#every-sign-in-attempt-goes-through-one-guard):
-
-- **A Canvas request keyd finds rejected.** A `canvas` request whose
-  session is missing, whose answer is a 401, or whose answer is a redirect
-  to the SSO host or to Canvas's `/login`, makes keyd sign in
-  (`Trigger::Forward`) and send the request once more; see
-  [below](#a-rejected-canvas-request-signs-in-once-and-is-sent-once-more).
-  Ed's route never does: its token comes from a Canvas launch only the app
-  performs, so an Ed 401 is returned as it is.
-- **The app's startup probe**, when the saved session is rejected.
-- **A browser tab** that lands on Okta's entry for a SAML app.
-
-`oculus auth auto` and Settings → Canvas → Connect are manual attempts.
-
-A sign-in only works for an account whose factors are a password and TOTP;
-an org that offers only push or WebAuthn pauses automatic sign-in at the first
-attempt (`LoginError::UnsupportedFactor`).
-
-- The CLI ships beside the app (`Contents/MacOS/` on macOS; the install
-  directory on Windows), because keyd's caller check admits only executables
-  from the install. It is listed under
-  `externalBin` in `tauri.conf.json` ("external" means prebuilt, not left out
-  of the bundle), and `app/scripts/stage-cli.mjs` builds and stages it in
-  `binaries/`. `tauri-build` validates every `externalBin`
-  path even while building `oculus` itself, so the script writes an empty
-  placeholder for that build and removes it on failure.
-- No sign-in beats an absolute session cap or a forced IdP re-auth.
-
-## Okta sign-in runs headless in Rust
-
-`keyd_core::okta::sign_in` (`app/keyd/core/src/okta/`) rebuilds a dead session
-without a browser, inside an internal build's keyd, at a university whose
-site has an Okta origin.
-Okta Identity Engine is a JSON state machine at `/idp/idx/*` on that origin:
-introspect the login page's state token, answer each *remediation*, then
-replay the SAML app URL and POST the assertion to Canvas.
-
-- Anywhere else keyd answers `LoginError::NotOkta` before it reads the
-  credentials or the attempt record, `try_auto_recover` treats it like "never
-  set up", and Settings → Canvas does not offer automatic sign-in. Those
-  students sign in in the window when a session dies.
-- The loop dispatches on remediation **names**, not a fixed order, because
-  factor order is an Okta policy setting.
-- It answers **password** and **TOTP** (generated in-tree from a stored
-  seed, pinned by the RFC 4226/6238 vectors), both from keyd's vault. Okta
-  Verify push
-  and WebAuthn need a human; `LoginError::UnsupportedFactor` names the factors
-  Okta did offer.
-- The startup probe in `auth/startup.rs` calls `auth::okta::try_auto_recover` before declaring
-  a session expired, and `useAuth().connect()` tries it before opening the
-  login window. Credentials come from Settings → Canvas or `oculus auth setup`.
-- A credential read that is refused (keyd's master key, or an old keychain
-  item) is `LoginError::UnreadableCredentials`, never `NotConfigured`: no
-  attempt is made or recorded, `try_auto_recover` logs it, and Settings →
-  Canvas shows it.
-- Password and TOTP seed are kept together, so against code already running
-  as this user the second factor is not a second factor — the same posture as
-  a password manager that stores TOTP.
-
-## With keyd installed, keyd holds the credentials and runs the sign-in
-
-Internal builds only. `auth/okta/` in the app only routes. Saving, forgetting, the Settings status and
-every sign-in a client starts (Settings, the startup probe, the browser,
-`oculus auth auto`) are requests to `oculus-keyd` through
-`credentials::Credentialed` (ops `okta_save`, `okta_forget`, `okta_status`,
-`ensure_signed_in`, and `okta_resume` for the guard). Neither process reads the password or the seed back: no
-keyd op reads a stored secret back (the one key it hands out is WebKit's
-master key, from `webcrypto_key`),
-and `oculus auth setup` prints the code from the seed just typed.
-
-- **Only `KeydError::Absent` takes the old route, and only for the
-  credentials.** The keychain items (`com.oculus.unimelb-sso`: `username`,
-  `password`, `totp_secret`) answer status, save and forget only when nothing
-  is listening on keyd's endpoint (`keyd.sock` on macOS; a user-scoped named
-  pipe on Windows). A sign-in with keyd absent is
-  `LoginError::Broker` ("oculus-keyd is not running …"): the session it would
-  mint is one only keyd can use. Every other keyd error surfaces and starts
-  no second route.
-- **Failures map to the sign-in's own errors.** `ensure_signed_in` carries a
-  failed sign-in as its `LoginError`, variant for variant, so callers act on
-  it as they do in-process. A `keychain` error is
-  `LoginError::UnreadableCredentials` (the operating system refused either
-  this program or keyd's master key); any other keyd error is `LoginError::Broker` with the
-  client's description of it ("The sign-in request to oculus-keyd failed: …"),
-  which is not a sign-in step.
-- **keyd validates a save.** The app sends the values as typed, and
-  `validate_credentials` (the check the keychain route applies too) runs in
-  keyd; its message for bad input reaches the user unchanged, and for a bad
-  setup key never repeats any of it. A save also clears the attempt guard's
-  failures, pause and wait.
-- **The setup key may be pasted as a key or as a link.** `okta::setup_key`
-  (`okta/setup_key.rs`) takes Okta's spaced, lowercase key or a whole
-  `otpauth://` link (any case of the scheme), keeping only the link's
-  percent-decoded `secret=`; a link without one is a bad key. The vault holds
-  the bare key either way. Google Authenticator's `otpauth-migration://`
-  export link is refused with its own message, since it holds no single key.
-  `totp_now` takes the key as pasted too, so `oculus auth setup` prints the
-  right code from a link.
-- **The vault holds `okta.username`, `okta.password` and `okta.totp_secret`.**
-  On macOS the first `okta_status` or sign-in copies the old keychain items
-  in, one keychain prompt each, once; the items stay in the keychain after an import,
-  and a save or a forget marks all three imported, so an old item is never
-  copied back over either. `okta_forget` also deletes the three old items
-  (best effort), so the keychain fallback cannot sign in with a forgotten
-  login; it replies `legacy`: `removed`, `absent`, `failed` or `refused`.
-  Windows has no legacy credential source to import.
-- **The app and the CLI only.** keyd's caller check admits any executable
-  in the install, so every op but `ping` (not just the Okta ones) also
-  requires the `app` or `cli` role; ffmpeg, which ships in the bundle, is
-  refused. The check is `ops::require_role`, called once by `dispatch`.
-  `okta_resume` is the app's alone, because it lifts a lockout pause.
-- **One sign-in runs at a time.** A request that arrives while keyd is
-  signing in waits for that attempt and returns its outcome, rather than
-  starting another or being held off by the guard. The connection has no timeout
-  on this op: the flow can wait for the next TOTP window.
-- **The sessions a sign-in mints go to keyd's vault**, through the `SessionStore`
-  the flow is given (`okta::Env`), after Canvas has accepted the cookie. A
-  success sets the authenticated flag, whatever the trigger. No reply carries a
-  password or a seed, and none a cookie but `session_get`'s
-  ([next](#with-keyd-installed-keyd-holds-the-login-sessions)).
+The CLI sits next to the app (`Contents/MacOS/` on macOS; the install
+directory on Windows), because keyd's caller check admits only executables
+from the install, and every op but `ping` also requires the `app` or `cli`
+role (`ops::require_role`, called once by `dispatch`); ffmpeg, which ships in
+the bundle, is refused. It is listed under `externalBin` in `tauri.conf.json`
+("external" means prebuilt, not left out of the bundle), and
+`app/scripts/stage-cli.mjs` builds and stages it in `binaries/`.
+`tauri-build` validates every `externalBin` path even while building `oculus`
+itself, so the script writes an empty placeholder for that build and removes
+it on failure.
 
 ## With keyd installed, keyd holds the login sessions
 
 The vault holds three more entries: `session.canvas` and `session.sso`, each a
-`name=value; …` cookie header, and `session.ed`, Ed's `x-token`. They are
-filled by the sign-in, by `session_put` and by Canvas's own `Set-Cookie`
-rotation, and read by `forward`, `session_get` and `session_status`.
+`name=value; …` cookie header, and `session.ed`, Ed's `x-token`. They are filled
+by `session_put` and by Canvas's own `Set-Cookie` rotation, and read by
+`forward`, `session_get` and `session_status`.
 
 - **A session is used through `forward`, never read out.** The `canvas` route
   sends `Cookie: <session.canvas>` and the `ed` route `x-token:
@@ -499,11 +320,11 @@ rotation, and read by `forward`, `session_get` and `session_status`.
   `session_put {kind, value}` (`canvas`, `sso` or `ed`; app or CLI) replaces a
   whole session, as a browser sign-in snapshot or a pasted Ed token does.
   `session_clear {kinds?}` (app or CLI; every kind by default) removes sessions
-  and does not touch the markers or `sign-in.json`. `session_status` reports
+  and does not touch the markers. `session_status` reports
   `canvas`, `sso`, `ed`, `authenticated` and `signed_out` as booleans, and
   `generation` as a number.
 - **The generic ops never write a session.** `store` and `delete` refuse
-  `session.*` as they refuse `okta.*`; `has` reports presence.
+  `session.*`; `has` reports presence.
 - **A value is at most 24 KiB of printable ASCII.** It rides in the request's
   header line (64 KiB, JSON-escaped); the client checks before sending and
   keyd checks again.
@@ -513,25 +334,20 @@ rotation, and read by `forward`, `session_get` and `session_status`.
   `name=value` is read: a rotated cookie keeps its place, a new one goes last,
   and one with an empty value, a `Max-Age` of 0 or less, or (without
   `Max-Age`) an `Expires` in the past is removed. A cleared session is not
-  recreated by a late answer, and a merge past the size limit is dropped. The
-  sign-in's jar (`okta/jar.rs`) applies the same rule per host. Ed's
+  recreated by a late answer, and a merge past the size limit is dropped. Ed's
   `Set-Cookie` is ignored.
 - **A generation counter** in keyd's memory counts every put, clear and
   absorbed change (`State::session_generation`); `session_status` reports it,
   and it restarts at 0 when keyd exits idle.
 - **Keyd owns the two markers**, in the state folder's `canvas-session/`: `authenticated` ("a
   session Canvas accepted is held"; the startup probe reads it) and
-  `signed-out` (every automatic sign-in stands down). Every sign-in keyd runs
-  sets the first and, if it was manual, lifts the second. `session_mark
-  {authenticated}` (app or CLI) is for a person's sign-in in the login window,
-  a tab or the CLI: `true` sets the flag and lifts `signed-out`, `false` only
+  `signed-out` (a sign-out with no session established since). `session_mark
+  {authenticated}` (app or CLI) is for a person's sign-in in the login window, a
+  tab or the CLI: `true` sets the flag and lifts `signed-out`, `false` only
   clears the flag. `sign_out {}` (app or CLI) clears all three sessions and the
-  flag, writes `signed-out` and keeps `sign-in.json`, so a lockout pause
-  outlives it; it replies `{"had": bool}`. It waits for a sign-in already
-  running, which would otherwise save a session and lift `signed-out` after it;
-  a sign-in requested meanwhile gets `signed_out`.
-- **The old session files are imported once.** The first session op,
-  `canvas` or `ed` forward or sign-in after keyd starts moves
+  flag and writes `signed-out`; it replies `{"had": bool}`.
+- **The old session files are imported once.** The first session op or `canvas`
+  or `ed` forward after keyd starts moves
   `canvas-session.cookie`, `sso-session.cookie` and `ed-session.token` into the
   vault, unless it already holds that session, and deletes each file
   (`keyd.imported.session.<kind>` records it). `session_clear` and `sign_out`
@@ -540,7 +356,8 @@ rotation, and read by `forward`, `session_get` and `session_status`.
 ## WebKit's WebCrypto master key comes from keyd, per build
 
 WebKit wraps every `CryptoKey` a page saves to IndexedDB with one 16-byte
-master key, which it keeps in a login-keychain item of its own. An ad-hoc signed dev build is a new program
+master key, which it keeps in a login-keychain item of its own. An ad-hoc signed
+dev build is a new program
 to that item's access list after every rebuild, so its prompt comes back each
 time. keyd keeps a copy of the key and serves it to the app, and the app
 hands it to WebKit through each data store's delegate, so WebKit never reads
@@ -631,107 +448,29 @@ can't panic and put itself in a panic message.
   keyd, deletes it from the keychain and fetches through keyd; Remove deletes
   the keychain item as well as keyd's entry.
 
-## A rejected Canvas request signs in once and is sent once more
+## A rejected Canvas request is returned as it is
 
-In an internal build. `State::forward` (`app/keyd/core/src/ops/forward.rs`)
-judges each `canvas` answer (`forward/rejection.rs`) in both builds; a
-published keyd returns a rejected answer as it is, once, its `Set-Cookie`
-not absorbed. The session is **rejected** when it is
-missing, the answer is a 401 (except one whose body says `"status":
-"unauthorized"`: Canvas telling a signed-in user "not allowed", which a new
-login cannot fix), or the answer is a 301, 302, 303, 307 or 308 whose
-`Location` is the SSO host or Canvas's `/login`. A 403, 404, 5xx or a redirect
-to a file host is never a rejection.
+`State::forward` (`app/keyd/core/src/ops/forward.rs`) judges each `canvas`
+answer (`forward/rejection.rs`) and returns a rejected one as it is, once, its
+`Set-Cookie` not absorbed. The session is **rejected** when it is missing, the
+answer is a 401 (except one whose body says `"status": "unauthorized"`: Canvas
+telling a signed-in user "not allowed", which a new login cannot fix), or the
+answer is a 301, 302, 303, 307 or 308 whose `Location` is the SSO host or
+Canvas's `/login`. A 403, 404, 5xx or a redirect to a file host is never a
+rejection. A request judged at its head is never retried; a streamed one is
+judged before any body byte is relayed. No cookie is in any reply or log.
 
-- **One login per burst.** The generation is read before the session. A
-  rejected request that finds it changed was sent with a session another
-  request has since replaced, so it just retries; otherwise it runs
-  `okta::sign_in` with `Trigger::Forward` through the same single flight as
-  `ensure_signed_in` (a waiter takes the running attempt's outcome) and the
-  guard. A sign-in the guard refuses is re-checked against the generation
-  before it is believed, so a request that raced a finished sign-in still
-  retries.
-- **At most one sign-in and one retry per request.** The second answer is
-  returned whatever it is. The request body is still in hand, and a streamed
-  request is judged at its head, before any body byte is relayed.
-- **A refused sign-in is the answer, with the reason.** The reply is the
-  rejected one (its `set-cookie` stripped and not absorbed) plus a `signin`
-  field in the shape of `ensure_signed_in`'s error
-  (`{"result":"error","code":…,"detail"/"wait_secs"/"factors"}`); the client
-  reads it as `RawResponse.signin`. With no session and no way to make one,
-  the error is `missing` carrying the same field
-  (`KeydError::NoSession`). No cookie is in any reply or log.
+- **No session is `missing`.** With nothing stored, `forward` answers
+  `missing` and sends nothing.
 - **A 404 from the API can be a dead session too.** Canvas answers some
   course endpoints (a course's `/tabs`) with a 404, not a 401, once the
   session has expired, and the body is the same as a real 404's, so keyd
   cannot judge it. The app's client does (`Canvas::get_hop`): the first API
-  404 a `Canvas` meets asks `/api/v1/users/self`, whose 401 keyd does sign
-  in for, and sends the request once more. A sign-in keyd could not do is
-  the error; any other answer leaves the 404 as it was.
-- **The socket must wait.** A rejected request goes quiet while the flow runs
-  (up to a dozen 45 s Okta requests, a wait for a fresh TOTP window, another
-  caller's attempt first), so a session route's client timeout is
-  `client::SESSION_TIMEOUT`, ten minutes per read.
-
-## Every sign-in attempt goes through one guard
-
-In an internal build, the startup probe, the browser, a rejected Canvas
-request in keyd and `oculus auth auto` each ask for a sign-in on their own, from three processes,
-and Okta locks the account after too many attempts. So
-`keyd_core::okta::sign_in` checks one record, `canvas-session/sign-in.json`,
-before each attempt, and logs every attempt with its caller to
-`okta-sign-in.log`. The guard is that one function (`okta/guard.rs`); nothing
-calls the flow around it. `sign_in` takes who asked: the trigger (`manual`,
-`startup`, `browser`, or keyd's own `forward`) and the caller's role (`app` or
-`cli`), which keyd reads from the connection.
-
-**The rules** (`guard::admit`):
-
-- **Every attempt, manual included, starts at least 60 s after the last**
-  (`LoginError::Waiting`).
-- **Automatic attempts** (every trigger but `manual`, `forward` included)
-  also wait 10 min after any attempt, then 1 h after
-  two failures in a row and 6 h after three, and stop at a pause. A success
-  resets the count. A network failure waits but does not count: Okta gave no
-  verdict.
-- **A manual attempt** (`Trigger::Manual`: Connect, `oculus auth auto`) skips
-  that back-off and the pause, because a person is waiting. After three
-  failed manual attempts in a row, with no success or credential save between,
-  it is held to the back-off and the pause like an automatic one.
-- **A lockout or a rejected password pauses automatic sign-in**, and only a
-  manual attempt from the app lifts it, or saving credentials, or a person
-  signing in in the login window or a browser tab. A manual request from the
-  CLI is refused with `Paused` pointing at Settings → Canvas and
-  `oculus auth setup`, so a command (or an agent running one) cannot keep
-  retrying a locked account. A factor Okta offers that the flow cannot answer
-  also pauses; any manual attempt lifts that one.
-- **Saving credentials or a person's sign-in** (`resume_automatic_sign_in`)
-  clears the failures, the pause and the back-off, but not the 60 s between
-  attempts.
-- After a sign-out no automatic attempt starts at all, and none is recorded
-  (`LoginError::SignedOut`).
-- An attempt costs a rejected request nothing it can retry: a refusal comes
-  back as `signin` on the reply, never as a second attempt.
-
-**The record** (`okta/guard/record.rs`) holds `last` (when the last attempt
-started), `failures`, `paused`, `credentials_paused` (the pause is a lockout or
-password; a record that does not say counts as one), `manual_failures` and
-`forgiven` (a save cleared the back-off).
-
-- It is replaced atomically (a temp file in the same directory, fsynced, then
-  renamed over it) under a lock on a sibling file, `sign-in.json.lock`, so a
-  crash leaves the old record or the new one and never an empty file. The lock
-  file is created on first use, so a record with none beside it is read as it
-  is.
-- A file that is missing is a blank record: nothing has been attempted. A file
-  that exists but is empty, truncated, mistyped or short of a field is
-  *damaged*, and a blank record would forget a lockout pause, so an automatic
-  attempt is refused (`LoginError::Paused`, naming the file) and the file is
-  left untouched. A manual attempt, saving credentials or a person's sign-in
-  writes a good record over it.
-- An attempt is also refused when the record cannot be locked, read or saved:
-  with no count of earlier attempts, running could lock the account. Only a
-  manual attempt from the app still runs, since a person is waiting.
+  404 a `Canvas` meets asks `/api/v1/users/self`; a rejected answer is the
+  error, and any other leaves the 404 as it was.
+- **The socket waits on the origin.** A session route's client timeout is
+  `client::SESSION_TIMEOUT`, ten minutes per read; keyd's own stall detector
+  bounds a download.
 
 ## Ed mints its `x-token` from Canvas
 
@@ -769,7 +508,8 @@ one, keyed by the embed's `linkId` (`app/src-tauri/src/sources/echo360/embed/`):
    `embed::retrieve_url` accepts only a retrieve on the profile's Canvas of a
    `<region>/lti/…?linkId=` URL naming that same link, and rebuilds it. The
    regions are Echo360's own hosts (`echo360.org`, `echo360.net.au`, …,
-   listed in `app/src-tauri/src/sources/echo360/embed/region.rs`), since the form Canvas signs is posted there.
+   listed in `app/src-tauri/src/sources/echo360/embed/region.rs`), since the
+   form Canvas signs is posted there.
 2. POST the form to Echo360 with redirects off; its target must be a region
    too. It answers a redirect to
    `/ui/player/<mediaId>?sessionId=…&secureLinkAccessDataId=…` on that region,
@@ -798,16 +538,9 @@ existing query 403s, as does the bare URL.
 ## Gotchas
 
 - Never POST Echo360's `last-played-to-seconds`: an embed launch already records a view under the student's name, and Oculus reports no playback.
-- Every sign-in by a person must end in `auth::session_established` (`session_mark(true)`), and keyd's own sign-ins mark themselves — the startup probe reads the flag first, and without it a valid session opens disconnected.
+- Every sign-in by a person must end in `auth::session_established` (`session_mark(true)`) — the startup probe reads the flag first, and without it a valid session opens disconnected.
 - keyd calls (`session_get`, `session_status`, `session_put`) can wait on the keychain prompt for 60 s: never from the main thread or a webview callback.
-- Holding a `canvas_session` is not success: Canvas issues an anonymous one before auth, so `complete_saml` accepts one only after posting an assertion and `sign_in` verifies it against `/api/v1/users/self` before writing it.
-- Answer `currentAuthenticator`'s challenge before reading the chooser — OIE offers `select-authenticator-authenticate` beside every challenge, and taking it loops forever.
-- The login page names `stateToken` several times; the first is a fragment introspect rejects as "session has expired", so `state_token_candidates` tries every plausible one.
-- Only `/idp/idx/introspect` takes `stateToken`; every later call sends `stateHandle`.
-- An Okta credential call falls back to the keychain only on `KeydError::Absent`, and a sign-in never falls back: with keyd absent it is `LoginError::Broker`, and nothing mints a session outside keyd.
-- Never run the flow around the guard or loop a sign-in on a 401: a burst of rejected requests must be one login, or Okta locks the account.
-- A rejected password is cleared and automatic sign-in paused, or every automatic path would replay it until Okta locks the account.
-- A TOTP seed cannot be recovered from codes; getting it means re-enrolling the factor.
+
 - `setCookies:completionHandler:` must get a real block — nil segfaults the app seconds later from a WebKit-only stack.
 - WebView2 cookie reads must run on a worker thread, and queued writes/deletes must be read back before navigation or sign-out.
 - WebKit drops an API-set cookie that would replace an HttpOnly one a server set, with no error. Seeding deletes same-named cookies for the host and its parent domains before writing host copies, and records the copies so capture can prefer a server's rotation.
@@ -818,6 +551,3 @@ existing query 403s, as does the bare URL.
 - WebKit holds the data store's delegate weakly, so the delegate lives for the process; and it checks each `webCryptoMasterKey:` handler is called exactly once.
 - Ed's LTI redirect walk jars cookies per host, and Canvas's legs go through keyd, which attaches the cookie only to Canvas; it must never reach edstem.org.
 - UniMelb's `/login` is a portal page, not its IdP — detection tries `/login/saml` after it, and UniMelb's profile keeps `/login/saml` as its login path.
-- Never let a release build turn on `internal-okta` (or keyd core's `okta`): `app/scripts/bundle-config.test.mjs` fails on it, and the published app must have no automated sign-in.
-- keyd's site follows `Institution::names_okta`, never `is_okta`: tying it to the build would make every switch between an internal and a published build a move that drops the sessions.
-- The keychain service `com.oculus.unimelb-sso` is an identifier: renaming it orphans every saved password and setup key.

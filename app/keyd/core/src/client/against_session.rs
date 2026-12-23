@@ -8,8 +8,6 @@ use std::time::{Duration, Instant};
 
 use super::*;
 use crate::forward::Routes;
-#[cfg(feature = "okta")]
-use crate::okta::LoginError;
 use crate::ops::State;
 use crate::platform::{memory, Role};
 use crate::server::Server;
@@ -49,13 +47,9 @@ fn routes(canvas: &FakeOrigin, ed: &FakeOrigin) -> Routes {
         .unwrap()
 }
 
-/// A Canvas request with no session: keyd tries to sign in and has nothing
-/// to sign in with, or, in a build without the sign-in, it is just missing.
+/// A Canvas request with no session is just missing.
 fn no_canvas_session<T>(got: &Result<T, KeydError>) -> bool {
-    #[cfg(feature = "okta")]
-    return matches!(got, Err(KeydError::NoSession(_, LoginError::NotConfigured)));
-    #[cfg(not(feature = "okta"))]
-    return matches!(got, Err(KeydError::Missing(_)));
+    matches!(got, Err(KeydError::Missing(_)))
 }
 
 fn ok(body: &[u8]) -> Answer {
@@ -434,7 +428,6 @@ fn a_redirect_off_origin_is_returned_and_nothing_follows_it() {
     assert!(elsewhere.hits().is_empty());
 }
 
-#[cfg(not(feature = "okta"))]
 #[test]
 fn a_rejected_request_is_returned_as_it_is_and_its_cookie_is_not_kept() {
     let canvas = FakeOrigin::start(|_| Answer {
@@ -443,87 +436,19 @@ fn a_rejected_request_is_returned_as_it_is_and_its_cookie_is_not_kept() {
         body: b"{\"status\":\"unauthenticated\"}".to_vec(),
     });
     let ed = FakeOrigin::start(|_| ok(b""));
-    let dir = Scratch::new("client-rejected-no-okta");
+    let dir = Scratch::new("client-rejected");
     let cli = serve(Role::Cli, routes(&canvas, &ed), &dir);
     cli.session_put(SessionKind::Canvas, COOKIE).unwrap();
 
     let got = cli
         .send("canvas", "GET", "/api/v1/courses", &[], b"", WAIT)
         .unwrap();
-    assert_eq!((got.status, got.signin.is_none()), (401, true));
+    assert_eq!(got.status, 401);
     assert!(got.header("set-cookie").is_none());
     assert_eq!(canvas.hits().len(), 1, "sent once, no sign-in, no retry");
     cli.send("canvas", "GET", "/api/v1/users/self", &[], b"", WAIT)
         .unwrap();
     assert_eq!(canvas.hits()[1].header("cookie"), Some(COOKIE));
-}
-
-#[cfg(feature = "okta")]
-#[test]
-fn a_rejected_request_whose_sign_in_is_refused_carries_the_reason_to_the_client() {
-    let canvas = FakeOrigin::start(|_| Answer {
-        status: 401,
-        headers: vec![("Set-Cookie", "canvas_session=anon; Path=/".into())],
-        body: b"{\"status\":\"unauthenticated\"}".to_vec(),
-    });
-    let ed = FakeOrigin::start(|_| ok(b""));
-    let dir = Scratch::new("client-signin-refused");
-    let cli = serve(Role::Cli, routes(&canvas, &ed), &dir);
-    cli.session_put(SessionKind::Canvas, COOKIE).unwrap();
-    cli.sign_out().unwrap();
-    cli.session_put(SessionKind::Canvas, COOKIE).unwrap();
-
-    let got = cli
-        .send(
-            "canvas",
-            "GET",
-            "/api/v1/courses",
-            &[],
-            b"",
-            SESSION_TIMEOUT,
-        )
-        .unwrap();
-    assert_eq!(got.status, 401);
-    assert_eq!(got.signin, Some(LoginError::SignedOut));
-    assert_eq!(got.body, b"{\"status\":\"unauthenticated\"}");
-    assert!(got.header("set-cookie").is_none());
-    assert!(!format!("{got:?}").contains("SECRET"));
-
-    let mut got = cli
-        .send_stream("canvas", "GET", "/files/1", &[], b"", SESSION_TIMEOUT)
-        .unwrap();
-    assert_eq!(
-        (got.status, got.signin.clone()),
-        (401, Some(LoginError::SignedOut))
-    );
-    let mut body = Vec::new();
-    got.body.read_to_end(&mut body).unwrap();
-    assert_eq!(body, b"{\"status\":\"unauthenticated\"}");
-
-    // With no session at all it is an error that names the reason.
-    cli.session_clear(&SessionKind::ALL).unwrap();
-    let err = cli
-        .send(
-            "canvas",
-            "GET",
-            "/api/v1/courses",
-            &[],
-            b"",
-            SESSION_TIMEOUT,
-        )
-        .unwrap_err();
-    let KeydError::NoSession(detail, LoginError::SignedOut) = &err else {
-        panic!("{err:?}");
-    };
-    assert!(detail.contains("canvas"), "{detail}");
-    assert!(err.to_string().contains("could not sign in"), "{err}");
-    assert_eq!(err.kind(), "missing");
-
-    // Ed has no sign-in to refuse.
-    assert!(matches!(
-        cli.send("ed", "GET", "/api/user", &[], b"", SESSION_TIMEOUT),
-        Err(KeydError::Missing(_))
-    ));
 }
 
 #[test]
@@ -548,14 +473,9 @@ fn the_markers_round_trip_through_session_mark_sign_out_and_session_status() {
     assert_eq!(flags(&cli), (false, false));
 
     app.session_mark(true).unwrap();
-    std::fs::write(crate::paths::sign_in_record(&dir.0), "{\"x\":1}").unwrap();
     assert!(cli.sign_out().unwrap());
     assert_eq!(flags(&cli), (false, true));
     assert!(!cli.session_status().unwrap().canvas);
-    assert!(
-        crate::paths::sign_in_record(&dir.0).exists(),
-        "a sign-out keeps the attempt record"
-    );
     assert!(!cli.sign_out().unwrap(), "nothing left to drop");
 
     // A person signing in lifts the marker.

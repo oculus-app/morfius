@@ -1,6 +1,6 @@
-//! The login sessions an earlier version kept in files: Canvas's and Okta's
+//! The login sessions an earlier version kept in files: Canvas's and the SSO host's
 //! cookie headers and Ed's token. The first session op, session-route forward
-//! or sign-in after keyd starts moves each into the vault, once, and deletes
+//! after keyd starts moves each into the vault, once, and deletes
 //! the file. The vault's `keyd.imported.session.<kind>` marker is the record
 //! that a kind has been dealt with, so a cleared session is never brought
 //! back from an old file.

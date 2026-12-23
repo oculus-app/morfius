@@ -44,13 +44,6 @@ impl Keyd {
         Keyd::spawn(idle_secs, origins, Some("cli"))
     }
 
-    /// Like `start_with`, but no role is forced: a caller has the role its
-    /// executable's name gives it, and this process has none.
-    #[cfg(feature = "internal-okta")]
-    pub(crate) fn start_by_name(idle_secs: u64, origins: &[(&str, &str)]) -> Keyd {
-        Keyd::spawn(idle_secs, origins, None)
-    }
-
     fn spawn(idle_secs: u64, origins: &[(&str, &str)], role: Option<&str>) -> Keyd {
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);

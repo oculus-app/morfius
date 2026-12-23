@@ -1,15 +1,9 @@
 #[cfg(target_os = "macos")]
 use std::collections::HashSet;
 use std::sync::Mutex;
-#[cfg(feature = "internal-okta")]
-use std::time::Duration;
 
 use tauri::AppHandle;
 
-#[cfg(feature = "internal-okta")]
-use super::layout::page;
-#[cfg(feature = "internal-okta")]
-use super::page::reload_page;
 #[cfg(target_os = "macos")]
 use super::scope;
 pub(super) use super::scope::sent_to;
@@ -339,74 +333,6 @@ fn seed_webkit(
     if result.is_err() {
         elog!("[oculus] browser: could not reach the main thread to seed cookies");
     }
-}
-
-/// Okta's entry point for a SAML app (Canvas, a library, …). It renders the
-/// sign-in form when there is no Okta session, an auto-posting form when
-/// there is one. Only an Okta university has one; only an internal build
-/// signs in there for the student.
-#[cfg(feature = "internal-okta")]
-pub(super) fn is_sso_app_entry(url: &url::Url) -> bool {
-    institution::is_okta()
-        && url
-            .host_str()
-            .is_some_and(|h| institution::sso_host().as_deref() == Some(h))
-        && url.path().starts_with("/app/")
-        && url.path().ends_with("/sso/saml")
-}
-
-/// A page reached Okta's sign-in for a university app: if the browser holds no
-/// live Okta session, sign in headlessly (which saves Okta's cookies), seed
-/// them and reload. Asks Okta, not the page, whether a session exists.
-#[cfg(feature = "internal-okta")]
-pub(super) fn recover_sso(app: &AppHandle, id: u32) {
-    let Some(webview) = page(app, id) else {
-        return;
-    };
-    let app = app.clone();
-    std::thread::spawn(move || {
-        let Some(sso_host) = institution::sso_host() else {
-            return;
-        };
-        let Ok(sso) = format!("https://{sso_host}").parse::<url::Url>() else {
-            return;
-        };
-        let header = webview
-            .cookies_for_url(sso)
-            .map(|cookies| {
-                cookies
-                    .iter()
-                    .map(|c| format!("{}={}", c.name(), c.value()))
-                    .collect::<Vec<_>>()
-                    .join("; ")
-            })
-            .unwrap_or_default();
-        let me = format!("https://{sso_host}/api/v1/sessions/me");
-        // The identity provider sees the User-Agent every university request
-        // sends (`keyd_core::user_agent`, docs/sync.md).
-        let mut probe = ureq::get(&me)
-            .set("User-Agent", keyd_core::user_agent::BROWSER)
-            .timeout(Duration::from_secs(20))
-            .set("Accept", "application/json");
-        if !header.is_empty() {
-            probe = probe.set("Cookie", &header);
-        }
-        match probe.call() {
-            Ok(_) => return,
-            Err(ureq::Error::Status(404 | 401 | 403, _)) => {}
-            // Unreachable: no verdict, so no sign-in attempt.
-            Err(_) => return,
-        }
-
-        // The attempt guard in `okta::sign_in` keeps a session Okta will not
-        // honour from looping sign-ins.
-        elog!("[oculus] browser: tab {id} reached Okta sign-in with no session; signing in");
-        if !crate::auth::okta::try_auto_recover(&app, crate::auth::okta::Trigger::Browser) {
-            return;
-        }
-        let reload_app = app.clone();
-        seed_sessions(&app, move || reload_page(&reload_app, id, false));
-    });
 }
 
 #[cfg(target_os = "windows")]

@@ -255,30 +255,6 @@ fn only_the_bundles_own_executables_are_admitted_and_each_gets_its_role() {
     );
 }
 
-/// A keyd built without `internal-okta`, as every published one is, has no
-/// Okta op for anyone: each is an unknown op, even for the app.
-#[cfg(not(feature = "internal-okta"))]
-#[test]
-fn a_published_keyd_answers_no_okta_op() {
-    let b = bundle();
-    for name in ["app", "oculus"] {
-        for op in [
-            json!({"op": "okta_save", "username": "u", "password": "p", "totp_secret": "GEZD"}),
-            json!({"op": "okta_status"}),
-            json!({"op": "okta_forget"}),
-            json!({"op": "ensure_signed_in", "trigger": "manual"}),
-            json!({"op": "okta_resume"}),
-        ] {
-            let reply = ask(&b, &b.macos().join(name), op.clone());
-            assert_eq!(reply["error"], "request", "{name} {op}: {reply}");
-            assert!(
-                reply["detail"].as_str().unwrap().contains("unknown op"),
-                "{name} {op}: {reply}"
-            );
-        }
-    }
-}
-
 #[test]
 fn a_bundle_edited_after_signing_is_refused_for_everyone_in_it() {
     let b = bundle();

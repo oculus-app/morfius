@@ -128,9 +128,6 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   page("canvas", ["sign in", "login", "session", "authenticate", "connect", "disconnect"]),
   ...rows("canvas", "Canvas", [
     ["Canvas address", ["university", "url", "school", "institution"]],
-    ...(__INTERNAL_OKTA__
-      ? ([["Sign in without the browser", ["okta", "password", "keychain", "authenticator"]]] as const)
-      : []),
   ]),
   ...section("canvas", "Setup", ["onboarding", "first run", "welcome"], [
     ["Run setup again", ["onboarding", "start over"]],

@@ -25,7 +25,7 @@ from Rust, behind the seams in `app/src-tauri/src/parse/` and
 | Hand-built `multipart/form-data` (ureq 2 has none), shared by Groq and local MinerU | `app/src-tauri/src/runtime/multipart.rs` |
 | Crash-safe file/JSON ledger replace, wall clock, test scaffolding | `app/src-tauri/src/runtime/atomic_write.rs`, `app/src-tauri/src/runtime/clock.rs`, `app/src-tauri/src/test_support/` |
 | Credential broker `oculus-keyd`: its `main`, its core (vault, wire format, ops, server loop, client), its OS adapters, and its installer | `app/keyd/src/main.rs`, `app/keyd/core/src/`, `app/keyd/core/src/platform/`; `app/src-tauri/src/auth/keyd/` |
-| Credential storage (keychain, and `CloudKey` for the three cloud keys keyd holds), the keyd client; provider probes; the Okta calls, which keyd answers or the keychain does when it is absent | `app/src-tauri/src/providers/credentials/`, `app/keyd/core/src/client.rs`; `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/voyage.rs`, `app/src-tauri/src/providers/groq.rs`, `app/src-tauri/src/auth/okta/` |
+| Credential storage (keychain, and `CloudKey` for the three cloud keys keyd holds), the keyd client; provider probes | `app/src-tauri/src/providers/credentials/`, `app/keyd/core/src/client.rs`; `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/voyage.rs`, `app/src-tauri/src/providers/groq.rs` |
 | Lecture video server | `app/src-tauri/src/lectures/media.rs` |
 | This machine's addresses, observed once for the process (device sharing subscribes) | `app/src-tauri/src/runtime/network/` |
 | Device-sharing server, on the LAN only while a drawing is shared ([device-sharing.md](./device-sharing.md)) | `app/src-tauri/src/companion/` |
@@ -85,7 +85,7 @@ its failure rules are in [parsing.md](./parsing.md).
   Tauri's command thread.
   Upload batches serialize their name allocation.
 - Credentials go keychain → in-process client, except the Voyage, MinerU and
-  Groq keys and the Okta sign-in credentials while keyd is installed
+  Groq keys while keyd is installed
   ([below](#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
   No key enters SQLite, the WebView, a health response or a progress event.
   The local engines need none.
@@ -140,11 +140,7 @@ with the app's icon.
 - **The wire format** is one JSON line, then `body_len` raw bytes if the
   header names them; replies have the same shape. One module writes and reads
   it for keyd and every client (`app/keyd/core/src/framing.rs`). Ops: `ping` (version, source
-  hash, pid), `has`, `store`, `delete`, `forward`, `webcrypto_key`, in an
-  internal build the Okta ops `okta_save`, `okta_forget`, `okta_status`,
-  `ensure_signed_in` and `okta_resume`
-  ([auth.md](./auth.md#okta-automated-sign-in-is-internal-only)), and the
-  session ops `session_get`, `session_put`, `session_clear`, `session_status`,
+  hash, pid), `has`, `store`, `delete`, `forward`, `webcrypto_key`, the session ops `session_get`, `session_put`, `session_clear`, `session_status`,
   `session_mark` and `sign_out` ([auth.md](./auth.md#with-keyd-installed-keyd-holds-the-login-sessions)),
   and `site_set` ([auth.md](./auth.md#keyd-sends-the-session-only-to-the-profiles-university)).
   No op reads a stored secret back: none returns a key, a password, a seed or
@@ -153,17 +149,14 @@ with the app's icon.
   ([auth.md](./auth.md#webkits-webcrypto-master-key-comes-from-keyd-per-build)).
   The one reply that carries a cookie is `session_get`, to the app. Only `forward` takes a body. Failures are `{"error": kind, "detail": …}`:
   `request`, `caller`, `keychain` (the master key, an old item or WebKit's
-  WebCrypto item refused or failed), `vault`, `record` (the sign-in attempt record, or a marker file, could
-  not be replaced), `missing` (a `canvas` one may carry the refused sign-in as
-  `signin`) and `upstream`.
+  WebCrypto item refused or failed), `vault`, `record` (a marker file could not be written), `missing` and `upstream`.
 - **`forward` sends one request with the credential added; the credential
   never leaves.** The request names a route (`secret`), `method` (GET or
   POST, and PUT on `ed`: a route's `methods`), `path`, `headers`, and
   optionally `"stream": true`; keyd sends it to the route's origin and
   attaches the credential from the vault. A cloud route's origin is fixed; `canvas` and `ed` go to the site's
   ([auth.md](./auth.md#keyd-sends-the-session-only-to-the-profiles-university)). Routes
-  are `app/keyd/core/src/forward/route.rs`; a name with no route (Okta's, a
-  `session.*` name) cannot be forwarded:
+  are `app/keyd/core/src/forward/route.rs`; a name with no route (a `session.*` name) cannot be forwarded:
 
   | Route | Origin | Under | Credential |
   | --- | --- | --- | --- |
@@ -197,11 +190,7 @@ with the app's icon.
     redirect, are merged into `session.canvas` under the vault lock, except
     those of a rejected answer
     ([auth.md](./auth.md#with-keyd-installed-keyd-holds-the-login-sessions)).
-  - **In an internal build, `canvas` signs in again when its session is
-    rejected** and sends the request once more; a published keyd, and `ed`
-    always, return the rejection as it is. The reply may carry `signin`, the
-    sign-in that was refused
-    ([auth.md](./auth.md#a-rejected-canvas-request-signs-in-once-and-is-sent-once-more)).
+  - **A rejected session is returned as it is**, on `canvas` and `ed` alike ([auth.md](./auth.md#a-rejected-canvas-request-is-returned-as-it-is)).
   - **`"stream": true`** replies `{"status", "headers"}` with no `body_len`,
     then the body until keyd closes the connection after the origin's last
     byte. There is no size cap and no keyd-side deadline, and neither the vault
@@ -211,11 +200,7 @@ with the app's icon.
     reply stays the default, capped at 256 MiB.
   - The log line names the route, status and byte counts, never a path, header
     or body.
-  The Okta sign-in (`okta/flow.rs`) is built to send the same request in
-  keyd and in the app, whose ureq also enables `cookies` and `gzip` through
-  feature unification: each request gets a new agent, so no cookie store
-  has anything to replay beside the flow's own `Cookie` header, and each asks
-  for `Accept-Encoding: identity`.
+  
 - **The cloud keys' old keychain items are imported on first use.** The
   first `has` or `forward` for `voyage`, `mineru` or `groq` copies that
   name's old item (`com.tchan.oculus.voyage`, `.mineru`, `.groq`) into the
@@ -224,9 +209,7 @@ with the app's icon.
   a deleted key never comes back from the old item. An import leaves the old
   item in the keychain, which the app reads when keyd is absent; `delete`
   removes it too, best effort, and replies `legacy`: `removed`, `absent`,
-  `failed` or `refused`, with the vault delete standing either way. The Okta
-  items are imported the same way, by `okta_status` and the sign-in, and
-  `okta_save` marks them; `okta_forget` marks and removes them. Entries under
+  `failed` or `refused`, with the vault delete standing either way. Entries under
   `keyd.` are bookkeeping no op can name (`app/keyd/core/src/names.rs`).
 - **The caller check runs once per connection, before any request is read.** The peer's uid must
   be keyd's. A bundled keyd then admits only executables inside the outermost
@@ -251,7 +234,7 @@ with the app's icon.
   (`State::dispatch`): every op but `ping` needs `app` or `cli`, because under
   an ad-hoc keyd every executable in the install (ffmpeg ships in it) passes
   the caller check;
-  `okta_resume` (internal builds), `session_get` and `webcrypto_key` need `app`. `ping` answers whoever was
+  `session_get` and `webcrypto_key` need `app`. `ping` answers whoever was
   admitted, for diagnostics.
 - **A client checks keyd before it sends anything.** On macOS `connect`
   reads the listener's audit token and signature
@@ -274,15 +257,7 @@ with the app's icon.
   checks the answer against the running code: a team must anchor it, and no
   team must mean no Apple certificate, so swapping the file for an ad-hoc
   copy never turns a signed keyd or app to the ad-hoc rules.
-- **An internal keyd holds the Okta credentials and runs the sign-in.** The username,
-  password and TOTP seed are vault entries, written together by `okta_save`
-  (which validates) and removed together by `okta_forget`. `ensure_signed_in`
-  runs `keyd_core::okta::sign_in` (flow, attempt guard, log) once at a time
-  and answers with the outcome as a `LoginError`, never a cookie; the Canvas
-  and Okta sessions it mints are vault entries, beside Ed's, and keyd also
-  owns the authenticated and signed-out markers
-  ([auth.md](./auth.md#with-keyd-installed-keyd-holds-the-credentials-and-runs-the-sign-in)).
-- **Voyage, MinerU, Groq and the Okta sign-in go through it.** `credentials::Credentialed`
+- **Voyage, MinerU and Groq go through it.** `credentials::Credentialed`
   (`keyd_core::client::Client`, `app/keyd/core/src/client.rs`) is the client.
   It shares a pool of up to 8 idle connections across its clones: a clean
   buffered reply returns its connection to the pool, while `send_stream`
@@ -297,13 +272,11 @@ with the app's icon.
   installed (`KeydError::Absent`), the only case in which a caller reads the
   keychain itself; every other error surfaces. The Voyage and MinerU clients,
   Groq transcription, the three keys' Settings commands
-  (`credentials::CloudKey`) and the Okta calls (`auth/okta/`) use it
+  (`credentials::CloudKey`) use it
   ([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-oculus-process-holds-the-voyage-key),
   [parsing.md](./parsing.md#with-oculus-keyd-installed-no-oculus-process-holds-the-mineru-token),
   [viewers.md](./viewers.md)). A request's timeout is the caller's own, and
-  Groq's upload has none, and neither has `ensure_signed_in`; a session route
-  takes `client::SESSION_TIMEOUT` (ten minutes per read), because a rejected
-  request waits for a sign-in.
+  Groq's upload has none; a session route takes `client::SESSION_TIMEOUT` (ten minutes per read).
 - `keyd::ensure_installed` runs at app startup, before the session is
   restored (which asks keyd), and does nothing in a dev
   build; a dev install is the preflight's ([cli.md](./cli.md)). A release
@@ -320,9 +293,7 @@ with the app's icon.
 
 macOS suspends an off-screen WKWebView's content process, which freezes
 anything running in it mid-run with nothing to catch. So the scrape engine is
-`app/src-tauri/src/sync/`, and the headless Okta sign-in
-(`app/keyd/core/src/okta/`) runs in Rust too, inside keyd. Never move background work into
-a WebView.
+`app/src-tauri/src/sync/`. Never move background work into a WebView.
 
 ## One address observer
 
@@ -451,9 +422,7 @@ on Windows. Inside:
   ([sync.md](./sync.md#ed-content-is-a-custom-xml-dialect)), and
   `file-manifest.json` — what each synced Canvas file was when it was last
   downloaded.
-- `canvas-session/`: the authenticated flag, the signed-out marker and the
-  sign-in attempt record, with `okta-sign-in.log` beside it
-  ([auth.md](./auth.md)). The sessions themselves are in the vault.
+- `canvas-session/`: the authenticated flag and the signed-out marker ([auth.md](./auth.md)). The sessions themselves are in the vault.
 - `vault.bin` and its `vault.bin.lock`, `keyd.sock` (launchd's), and `bin/`
   with a dev-installed `Oculus Helper.app` and keyd's `oculus-keyd.stamp`
   ([above](#oculus-keyd-is-the-only-process-meant-to-read-its-key)), and

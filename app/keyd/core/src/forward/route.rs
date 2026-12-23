@@ -280,15 +280,7 @@ mod tests {
                 "{name}"
             );
         }
-        for name in [
-            "okta.username",
-            "okta.password",
-            "okta.totp_secret",
-            "session.canvas",
-            "session.sso",
-            "sso",
-            "nope",
-        ] {
+        for name in ["session.canvas", "session.sso", "sso", "nope"] {
             assert!(routes.get(name).is_none(), "{name}");
         }
     }

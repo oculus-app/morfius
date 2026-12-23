@@ -27,12 +27,9 @@ fn answer(status: u16, headers: &[(&str, &str)], body: &[u8]) -> (Value, Vec<u8>
     (json!({"status": status, "headers": headers}), body.to_vec())
 }
 
-/// A rejected answer with the sign-in an internal keyd refused beside it; a
-/// published build never reads `signin` and sees a plain rejection.
+/// A rejected answer.
 fn refused(status: u16) -> (Value, Vec<u8>) {
-    let (mut header, body) = answer(status, &[], b"{}");
-    header["signin"] = json!({"result": "error", "code": "paused", "detail": "bad password"});
-    (header, body)
+    answer(status, &[], b"{}")
 }
 
 #[derive(Default)]

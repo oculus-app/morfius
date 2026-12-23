@@ -234,7 +234,7 @@ impl Canvas {
     }
 
     fn latch<T>(&self, result: Result<T, CanvasError>) -> Result<T, CanvasError> {
-        if let Err(e @ CanvasError::Expired(_)) = &result {
+        if let Err(e @ CanvasError::Expired) = &result {
             self.expired
                 .lock()
                 .unwrap()
@@ -271,7 +271,7 @@ impl Canvas {
 
     /// One GET to Canvas. The first API 404 probes `/api/v1/users/self` while
     /// concurrent 404s wait on that one probe, then each retries once if it
-    /// answered 2xx (keyd omits `signin` on success, so we cannot skip it).
+    /// answered 2xx.
     fn get_hop(&self, url: &url::Url) -> Result<Hop, CanvasError> {
         let checked_before = matches!(*hold(&self.session_check.0), SessionCheck::Done(_));
         let hop = self.hop("GET", url, &[], b"")?;
@@ -334,7 +334,7 @@ impl Canvas {
         let outcome = match self.resolve("/api/v1/users/self") {
             Ok(probe_url) => match self.hop("GET", &probe_url, &[], b"") {
                 Ok(me) if (200..300).contains(&me.status) => ProbeOutcome::Retry,
-                Err(e @ CanvasError::Expired(_)) => ProbeOutcome::Expired(e),
+                Err(e @ CanvasError::Expired) => ProbeOutcome::Expired(e),
                 _ => ProbeOutcome::Keep,
             },
             Err(_) => ProbeOutcome::Keep,
@@ -406,7 +406,7 @@ impl Canvas {
                 SessionProbe::Unreachable(format!("Canvas returned HTTP {}", r.status))
             }
             Ok(r) => SessionProbe::Rejected(format!("Canvas returned HTTP {}", r.status)),
-            Err(e @ CanvasError::Expired(_)) => SessionProbe::Rejected(e.to_string()),
+            Err(e @ CanvasError::Expired) => SessionProbe::Rejected(e.to_string()),
             Err(e) => SessionProbe::Unreachable(e.to_string()),
         }
     }

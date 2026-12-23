@@ -112,9 +112,7 @@ jobs:
         run: bun run test
       - name: Type-check and bundle the frontend
         run: bun run build
-      # Now that dist/ exists, its check runs too: no Okta automated sign-in
-      # in a published bundle (docs/auth.md#okta-automated-sign-in-is-internal-only).
-      - name: The bundle carries no internal Okta sign-in
+      - name: The bundle config agrees with CI and the release
         run: bun test scripts/bundle-config.test.mjs
       # Native release-profile tests embed this same frontend through Tauri.
       - uses: actions/upload-artifact@v4
@@ -187,9 +185,6 @@ jobs:
       # stage-cli is what bootstraps the oculus sidecar on a fresh checkout.
       - name: Build and stage the oculus CLI
         run: bun run stage-cli
-      # The published build first; then the internal one (`internal-okta`,
-      # keyd core's `okta`), so the Okta sign-in no release carries still
-      # builds. Release profile, to reuse the published build's artifacts.
       - name: Clippy
         working-directory: app
         run: |
@@ -197,24 +192,15 @@ jobs:
           (cd keyd/core && cargo clippy --locked --all-targets --features server,client,test-support -- -D warnings)
           (cd keyd && cargo clippy --locked --all-targets -- -D warnings)
           (cd keyd && cargo clippy --locked --all-targets --features dev -- -D warnings)
-      - name: Clippy, internal build
-        working-directory: app
-        run: |
-          (cd src-tauri && cargo clippy --release --locked --workspace --all-targets --features internal-okta -- -D warnings)
-          (cd keyd/core && cargo clippy --locked --all-targets --all-features -- -D warnings)
-          (cd keyd && cargo clippy --locked --all-targets --features dev,internal-okta -- -D warnings)
       - name: Rust tests
         working-directory: app/src-tauri
         run: cargo test --release --locked --workspace
-      - name: Rust tests, internal build
-        working-directory: app/src-tauri
-        run: cargo test --release --locked --workspace --features internal-okta
-      - name: keyd core tests, published and internal
+      - name: keyd core tests
         working-directory: app/keyd/core
-        run: cargo test --locked --features server,client,test-support && cargo test --locked --all-features
-      - name: keyd tests, release policy, dev and internal
+        run: cargo test --locked --features server,client,test-support
+      - name: keyd tests, release policy and dev
         working-directory: app/keyd
-        run: cargo test --locked && cargo test --locked --features dev && cargo test --locked --features dev,internal-okta
+        run: cargo test --locked && cargo test --locked --features dev
       - name: CLI reference matches the binary
         run: |
           bun run docs:cli --staged
@@ -280,9 +266,9 @@ jobs:
       - name: Rust tests
         working-directory: app/src-tauri
         run: cargo test --release --locked --workspace --no-fail-fast
-      - name: keyd core tests, published and internal
+      - name: keyd core tests
         working-directory: app/keyd/core
-        run: cargo test --locked --features server,client,test-support && cargo test --locked --all-features
+        run: cargo test --locked --features server,client,test-support
       - name: keyd tests with the release policy
         working-directory: app/keyd
         run: cargo test --locked

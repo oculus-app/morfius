@@ -1,8 +1,8 @@
 //! The three login sessions keyd holds for the Oculus app and CLI: Canvas's
-//! cookie header, Okta's cookie header (only the in-app browser replays it)
+//! cookie header, the SSO host's cookie header (only the in-app browser replays it)
 //! and Ed's `x-token`. Each is one string in the vault. `forward` attaches
 //! them to requests for their own origin; only `session_get`, to the app,
-//! returns one. The cookie rules (`cookie`) are shared with the sign-in's jar;
+//! returns one. The cookie rules (`cookie`) are shared with the client;
 //! the vault side (`store`) is keyd's.
 
 pub mod cookie;
