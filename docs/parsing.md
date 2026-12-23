@@ -655,6 +655,15 @@ It has no formulas or merges, so it is only the table.
 - **A merged block repeats its value** in every cell it covers, so each row
   reads on its own (a rubric's section label, a grouped header). xlsx and xls
   record merges; calamine reads none from ods, whose blocks stay top-left only.
+- **A sheet may span 2,000,000 cells**, empty ones between included
+  (`MAX_SHEET_CELLS` in `pages/sheets/workbook.rs`): calamine allocates the
+  whole rectangle from the first to the last used cell, so two cells at `A1`
+  and `XFD1048576` would ask for 512 GiB. An xlsx or xlsb is read cell by cell
+  first, for the rectangle it covers, and stops at the first cell past the
+  limit; every format's finished grid is checked again before any text is
+  built (xls and ods grids exist once the workbook opens, bounded by their
+  formats and calamine's own cell limit). A sheet past it is
+  `SHEET_UNREADABLE`, and the detail on stderr names its rows and columns.
 - **`Formulas:` follows the table** when the sheet has any: one bullet per
   pattern, in order of its first cell. Cells whose formulas match once each
   A1 reference is made relative to its own cell (`$` parts stay absolute) —
