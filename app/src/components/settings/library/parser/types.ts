@@ -13,8 +13,6 @@ export interface ParseSettings {
   credentials_ready: boolean;
   /** The keychain or oculus-keyd refused to say whether a token is saved. */
   credentials_error: string | null;
-  /** Download results through MinerU's expired CDN certificate. */
-  accept_expired_result_cert: boolean;
   engines: EngineOption[];
 }
 

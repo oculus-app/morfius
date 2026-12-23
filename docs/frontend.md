@@ -752,10 +752,9 @@ its own focusable, `data-selectable` scroller, so the keyboard can scroll it and
   token row shows only under Cloud; the address and a four-state status line
   (reachable, unreachable, `version_mismatch`, not asked yet — never drawn as a
   failure) only under Local. Engine lists and refusals come from Rust. Saving a
-  token checks it and lifts the parse latch. "Accept an expired download
-  certificate" is off until the student turns it on; Cloud states where
-  PDFs go (PRC-hosted, no deletion guarantee). See
-  [parsing.md](./parsing.md#minerus-result-cdn-and-its-expired-certificate).
+  token checks it and lifts the parse latch. Cloud states where PDFs go
+  (PRC-hosted, no deletion guarantee). See
+  [parsing.md](./parsing.md#minerus-result-downloads-use-the-ordinary-tls-check).
 - **"Office documents" says which LibreOffice makes Office files' PDFs**
   (`OfficeRow`, under either engine): Not installed with Download and its
   size, the download's count, bar and Cancel, Found with its version and

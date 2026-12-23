@@ -17,7 +17,6 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Result content-list loading; page rendering (shared by both engines) | `app/src-tauri/src/parse/mineru/mod.rs`, `app/src-tauri/src/parse/mineru/render/` |
 | Cloud submission queue (window, in-flight cap) | `app/src-tauri/src/parse/mineru/batch.rs` |
 | Cloud daily allowance + the two rate limiters | `app/src-tauri/src/parse/mineru/ledger.rs` |
-| Result-download TLS: the expired-certificate exception and its state | `app/src-tauri/src/parse/mineru/result_tls.rs`, `app/src/lib/pipeline/resultCert.ts`, `app/src/components/sync/ResultCertWarning.tsx` |
 | Token bucket, semaphore, retry ladder (shared with Voyage) | `app/src-tauri/src/providers/ratelimit/` |
 | The `parse-status` event and shared wire payload | `app/src-tauri/src/parse/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
 | Call site; one thread per PDF | `app/src-tauri/src/sync/parse.rs`, `app/src-tauri/src/sync/phases/output.rs` |
@@ -33,31 +32,17 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Failure vocabulary, rendered | `app/src/lib/pipeline/parseState.ts` |
 | Live job state, per-file failures, the app-wide latch | `app/src/stores/sync/parseStore.ts` |
 | Background recovery sweep | `app/src/hooks/sync/useQualitySweep.ts` |
-| Settings UI (engine, token, expired-certificate switch, endpoint, server status) | `app/src/components/settings/library/ParserSection.tsx` |
+| Settings UI (engine, token, endpoint, server status) | `app/src/components/settings/library/ParserSection.tsx` |
 | The token field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useMineruKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
 
-## MinerU's result CDN and its expired certificate
+## MinerU's result downloads use the ordinary TLS check
 
-Results download from `cdn-mineru.openxlab.org.cn`, whose certificate has
-expired. Settings → Parsing's "Accept an expired download certificate" is off
-unless the student turns it on (`StoredParseSettings::accepts_expired_result_cert`:
-only a stored `true` counts). On, `result_tls` re-verifies that host's expired
-certificate as of its last valid second: chain, signatures and host name are
-still checked, only the clock is excused. Any other host or certificate error
-is refused, and a renewed certificate passes the ordinary check, so the
-exception lapses on its own. Each handshake records what it found.
-
-- Off, a download whose handshake rustls refused for an expired certificate
-  fails at once, without the other two attempts, as `Offline` with
-  `EXPIRED_REFUSED` (`result_transport_failure`,
-  `parse/mineru/client/protocol.rs`), which names the setting and local
-  MinerU as the two ways on. Any other transport failure — DNS, a timeout,
-  a reset — keeps its own detail and is retried, whatever the last handshake
-  recorded, and on, no failure is called the certificate; the Sync pipeline's
-  `ResultCertWarning` reads "Parse results blocked", and Settings → Parsing
-  says the same under the switch.
-- On and in use, the warning reads "Expired certificate" and Settings says
-  results are downloading anyway.
+Results download from `cdn-mineru.openxlab.org.cn` with ureq's default TLS,
+the same check as every other request: an expired or otherwise bad certificate
+fails the download. There is no setting that excuses one. The failure is
+`Offline` after the three attempts, and its detail keeps rustls' reason
+("certificate expired"); local MinerU is the way on while the CDN's
+certificate is bad.
 
 ## Nothing falls back, so a failed parse must surface
 
@@ -571,8 +556,7 @@ The window is **5 s or 20 files**, with **8 batches in flight**.
   window gathers only smaller files.
 - **Within a batch, the smallest file is `PUT` first.**
 - **Uploads and result downloads end on a stall, never a deadline**
-  (`TRANSFER_STALL`, 120 s without a byte, in `mineru/client/mod.rs` and
-  `result_tls::agent`). ureq's overall `timeout` would fail a slow but moving
+  (`TRANSFER_STALL`, 120 s without a byte, in `mineru/client/mod.rs`). ureq's overall `timeout` would fail a slow but moving
   `PUT` at its response read, after every byte had gone up.
 
 - **Pages come from `content_list.json`, never the ZIP's flat `.md`**, which
