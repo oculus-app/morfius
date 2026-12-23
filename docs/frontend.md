@@ -40,7 +40,7 @@ library files; the rest of the frontend has its own pages:
 | Settings → Device sharing: what sharing is, live shares with Stop and Stop all ([device-sharing.md](./device-sharing.md#desktop-ui)) | `app/src/pages/settings/integrations/DeviceSharingPage.tsx`, `app/src/components/settings/sharing/` |
 | Settings → Calendars: the sync row, Oculus's three calendars, the student's calendars by source with their Show and agent switches, and the Add calendar slot ([calendar.md](./calendar.md#imported-calendars-are-read-only-and-replaced-per-calendar)) | `app/src/pages/settings/integrations/CalendarsPage.tsx`, `app/src/components/settings/calendars/` |
 | Settings → Skills and MCP: the page and its three tabs (`SkillsAndMcpSection`, `SkillsTab`, `ServersTab`, `PluginsTab`), skill rows (`SkillRows.tsx`), a plugin's row on the Skills tab (`PluginSkillsRow.tsx`), the plugin row and what it opens on (`PluginRow.tsx`, `OpenableRow.tsx`), a shipped or fetched icon (`ShippedIcon.tsx`) and the session's site icons (`siteIcons.ts`), shared cells, switches, the jump from a plugin's skill or server to its plugin's row and the hint on that row, the sticky folding group bands and their "Turn all" (`parts.tsx`), row and group glyphs (`glyphs.ts`), the Filter menu and its state (`ExtrasFilterMenu.tsx`, `useExtrasFilter.ts`), the cached `harness_extras` read, the chained `harness_extras_set` writes and removes (`useExtras`), a skill's files (`SkillDialog`, `SkillFiles`), the check for updates and the update review (`update/`), and the pure first-sentence, search, filter, grouping, count, switch and update helpers ([harness.md](./harness.md#settings--skills-and-mcp-lists-what-each-agent-loads-and-switches-it)) | `app/src/pages/settings/integrations/SkillsPage.tsx`, `app/src/components/settings/skills/`, `app/src/lib/harness/extras.ts` |
-| Settings → About & Licenses: the version, Oculus's licence, where data goes, the third-party notices; the data-flow list onboarding shares | `app/src/pages/settings/AboutPage.tsx`, `app/tests/components/settings/aboutPage.test.tsx`, `app/src/lib/about/about.ts`, `app_about` in `app/src-tauri/src/shell/about.rs`, `app/src/lib/privacy/dataFlows.ts`, `app/src/components/privacy/DataFlowList.tsx` |
+| Settings → About & Licenses: the version and its updates, Oculus's licence, where data goes, the third-party notices; the data-flow list onboarding shares | `app/src/pages/settings/AboutPage.tsx`, `app/src/components/settings/about/UpdateRow.tsx`, `app/tests/components/settings/aboutPage.test.tsx`, `app/src/lib/about/about.ts`, `app_about` in `app/src-tauri/src/shell/about.rs`, `app/src/lib/privacy/dataFlows.ts`, `app/src/components/privacy/DataFlowList.tsx` |
 | Parser and embedding engine selection UI | `app/src/components/settings/shared/EngineSelect.tsx` |
 | Parse state, pipeline ledger, recovery sweep | `app/src/lib/pipeline/parseState.ts`, `app/src/stores/sync/parseStore.ts`, `app/src/stores/sync/pipelineStore.ts`, `app/src/hooks/sync/useQualitySweep.ts` |
 | Scraped document metadata loaders | `app/src/hooks/data/useCourseFileData.ts`, `app/src/hooks/data/useModuleTocs.ts` |
@@ -733,6 +733,10 @@ Readers subscribe narrowly (`useSyncCount`, `useSubjectProgress(code)`,
 | The rail's Sync item | The busy dot while `scraping` |
 
 ## Settings → About & Licenses reads one command
+
+The Version section also holds the Updates row, which reads `useUpdateStore`
+rather than `app_about`; what it shows and does is in
+[updater.md](./updater.md#the-app-checks-quietly-and-installs-on-request).
 
 `app_about` answers the version (`package_info`) and the texts of `LICENSE`
 and `THIRD-PARTY-NOTICES.txt`, compiled into the binary, so the page shows

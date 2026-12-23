@@ -87,6 +87,7 @@ Licenses shows it again.
 | YouTube and Vimeo (oEmbed) | The address of a video embedded in a course page, for its title and thumbnail | When a page with one is shown |
 | GitHub (`codeload.github.com`) | Requests for the repositories of agent skills already installed on this computer | Only when you check for or apply skill updates in Settings |
 | Remote MCP server and plugin hosts | A request for each listed site's favicon; nothing of yours | Only when you open Settings → Skills and MCP with remote servers or plugins configured |
+| GitHub (`github.com`, and the hosts that serve release files) | A request for the latest release's update list; nothing of yours. An update is downloaded, and its signature checked, only when you press Install | At launch, and when you press Check for updates in Settings → About |
 | npm, Homebrew, the agents' own sites, Hugging Face, GitHub, LibreOffice | Requests to download or update agent CLIs, models and LibreOffice; nothing of yours | When you install, update or download one |
 
 Lecture recordings whose Echo360 copyright settings turn download off stay on

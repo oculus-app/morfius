@@ -15,6 +15,7 @@ import {
 import { useActivityPing } from "@/hooks/backend/useActivityPing";
 import { useCalendarAutoSync } from "@/hooks/backend/useCalendarAutoSync";
 import { useJobAudit } from "@/hooks/agents/useJobAudit";
+import { useUpdateCheck } from "@/hooks/shell/useUpdateCheck";
 import { useBrowserTabs } from "@/hooks/shell/useBrowserTabs";
 import { useBrowserDownloads } from "@/hooks/shell/useBrowserDownloads";
 import { BrowserDownloadDialog } from "@/pages/tools/browser/downloads/BrowserDownloadDialog";
@@ -71,6 +72,8 @@ export default function AppLayout() {
   useActivityPing();
 
   useJobAudit();
+
+  useUpdateCheck();
 
   useEffect(() => containSelection(), []);
 

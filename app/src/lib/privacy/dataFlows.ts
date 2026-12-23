@@ -72,6 +72,12 @@ export const DATA_FLOWS: readonly DataFlow[] = [
     when: "Only when you open Settings → Skills and MCP with remote servers or plugins configured.",
   },
   {
+    service: "Oculus updates",
+    hosts: "github.com, and the GitHub hosts that serve release files",
+    what: "A request for the latest release's update list. Nothing of yours is sent. An update itself is downloaded, and its signature checked, only when you press Install.",
+    when: "At launch, and when you press Check for updates in Settings → About.",
+  },
+  {
     service: "Downloads and update checks",
     hosts: "npm, Homebrew, the agents' own sites, Hugging Face, GitHub, LibreOffice",
     what: "Requests for agent CLIs, models (Whisper, narration, S1-mini) and LibreOffice. Nothing of yours is uploaded.",

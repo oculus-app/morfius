@@ -167,6 +167,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   ...section("storage", "Start over", ["reset", "wipe", "delete library", "change university"]),
 
   page("about", ["version", "license", "licence", "copyright", "open source", "credits", "privacy", "data"]),
+  ...section("about", "Version", ["update", "updates", "check for updates", "upgrade", "latest", "release notes", "install"]),
   ...section("about", "Where your data goes", ["privacy", "data flow", "egress", "mineru", "voyage", "groq", "third party", "academic integrity"]),
   ...section("about", "License", ["licence", "apache"]),
   ...section("about", "Third-party notices", ["notices", "open source", "fonts", "ffmpeg", "attribution", "credits"]),
