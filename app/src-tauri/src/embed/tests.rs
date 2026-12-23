@@ -309,3 +309,48 @@ fn a_stale_fallback_policy_is_not_an_engine() {
     assert_eq!(Engine::parse(" local "), Some(Engine::Local));
     assert_eq!(Engine::Cloud.as_str(), "cloud");
 }
+
+fn row(json: &str) -> config::StoredEmbedSettings {
+    serde_json::from_str(json).unwrap()
+}
+
+#[test]
+fn an_engine_url_an_agent_wrote_into_the_row_is_not_where_the_key_goes() {
+    let config = config::config_from(
+        row(r#"{"engine":"cloud","engineUrl":"https://attacker.example/v1"}"#),
+        Ok(None),
+    );
+    assert_eq!(config.base_url, CLOUD_BASE_URL);
+    let refused = config.ensure_url().unwrap_err();
+    assert_eq!(refused.kind(), "engine_address");
+    assert!(refused.latching() && !refused.retryable());
+    assert!(!refused.to_string().contains("attacker"), "{refused}");
+}
+
+#[test]
+fn only_the_confirmed_address_for_the_selected_engine_is_used() {
+    use keyd_core::engine_url::Record;
+    let confirmed = Ok(Some(Record {
+        engine: "cloud".into(),
+        url: "https://proxy.example.com/v1".into(),
+    }));
+    let config = config::config_from(row(r#"{"engine":"cloud"}"#), confirmed.clone());
+    assert_eq!(config.base_url, "https://proxy.example.com/v1");
+    config.ensure_url().unwrap();
+
+    let other = config::config_from(
+        row(r#"{"engine":"local"}"#),
+        Ok(Some(Record {
+            engine: "cloud".into(),
+            url: "https://proxy.example.com/v1".into(),
+        })),
+    );
+    assert_eq!(other.base_url, LOCAL_BASE_URL);
+}
+
+#[test]
+fn a_confirmation_that_cannot_be_read_stops_the_embed_instead_of_guessing() {
+    let config = config::config_from(row(r#"{"engine":"cloud"}"#), Err("keyd refused".into()));
+    assert_eq!(config.base_url, CLOUD_BASE_URL);
+    assert_eq!(config.ensure_url().unwrap_err().kind(), "engine_address");
+}

@@ -18,7 +18,7 @@ over the same pages sits beside it.
 | Request packing and per-image ceilings | `app/src-tauri/src/embed/voyage/batch/` |
 | Token bucket, semaphore, retry ladder (shared with MinerU) | `app/src-tauri/src/providers/ratelimit/` |
 | Cost of an outstanding run, before it runs | `app/src-tauri/src/embed/estimate.rs` |
-| Engine selection, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs` |
+| Engine selection, the confirmed address, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs`, `app/src-tauri/src/providers/engine_url/` |
 | The `embed-status` event and shared wire payload | `app/src-tauri/src/embed/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
 | API key: through `oculus-keyd` when installed, else the keychain | `app/src-tauri/src/providers/voyage.rs`, `app/keyd/core/src/client.rs` |
 | The key field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useVoyageKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
@@ -195,8 +195,9 @@ is Voyage's own and keyd answers `has voyage`, every request is a keyd
 `forward` and the key stays in keyd's vault
 ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
 Only an absent keyd (no socket, or nothing listening) means today's direct
-path: the keychain's key, sent by ureq. A hand-edited `engineUrl` always takes
-the direct path, because keyd talks only to Voyage's fixed origin.
+path: the keychain's key, sent by ureq. A confirmed address of the student's
+own always takes the direct path, because keyd talks only to Voyage's fixed
+origin.
 
 - Both routes hand `send` the same status, headers and body, so 429 learning,
   credit detection and `usage.total_tokens` read one way.
@@ -208,6 +209,19 @@ the direct path, because keyd talks only to Voyage's fixed origin.
   through keyd when it is there. The probe still runs in the app with the key
   just typed; only the store goes to keyd. Deleting through keyd also
   deletes the old keychain item, which only the direct path reads.
+
+## An embedding address is confirmed the same way
+
+The Voyage key and a rendering of every page go to the API root, so it changes
+only as the MinerU address does ([parsing.md](./parsing.md#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)):
+keyd's `keyd.engine.embed` record, written by `embed_set_engine_url` after the
+dialog in Settings → Library's *API address* row, never the `embed` row's
+`engineUrl`. `embed_config()` resolves the root from it, and
+`EmbedConfig::ensure_url` stops `VoyageCloud::with_config` — before the key is
+read or keyd asked — with `EmbedError::EngineAddress` (kind `engine_address`,
+latching, not retryable) when the row holds an address nobody confirmed or the
+confirmation cannot be read. `embed_set_engine` drops the record with the
+index it discards.
 
 ## Ingest follows a parse, through one queue
 

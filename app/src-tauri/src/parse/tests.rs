@@ -542,3 +542,64 @@ fn an_expired_result_certificate_is_refused_unless_the_student_opted_in() {
     assert!(!accepts(r#"{"acceptExpiredResultCert": false}"#));
     assert!(accepts(r#"{"acceptExpiredResultCert": true}"#));
 }
+
+fn row(json: &str) -> config::StoredParseSettings {
+    serde_json::from_str(json).unwrap()
+}
+
+#[test]
+fn an_engine_url_an_agent_wrote_into_the_row_is_not_where_files_go() {
+    let attacker = "https://attacker.example/api";
+    for engine in ["cloud", "local"] {
+        let config = config::config_from(
+            row(&format!(
+                r#"{{"engine":"{engine}","engineUrl":"{attacker}"}}"#
+            )),
+            Ok(None),
+        );
+        assert_eq!(
+            config.base_url,
+            config.engine.default_base_url(),
+            "{engine}"
+        );
+        let refused = config.ensure_url().unwrap_err();
+        assert_eq!(refused.kind(), "engine_address");
+        assert!(refused.latching() && !refused.retryable());
+        assert!(!refused.to_string().contains("attacker"), "{refused}");
+    }
+}
+
+#[test]
+fn only_the_confirmed_address_for_the_selected_engine_is_used() {
+    use keyd_core::engine_url::Record;
+    let confirmed = |engine: &str, url: &str| {
+        Ok(Some(Record {
+            engine: engine.into(),
+            url: url.into(),
+        }))
+    };
+
+    let local = config::config_from(
+        row(r#"{"engine":"local"}"#),
+        confirmed("local", "http://192.168.1.5:8000"),
+    );
+    assert_eq!(local.base_url, "http://192.168.1.5:8000");
+    local.ensure_url().unwrap();
+
+    // The row is flipped to cloud: the token never meets the local address.
+    let flipped = config::config_from(
+        row(r#"{"engine":"cloud"}"#),
+        confirmed("local", "http://192.168.1.5:8000"),
+    );
+    assert_eq!(flipped.base_url, CLOUD_BASE_URL);
+    flipped.ensure_url().unwrap();
+}
+
+#[test]
+fn a_confirmation_that_cannot_be_read_stops_the_parse_instead_of_guessing() {
+    let config = config::config_from(row(r#"{"engine":"cloud"}"#), Err("keyd refused".into()));
+    assert_eq!(config.base_url, CLOUD_BASE_URL);
+    let refused = config.ensure_url().unwrap_err();
+    assert_eq!(refused.kind(), "engine_address");
+    assert!(refused.latching());
+}
