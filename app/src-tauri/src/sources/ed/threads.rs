@@ -116,7 +116,7 @@ pub struct Board<'a> {
 
 /// What `thread_md` writes changed shape; bump it whenever its output does,
 /// so every thread kept by [`thread_version`] is written again once.
-const THREAD_FORMAT: u32 = 3;
+const THREAD_FORMAT: u32 = 4;
 
 /// The version of a listing entry's file: Ed's `updated_at` with the reply
 /// count and answered state (cheap guards in case a reply leaves
@@ -149,11 +149,28 @@ pub fn thread_url(region: &str, course_id: i64, thread_id: i64) -> String {
     format!("https://edstem.org/{region}/courses/{course_id}/discussion/{thread_id}")
 }
 
+/// A thread's file: its Markdown and the title written in it, which is what
+/// its file name is made from (`thread_file`).
+pub struct ThreadFile {
+    /// The title with every classmate it names replaced.
+    pub title: String,
+    pub md: String,
+}
+
 /// A thread's front matter, then its Markdown: title, a meta line, the post
 /// and its replies, every author named as `Names` allows. `detail` is
 /// `/threads/<id>`'s answer, `listing` the board's entry, which stands in for
 /// a detail without a thread.
 pub fn thread_md(listing: &serde_json::Value, detail: &serde_json::Value, board: &Board) -> String {
+    thread_file(listing, detail, board).md
+}
+
+/// `thread_md` with the title it wrote.
+pub fn thread_file(
+    listing: &serde_json::Value,
+    detail: &serde_json::Value,
+    board: &Board,
+) -> ThreadFile {
     let thread = if detail["thread"].is_object() {
         &detail["thread"]
     } else {
@@ -228,7 +245,7 @@ pub fn thread_md(listing: &serde_json::Value, detail: &serde_json::Value, board:
     }
     md.push_str("\n\n---\n\n");
 
-    md.push_str(&names.scrub(&content_md(thread)));
+    md.push_str(&content_md(thread, &mut names));
     md.push('\n');
 
     let mut replies = String::new();
@@ -244,7 +261,10 @@ pub fn thread_md(listing: &serde_json::Value, detail: &serde_json::Value, board:
     }
 
     let front = thread_front(thread, listing, answered, board);
-    front + crate::pages::md::collapse_blank_lines(&md).trim() + "\n"
+    ThreadFile {
+        title,
+        md: front + crate::pages::md::collapse_blank_lines(&md).trim() + "\n",
+    }
 }
 
 /// The front matter: the thread's ids, kind, answered state (only for a

@@ -19,6 +19,7 @@ mod office_queue_tests;
 pub(in crate::sync) mod output;
 mod placement;
 pub(in crate::sync) mod prefetch;
+mod renamed;
 mod videos;
 mod writes;
 

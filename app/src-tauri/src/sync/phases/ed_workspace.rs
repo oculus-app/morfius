@@ -136,6 +136,7 @@ impl Engine {
                 source_url: None,
                 source_dates: Default::default(),
                 action: "removed",
+                moved_from: None,
             });
         }
         let mut replaced = pruned.removed.iter().filter(|p| is_edit(p)).count();
@@ -229,6 +230,7 @@ impl Engine {
             source_url: None,
             source_dates: Default::default(),
             action: action.as_str(),
+            moved_from: None,
         });
         if self.parse_pdfs && paths::is_pdf(&rel) {
             self.trigger_parse(&rel, c.id);

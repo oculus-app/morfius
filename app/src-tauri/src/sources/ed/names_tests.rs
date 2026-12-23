@@ -1,7 +1,7 @@
 //! A thread file names no classmate: students are numbered per thread,
 //! staff keep their names, and the student's own posts read `You`.
 
-use super::threads::{thread_md, thread_version, Board};
+use super::threads::{thread_file, thread_md, thread_version, Board};
 use serde_json::{json, Value};
 
 fn roster() -> Value {
@@ -190,4 +190,63 @@ fn a_name_inside_a_longer_word_is_left_alone() {
     let md = render_with(thread, Some(4));
     assert!(md.contains("Ada Lovelaces and xAda Lovelace stay"), "{md}");
     assert!(md.contains("(Student 2) goes"), "{md}");
+}
+
+fn with_content(xml: &str) -> Value {
+    let mut thread = mentioning();
+    thread["thread"]["content"] = json!(format!("<document version=\"2.0\">{xml}</document>"));
+    thread
+}
+
+#[test]
+fn a_name_split_across_a_link_or_bold_in_a_post_is_replaced() {
+    let md = render_with(
+        with_content(
+            r#"<paragraph>See <link href="https://example.com/a">Ada</link> Lovelace, or <bold>Cy</bold> Classmate, or <link href="https://example.com/b">Ada Lovelace</link>.</paragraph>"#,
+        ),
+        Some(4),
+    );
+    for name in ["Ada", "Lovelace", "Cy", "Classmate"] {
+        assert!(!md.contains(name), "{name} leaked:\n{md}");
+    }
+    assert!(md.contains("[Student 2](https://example.com/a)"), "{md}");
+    assert!(md.contains("**Student 1**"), "{md}");
+    assert!(md.contains("[Student 2](https://example.com/b)"), "{md}");
+}
+
+#[test]
+fn a_mention_by_user_id_is_replaced_and_a_staff_mention_is_kept() {
+    let md = render_with(
+        with_content(
+            r#"<paragraph>cc <mention user-id="3">@cy</mention> and <mention user-id="2">@Bo Tutor</mention> and <mention user-id="4">@me</mention></paragraph>"#,
+        ),
+        Some(4),
+    );
+    assert!(md.contains("cc Student 1 and"), "{md}");
+    assert!(md.contains("@Bo Tutor"), "{md}");
+    assert!(md.contains("@me"), "{md}");
+}
+
+#[test]
+fn a_reply_scrubs_names_inside_its_links_too() {
+    let mut thread = mentioning();
+    thread["thread"]["comments"][0]["content"] = json!(
+        r#"<document version="2.0"><paragraph>ask <link href="https://example.com">Cy Classmate</link></paragraph></document>"#
+    );
+    let md = render_with(thread, Some(4));
+    assert!(md.contains("ask [Student 1](https://example.com)"), "{md}");
+}
+
+#[test]
+fn the_title_a_file_name_is_made_from_has_the_classmate_replaced() {
+    let cats = vec!["General".to_string()];
+    let board = Board {
+        region: Some("au"),
+        course_id: 1,
+        categories: &cats,
+        me: Some(4),
+    };
+    let file = thread_file(&json!({"id": 77}), &mentioning(), &board);
+    assert_eq!(file.title, "Ask Student 2");
+    assert!(file.md.contains("# Ask Student 2\n"), "{}", file.md);
 }

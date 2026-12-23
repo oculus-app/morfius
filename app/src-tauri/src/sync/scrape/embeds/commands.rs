@@ -255,6 +255,7 @@ impl Download {
                 source_url: Some(self.retrieve.clone()),
                 source_dates: Default::default(),
                 action: if existed { "updated" } else { "new" },
+                moved_from: None,
             },
         )
         .ok();

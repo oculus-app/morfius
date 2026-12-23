@@ -110,6 +110,7 @@ fn ed_activity_is_the_latest_nested_reply_not_an_edit_or_roster_date() {
         source_url: None,
         source_dates: SourceDates::thread(&listing, &detail),
         action: "unchanged",
+        moved_from: None,
     })
     .unwrap();
     assert_eq!(encoded["source_created_at"], utc(2));
