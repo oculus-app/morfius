@@ -955,7 +955,11 @@ through `timeline::save_transcript`, as `transcript.vtt` in lecture time. No
 video is downloaded.
 
 - A lecture with a transcript on record, Echo360's or our own
-  transcription's, is skipped.
+  transcription's, is skipped, unless its `transcript.vtt` is Echo360's and
+  its marker names an older format
+  ([below](#saved-transcripts-are-in-lecture-time)): the captions are asked
+  for once more, in the same paced one-at-a-time pass, and the new file
+  replaces it. Captions no longer published leave the older file as it is.
 - One request at a time, with no timeout beyond the HTTP client's.
 - **Not published yet is not an error.** The transcript call
   (`media::fetch_transcript`) answers 404, or an empty file. Nothing records
@@ -1064,25 +1068,53 @@ any other name is left alone.
   `echo360_intro_words` ([auth.md](./auth.md#one-institution-profile-says-which-university)).
   After that any single VTT is judged against it. With neither, a VTT is left
   unconverted, which reads as lecture time, and a later sync decides it.
-- **A VTT timed to the file** loses the cues whose midpoint is before
+- **A VTT timed to the file** has the cues whose midpoint is before
   `echo_intro_secs` (the voice-over's last cue runs a little past the intro)
-  and the rest move back by `echo_intro_secs`, clamped at 0. That is the
-  whole intro, not `intro_secs`: Echo360 timed it to the whole download,
-  whatever the file on disk holds. **A capture-timed VTT** keeps its cues.
+  moved out of the cues and the rest moved back by `echo_intro_secs`,
+  clamped at 0. That is the whole intro, not `intro_secs`: Echo360 timed it
+  to the whole download, whatever the file on disk holds. **A capture-timed
+  VTT** keeps its cues.
+- **The intro's words stay in the file.** The voice-over is the
+  institution's copyright notice (Echo360's own player skips the clip, but
+  the notice is part of the recording), so removing it from a transcript
+  would strip rights-management information (Copyright Act 1968 s 116B).
+  The cues that leave the timeline are written after the marker as one
+  `NOTE oculus: intro, spoken before lecture time 0` block, a line each: the
+  cue's start in file time, then its words on one line (`-->` in them
+  written `->`, since a note holds no timing line). WebVTT has no negative
+  time, and a cue in the file would be read as lecture speech by the
+  player, search, moments and chapters, so a note is the one place that
+  keeps the words and leaves every reader right: all of them skip a NOTE,
+  and the cues, chapters, moments and the lecture end are timed exactly as
+  before. The file-time view for chapters (`transcript_in_file_time`) keeps
+  the note too, and still no cue before the lecture. Nothing strips a note,
+  and a transcript with no intro cues (capture-timed, or no intro) has none.
 - **Our own transcription** runs on `source1.mp4`, so it is timed to that
-  file: the cues whose midpoint is before `intro_secs` go and the rest move
-  back by `intro_secs`. The player's run records it through
+  file: the cues whose midpoint is before `intro_secs` move into the same
+  note and the rest move back by `intro_secs`. The player's run records it through
   `lecture_record_transcription`, which converts it; library videos are not
   lectures and are never converted.
 - **Not known yet waits.** An Echo360 VTT whose lecture has no
   `echo_intro_secs` yet, or our own one with no `intro_secs`, stays
   unconverted until a sync has them. `echo_intro_secs` = 0 (no intro) only
   marks the file.
-- **A converted file is marked** with a `NOTE oculus: lecture time` block
+- **A converted file is marked** with a `NOTE oculus: lecture time v2` block
   after the `WEBVTT` header, which every cue parser skips as it skips any
-  NOTE, so converting never runs twice. A settle reads each file's first KB
-  to find it, and the first 64 KB only of an unmarked one. A transcript
-  fetched from Echo360 again arrives unmarked and is decided again.
+  NOTE, so converting never runs twice. The `v2` is the transcript format
+  (`timeline::FORMAT`): 2 keeps the intro's cues in a note, and 1, a marker
+  with no version, dropped them. A file of any version counts as converted,
+  so an older one is never converted again, but it is *stale*: a lecture
+  sync asks Echo360 for its captions once more
+  ([above](#a-lecture-sync-fetches-the-transcripts-it-is-missing)), and the
+  fresh file arrives unmarked and is decided as a new one, with the intro
+  kept. Only `transcript.vtt` is rebuilt this way: the captions as Echo360
+  sent them are not kept, and one of our own transcriptions, whose cues
+  went the same way, is rebuilt by transcribing again. Nothing here
+  downloads or deletes a video. A caption of a capture-timed lecture is
+  fetched again too, since the marker cannot say that nothing was cut. A
+  settle reads each file's first KB to find the marker, and the first 64 KB
+  only of an unmarked one. A transcript fetched from Echo360 again arrives
+  unmarked and is decided again.
 - **Where it runs**: `echo360::save_lectures` settles every transcript on
   record after measuring the intros; `timeline::save_transcript` writes a
   fetched VTT, records it and settles it (a lecture sync's
@@ -1102,6 +1134,14 @@ run where the library is read-only, so they read through
 is, an unmarked one as the next settle would leave it (the same `plan`, the
 voice-over learned from every transcript on record when none is saved), and
 an undecidable one as saved.
+
+Text handed to a chat agent says where it is from. `lecture read` prints, and
+its `--json` carries as `source`, a line naming the recording, its course and
+Echo360, and that the transcript may be subject to copyright conditions
+(`search::recording_notice`); `lecture search` prints one line under its hits
+naming their courses (`courses_notice`) and each `--json` hit has its own
+`source`; `oculus search` does the same for lecture moments. The recording
+folder's `transcript.vtt` carries the intro's note itself.
 
 ## Scrape and parse are decoupled
 
