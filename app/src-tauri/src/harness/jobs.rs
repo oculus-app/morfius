@@ -72,26 +72,20 @@ impl JobSelection {
 }
 
 /// What a job runs on until someone says otherwise.
-/// Widget questions have none: agent-written code spends on it, so it stays
-/// off until the student picks a model.
-/// Native Claude Code is disabled on Windows (docs/harness.md), so there the
-/// small jobs run on Codex.
+/// No default is a Claude model: a background job must not start Claude Code
+/// on the student's plan until they pick it for that job. Widget questions
+/// have none at all: agent-written code spends on it, so it stays off until
+/// the student picks a model.
 pub fn default_chain(job: Job) -> Vec<JobSelection> {
-    let one = |provider, model: &str, effort: Option<&str>| JobSelection {
-        provider,
+    let one = |model: &str, effort: &str| JobSelection {
+        provider: Provider::Codex,
         model: model.into(),
-        reasoning_effort: effort.map(Into::into),
+        reasoning_effort: Some(effort.into()),
     };
-    if cfg!(windows) && matches!(job, Job::LectureEnd | Job::ThreadNaming) {
-        return vec![one(Provider::Codex, "gpt-5.6-luna", Some("medium"))];
-    }
     match job {
-        Job::LectureChapters => vec![one(Provider::Codex, "gpt-5.6-luna", Some("xhigh"))],
-        // Provisional, until the lecture-end eval picks the default.
-        Job::LectureEnd => vec![one(Provider::Claude, "claude-haiku-4-5-20251001", None)],
-        // Haiku declares no effort levels, so none is asked for.
-        Job::ThreadNaming => vec![one(Provider::Claude, "claude-haiku-4-5-20251001", None)],
-        Job::RevisionMarking => vec![one(Provider::Codex, "gpt-6-luna", Some("medium"))],
+        Job::LectureChapters => vec![one("gpt-5.6-luna", "xhigh")],
+        Job::LectureEnd | Job::ThreadNaming => vec![one("gpt-5.6-luna", "medium")],
+        Job::RevisionMarking => vec![one("gpt-6-luna", "medium")],
         Job::WidgetAsk => Vec::new(),
     }
 }
@@ -369,7 +363,6 @@ mod tests {
             (c.provider, c.model.as_str(), c.effort()),
             (Provider::Codex, "gpt-5.6-luna", Some("xhigh"))
         );
-        #[cfg(windows)]
         for job in [Job::ThreadNaming, Job::LectureEnd] {
             let picked = first(job);
             assert_eq!(
@@ -377,20 +370,57 @@ mod tests {
                 (Provider::Codex, "gpt-5.6-luna", Some("medium"))
             );
         }
+        assert_eq!(Job::LectureEnd.key(), "lectureEnd");
+    }
+
+    #[test]
+    fn no_job_defaults_to_claude() {
+        for job in [
+            Job::LectureChapters,
+            Job::LectureEnd,
+            Job::ThreadNaming,
+            Job::RevisionMarking,
+            Job::WidgetAsk,
+        ] {
+            assert!(
+                default_chain(job)
+                    .iter()
+                    .all(|s| s.provider != Provider::Claude),
+                "{} defaults to Claude",
+                job.label()
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_claude_job_runs_only_when_the_student_picked_it() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        for migration in crate::db::migrations::all() {
+            sqlx::raw_sql(migration.sql).execute(&pool).await.unwrap();
+        }
+        assert!(chain(&pool, Job::ThreadNaming)
+            .await
+            .iter()
+            .all(|s| s.provider != Provider::Claude));
         #[cfg(not(windows))]
         {
-            let n = first(Job::ThreadNaming);
-            assert_eq!(n.provider, Provider::Claude);
-            assert_eq!(
-                (n.model.as_str(), n.effort()),
-                ("claude-haiku-4-5-20251001", None)
-            );
-            let e = first(Job::LectureEnd);
-            assert_eq!(
-                (e.provider, e.model.as_str(), e.effort()),
-                (Provider::Claude, "claude-haiku-4-5-20251001", None)
-            );
-            assert_eq!(Job::LectureEnd.key(), "lectureEnd");
+            let body =
+                r#"{"threadNaming":[{"provider":"claude","model":"claude-haiku-4-5-20251001"}]}"#;
+            crate::db::store::set_setting(&pool, SETTINGS_KEY, body)
+                .await
+                .unwrap();
+            let picked = chain(&pool, Job::ThreadNaming).await;
+            assert_eq!(picked.len(), 1);
+            assert_eq!(picked[0].provider, Provider::Claude);
+            // A job the student left alone still does not fall to Claude.
+            assert!(chain(&pool, Job::LectureEnd)
+                .await
+                .iter()
+                .all(|s| s.provider != Provider::Claude));
         }
     }
 
