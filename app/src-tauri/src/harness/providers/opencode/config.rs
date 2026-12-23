@@ -63,19 +63,24 @@ pub fn write_config(
 /// Text substitution, never a parse/re-serialize: the ruleset is ordered
 /// (last rule wins) and `serde_json`'s map sorts keys, which would silently
 /// invert the containment. Values are JSON-escaped.
+///
+/// `{{LIBRARY}}` is the library's absolute path, the form `external_directory`
+/// is matched in. `{{LIBRARY_FROM_ROOT}}` is the form `edit` is matched in:
+/// opencode matches an edit's path relative to its project root, which is `/`
+/// for a data dir in no git repo (measured on 1.19.5), so no absolute pattern
+/// ever matches.
 fn render_config(
     library: &Path,
     prompt: &str,
     one_off: &OneOffPrompts,
     (skill, mcp): &(Value, Value),
 ) -> String {
+    let library = crate::library::paths::slash_path(library);
     CONFIG_TEMPLATE
         .replace("\"{{SKILL_RULE}}\"", &skill.to_string())
         .replace("\"{{MCP}}\"", &mcp.to_string())
-        .replace(
-            "{{LIBRARY}}",
-            &json_fragment(&crate::library::paths::slash_path(library)),
-        )
+        .replace("{{LIBRARY}}", &json_fragment(&library))
+        .replace("{{LIBRARY_FROM_ROOT}}", &json_fragment(from_root(&library)))
         .replace("\"{{PROMPT}}\"", &json_string(prompt))
         .replace(
             "\"{{REVISION_PROMPT}}\"",
@@ -96,6 +101,17 @@ fn render_config(
         )
 }
 
+/// A slash path as opencode matches an edit's path: from the filesystem
+/// root, with no leading `/` and, on Windows, no drive (the root of the
+/// server's own drive, which the library shares).
+fn from_root(slash_path: &str) -> &str {
+    let rest = match slash_path.as_bytes() {
+        [drive, b':', ..] if drive.is_ascii_alphabetic() => &slash_path[2..],
+        _ => slash_path,
+    };
+    rest.trim_start_matches('/')
+}
+
 fn json_string(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
 }
@@ -113,13 +129,12 @@ mod tests {
     };
     use super::*;
 
-    /// opencode has no OS sandbox, so `oculus` reaches keyd's socket with no
-    /// grant: the config sets none, denies nothing that covers the socket,
-    /// and lets the CLI run.
-    #[test]
-    fn the_opencode_config_adds_no_sandbox_and_denies_nothing_over_keyds_socket() {
-        let lib = "/Users/x/Library/Application Support/com.tchan.oculus";
-        let rendered = render_config(
+    const LIB: &str = "/Users/x/Library/Application Support/com.tchan.oculus";
+    /// `LIB` as opencode matches an edit in it ([`render_config`]).
+    const ROOT: &str = "Users/x/Library/Application Support/com.tchan.oculus";
+
+    fn render(lib: &str) -> String {
+        render_config(
             Path::new(lib),
             "p",
             &OneOffPrompts {
@@ -127,22 +142,31 @@ mod tests {
                 lecture_end: "l",
             },
             &(json!("allow"), json!({})),
-        );
+        )
+    }
+
+    /// opencode has no OS sandbox, so `oculus` reaches keyd's socket with no
+    /// grant: the config sets none, denies nothing that covers the socket,
+    /// and lets the CLI run.
+    #[test]
+    fn the_opencode_config_adds_no_sandbox_and_denies_nothing_over_keyds_socket() {
+        let rendered = render(LIB);
         let v: Value = serde_json::from_str(&rendered).expect("the template renders valid JSON");
         assert!(v.get("sandbox").is_none());
         assert_eq!(
             v.pointer("/permission/bash/oculus *"),
             Some(&json!("allow"))
         );
-        let socket = keyd_core::paths::socket(std::path::Path::new(lib));
+        let socket = keyd_core::paths::socket(Path::new(LIB));
+        let socket = from_root(socket.to_str().unwrap()).to_string();
         for (pattern, rule) in v
             .pointer("/permission/edit")
             .and_then(Value::as_object)
             .unwrap()
         {
-            if rule == "deny" && pattern.starts_with('/') {
+            if rule == "deny" && pattern.starts_with(ROOT) {
                 assert!(
-                    !crate::harness::protected::glob_covers(pattern, socket.to_str().unwrap()),
+                    !crate::harness::protected::glob_covers(pattern, &socket),
                     "{pattern} covers {socket:?}"
                 );
             }
@@ -151,19 +175,12 @@ mod tests {
 
     /// Every `agent_write_dirs` folder is allowed by a rule after every
     /// library deny: opencode's `*` crosses `/` and the last matching rule
-    /// wins, so `{{LIBRARY}}/*.json` alone would deny a video's video.json.
+    /// wins, so `{{LIBRARY_FROM_ROOT}}/.oculus/*.json` alone would deny a
+    /// video's video.json.
     #[test]
     fn studio_is_allowed_after_every_library_deny() {
-        let lib = Path::new("/Users/x/Library/Application Support/com.tchan.oculus");
-        let rendered = render_config(
-            lib,
-            "p",
-            &OneOffPrompts {
-                naming: "n",
-                lecture_end: "l",
-            },
-            &(json!("allow"), json!({})),
-        );
+        let lib = Path::new(LIB);
+        let rendered = render(LIB);
         let rules: Vec<(String, String)> = rendered
             .lines()
             .map(str::trim)
@@ -174,11 +191,14 @@ mod tests {
                     v.trim_matches('"').to_owned(),
                 ))
             })
-            .filter(|(k, _)| k.starts_with(lib.to_str().unwrap()))
+            .filter(|(k, _)| k.starts_with(ROOT))
             .collect();
-        let last_deny = rules.iter().rposition(|(_, v)| v == "deny").unwrap();
+        let last_deny = rules
+            .iter()
+            .rposition(|(k, v)| v == "deny" && !k.contains("/.oculus/agents/"))
+            .unwrap();
         for dir in crate::library::paths::agent_write_dirs(lib) {
-            let key = format!("{}/**", crate::library::paths::slash_path(&dir));
+            let key = format!("{}/**", from_root(&crate::library::paths::slash_path(&dir)));
             let at = rules
                 .iter()
                 .position(|(k, v)| *k == key && v == "allow")
@@ -187,13 +207,14 @@ mod tests {
         }
     }
 
-    /// opencode's `edit` rules as its runner reads them: in file order, the
-    /// last match deciding, `*` matching any run of characters, `/` included.
-    fn edit_decision(rendered: &str, path: &str) -> String {
-        let edit_block = &rendered[rendered.find("\"edit\": {").unwrap()..];
-        let edit_block = &edit_block[..edit_block.find('}').unwrap()];
+    /// The rules under `permission.<tool>` as opencode reads them: in file
+    /// order, the last match deciding, `*` matching any run of characters,
+    /// `/` included. `unset` when none matches.
+    fn decision(rendered: &str, tool: &str, path: &str) -> String {
+        let block = &rendered[rendered.find(&format!("\"{tool}\": {{")).unwrap()..];
+        let block = &block[..block.find('}').unwrap()];
         let mut decision = String::from("unset");
-        for line in edit_block.lines().skip(1) {
+        for line in block.lines().skip(1) {
             let Some((k, v)) = line.trim().trim_end_matches(',').split_once("\": ") else {
                 continue;
             };
@@ -212,35 +233,21 @@ mod tests {
     /// subject and the launch moves' records stay denied.
     #[test]
     fn the_own_zone_is_allowed_and_course_and_oculus_are_denied() {
-        let lib = "/Users/x/Library/Application Support/com.tchan.oculus";
-        let rendered = render_config(
-            Path::new(lib),
-            "p",
-            &OneOffPrompts {
-                naming: "n",
-                lecture_end: "l",
-            },
-            &(json!("allow"), json!({})),
-        );
+        let rendered = render(LIB);
         for inner in [
             "courses/A/notes.md",
             "courses/A/Exam prep/deep/summary.md",
             "courses/B/data.json",
             "courses/A/board.whiteboard",
             ".oculus/studio/videos/v/video.json",
+            ".assets/p.png",
             "Receipts/march.pdf",
             "timetable.png",
             "notes.json",
             "New folder/a.md",
         ] {
-            let path = format!("{lib}/{inner}");
-            assert_eq!(edit_decision(&rendered, &path), "allow", "{inner}");
-        }
-        // A file in the cwd is matched by its relative path, which no rule
-        // naming the library reaches: the state folder's `*.json` deny does
-        // not take the workspace's own files with it.
-        for inside in ["notes.md", "outputs/data.json", "attachments/a.png"] {
-            assert_eq!(edit_decision(&rendered, inside), "allow", "{inside}");
+            let path = format!("{ROOT}/{inner}");
+            assert_eq!(decision(&rendered, "edit", &path), "allow", "{inner}");
         }
         for inner in [
             "courses/A/Course/Files/a.pdf",
@@ -260,14 +267,115 @@ mod tests {
             ".oculus/bin/Oculus Helper.app/Contents/MacOS/oculus-keyd",
             ".library-move/done",
             ".library-move/journal.json",
+            ".hidden/x.md",
+            "agents/notes.md",
         ] {
-            let path = format!("{lib}/{inner}");
-            assert_eq!(edit_decision(&rendered, &path), "deny", "{inner}");
+            let path = format!("{ROOT}/{inner}");
+            assert_eq!(decision(&rendered, "edit", &path), "deny", "{inner}");
         }
     }
 
-    /// Pins the rule shapes that work: siblings of `agents/` denied one by one,
-    /// the bash map ending on an allow, and in-directory paths relative.
+    /// The workspace (`.oculus/agents/`, opencode's cwd) is the agent's:
+    /// its notes, outputs, memories and attachments are writable, `*.json`
+    /// among them, while the config opencode reads and the folders the app
+    /// links skills and settings through are not.
+    #[test]
+    fn the_workspace_is_writable_but_for_its_config_and_skills() {
+        let rendered = render(LIB);
+        for inner in [
+            "notes.md",
+            "outputs/data.json",
+            "attachments/a.png",
+            "memories/MEMORY.md",
+            "TASTE.md",
+        ] {
+            let path = format!("{ROOT}/.oculus/agents/{inner}");
+            assert_eq!(decision(&rendered, "edit", &path), "allow", "{inner}");
+        }
+        for inner in [
+            "opencode.json",
+            "skills/x/SKILL.md",
+            "skills-installed/x/SKILL.md",
+            ".claude/settings.json",
+            ".agents/skills/x",
+            ".opencode/opencode.json",
+        ] {
+            let path = format!("{ROOT}/.oculus/agents/{inner}");
+            assert_eq!(decision(&rendered, "edit", &path), "deny", "{inner}");
+        }
+    }
+
+    /// Nothing outside the library is writable or readable: the edit rules
+    /// start on `*` deny, and `external_directory` allows the library alone
+    /// (opencode evaluates it as `<directory>/*`), so a student's `~/.zshrc`,
+    /// a launch agent or a sibling folder that merely starts with the
+    /// library's name is refused.
+    #[test]
+    fn nothing_outside_the_library_is_allowed() {
+        let rendered = render(LIB);
+        for path in [
+            "Users/x/.zshrc",
+            "Users/x/Library/LaunchAgents/a.plist",
+            "Users/x/Library/Application Support/com.tchan.oculus-evil/a.md",
+            "Users/x/Library/Application Support/com.tchan.oculus.bak/a.md",
+            "Users/x/Documents/notes.md",
+            "etc/hosts",
+            "../x/.zshrc",
+            "notes.md",
+        ] {
+            assert_eq!(decision(&rendered, "edit", path), "deny", "{path}");
+        }
+        for dir in [
+            "/Users/x/.ssh/*",
+            "/Users/x/Library/LaunchAgents/*",
+            "/Users/x/Library/Application Support/com.tchan.oculus-evil/*",
+            "/etc/*",
+        ] {
+            assert_eq!(
+                decision(&rendered, "external_directory", dir),
+                "deny",
+                "{dir}"
+            );
+        }
+        for dir in [
+            "/Users/x/Library/Application Support/com.tchan.oculus/courses/A/Course/Files/*",
+            "/Users/x/Library/Application Support/com.tchan.oculus/Receipts/*",
+        ] {
+            assert_eq!(
+                decision(&rendered, "external_directory", dir),
+                "allow",
+                "{dir}"
+            );
+        }
+    }
+
+    /// A Windows library has no leading `/` and a drive, which opencode's
+    /// root-relative edit path does not carry.
+    #[test]
+    fn the_edit_rules_name_the_library_from_the_root() {
+        assert_eq!(from_root("/Users/x/lib"), "Users/x/lib");
+        assert_eq!(
+            from_root("C:/Users/x/AppData/Roaming/com.tchan.oculus"),
+            "Users/x/AppData/Roaming/com.tchan.oculus"
+        );
+        let rendered = render("C:/Users/x/AppData/Roaming/com.tchan.oculus");
+        let v: Value = serde_json::from_str(&rendered).unwrap();
+        assert_eq!(
+            v["permission"]["external_directory"]["C:/Users/x/AppData/Roaming/com.tchan.oculus/*"],
+            "allow"
+        );
+        assert_eq!(
+            decision(
+                &rendered,
+                "edit",
+                "Users/x/AppData/Roaming/com.tchan.oculus/courses/A/n.md"
+            ),
+            "allow"
+        );
+    }
+
+    /// Pins the rule shapes that work: the edit rules ending on the library,
+    /// the bash map ending on an allow, and the one-off agents tool-less.
     #[test]
     fn the_rendered_config_denies_the_right_things() {
         let rendered = render_config(
@@ -283,9 +391,11 @@ mod tests {
 
         let edit = v["permission"]["edit"].as_object().unwrap();
         assert_eq!(
-            edit["*"], "allow",
-            "the root stays allowed; the siblings are named"
+            edit["*"], "deny",
+            "the root is denied; the library is allowed after it"
         );
+        let root = "Users/x/Library/Application Support/oculus";
+        assert_eq!(edit[&format!("{root}/*")], "allow");
         for sib in [
             "courses/**",
             "courses/*/Course/*",
@@ -294,16 +404,16 @@ mod tests {
             ".oculus/oculus.db*",
             ".oculus/vault.bin*",
             ".oculus/.vault.bin.*",
+            ".oculus/agents/opencode.json",
+            ".oculus/agents/skills/**",
+            ".oculus/agents/.opencode/**",
         ] {
-            let key = format!("/Users/x/Library/Application Support/oculus/{sib}");
-            assert_eq!(edit[&key], "deny", "{sib}");
+            assert_eq!(edit[&format!("{root}/{sib}")], "deny", "{sib}");
         }
-        for inside in ["opencode.json", "skills/**", ".opencode/**"] {
-            assert_eq!(
-                edit[inside], "deny",
-                "{inside} is relative, being inside the cwd"
-            );
-        }
+        assert_eq!(
+            v["permission"]["external_directory"],
+            json!({"*": "deny", "/Users/x/Library/Application Support/oculus/*": "allow"})
+        );
         assert_eq!(v["skills"]["paths"], json!(["skills", "skills-installed"]));
 
         let bash: Vec<(&String, &Value)> = v["permission"]["bash"]
