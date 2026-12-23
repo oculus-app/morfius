@@ -59,10 +59,14 @@
     },
     "bash": {
       "*": "deny",
-      "ls": "allow",
-      "ls *": "allow",
       "oculus": "allow",
-      "oculus *": "allow"
+      "oculus *": "allow",
+      "oculus agent": "deny",
+      "oculus agent *": "deny",
+      "oculus --json agent": "deny",
+      "oculus --json agent *": "deny",
+      "ls": "allow",
+      "ls *": "allow"
     }
   },
   "mcp": "{{MCP}}",

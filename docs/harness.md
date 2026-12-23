@@ -22,6 +22,7 @@ bridge per provider, one event stream, a timeline that only sees the stream.
 | Bridges: Claude (`claude -p`), Codex (`app-server`), opencode (`serve`), Antigravity (`agy acp`) | `app/src-tauri/src/harness/providers/claude/`, `app/src-tauri/src/harness/providers/codex/`, `app/src-tauri/src/harness/providers/opencode/`, `app/src-tauri/src/harness/providers/antigravity/` (`acp/`) |
 | Antigravity's account quota probe and window mapping | `app/src-tauri/src/harness/providers/antigravity/limits/` |
 | Protected library paths and the student's own files, including Antigravity's folder guard; each CLI's rendering (Claude's settings, Codex's writable roots, opencode's ruleset, what Rust answers agy); taking back the agy rules earlier versions wrote | `app/src-tauri/src/harness/protected.rs`, `app/src-tauri/src/harness/providers/claude/settings.rs`, `writable_roots` in `app/src-tauri/src/harness/providers/codex/mod.rs`, `app/src-tauri/templates/OPENCODE.template.json`, `app/src-tauri/src/harness/providers/antigravity/acp/policy.rs`, `app/src-tauri/src/harness/providers/antigravity/cleanup.rs` |
+| Refusing to start Claude Code or opencode beside workspace config the app did not write | `app/src-tauri/src/agents/workspace.rs`, `app/src-tauri/src/harness/manager/launch_tests.rs` |
 | Finding, installing, updating and signing in the CLIs | `app/src-tauri/src/harness/cli/discover/`, `app/src-tauri/src/harness/cli/install/`, `app/src-tauri/src/harness/cli/update/`, `app/src-tauri/src/harness/cli/signin/` |
 | …their frontend | `app/src/hooks/agents/useBridgeHealth.ts`, `app/src/hooks/agents/useSignInStatus.ts`, `app/src/components/settings/agents/InstallAgentDialog.tsx`, `app/src/components/settings/agents/UpdateAgents.tsx`, `app/src/components/harness/SignInDialog.tsx`, `app/src/pages/settings/integrations/AgentsPage.tsx` |
 | Hidden native processes, Windows job ownership and npm shim resolution | `app/src-tauri/src/runtime/platform/` |
@@ -333,12 +334,32 @@ refuses to nest. The `oculus` binary's directory goes first on PATH, so a
 stale dev binary shows up as `unrecognized subcommand`
 ([development.md](./development.md)). Claude's auto-memory is off. Every child also gets `OCULUS_AGENT=1`:
 student-owned writes and long jobs are refused by the CLI with the proposal
-component to use. Sign-in and keyd commands are refused outright. This applies
+component to use. Sign-in and keyd commands are refused outright, and so is
+`oculus agent`: it starts a turn of another provider with a shell and network of
+its own, which an agent's own rules never see (opencode's `bash` rules deny
+`oculus agent*` and `oculus --json agent*` too, since its `oculus *` allow would
+reach it). This applies
 to one-off jobs and catalogue/sign-in subprocesses too; they invoke provider
 CLIs, not gated Oculus write verbs. The app's native job paths do not use this
 environment. Codex's shared app-server receives the environment at spawn and
 sets `shell_environment_policy.set.OCULUS_AGENT` on each thread; opencode's
 shared server inherits it at spawn for its shell children.
+
+**A CLI does not start beside config the app did not write.** A thread's cwd
+is `agents/`, and Codex's `workspace-write` roots all of it (a root cannot
+leave a folder under it out), so a Codex thread can write files that Claude Code
+and opencode load from there and run as the student, outside any sandbox:
+Claude's `.claude/settings*.json` (hooks) and `.mcp.json`, opencode's
+`.opencode/` and `opencode.jsonc`. `agents::verify_workspace`
+(`agents/workspace.rs`) runs before every Claude Code spawn (threads and
+one-off turns) and every use of the opencode server (`Harness::opencode_server`,
+up or not). It requires that `.claude/` and `.agents/` hold only a real
+`skills/` of the app's links (relative, into `../../skills/<name>` or
+`../../skills-installed/<name>`, or its managed copy), that Claude has no
+`.mcp.json` and that opencode has neither `.opencode/` nor `opencode.jsonc`.
+Anything else refuses the start with an error naming it; nothing is deleted.
+`opencode.json` is the app's own, rewritten at every server start. The skills'
+own files and instruction files are not checked.
 
 **Each sandbox lets `oculus` reach `oculus-keyd` its own way.** `oculus search`
 and the other keyed commands connect to keyd's Unix socket from inside the
