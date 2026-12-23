@@ -405,7 +405,7 @@ PowerShell script's syntax before building. `tauri-apps/tauri-action` runs
 helper, builds the maths wasm and stages keyd and the CLI) and publishes
 nothing. Once the macOS bundle is verified
 ([below](#macos-releases-are-developer-id-signed-and-notarised)), its `.dmg`
-and `.app` (as a `.tar.gz`) are kept as the `oculus-macos` workflow artifact
+and `.app` (as a `.tar.gz`) are kept as the `morfius-macos` workflow artifact
 and attached to a draft prerelease tagged `v<version>` on that commit, made
 with `gh release create` or, on a rerun, replaced. Publishing the draft is a
 manual step on GitHub.
@@ -489,7 +489,7 @@ harness uses Cargo's build-machine executable path. The override belongs to
 the test harness and does not change application broker discovery.
 
 Release always builds a current-user NSIS installer on Windows and retains it
-as `oculus-windows-x64` for VM testing. The native Windows job runs
+as `morfius-windows-x64` for VM testing. The native Windows job runs
 `tauri build --config src-tauri/target/windows-release.conf.json -- --locked`;
 Tauri automatically merges `tauri.windows.conf.json` before that resource overlay.
 It builds Cargo's `app.exe`, then renames the GUI to `oculus-app.exe` from
@@ -526,7 +526,7 @@ builds a PRI with the Windows SDK. MakeAppx packs the result with semantic valid
 following Microsoft's [packaging commands](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool).
 The manifest requests `runFullTrust` and an `oculus.exe` execution alias,
 without a startup task or data-virtualization capability. The unsigned output
-is a Store-upload artifact, `oculus-store-x64`; installing it outside the Store
+is a Store-upload artifact, `morfius-store-x64`; installing it outside the Store
 requires separate signing. Packaging is not Store submission or certification.
 The native executable manifest opts into long paths.
 

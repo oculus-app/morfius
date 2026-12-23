@@ -38,8 +38,8 @@ pub(crate) type Listener = UnixListener;
 const SOCKETS_KEY: &str = "Listeners";
 
 /// The outermost app bundle `path` is in (`path` itself counts). keyd's
-/// helper app sits inside Oculus.app, so for a bundled keyd this is
-/// Oculus.app; for a copy installed on its own it is the helper itself.
+/// helper app sits inside Morfius.app, so for a bundled keyd this is
+/// Morfius.app; for a copy installed on its own it is the helper itself.
 #[cfg_attr(not(any(feature = "server", feature = "client")), allow(dead_code))]
 fn outermost_app(path: &Path) -> Option<PathBuf> {
     path.ancestors()

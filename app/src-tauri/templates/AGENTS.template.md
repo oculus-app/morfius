@@ -242,7 +242,7 @@ A preference in `TASTE.md` or a memory beats these defaults.
 
 Bash, `grep`, `find` and other read-only tools are fine. The `oculus` CLI is
 the better door for anything indexed — if it is not on `PATH`, ask me to
-install it (`bun run cli:install` in the Oculus repo) rather than working
+install it (`bun run cli:install` in the Morfius repo) rather than working
 around it.
 
 ```bash

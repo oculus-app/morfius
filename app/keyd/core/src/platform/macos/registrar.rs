@@ -2,7 +2,7 @@
 //! starts keyd on the first connect. The plist names a fixed program, never
 //! a build tree, and has no `KeepAlive`: keyd exits when idle. It names the
 //! app as its owner (`AssociatedBundleIdentifiers`), so Login Items and the
-//! background-activity notice show it under Oculus.
+//! background-activity notice show it under Morfius.
 
 use std::path::{Path, PathBuf};
 

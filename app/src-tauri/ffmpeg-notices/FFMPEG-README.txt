@@ -12,10 +12,10 @@ Linked:   libopus 1.6.1 (BSD 3-Clause) and dav1d 1.5.4 (BSD 2-Clause),
           Otherwise only system libraries: Windows system DLLs, and on macOS
           libSystem and the VideoToolbox, CoreFoundation, CoreMedia,
           CoreVideo and CoreServices frameworks.
-Source:   https://github.com/Tchanwangsa/oculus/releases/tag/ffmpeg-8.1.3-oculus2
+Source:   https://github.com/oculus-app/morfius/releases/tag/ffmpeg-8.1.3-oculus2
           (see FFMPEG-SOURCE-OFFER.txt)
 Script:   app/scripts/ffmpeg/build.sh and configure-flags.txt in
-          https://github.com/Tchanwangsa/oculus, also attached to the release
+          https://github.com/oculus-app/morfius, also attached to the release
 
 SHA-256 of the upstream source tarballs, unmodified:
 

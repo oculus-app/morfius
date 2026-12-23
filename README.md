@@ -10,7 +10,7 @@
   &nbsp;·&nbsp;
   <a href="docs/index.md"><strong>Docs</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/Tchanwangsa/oculus/issues/new"><strong>Report a bug</strong></a>
+  <a href="https://github.com/oculus-app/morfius/issues/new"><strong>Report a bug</strong></a>
 </p>
 
 <p>

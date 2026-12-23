@@ -63,8 +63,8 @@ impl PeerCheck for WindowsPeers {
                     Some("app.exe" | "oculus-app.exe") => Role::App,
                     _ => Role::Unknown,
                 };
-                // Tauri's main binary is Oculus.exe; case cannot distinguish
-                // it from oculus.exe, so packaging names the GUI oculus-app.exe.
+                // Packaging names the GUI oculus-app.exe (`mainBinaryName`), so
+                // the CLI's oculus.exe and the app never share a name.
                 caller.path = Some(path);
             }
             Err(error) => caller.problems.push(error),
