@@ -172,7 +172,7 @@ mod tests {
     fn the_plist_escapes_paths_and_round_trips_the_program() {
         let dir = scratch("plist");
         let program = Path::new(
-            "/Users/a&b/Library/Application Support/com.tchan.oculus/bin/Oculus Helper.app/Contents/MacOS/Oculus Helper",
+            "/Users/a&b/Library/Application Support/com.tchan.oculus/bin/Morfius Helper.app/Contents/MacOS/Morfius Helper",
         );
         let body = plist_body(
             program,
@@ -229,7 +229,7 @@ mod tests {
     #[test]
     fn only_a_helper_nested_in_an_app_runs_in_place() {
         let dir = scratch("bundle");
-        let nested = dir.join("Oculus.app/Contents/Helpers/Oculus Helper.app");
+        let nested = dir.join("Oculus.app/Contents/Helpers/Morfius Helper.app");
         std::fs::create_dir_all(nested.join("Contents/MacOS")).unwrap();
         assert!(Launchd.runs_in_place(&paths::helper_program(&nested)));
 

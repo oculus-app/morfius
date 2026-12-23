@@ -18,7 +18,7 @@ fn require_full_access() -> Result<(), String> {
     if authorization_status() == MacCalendarStatus::Full {
         Ok(())
     } else {
-        Err("Oculus doesn't have full access to Calendar".into())
+        Err("Morfius doesn't have full access to Calendar".into())
     }
 }
 
@@ -41,7 +41,7 @@ pub async fn mac_calendar_find_export(
     crate::runtime::blocking::run(move || {
         require_full_access()?;
         Ok(with_store(|store| {
-            find_export_calendar_in_store(store, slot.title(), &known)
+            find_export_calendar_in_store(store, &[slot.title(), slot.legacy_title()], &known)
         }))
     })
     .await

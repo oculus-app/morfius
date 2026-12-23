@@ -1,6 +1,6 @@
-ffmpeg for Oculus on Windows x64 and macOS arm64
+ffmpeg for Morfius on Windows x64 and macOS arm64
 
-Version:  FFmpeg 8.1.3, build ffmpeg-8.1.3-oculus2 by the Oculus project.
+Version:  FFmpeg 8.1.3, build ffmpeg-8.1.3-oculus2 by the Morfius project.
           Unmodified upstream source; the build number counts our rebuilds.
 Licence:  GNU Lesser General Public License, version 3 or later
           (configured with --enable-version3, without --enable-gpl or

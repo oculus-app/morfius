@@ -1,6 +1,6 @@
-# Oculus course directory
+# Morfius course directory
 
-This file describes a course folder in an Oculus library — one subject at the
+This file describes a course folder in a Morfius library — one subject at the
 student's university, synced from Canvas, and from Ed Discussion and Echo360
 where the university uses them. The folder is named for the subject's Canvas
 course code: at the University of Melbourne `COMP30026_2026_SM2` is COMP30026,
@@ -12,14 +12,14 @@ the course folders are at `../../courses/<CODE>/`, and everything below is
 about them. From a terminal, start in this folder too: nothing loads these
 instructions from inside a course folder.
 
-Oculus fills a course folder's `Course/` by syncing Canvas, Ed (Discussion and
+Morfius fills a course folder's `Course/` by syncing Canvas, Ed (Discussion and
 Lessons) and Echo360 from the desktop app. Everything beside `Course/` is the
 student's own: files and folders they made or brought in, at any depth, each
 file's kind given by its extension.
 
 ```
 ../../courses/<CODE>/
-  Course/          synced by Oculus — read it, never write it
+  Course/          synced by Morfius — read it, never write it
     home.md  syllabus.md
     Announcements/ Canvas announcements, one .md each
     Assignments/   briefs and due dates, one .md each
@@ -57,7 +57,7 @@ file's kind given by its extension.
 A parsed PDF's text is on disk as `<stem>.md` beside it, wherever the PDF
 sits — in `Course/Files/` or among the student's own files — one file for
 the whole document, so `rg` over the folder finds it and your file tools read
-it. Page numbers are not in that file: they live in the Oculus database,
+it. Page numbers are not in that file: they live in the Morfius database,
 which `oculus grep` (`:p12` addresses) and `oculus read --pages` use. A PDF
 with no `.md` beside it has not been parsed yet. Ripgrep skips hidden folders
 by default; nothing you need to read is in a course folder's `.oculus/`.
@@ -73,12 +73,12 @@ rank it.
 
 ## Rules
 
-- `Course/` is read-only: Oculus regenerates it on every sync, and no
+- `Course/` is read-only: Morfius regenerates it on every sync, and no
   agent may write there. A course folder's `.oculus/` is the app's.
 - The student's own files are theirs. Write there only what they ask you to
   make — a worked solution, a table, a script — beside `Course/` in the
   subject it belongs to, and never change or delete a file of theirs they did
-  not ask you to. In the Oculus chat a note goes through its confirmation
+  not ask you to. In the Morfius chat a note goes through its confirmation
   rules instead. Scratch work goes in the library's `.oculus/agents/` folder.
   Studio work uses its workspace through the skill below.
 - Videos (an explainer, an animation, a narrated summary) are made with the
@@ -88,7 +88,7 @@ rank it.
 - Never touch `oculus.db` directly. The CLI is the door in both directions:
   `oculus search|grep|read|files|calendar` read it, and `oculus project` /
   `oculus task` write the student's plan into it from a terminal. In the
-  Oculus chat, follow its confirmation rules for student data changes.
+  Morfius chat, follow its confirmation rules for student data changes.
 
 ## Academic integrity
 
@@ -266,7 +266,7 @@ Use `oculus-library` for retrieval, `oculus-lectures` for recordings
 a moment is cited as its recording's folder with `#t=<seconds>`),
 `oculus-revision` for practice material, and `oculus-studio` for videos.
 In-app output rules, including how to show a slide or a lecture clip in a
-reply, and confirmation rules come from the Oculus chat instructions.
+reply, and confirmation rules come from the Morfius chat instructions.
 
 Pass the subject's code to `-s`: the CLI has no notion of the
 working directory, so without it you get the whole library back. `search`
@@ -295,5 +295,5 @@ this folder, `.oculus/agents/`.
   that subject alone. Read it first if it exists.
 - `./OCULUS-CLI.md` — every command and flag, generated from the
   binary itself. Trust it over anything else, including this file.
-- `./OCULUS.md` — what Oculus is and how it works.
+- `./OCULUS.md` — what Morfius is and how it works.
 - `./TASTE.md` — my standing preferences, across all subjects.

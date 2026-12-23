@@ -1,7 +1,7 @@
 # ffmpeg distribution
 
 Both packages (the macOS `.app` and the Windows installer) ship ffmpeg with
-three notices from this folder, and Oculus's own `LICENSE`:
+three notices from this folder, and Morfius's own `LICENSE`:
 
 - `FFMPEG-LICENSE.txt`: the GNU LGPL v3 and GPL v3 texts from the FFmpeg
   tarball, then the `COPYING` files of libopus and dav1d, which are statically

@@ -25,7 +25,7 @@ const LOCAL_READY: bool = false;
 
 /// Shown under the disabled option, and as the refusal if it is chosen anyway.
 const LOCAL_UNAVAILABLE: &str =
-    "The local embedder is a separate program that runs on this computer, and Oculus does not ship \
+    "The local embedder is a separate program that runs on this computer, and Morfius does not ship \
      one yet.";
 
 /// One selectable backend. Labels live beside the refusal so they cannot drift.

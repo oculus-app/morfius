@@ -188,7 +188,7 @@ pub(super) async fn show(
     })
     .map_err(|_| "Could not open the macOS share sheet. Try again.".to_owned())?;
     rx.await
-        .map_err(|_| "The Oculus window closed before sharing finished.".to_owned())?
+        .map_err(|_| "The Morfius window closed before sharing finished.".to_owned())?
 }
 
 unsafe fn present(
@@ -201,11 +201,11 @@ unsafe fn present(
         return Err("Finish or cancel the open macOS share sheet before sharing again.".into());
     }
     if view.is_null() {
-        return Err("The Oculus window is not available.".into());
+        return Err("The Morfius window is not available.".into());
     }
     let window: *mut AnyObject = msg_send![view, window];
     if window.is_null() {
-        return Err("The Oculus window is not visible.".into());
+        return Err("The Morfius window is not visible.".into());
     }
     let url = NSURL::URLWithString(&NSString::from_str(link))
         .ok_or_else(|| "This link cannot be shared.".to_owned())?;
@@ -218,7 +218,7 @@ unsafe fn present(
 
     let bounds: NSRect = msg_send![view, bounds];
     if bounds.size.width <= 0. || bounds.size.height <= 0. {
-        return Err("The Oculus window is not visible.".into());
+        return Err("The Morfius window is not visible.".into());
     }
     let flipped: bool = msg_send![view, isFlipped];
     let sx = bounds.size.width / anchor.viewport_width;
@@ -241,7 +241,7 @@ unsafe fn present(
     );
     let mtm = MainThreadMarker::new().ok_or("Sharing must open on the Mac's main thread.")?;
     let delegate = ShareDelegate::alloc(mtm).set_ivars(ShareIvars {
-        window: Retained::retain(window).ok_or("The Oculus window is not visible.")?,
+        window: Retained::retain(window).ok_or("The Morfius window is not visible.")?,
         service: RefCell::new(None),
         completion: RefCell::new(completion.take()),
         observing: Cell::new(false),

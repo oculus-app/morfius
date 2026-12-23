@@ -46,7 +46,7 @@ pub(super) fn merge(
 }
 
 /// What the brief does with a locked built-in skill, for its row.
-const LOCKED: &str = "Every Oculus chat's instructions name this skill, so it stays on.";
+const LOCKED: &str = "Every Morfius chat's instructions name this skill, so it stays on.";
 
 fn skills(
     lists: &[AgentLists],

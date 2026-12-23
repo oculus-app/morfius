@@ -30,7 +30,7 @@
           "request_id": "6ec33294-b098-442a-9406-31316c42190b",
           "response": {
             "behavior": "deny",
-            "message": "Oculus declined this without asking the student. Do not retry it or try another way to do the same thing."
+            "message": "Morfius declined this without asking the student. Do not retry it or try another way to do the same thing."
           }
         }
       },

@@ -25,7 +25,7 @@ pub(in crate::harness) const FAILED_BEFORE: &str =
     "The turn before this failed, so the agent did not continue.";
 /// The claim's run could not be written to the thread's queue.
 pub(in crate::harness) const NOT_QUEUED: &str =
-    "Oculus could not queue the agent's next turn, so it did not continue.";
+    "Morfius could not queue the agent's next turn, so it did not continue.";
 
 /// Hold the thread's queue (`store::queue::hold`) and write `reason` on
 /// every card whose waiting continuation that cancelled. Returns those
@@ -202,7 +202,7 @@ pub(in crate::harness) async fn prompt(pool: &SqlitePool, card: &str) -> Result<
         _ => "was applied by the student",
     };
     Ok(format!(
-        "(From Oculus, not typed by the student.) Your {} card {card} {outcome}; its outcome is under Cards in this thread. When you proposed it, you asked to continue afterwards with:\n\n{then}",
+        "(From Morfius, not typed by the student.) Your {} card {card} {outcome}; its outcome is under Cards in this thread. When you proposed it, you asked to continue afterwards with:\n\n{then}",
         proposal.kind
     ))
 }

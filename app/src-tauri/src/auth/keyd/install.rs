@@ -265,7 +265,7 @@ mod tests {
         let why = ensure_bundled_beside(&data, &exe, false).unwrap_err();
         assert!(why.contains("bundled oculus-keyd is missing"), "{why}");
         assert!(
-            why.contains("Contents/Helpers/Oculus Helper.app/Contents/MacOS/Oculus Helper"),
+            why.contains("Contents/Helpers/Morfius Helper.app/Contents/MacOS/Morfius Helper"),
             "{why}"
         );
         assert!(why.contains("reinstall"), "{why}");
@@ -292,7 +292,7 @@ mod tests {
         assert_eq!(missing_bundled(&exe, false), None);
         let why = ensure_bundled_beside(&dir.join("data"), &exe, false).unwrap_err();
         assert!(
-            why.contains("Oculus Helper.app/Contents/MacOS/Oculus Helper"),
+            why.contains("Morfius Helper.app/Contents/MacOS/Morfius Helper"),
             "{why}"
         );
         assert!(!dir.join("data").exists());
@@ -304,16 +304,16 @@ mod tests {
         assert_eq!(
             program_for(
                 data,
-                Path::new("/x/target/signed/Oculus Helper.app/Contents/MacOS/Oculus Helper")
+                Path::new("/x/target/signed/Morfius Helper.app/Contents/MacOS/Morfius Helper")
             ),
-            Path::new("/d/.oculus/bin/Oculus Helper.app/Contents/MacOS/Oculus Helper")
+            Path::new("/d/.oculus/bin/Morfius Helper.app/Contents/MacOS/Morfius Helper")
         );
     }
 
     #[test]
     fn the_helper_app_is_copied_whole_with_its_modes() {
         let dir = crate::test_support::Scratch::new("keyd-copy-tree");
-        let from = dir.join("Oculus Helper.app");
+        let from = dir.join("Morfius Helper.app");
         std::fs::create_dir_all(from.join("Contents/MacOS")).unwrap();
         std::fs::create_dir_all(from.join("Contents/_CodeSignature")).unwrap();
         std::fs::write(from.join("Contents/Info.plist"), "plist").unwrap();

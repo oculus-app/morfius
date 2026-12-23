@@ -13,7 +13,7 @@ fn the_drive_journal_reader_refuses_the_guard(dir: &std::path::Path) {
     let journal = dir.join(".library-move/journal.json");
     let error = drive::load_at(&journal).unwrap_err();
     assert!(
-        error.ends_with("journal.json is from another version of Oculus (format 2)"),
+        error.ends_with("journal.json is from another version of Morfius (format 2)"),
         "{error}"
     );
 }

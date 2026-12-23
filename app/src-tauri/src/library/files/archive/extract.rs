@@ -60,7 +60,7 @@ impl Visitor for Finder<'_> {
             (Kind::File, None) => too_large(self.wanted, self.cap),
             (Kind::File, Some(why)) => why.to_string(),
             (Kind::Link, _) => format!(
-                "{} is a link, which Oculus doesn't follow.",
+                "{} is a link, which Morfius doesn't follow.",
                 shown(self.wanted)
             ),
             (Kind::Dir | Kind::Other, _) => NOT_FOUND.to_string(),

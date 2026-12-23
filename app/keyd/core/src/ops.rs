@@ -277,7 +277,7 @@ impl State {
             return Err(OpError::new(
                 "vault",
                 format!(
-                    "{} has not moved into {} yet; open Oculus to finish the update",
+                    "{} has not moved into {} yet; open Morfius to finish the update",
                     unmoved.display(),
                     crate::paths::state_dir(&self.data_dir).display()
                 ),
@@ -454,7 +454,7 @@ fn require_role(op: &str, role: Role) -> Result<(), OpError> {
     }
     Err(OpError::new(
         "caller",
-        format!("this op is for the Oculus {who} only"),
+        format!("this op is for the Morfius {who} only"),
     ))
 }
 

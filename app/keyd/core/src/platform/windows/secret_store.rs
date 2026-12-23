@@ -15,7 +15,7 @@ impl KeySource for Dpapi {
             let unmoved = crate::paths::data_dir().join("master-key.dpapi");
             if !path.exists() && unmoved.exists() {
                 return Err(format!(
-                    "{} has not moved into {} yet; open Oculus to finish the update",
+                    "{} has not moved into {} yet; open Morfius to finish the update",
                     unmoved.display(),
                     directory.display()
                 ));

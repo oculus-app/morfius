@@ -224,9 +224,9 @@ fn remove_deletes_only_the_managed_copy() {
         bin.join("libreoffice/LibreOffice.app/Contents/MacOS/soffice"),
         "x",
     );
-    crate::test_support::write_creating(bin.join("Oculus Helper.app/Contents/Info.plist"), "keyd");
+    crate::test_support::write_creating(bin.join("Morfius Helper.app/Contents/Info.plist"), "keyd");
     managed::remove(&data).unwrap();
-    assert_eq!(names(&bin), ["Oculus Helper.app"]);
+    assert_eq!(names(&bin), ["Morfius Helper.app"]);
     // Nothing to remove is fine.
     managed::remove(&data).unwrap();
 }

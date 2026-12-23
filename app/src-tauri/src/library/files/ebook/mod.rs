@@ -27,7 +27,7 @@ use package::{opf_path, package, Archive, Package, MAX_PART};
 /// The most one chapter's pictures, stylesheets and fonts add once inlined.
 pub const CHAPTER_CAP: u64 = 30 * 1024 * 1024;
 
-const DRM: &str = "This book is protected by DRM, so Oculus can't read it.";
+const DRM: &str = "This book is protected by DRM, so Morfius can't read it.";
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -81,7 +81,7 @@ fn chapters(archive: &mut Archive, package: &Package) -> (Vec<ChapterEntry>, Vec
             "application/xhtml+xml" | "text/html" | ""
         ) {
             notes.push(format!(
-                "{} isn't a page Oculus can show, so it was skipped.",
+                "{} isn't a page Morfius can show, so it was skipped.",
                 item.path
             ));
             continue;
@@ -159,7 +159,7 @@ pub fn chapter(data_dir: &Path, rel: &str, id: &str, cap: u64) -> Result<Chapter
         .read(&found.path, MAX_PART.min(cap))
         .ok_or_else(|| {
             format!(
-                "{} is larger than {}, so Oculus can't show it.",
+                "{} is larger than {}, so Morfius can't show it.",
                 found.title,
                 shown_cap(cap)
             )

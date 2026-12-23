@@ -969,7 +969,7 @@ const SESSION_ENDED: &str = "The agent's process ended before it finished this t
 const CUT_SHORT: &str = "cut-short";
 
 const STORAGE_FAILED: &str =
-    "Oculus could not save part of this reply, so some of it may be missing.";
+    "Morfius could not save part of this reply, so some of it may be missing.";
 
 /// Events that become a row, so a failed write would leave the webview
 /// showing what a reload cannot. `UnpromptedTurn` still holds its thread.

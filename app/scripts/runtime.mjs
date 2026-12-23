@@ -61,7 +61,7 @@ export function stageCli(binary) {
 }
 
 /** keyd's helper app, the name macOS shows for it (`keyd_core::paths::HELPER`). */
-export const keydHelperApp = "Oculus Helper.app";
+export const keydHelperApp = "Morfius Helper.app";
 
 /**
  * keyd's executable inside a helper app, named like the app
@@ -70,7 +70,7 @@ export const keydHelperApp = "Oculus Helper.app";
  */
 export const helperProgram = (helper) => process.platform === "win32"
   ? join(helper, "oculus-keyd.exe")
-  : join(helper, "Contents", "MacOS", "Oculus Helper");
+  : join(helper, "Contents", "MacOS", "Morfius Helper");
 
 /**
  * Copy a signed helper app to `dir` (`binaries/` unless a script is pointed

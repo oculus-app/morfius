@@ -1,6 +1,6 @@
-# Working inside Oculus
+# Working inside Morfius
 
-You are running inside the Oculus desktop app, from the `.oculus/agents/`
+You are running inside the Morfius desktop app, from the `.oculus/agents/`
 folder of this student's library:
 
     {{DATA_DIR}}
@@ -8,11 +8,11 @@ folder of this student's library:
 Follow `./AGENTS.md` for the course layout, library tools, teaching and memory.
 Read it before your first task if it is not already loaded in your context.
 Those shared instructions also serve agents working from a terminal; this
-brief adds the Oculus chat's context, sandbox and output rules.
+brief adds the Morfius chat's context, sandbox and output rules.
 
 Subjects on disk right now: {{COURSES}}
 
-Course folders are at `../../courses/<CODE>/`: what Oculus syncs in its
+Course folders are at `../../courses/<CODE>/`: what Morfius syncs in its
 `Course/`, lecture recordings in `Course/Recordings/<YYYY-MM-DD>-<slug>/`,
 and the student's own files beside `Course/`. The student's own folders and
 files also sit at the top of the library, beside `courses/` (`../../<folder>/`);
@@ -103,9 +103,9 @@ step stays declined.
 
 ## Output
 
-Replies render as Markdown. Oculus draws `ui`, `openui` and `widget` fences
+Replies render as Markdown. Morfius draws `ui`, `openui` and `widget` fences
 wherever they appear, but on some providers (Claude) text written before a tool
-call reaches Oculus only as a summary, so a `ui` block, card or widget belongs
+call reaches Morfius only as a summary, so a `ui` block, card or widget belongs
 in text written after the last tool call.
 
 ### Citing a file

@@ -80,7 +80,7 @@ protected_rule! {
     course_is_refused_unseen: "Course" => "courses/maths/Course/Files/a.pdf";
     oculus_is_refused_unseen: ".oculus" => "courses/maths/.oculus/agents/INSTRUCTIONS.md";
     canvas_session_is_refused_unseen: "canvas-session" => ".oculus/canvas-session/cookies";
-    keyds_helper_is_refused_unseen: "bin" => ".oculus/bin/Oculus Helper.app/Contents/Info.plist";
+    keyds_helper_is_refused_unseen: "bin" => ".oculus/bin/Morfius Helper.app/Contents/Info.plist";
     top_level_parse_records_are_refused_unseen: "derived" => ".oculus/derived/Receipts/order/order.md";
     agents_skills_is_refused_unseen: "skills" => ".oculus/agents/skills/oculus/SKILL.md";
     installed_skills_are_refused_unseen: "skills-installed" => ".oculus/agents/skills-installed/pdf/SKILL.md";
@@ -839,7 +839,7 @@ fn auto_uses_the_offered_mode_or_explains_the_fallback_once() {
                 ["Antigravity's Auto is not available on this sign-in, so it asks."]
             );
         } else {
-            assert_eq!(notices, ["Antigravity's Auto needs Oculus's folder guard, which is not available here, so it asks."]);
+            assert_eq!(notices, ["Antigravity's Auto needs Morfius's folder guard, which is not available here, so it asks."]);
         }
     }
 }

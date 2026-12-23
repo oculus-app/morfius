@@ -72,7 +72,7 @@
   "agent": {
     "oculus": {
       "mode": "primary",
-      "description": "The Oculus coursework agent",
+      "description": "The Morfius coursework agent",
       "prompt": "{{PROMPT}}"
     },
     "oculus-revision-marker": {

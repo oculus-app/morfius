@@ -47,7 +47,7 @@ impl Startup {
             Err(e) => {
                 elog!("[oculus] harness startup: {e}");
                 Err(format!(
-                    "Oculus could not finish checking the chats its last session left open, \
+                    "Morfius could not finish checking the chats its last session left open, \
                      so nothing was started: {e}"
                 ))
             }

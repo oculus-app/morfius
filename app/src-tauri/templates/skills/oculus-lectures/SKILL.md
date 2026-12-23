@@ -1,6 +1,6 @@
 ---
 name: oculus-lectures
-description: Finds and reads what was said in a recorded lecture in an Oculus course library — searches every recording's transcript for the moment, reads around the hit on the student's player clock, and cites it as the recording's folder with `#t=`. Use for "what did the lecture say about X", "find where they covered Y", "quote the recording", or any question that has to be answered from a lecture rather than from a slide deck or a Canvas page.
+description: Finds and reads what was said in a recorded lecture in a Morfius course library — searches every recording's transcript for the moment, reads around the hit on the student's player clock, and cites it as the recording's folder with `#t=`. Use for "what did the lecture say about X", "find where they covered Y", "quote the recording", or any question that has to be answered from a lecture rather than from a slide deck or a Canvas page.
 ---
 
 # Lectures
@@ -79,7 +79,7 @@ the point (18:11 is 1091) once you have read them.
 
 ## 4. Show the stretch when the student wants it shown
 
-In the Oculus chat, a stretch written as a picture in a paragraph of its own
+In the Morfius chat, a stretch written as a picture in a paragraph of its own
 plays in the reply. The student decides when: the `Show me:` line before
 their message, or a message that asks to see it. The chat instructions give
 the form and the rule, under "Showing a slide or a lecture clip":
