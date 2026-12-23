@@ -21,7 +21,7 @@ pub(super) fn link_agent_skills(data_dir: &Path, off: &[String]) -> Result<(), S
     let builtin_off = super::switchable_off(off);
     for scanned in SCANNED_SKILL_DIRS {
         let into = agents_dir(data_dir).join(scanned).join(SKILLS_DIR);
-        std::fs::create_dir_all(&into)
+        super::real_dir(data_dir, &into)
             .map_err(|e| format!("cannot create {}: {e}", into.display()))?;
         for skill in SKILLS {
             let link = into.join(skill.name);
@@ -230,7 +230,7 @@ fn link_dir(data_dir: &Path, dir: &Path) -> Result<Link, String> {
         .to_string_lossy()
         .to_string();
     let bucket = subject_memories(data_dir, &name);
-    std::fs::create_dir_all(&bucket)
+    super::real_dir(data_dir, &bucket)
         .map_err(|e| format!("cannot create agents/memories/{name}: {e}"))?;
     let course_agents = layout::agents_under(dir);
     std::fs::create_dir_all(&course_agents)

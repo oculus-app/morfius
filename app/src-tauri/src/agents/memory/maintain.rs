@@ -26,7 +26,8 @@ pub fn relocate(data_dir: &Path, entry: &Entry, to: Option<&str>) -> Result<Writ
     }
     ensure_room(data_dir, to)?;
     let dir = bucket_dir(data_dir, to);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    crate::agents::real_dir(data_dir, &dir)
+        .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     let path = dir.join(format!("{}.md", entry.front.name));
     if path.exists() {
         return Err(format!(

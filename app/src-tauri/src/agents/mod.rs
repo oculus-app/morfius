@@ -122,6 +122,38 @@ pub fn write_unlinked(path: &Path, body: impl AsRef<[u8]>) -> std::io::Result<()
     written
 }
 
+/// Makes `dir`, a folder in the workspace the app writes into, a real folder
+/// at every step below `agents/`: a link an agent swapped for one is removed
+/// (the link, never what it names) and the folder made in its place, so no
+/// write the app makes under it lands outside the workspace. [`write_unlinked`]
+/// covers the file itself; this covers the folders above it.
+pub fn real_dir(data_dir: &Path, dir: &Path) -> std::io::Result<()> {
+    let root = agents_dir(data_dir);
+    let below = dir.strip_prefix(&root).map_err(|_| {
+        std::io::Error::other(format!("{} is not in the agents' workspace", dir.display()))
+    })?;
+    std::fs::create_dir_all(&root)?;
+    let mut at = root;
+    for part in below.components() {
+        at.push(part);
+        match std::fs::symlink_metadata(&at) {
+            Ok(meta) if meta.is_dir() && !meta.is_symlink() => continue,
+            Ok(meta) => {
+                elog!("[oculus] {} is not a folder — replaced", at.display());
+                if meta.is_dir() {
+                    std::fs::remove_dir(&at)?;
+                } else {
+                    std::fs::remove_file(&at)?;
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
+        std::fs::create_dir(&at)?;
+    }
+    Ok(())
+}
+
 /// The one copy of the skills. Everything else about them is a route to here.
 pub fn skills_dir(data_dir: &Path) -> PathBuf {
     agents_dir(data_dir).join(SKILLS_DIR)

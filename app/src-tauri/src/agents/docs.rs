@@ -155,8 +155,9 @@ pub fn ensure_library_docs(data_dir: &Path) -> Result<LibraryDocs, String> {
 /// files are written and an installed one's kept, but neither is linked.
 pub fn ensure_library_docs_with(data_dir: &Path, off: &[String]) -> Result<LibraryDocs, String> {
     let dir = agents_dir(data_dir);
-    std::fs::create_dir_all(dir.join(MEMORIES_DIR))
-        .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    let memories = dir.join(MEMORIES_DIR);
+    super::real_dir(data_dir, &memories)
+        .map_err(|e| format!("cannot create {}: {e}", memories.display()))?;
 
     let mut docs = LibraryDocs::default();
 
@@ -196,7 +197,7 @@ pub fn ensure_library_docs_with(data_dir: &Path, off: &[String]) -> Result<Libra
     // Generated: a stale skill is followed as a procedure.
     let skills = skills_dir(data_dir);
     for skill in SKILLS {
-        write_skill(&skills.join(skill.name), skill)?;
+        write_skill(data_dir, &skills.join(skill.name), skill)?;
         docs.generated.push(skill.name);
     }
     link_agent_skills(data_dir, off)?;
@@ -206,11 +207,12 @@ pub fn ensure_library_docs_with(data_dir: &Path, off: &[String]) -> Result<Libra
 /// Writes every file of `skill` into `dir` and removes anything else there:
 /// the folder is app-owned (agents may not write it), so a file a skill no
 /// longer ships would only be read as a stale instruction.
-pub(super) fn write_skill(dir: &Path, skill: &Skill) -> Result<(), String> {
-    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+pub(super) fn write_skill(data_dir: &Path, dir: &Path, skill: &Skill) -> Result<(), String> {
+    super::real_dir(data_dir, dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     for (file, body) in skill.files {
         let path = dir.join(file);
-        std::fs::write(&path, body).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        super::write_unlinked(&path, body)
+            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     }
     let entries =
         std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))?;

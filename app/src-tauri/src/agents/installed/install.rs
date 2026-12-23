@@ -57,7 +57,7 @@ pub fn install(data_dir: &Path, plan: &Plan, off: &[String]) -> Result<LockEntry
     if target.exists() {
         return Err(format!("A skill named {} is already installed.", plan.name));
     }
-    std::fs::create_dir_all(&root).map_err(|e| e.to_string())?;
+    crate::agents::real_dir(data_dir, &root).map_err(|e| e.to_string())?;
     let partial = root.join(format!(".{}.partial", plan.name));
     let _ = std::fs::remove_dir_all(&partial);
     let copied = copy_dir(plan.from, &partial)
@@ -169,7 +169,7 @@ pub(super) fn link(data_dir: &Path, name: &str) -> Result<(), String> {
     let target = format!("../../{INSTALLED_DIR}/{name}");
     for scanned in SCANNED_SKILL_DIRS {
         let into = agents_dir(data_dir).join(scanned).join(SKILLS_DIR);
-        std::fs::create_dir_all(&into).map_err(|e| e.to_string())?;
+        crate::agents::real_dir(data_dir, &into).map_err(|e| e.to_string())?;
         let link = into.join(name);
         match std::fs::symlink_metadata(&link) {
             Ok(meta) if meta.file_type().is_symlink() => {

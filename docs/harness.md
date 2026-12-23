@@ -499,7 +499,11 @@ system prompt, so the brief is the `oculus` agent's prompt in
 `agents/opencode.json`, rewritten on every server start (and every other file the
 app writes in `agents/`, through a new file renamed over the old one, so a
 link an agent planted there is replaced, never written through:
-`agents::write_unlinked`). Where there is no
+`agents::write_unlinked`; and every folder it writes into there is a real
+folder at each step below `agents/`, a link swapped in for one replaced the
+same way: `agents::real_dir`, which `memories/`, `skills/<name>/`, the
+scanned `.claude/skills` and `.agents/skills`, `skills-installed/` and
+`threads/` go through). Where there is no
 per-call append (opencode), the per-thread half rides the first user
 message.
 
