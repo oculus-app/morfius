@@ -890,7 +890,7 @@ export function useWhiteboardInteraction(document: WhiteboardDocument, onChange:
     if (gesture.current || textDraft) { traceWhiteboard('input.ignored', { reason: textDraft ? 'text-draft' : 'active-gesture', gesture: gesture.current?.mode ?? 'none' }); return; }
     event.preventDefault();
     // WebKit can paste at a contenteditable's retained caret despite the canvas having DOM focus.
-    globalThis.window?.getSelection()?.removeAllRanges();
+    globalThis.window?.getSelection?.()?.removeAllRanges();
     root.current?.focus({ preventScroll: true });
     capturePointer(event);
     const { point, screen } = coordinates(event);
