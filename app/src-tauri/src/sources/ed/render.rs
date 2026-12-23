@@ -23,7 +23,7 @@ pub(super) fn render_reply(
         names.author(item),
         fmt_ts(item["created_at"].as_str().unwrap_or(""))
     );
-    let body = content_md(item);
+    let body = names.scrub(&content_md(item));
 
     let quote = "> ".repeat(depth);
     out.push('\n');

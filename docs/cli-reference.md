@@ -302,9 +302,6 @@ Options:
       --no-embed
           Parse PDFs but do not embed them into the retrieval index
 
-      --videos
-          With -l: also download and compress the lecture videos
-
   -h, --help
           Print help (see a summary with '-h')
 ```
