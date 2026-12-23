@@ -72,6 +72,7 @@ pub fn install(data_dir: &Path, plan: &Plan, off: &[String]) -> Result<LockEntry
         if !off.iter().any(|o| o == plan.name) {
             link(data_dir, plan.name)?;
         }
+        super::seal::set(data_dir, plan.name)?;
         Ok(entry)
     });
     if linked.is_err() {
@@ -126,7 +127,7 @@ pub fn remove(data_dir: &Path, name: &str) -> Result<(), String> {
     if held.skills.remove(name).is_some() {
         lock::write(&root, &held)?;
     }
-    Ok(())
+    super::seal::forget(data_dir, name)
 }
 
 /// Link every installed skill but those in `off`, unlink those, and drop a

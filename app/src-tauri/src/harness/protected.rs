@@ -204,6 +204,21 @@ mod tests {
         }
     }
 
+    /// The installed skills' seal is the one copy an agent cannot also
+    /// rewrite (`agents::installed::seal`): every bridge's deny covers it.
+    #[test]
+    fn the_installed_skills_seal_is_protected() {
+        let lib = Path::new("/l");
+        let seal = crate::library::paths::state_dir(lib).join("installed-skills.json");
+        let path = crate::library::paths::slash_path(&seal);
+        assert!(
+            state_file_globs()
+                .iter()
+                .any(|g| glob_covers(&format!("/l/{g}"), &path)),
+            "no state glob covers {path}"
+        );
+    }
+
     /// The state folder holds what agents write beside what they must not:
     /// no rule covers the database's files, the workspace, Studio or keyd's
     /// socket, at either place the socket may be.

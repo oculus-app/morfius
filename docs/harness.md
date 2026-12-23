@@ -22,7 +22,7 @@ bridge per provider, one event stream, a timeline that only sees the stream.
 | Bridges: Claude (`claude -p`), Codex (`app-server`), opencode (`serve`), Antigravity (`agy acp`) | `app/src-tauri/src/harness/providers/claude/`, `app/src-tauri/src/harness/providers/codex/`, `app/src-tauri/src/harness/providers/opencode/`, `app/src-tauri/src/harness/providers/antigravity/` (`acp/`) |
 | Antigravity's account quota probe and window mapping | `app/src-tauri/src/harness/providers/antigravity/limits/` |
 | Protected library paths and the student's own files, including Antigravity's folder guard; each CLI's rendering (Claude's settings, Codex's writable roots, opencode's ruleset, what Rust answers agy); taking back the agy rules earlier versions wrote | `app/src-tauri/src/harness/protected.rs`, `app/src-tauri/src/harness/providers/claude/settings.rs`, `writable_roots` in `app/src-tauri/src/harness/providers/codex/mod.rs`, `app/src-tauri/templates/OPENCODE.template.json`, `app/src-tauri/src/harness/providers/antigravity/acp/policy.rs`, `app/src-tauri/src/harness/providers/antigravity/cleanup.rs` |
-| Refusing to start Claude Code or opencode beside workspace config the app did not write | `app/src-tauri/src/agents/workspace.rs`, `app/src-tauri/src/harness/manager/launch_tests.rs` |
+| Refusing to start a CLI beside workspace config or instruction files the app did not write, and beside an installed skill that is not as the app left it | `app/src-tauri/src/agents/workspace.rs`, `app/src-tauri/src/agents/installed/seal.rs`, `app/src-tauri/src/harness/manager/launch_tests.rs` |
 | Finding, installing, updating and signing in the CLIs | `app/src-tauri/src/harness/cli/discover/`, `app/src-tauri/src/harness/cli/install/`, `app/src-tauri/src/harness/cli/update/`, `app/src-tauri/src/harness/cli/signin/` |
 | …their frontend | `app/src/hooks/agents/useBridgeHealth.ts`, `app/src/hooks/agents/useSignInStatus.ts`, `app/src/components/settings/agents/InstallAgentDialog.tsx`, `app/src/components/settings/agents/UpdateAgents.tsx`, `app/src/components/harness/SignInDialog.tsx`, `app/src/pages/settings/integrations/AgentsPage.tsx` |
 | Hidden native processes, Windows job ownership and npm shim resolution | `app/src-tauri/src/runtime/platform/` |
@@ -387,19 +387,38 @@ shared server inherits it at spawn for its shell children.
 
 **A CLI does not start beside config the app did not write.** A thread's cwd
 is `agents/`, and Codex's `workspace-write` roots all of it (a root cannot
-leave a folder under it out), so a Codex thread can write files that Claude Code
-and opencode load from there and run as the student, outside any sandbox:
+leave a folder under it out), so a Codex thread can write files that the CLIs
+load from there, some of which run as the student outside any sandbox:
 Claude's `.claude/settings*.json` (hooks) and `.mcp.json`, opencode's
-`.opencode/` and `opencode.jsonc`. `agents::verify_workspace`
-(`agents/workspace.rs`) runs before every Claude Code spawn (threads and
-one-off turns) and every use of the opencode server (`Harness::opencode_server`,
-up or not). It requires that `.claude/` and `.agents/` hold only a real
-`skills/` of the app's links (relative, into `../../skills/<name>` or
+`.opencode/` and `opencode.jsonc`, and the instruction files `CLAUDE.md`,
+`CLAUDE.local.md` (Claude Code), `AGENTS.override.md` (Codex) and `GEMINI.md`
+(Antigravity), which would steer every later thread whatever it had read.
+`agents::verify_workspace` (`agents/workspace.rs`) runs before every Claude
+Code spawn (threads and one-off turns), every use of the opencode server
+(`Harness::opencode_server`, up or not) and every thread start on any of the
+four (`Harness::ensure`). It requires that `.claude/` and `.agents/` hold only
+a real `skills/` of the app's links (relative, into `../../skills/<name>` or
 `../../skills-installed/<name>`, or its managed copy), that Claude has no
-`.mcp.json` and that opencode has neither `.opencode/` nor `opencode.jsonc`.
-Anything else refuses the start with an error naming it; nothing is deleted.
-`opencode.json` is the app's own, rewritten at every server start. The skills'
-own files and instruction files are not checked.
+`.mcp.json`, `CLAUDE.md` or `CLAUDE.local.md`, that Codex has no
+`AGENTS.override.md`, that Antigravity has no `GEMINI.md` and that opencode
+has neither `.opencode/` nor `opencode.jsonc`. Anything else refuses the start
+with an error naming it; nothing is deleted. `opencode.json` is the app's own,
+rewritten at every server start.
+
+The instruction files the app does write are not compared: `AGENTS.md` and
+every built-in skill are rewritten before each thread (`ensure_library_docs`,
+so a student's edit to them does not last, by design), `OCULUS.md`, `TASTE.md`
+and the memories are the student's and the agent's to write. An installed
+skill (`skills-installed/`) is not regenerated, so it is sealed: its folder's
+hash, kept in `.oculus/installed-skills.json`, which is outside the workspace
+and under the state folder's `*.json` deny on every bridge, and which only an
+install, an update or a removal changes (`agents/installed/seal.rs`).
+`lock.json` carries the same hash but sits in the writable folder, so an agent
+that rewrote a skill could rewrite it too. A thread does not start, and the
+opencode server is not used, while an installed folder differs from its seal
+or has none (a library from before the seal is sealed on first look only where
+a folder still matches its lock entry); the error names the skill and says
+to remove it in Settings → Skills and MCP and install it again.
 
 **Each sandbox lets `oculus` reach `oculus-keyd` its own way.** `oculus search`
 and the other keyed commands connect to keyd's Unix socket from inside the
@@ -4206,8 +4225,10 @@ recorded in `agents/skills-installed/lock.json` (`lock.rs`: `source`,
 folder's sorted paths and bytes — `installedAt`, `updatedAt`, the `skills`
 CLI's names where they fit). A review folder goes on update, on
 `harness_skill_discard`, and once a day old, swept at startup.
-`harness_skill_remove` deletes the folder, its links and its lock entry, and
-drops the name from `agent_extras`.
+`harness_skill_remove` deletes the folder, its links, its lock entry and its
+seal, and drops the name from `agent_extras`. An install and an update seal the
+folder they wrote ([above](#every-thread-runs-from-agents-it-writes-there-and-in-the-students-own-files) names
+what a changed seal refuses).
 
 `skills-installed` is one of `WORKSPACE_DIRS`, so every bridge's write
 protection covers it as it covers `skills/`. Its rows are group "installed",
