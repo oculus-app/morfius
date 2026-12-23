@@ -3,12 +3,16 @@
 //! and opening it there (`open_outside`, that page's button and nothing
 //! else). The path is model output, so both check it as `file_view` does:
 //! the library and the agents' `outputs/` and `attachments/`, judged again
-//! once links are resolved. See docs/viewers.md.
+//! once links are resolved, and never a program: a `.command`, an `.app`'s
+//! contents or an executable file is refused (`program`). See docs/viewers.md.
 
 #[cfg(target_os = "macos")]
 mod macos;
+mod program;
 #[cfg(test)]
 mod tests;
+
+pub use program::refuse_program;
 
 use std::path::{Path, PathBuf};
 
@@ -29,7 +33,8 @@ pub struct DefaultApp {
 /// The file `rel` names, if `file_view` would open it (`files::view::resolve`:
 /// allowed by spelling and by its resolved path), and a file. Refused with
 /// `outside-library`, as is the view cache, which is the viewers' own; a
-/// missing file or a folder is `not-found`.
+/// missing file or a folder is `not-found`; a program is refused with a
+/// sentence (`program::refuse_program`).
 fn target(data_dir: &Path, rel: &str) -> Result<PathBuf, String> {
     let (path, place) = resolve(data_dir, rel)?;
     if place == Place::Cache {
@@ -38,6 +43,8 @@ fn target(data_dir: &Path, rel: &str) -> Result<PathBuf, String> {
     if !path.is_file() {
         return Err(NOT_FOUND.into());
     }
+    let root = crate::runtime::platform::canonicalize(data_dir).map_err(|e| e.to_string())?;
+    refuse_program(path.strip_prefix(&root).unwrap_or(&path), &path)?;
     Ok(path)
 }
 
