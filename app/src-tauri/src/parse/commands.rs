@@ -2,7 +2,8 @@
 //! shape as `embed/commands.rs`: labels and refusals come from Rust.
 //!
 //! Unlike `embed_set_engine`, switching invalidates nothing: both engines
-//! write the same artifacts through the shared `render`.
+//! write the same artifacts through the shared `render`. No engine is the
+//! default: until the student chooses one, nothing parses.
 //!
 //! **Both engines are always `available`**: a student must be able to select
 //! Local before starting their server. What is listening is `LocalProbe`'s
@@ -35,11 +36,13 @@ pub struct EngineOption {
 /// Everything Settings → Library needs to draw the parser control.
 #[derive(Serialize)]
 pub struct ParseSettings {
-    /// The selected engine: `"cloud"` or `"local"`.
+    /// The selected engine: `"cloud"` or `"local"`, or `""` until the student
+    /// chooses one (nothing parses before).
     pub engine: &'static str,
     /// The API root in force, default or overridden.
     pub base_url: String,
     /// What `base_url` would be with no override — the field's placeholder.
+    /// Empty while no engine is chosen.
     pub default_base_url: &'static str,
     /// Is `base_url` an `engineUrl` override rather than the default?
     pub overridden: bool,
@@ -92,19 +95,20 @@ fn engines() -> Vec<EngineOption> {
 fn view() -> ParseSettings {
     let config = parse_config();
     let (credentials_ready, credentials_error) = match config.engine {
-        Engine::Cloud => match crate::providers::mineru::mineru_has_api_key() {
+        Some(Engine::Cloud) => match crate::providers::mineru::mineru_has_api_key() {
             Ok(saved) => (saved, None),
             Err(e) => (false, Some(e)),
         },
-        Engine::Local => (true, None),
+        Some(Engine::Local) => (true, None),
+        None => (false, None),
     };
     let overridden = super::config::stored_settings()
         .and_then(|stored| stored.engine_url)
         .is_some_and(|url| !url.trim().is_empty());
     ParseSettings {
-        engine: config.engine.as_str(),
+        engine: config.engine.map_or("", Engine::as_str),
         base_url: config.base_url,
-        default_base_url: config.engine.default_base_url(),
+        default_base_url: config.engine.map_or("", Engine::default_base_url),
         overridden,
         parser_version: PARSER_VERSION,
         credentials_ready,
@@ -128,7 +132,7 @@ pub async fn parse_set_engine(engine: String) -> Result<ParseSettings, String> {
         "local" => Engine::Local,
         other => return Err(format!("not a parse engine: {other}")),
     };
-    if parse_config().engine == chosen {
+    if parse_config().engine == Some(chosen) {
         return Ok(view());
     }
 
@@ -271,8 +275,8 @@ pub async fn parse_probe_local(url: Option<String>) -> Result<LocalProbe, String
 fn configured_local_url() -> String {
     let config = parse_config();
     match config.engine {
-        Engine::Local => config.base_url,
-        Engine::Cloud => LOCAL_BASE_URL.to_string(),
+        Some(Engine::Local) => config.base_url,
+        Some(Engine::Cloud) | None => LOCAL_BASE_URL.to_string(),
     }
 }
 

@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { useVoyageKey } from "@/hooks/keys/useVoyageKey";
+import { setVoyageOptOut } from "@/hooks/keys/useVoyageOptOut";
+import { VoyageOptOut } from "@/components/privacy/VoyageOptOut";
+import type { EmbedSettings } from "./embedding/types";
 import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
 import { ReindexConfirmDialog } from "./ReindexConfirmDialog";
@@ -44,6 +48,23 @@ export function EmbeddingSection() {
   });
 
 
+  const [optOutBusy, setOptOutBusy] = useState(false);
+  const [optOutError, setOptOutError] = useState<string | null>(null);
+  const changeOptOut = async (confirmed: boolean) => {
+    setOptOutBusy(true);
+    setOptOutError(null);
+    try {
+      setSettings(await setVoyageOptOut<EmbedSettings>(confirmed));
+    } catch (cause) {
+      console.error("voyage opt-out change failed", cause);
+      setOptOutError(String(cause));
+    } finally {
+      setOptOutBusy(false);
+    }
+  };
+  const isCloud = settings?.engine === "cloud";
+  const optedOut = !isCloud || settings?.voyage_opt_out_confirmed === true;
+
   const usage = settings?.usage ?? null;
 
   return (
@@ -76,6 +97,17 @@ export function EmbeddingSection() {
           <p className="text-[11px] leading-relaxed text-warning">
             Add a Voyage key to enable search.
           </p>
+        ) : null}
+
+        {isCloud ? (
+          <div className="py-2">
+            <VoyageOptOut
+              confirmed={settings ? settings.voyage_opt_out_confirmed : null}
+              busy={optOutBusy}
+              error={optOutError}
+              onChange={(next) => void changeOptOut(next)}
+            />
+          </div>
         ) : null}
 
         <CredentialField
@@ -132,7 +164,8 @@ export function EmbeddingSection() {
 
         <IndexRunRow
           outstanding={outstanding}
-          ready={Boolean(settings?.credentials_ready)}
+          ready={Boolean(settings?.credentials_ready) && optedOut}
+          needsOptOut={!optedOut}
         />
 
         {!runRunning && outstanding !== 0 ? (

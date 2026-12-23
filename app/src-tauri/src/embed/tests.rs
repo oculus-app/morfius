@@ -263,6 +263,38 @@ fn a_rate_limit_is_routine_not_fatal() {
 }
 
 #[test]
+fn only_a_stored_timestamp_confirms_the_voyage_opt_out() {
+    let from = |raw: &str| serde_json::from_str::<config::StoredEmbedSettings>(raw).unwrap();
+    for raw in [
+        "{}",
+        r#"{"engine":"cloud"}"#,
+        r#"{"voyageOptOutConfirmedAt":null}"#,
+        r#"{"voyageOptOutConfirmedAt":""}"#,
+        r#"{"voyageOptOutConfirmedAt":"  "}"#,
+    ] {
+        assert!(!from(raw).voyage_opt_out_confirmed(), "{raw}");
+    }
+    assert!(
+        from(r#"{"voyageOptOutConfirmedAt":"2026-12-23T00:00:00+00:00"}"#)
+            .voyage_opt_out_confirmed()
+    );
+}
+
+#[test]
+fn an_unconfirmed_opt_out_refuses_before_anything_is_sent() {
+    let error = EmbedError::OptOutUnconfirmed;
+    assert_eq!(error.kind(), "voyage_opt_out_unconfirmed");
+    assert!(!error.retryable());
+    assert!(error.latching());
+    let shown = error.to_string();
+    assert!(
+        shown.starts_with("Nothing has been sent to Voyage"),
+        "{shown}"
+    );
+    assert!(shown.contains("Settings → Search index"), "{shown}");
+}
+
+#[test]
 fn credential_failures_keep_the_word_the_failure_ui_matches_on() {
     for error in [
         EmbedError::MissingCredentials,

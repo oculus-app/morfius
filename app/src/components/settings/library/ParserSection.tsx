@@ -5,6 +5,7 @@ import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
 import { tokenish } from "@/lib/pipeline/parseState";
 import { expiryDate } from "@/lib/pipeline/resultCert";
+import { CLOUD_PARSER_WARNING, LOCAL_PARSER_NOTE } from "@/lib/privacy/parserCopy";
 import { useMineruKey } from "@/hooks/keys/useMineruKey";
 import { useParseStore } from "@/stores/sync/parseStore";
 import { Section, StatRow } from "@/components/settings/shared/section";
@@ -18,7 +19,8 @@ import { useParseSettings } from "./parser/useParseSettings";
  * Which MinerU reads the library's PDFs. Engine list and unavailable reasons
  * come from Rust. Switching destroys nothing (nothing is re-parsed), so unlike
  * the embedding engine there is no confirmation. No fallback between engines —
- * see docs/parsing.md: nothing catches a failed parse.
+ * see docs/parsing.md: nothing catches a failed parse. Until the student
+ * picks one nothing parses, and the row says so.
  */
 export function ParserSection() {
   const {
@@ -51,6 +53,7 @@ export function ParserSection() {
   const tokenExpired = hasToken === true && Boolean(latch && tokenish(latch.kind, latch.message));
   const isLocal = settings?.engine === "local";
   const isCloud = settings?.engine === "cloud";
+  const noneChosen = settings?.engine === "";
 
   return (
     <Section
@@ -62,7 +65,7 @@ export function ParserSection() {
           <div>
             <p className="text-xs text-foreground">Parser</p>
             <p className="text-[11px] text-muted-foreground">
-              Cloud or local processing.
+              {noneChosen ? "Not chosen: nothing is parsed or uploaded." : "Cloud or local processing."}
             </p>
           </div>
           <EngineSelect
@@ -73,6 +76,14 @@ export function ParserSection() {
             onChange={(engine) => void choose(engine)}
           />
         </div>
+
+        {noneChosen ? (
+          <div className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="font-medium text-foreground">Choose how PDFs are read</p>
+            <p className="mt-1">{CLOUD_PARSER_WARNING}</p>
+            <p className="mt-1">{LOCAL_PARSER_NOTE}</p>
+          </div>
+        ) : null}
 
         {unavailable.map((engine) => (
           <p key={engine.id} className="text-[11px] leading-relaxed text-muted-foreground">
@@ -220,9 +231,7 @@ export function ParserSection() {
 
         {isCloud ? (
           <p className="pt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Cloud MinerU is hosted in the PRC (mineru.net, cdn-mineru.openxlab.org.cn): each PDF
-            and converted Office document is uploaded there, with no guarantee that uploads or
-            results are deleted. Local MinerU keeps PDFs on this computer.
+            {CLOUD_PARSER_WARNING} {LOCAL_PARSER_NOTE}
           </p>
         ) : null}
         {isLocal ? (

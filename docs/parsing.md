@@ -2,7 +2,8 @@
 
 Every PDF (and every Office document, as its LibreOffice-converted PDF) is
 read by **MinerU** — its cloud service, or a MinerU server the
-user runs on their own Mac over loopback — chosen in Settings → Parsing. Both
+user runs on their own Mac over loopback — chosen in onboarding or Settings →
+Parsing. Until it is chosen nothing is read or uploaded. Both
 are HTTP calls made in-process from Rust; Oculus never starts or supervises
 either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 18% of formulas failing to render in the maths engine on the benchmark deck.
@@ -34,6 +35,7 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Live job state, per-file failures, the app-wide latch | `app/src/stores/sync/parseStore.ts` |
 | Background recovery sweep | `app/src/hooks/sync/useQualitySweep.ts` |
 | Settings UI (engine, token, expired-certificate switch, endpoint, server status) | `app/src/components/settings/library/ParserSection.tsx` |
+| The choice itself, shared by Settings and onboarding's Library step, and the privacy wording both show | `app/src/components/settings/library/parser/chooseParser.ts`, `app/src/components/onboarding/library/ParserChoice.tsx`, `app/src/lib/privacy/parserCopy.ts` |
 | The token field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useMineruKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
 
 ## MinerU's result CDN and its expired certificate
@@ -68,6 +70,7 @@ must say so. `ParseError` keeps the answers distinguishable:
 
 | Variant | `kind()` | Retryable | Latching |
 | --- | --- | --- | --- |
+| `NoEngineChosen` | `no_engine_chosen` | no | yes |
 | `MissingCredentials` | `missing_credentials` | no | yes |
 | `UnreadableCredentials` | `unreadable_credentials` | yes | yes |
 | `Broker` | `credential_broker` | yes | yes |
@@ -83,7 +86,14 @@ must say so. `ParseError` keeps the answers distinguishable:
 
 - **`kind()` is a frozen vocabulary**; `Display` is prose and may change.
   `parseState.ts` matches `/credential|token/i` on `kind` to decide whether to
-  point at Settings, which is why every credential variant carries that word.
+  point at Settings, which is why every credential variant carries that word;
+  `no_engine_chosen` is the one other kind it sends there
+  (`fixableInSettings`).
+- **`NoEngineChosen` is not a failed file**: `backend()` returns it before any
+  file is touched, nothing is uploaded, and it latches like a missing token.
+  Choosing an engine lifts the latch and drops those failures
+  (`parseStore.parserChosen`, called by `chooseParser`), then `sweepNow()`
+  runs the sweep at once.
 - **`UnreadableCredentials` is not a missing token**: the keychain refused to
   hand one over (a denied prompt, or `oculus` inside an agent sandbox), so
   retrying can work once the prompt is allowed. `Broker` is `oculus-keyd`
@@ -512,9 +522,24 @@ symmetry with the embedding select, whose engines are different vector spaces
 ([retrieval.md](./retrieval.md#one-space-or-the-ranking-is-noise)).
 `parse_config()` reads the `parse` settings row — `engine` (`cloud` | `local`)
 and an optional `engineUrl` — and caches it in memory per database path
-(invalidated by the `parse_set_*` commands); anything missing means `Cloud`.
+(invalidated by the `parse_set_*` commands); anything missing means no engine
+(`ParseConfig::engine` is `None`, `parse_settings` answers `engine: ""`).
 `parse::backend()` hands the resolved `ParseConfig` directly to the chosen
-engine.
+engine, or answers `NoEngineChosen`.
+
+## No parser is the default
+
+Cloud MinerU is hosted in the PRC, takes every PDF with its file name, and
+gives no guarantee or published terms for deleting them, so Oculus never
+picks it for the student: a fresh install, a missing `parse` row, a row
+without `engine` and a stale or unknown value (`"auto"`) all parse nothing. An
+install that stored no engine before this rule, but saved a MinerU token, is in
+the same state until the student chooses in Settings → Parsing.
+Onboarding's Library step puts the two engines side by side with equal weight
+and the warning before the click
+([onboarding.md](./onboarding.md#the-library-step-the-parser-an-optional-key-the-subjects-then-the-first-sync));
+Settings → Parsing shows the same warning and an unselected Parser until
+chosen. `oculus status` reports the backend as `none`.
 
 - **Both engines are always offered**: someone must be able to select Local and
   *then* start their server. Reachability is a status line, not a gate.
@@ -522,11 +547,13 @@ engine.
   aim the new engine at the old one's address. Empty means the default.
 - **The token row renders only under Cloud** — a key field under a backend that
   cannot use it invites pasted secrets.
-- **Settings states the privacy boundary for the selected engine**: Cloud sends
-  every PDF to MinerU's PRC-hosted service (`mineru.net`,
-  `cdn-mineru.openxlab.org.cn`), which gives no guarantee that uploads or
-  results are deleted; Local sends nothing off the machine. Onboarding's
-  MinerU card says the same before a token is asked for.
+- **Settings states the privacy boundary** (`CLOUD_PARSER_WARNING`,
+  `LOCAL_PARSER_NOTE`): Cloud sends every PDF, and every Office document as a
+  PDF, with its file name (`upload_name`) to MinerU's PRC-hosted service
+  (`mineru.net`, `cdn-mineru.openxlab.org.cn`), which gives no guarantee that
+  uploads or results are deleted and no data-processing or retention terms;
+  Local sends nothing off the machine. With none chosen it shows both.
+  Onboarding's cloud card says the same before it can be picked.
 
 ## The local engine is one request per PDF to a server the user runs
 
@@ -688,6 +715,7 @@ It has no formulas or merges, so it is only the table.
 ## Gotchas
 
 - Never add a fallback between engines or let a failure look like success — a PDF silently loses its markdown.
+- Never default the engine to cloud, in Rust or in a form's initial state: choosing it is what the student consents to.
 - Never wrap a parse in a timeout — it abandons parses that were progressing.
 - Don't add a confirmation to the parse engine select — switching invalidates nothing.
 - Don't drop the `<4` from the install line — every local parse 404s.

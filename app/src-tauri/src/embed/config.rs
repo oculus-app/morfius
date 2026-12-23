@@ -74,10 +74,28 @@ pub const LOCAL_BASE_URL: &str = "http://127.0.0.1:9548";
 /// the blob holds other settings too.
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-struct StoredEmbedSettings {
+pub(super) struct StoredEmbedSettings {
     /// A string, not `Engine`, so a stale value costs this field, not the row.
     engine: Option<String>,
     engine_url: Option<String>,
+    /// When the student ticked that they opted out of Voyage's training use.
+    /// Only a non-empty string counts; `commands::embed_set_voyage_opt_out`
+    /// writes it.
+    pub(super) voyage_opt_out_confirmed_at: Option<String>,
+}
+
+impl StoredEmbedSettings {
+    pub(super) fn voyage_opt_out_confirmed(&self) -> bool {
+        self.voyage_opt_out_confirmed_at
+            .as_deref()
+            .is_some_and(|at| !at.trim().is_empty())
+    }
+}
+
+/// Has the student confirmed they opted out of Voyage's training use? Page
+/// images and queries go to Voyage only once they have.
+pub fn voyage_opt_out_confirmed() -> bool {
+    stored_settings().is_some_and(|stored| stored.voyage_opt_out_confirmed())
 }
 
 /// Read the backend selection from the `embed` settings row. Anything
@@ -111,11 +129,17 @@ pub fn embed_config() -> EmbedConfig {
 }
 
 /// The embedder this app's settings select. Every call site about to embed
-/// goes through here rather than naming a client.
+/// goes through here rather than naming a client. The cloud embedder refuses
+/// until the student has confirmed their Voyage opt-out, before any key is read.
 pub fn backend() -> Result<Box<dyn Embedder>, EmbedError> {
     let config = embed_config();
     match config.engine {
-        Engine::Cloud => Ok(Box::new(voyage::client::VoyageCloud::with_config(&config)?)),
+        Engine::Cloud => {
+            if !voyage_opt_out_confirmed() {
+                return Err(EmbedError::OptOutUnconfirmed);
+            }
+            Ok(Box::new(voyage::client::VoyageCloud::with_config(&config)?))
+        }
         // No local client exists in this process. `NotReady`, never a fallback
         // to the cloud: that would embed into a space the user did not choose.
         Engine::Local => Err(EmbedError::NotReady {

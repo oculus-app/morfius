@@ -111,6 +111,9 @@ pub struct EmbedSettings {
     /// Cloud: the keychain refused to say whether a key is saved, so
     /// `credentials_ready` is false without the key being missing.
     pub credentials_error: Option<String>,
+    /// The student confirmed they opted out of Voyage's training use. Cloud
+    /// embedding refuses until they have (`EmbedError::OptOutUnconfirmed`).
+    pub voyage_opt_out_confirmed: bool,
     pub engines: Vec<EngineOption>,
     /// What is in the index *now* — the number the confirmation quotes.
     pub index: IndexStats,
@@ -160,6 +163,7 @@ async fn view(db: &Path) -> Result<EmbedSettings, String> {
         dim: EMBED_DIM,
         credentials_ready,
         credentials_error,
+        voyage_opt_out_confirmed: super::voyage_opt_out_confirmed(),
         engines: engines(),
         index: crate::pages::retrieval::stats(db).await?,
         usage: match config.engine {
@@ -183,6 +187,30 @@ pub async fn embed_settings() -> Result<EmbedSettings, String> {
 pub async fn embed_set_budget(percent: u8) -> Result<EmbedSettings, String> {
     UsageLedger::shared().store_stop_at(percent);
     view(&db_path()).await
+}
+
+/// Record, or take back, the student's confirmation that they opted out of
+/// Voyage using what they send to train its models. Stored as a timestamp in
+/// the `embed` row; embedding through Voyage refuses without it. The student
+/// states it; Oculus cannot check it with Voyage.
+#[tauri::command]
+pub async fn embed_set_voyage_opt_out(confirmed: bool) -> Result<EmbedSettings, String> {
+    let database = db_path();
+    let db = pool(&database).await?;
+    let result = edit_setting(&db, SETTINGS_KEY, |object| {
+        if confirmed {
+            object.insert(
+                "voyageOptOutConfirmedAt".into(),
+                serde_json::Value::String(chrono::Utc::now().to_rfc3339()),
+            );
+        } else {
+            object.remove("voyageOptOutConfirmedAt");
+        }
+    })
+    .await;
+    db.close().await;
+    result?;
+    view(&database).await
 }
 
 /// Is something account-wide stopping the run? The message, or `None` when the

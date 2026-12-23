@@ -24,6 +24,9 @@ pub const SHEET_UNREADABLE: &str = "sheet-unreadable";
 /// the signed upload URLs. Errors carry the code, never the body.
 #[derive(Debug, Clone)]
 pub enum ParseError {
+    /// The student has not chosen a parser (cloud or a local server), so
+    /// nothing is read and nothing is uploaded.
+    NoEngineChosen,
     /// No token is stored. Nothing will parse until one is.
     MissingCredentials,
     /// A token may be stored, but the keychain refused to hand it over (a
@@ -59,6 +62,7 @@ impl ParseError {
     /// against it, so every credential variant keeps that word.
     pub fn kind(&self) -> &'static str {
         match self {
+            ParseError::NoEngineChosen => "no_engine_chosen",
             ParseError::MissingCredentials => "missing_credentials",
             ParseError::UnreadableCredentials(_) => "unreadable_credentials",
             ParseError::Broker(_) => "credential_broker",
@@ -85,7 +89,8 @@ impl ParseError {
             | ParseError::NotReady { .. }
             | ParseError::UnreadableCredentials(_)
             | ParseError::Broker(_) => true,
-            ParseError::MissingCredentials
+            ParseError::NoEngineChosen
+            | ParseError::MissingCredentials
             | ParseError::RejectedCredentials { .. }
             | ParseError::TooLarge { .. }
             | ParseError::Document { .. }
@@ -98,7 +103,8 @@ impl ParseError {
     pub fn latching(&self) -> bool {
         matches!(
             self,
-            ParseError::MissingCredentials
+            ParseError::NoEngineChosen
+                | ParseError::MissingCredentials
                 | ParseError::UnreadableCredentials(_)
                 | ParseError::Broker(_)
                 | ParseError::RejectedCredentials { .. }
@@ -113,6 +119,11 @@ impl ParseError {
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            ParseError::NoEngineChosen => write!(
+                f,
+                "No parser is chosen, so no PDF has been read or uploaded. Choose MinerU cloud \
+                 or a local MinerU server in Settings → Parsing."
+            ),
             ParseError::MissingCredentials => {
                 write!(
                     f,

@@ -3,14 +3,22 @@ import { CaretDown, ShieldCheck } from "@phosphor-icons/react";
 import { DataFlowList } from "@/components/privacy/DataFlowList";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Fold } from "@/components/ui/Fold";
-import { ACADEMIC_INTEGRITY, DATA_FLOWS, NO_OCULUS_SERVER, TERMS } from "@/lib/privacy/dataFlows";
+import {
+  ACADEMIC_INTEGRITY,
+  AGE_REQUIREMENT,
+  COURSE_MATERIALS,
+  DATA_FLOWS,
+  NO_OCULUS_SERVER,
+  TERMS,
+  WHEN_USED,
+} from "@/lib/privacy/dataFlows";
 import { cn } from "@/lib/utils";
 
 /**
  * Welcome's acknowledgment (docs/onboarding.md): where the library's data
  * goes, every service by name with the detail one click away, the
- * academic-integrity rules and the licence terms. Ticking it is what lets
- * setup start.
+ * academic-integrity rules, the warning about course materials, the age
+ * requirement and the licence terms. Ticking it is what lets setup start.
  */
 export function DataFlowConsent({
   checked,
@@ -34,9 +42,9 @@ export function DataFlowConsent({
             Your data, and your university's rules
           </h2>
           <p className="mt-1 text-xs/relaxed text-muted-foreground">
-            {NO_OCULUS_SERVER} Each is used only when you turn it on:{" "}
-            {DATA_FLOWS.map((f) => f.service).join(", ")}.
+            {NO_OCULUS_SERVER} They are: {DATA_FLOWS.map((f) => f.service).join(", ")}.
           </p>
+          <p className="mt-2 text-xs/relaxed text-muted-foreground">{WHEN_USED}</p>
           <button
             type="button"
             aria-expanded={open}
@@ -53,6 +61,8 @@ export function DataFlowConsent({
             </div>
           </Fold>
           <p className="mt-3 text-xs/relaxed text-muted-foreground">{ACADEMIC_INTEGRITY}</p>
+          <p className="mt-2 text-xs/relaxed text-foreground">{COURSE_MATERIALS}</p>
+          <p className="mt-2 text-xs/relaxed text-foreground">{AGE_REQUIREMENT}</p>
           <p className="mt-2 text-xs/relaxed text-muted-foreground">{TERMS}</p>
         </div>
       </div>
@@ -64,8 +74,9 @@ export function DataFlowConsent({
           className="mt-0.5"
         />
         <label htmlFor={`${boxId}-ack`} className="text-xs/relaxed text-foreground">
-          I understand where my data goes, I accept Oculus's terms, and I'll use it within my
-          university's IT and academic-integrity rules.
+          I am 18 or older. I understand where my data goes, I accept Morfius's terms, and I'll use
+          it within my university's IT and academic-integrity rules, including any rule on
+          uploading course materials to AI services.
         </label>
       </div>
     </section>

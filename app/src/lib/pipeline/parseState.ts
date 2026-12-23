@@ -30,8 +30,8 @@ export interface ParseState {
   summary: string;
   /** Only a genuine failure is `bad`; "not parsed yet" and a skip are not. */
   tone: "quiet" | "progress" | "good" | "bad" | "hold";
-  /** Settings → Parsing can fix it (a missing or rejected token, or no
-   *  LibreOffice to make the file's PDF). */
+  /** Settings → Parsing can fix it (no parser chosen, a missing or rejected
+   *  token, or no LibreOffice to make the file's PDF). */
   fixInSettings: boolean;
 }
 
@@ -49,6 +49,12 @@ export function tokenish(kind: string | undefined, message: string): boolean {
   return /token/i.test(message);
 }
 
+/** Can Settings → Parsing fix this latching cause: a token, or no parser
+ *  chosen yet (`ParseError::NoEngineChosen`)? */
+export function fixableInSettings(kind: string | undefined, message: string): boolean {
+  return kind === "no_engine_chosen" || tokenish(kind, message);
+}
+
 /** The row tooltip's line for a failure, by `ParseError::kind` in
  *  `parse/error.rs`. Empty when the kind is unknown (a previous session's). */
 export function summaryOf(kind: string | undefined): string {
@@ -59,6 +65,7 @@ export function summaryOf(kind: string | undefined): string {
     case "document": return "MinerU couldn't read this PDF.";
     case "too_large": return "Too large for MinerU.";
     case "quota_exhausted": return "Daily quota used up. Resumes on its own.";
+    case "no_engine_chosen": return "No parser chosen. Nothing is uploaded.";
     case "missing_credentials": return "No MinerU token saved.";
     case "rejected_credentials": return "MinerU rejected the token.";
     case "unreadable_credentials": return "The credential store refused the MinerU token.";
@@ -145,7 +152,7 @@ export function parseStateOf(
         detail: failure.message,
         summary: summaryOf(failure.kind),
         tone: "hold",
-        fixInSettings: tokenish(failure.kind, failure.message),
+        fixInSettings: fixableInSettings(failure.kind, failure.message),
       };
     }
     if (failure.retryable === false) {
@@ -192,7 +199,7 @@ export function parseStateOf(
       detail: latch.message,
       summary: summaryOf(latch.kind),
       tone: "hold",
-      fixInSettings: tokenish(latch.kind, latch.message),
+      fixInSettings: fixableInSettings(latch.kind, latch.message),
     };
   }
 

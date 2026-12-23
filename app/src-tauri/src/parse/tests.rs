@@ -14,11 +14,9 @@ fn the_config_is_readable_from_inside_an_async_runtime() {
         .enable_all()
         .build()
         .unwrap();
-    let base = runtime.block_on(async { parse_config().base_url });
-    assert!(
-        !base.is_empty(),
-        "a backend always resolves to some API root"
-    );
+    let config = runtime.block_on(async { parse_config() });
+    // An engine always has an API root; none chosen has none.
+    assert_eq!(config.engine.is_none(), config.base_url.is_empty());
 }
 
 /// A real scratch folder: the staging rename must be same-filesystem.
@@ -446,6 +444,51 @@ fn a_stale_fallback_policy_is_not_an_engine() {
     assert_eq!(Engine::parse("auto"), None);
     assert_eq!(Engine::parse("cloud"), Some(Engine::Cloud));
     assert_eq!(Engine::parse("local"), Some(Engine::Local));
+}
+
+#[test]
+fn no_row_and_no_engine_mean_no_parser_never_the_cloud() {
+    use config::{resolve, StoredParseSettings};
+
+    let from = |raw: &str| resolve(serde_json::from_str::<StoredParseSettings>(raw).unwrap());
+    for raw in [
+        "{}",
+        r#"{"engine":null}"#,
+        r#"{"engine":""}"#,
+        r#"{"engine":"auto"}"#,
+        r#"{"engineUrl":"http://127.0.0.1:9000"}"#,
+        r#"{"backend":"cloud"}"#,
+    ] {
+        let config = from(raw);
+        assert_eq!(config.engine, None, "{raw}");
+        assert!(config.base_url.is_empty(), "{raw}: {}", config.base_url);
+        assert_eq!(config.credentials, CredentialSource::None, "{raw}");
+    }
+    assert_eq!(resolve(StoredParseSettings::default()).engine, None);
+    assert_eq!(from(r#"{"engine":"cloud"}"#).engine, Some(Engine::Cloud));
+    assert_eq!(from(r#"{"engine":"local"}"#).engine, Some(Engine::Local));
+    assert_eq!(
+        from(r#"{"engine":"local","engineUrl":"http://127.0.0.1:9000"}"#).base_url,
+        "http://127.0.0.1:9000"
+    );
+    assert_eq!(
+        from(r#"{"engine":"cloud"}"#).credentials,
+        CredentialSource::Keychain
+    );
+}
+
+#[test]
+fn choosing_no_engine_is_a_latching_setting_failure_that_names_the_fix() {
+    let error = ParseError::NoEngineChosen;
+    assert_eq!(error.kind(), "no_engine_chosen");
+    assert!(!error.retryable());
+    assert!(error.latching());
+    let shown = error.to_string();
+    assert!(shown.contains("Settings → Parsing"), "{shown}");
+    assert!(
+        shown.contains("nothing") || shown.contains("no PDF"),
+        "{shown}"
+    );
 }
 
 #[test]

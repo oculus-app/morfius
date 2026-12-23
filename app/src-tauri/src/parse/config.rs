@@ -7,8 +7,8 @@ use std::sync::Mutex;
 
 /// Which backend *is* the parser. Only the `engine` key selects one; the
 /// blob's legacy `backend` key (`local | cloud | auto`, a fallback policy) is
-/// ignored, because its "local" named a different program. Absent means
-/// `Cloud`.
+/// ignored, because its "local" named a different program. Absent means none
+/// is chosen and nothing parses (`ParseConfig::engine` is `None`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
@@ -34,7 +34,7 @@ impl Engine {
     }
 
     /// Anything that is not one of the two names — `"auto"` included — is not
-    /// an engine, and is treated as if the field were absent.
+    /// an engine, and is treated as if the field were absent: no choice made.
     pub(super) fn parse(value: &str) -> Option<Self> {
         match value.trim() {
             "cloud" => Some(Engine::Cloud),
@@ -71,8 +71,11 @@ impl CredentialSource {
 
 #[derive(Debug, Clone)]
 pub struct ParseConfig {
-    pub engine: Engine,
+    /// The student's choice. `None` until they make one: uploading every PDF
+    /// to a service in the PRC is never a default.
+    pub engine: Option<Engine>,
     /// API root for the chosen engine, overridable from the settings blob.
+    /// Empty while no engine is chosen.
     pub base_url: String,
     pub credentials: CredentialSource,
     /// Download results through the CDN's expired certificate (see
@@ -107,22 +110,26 @@ impl StoredParseSettings {
 }
 
 /// The backend selection from the `parse` settings row. Unreadable, missing
-/// or nonsense settings resolve to the cloud default.
+/// or nonsense settings resolve to no engine, not to a default one.
 pub fn parse_config() -> ParseConfig {
-    let stored = stored_settings().unwrap_or_default();
+    resolve(stored_settings().unwrap_or_default())
+}
+
+/// `parse_config` over a decoded row, so the defaults are testable without a
+/// database.
+pub(super) fn resolve(stored: StoredParseSettings) -> ParseConfig {
     let accept_expired_result_cert = stored.accepts_expired_result_cert();
-    let engine = stored
-        .engine
-        .as_deref()
-        .and_then(Engine::parse)
-        .unwrap_or(Engine::Cloud);
-    let base_url = stored
-        .engine_url
-        .filter(|u| !u.trim().is_empty())
-        .unwrap_or_else(|| engine.default_base_url().to_string());
+    let engine = stored.engine.as_deref().and_then(Engine::parse);
+    let base_url = match engine {
+        None => String::new(),
+        Some(engine) => stored
+            .engine_url
+            .filter(|u| !u.trim().is_empty())
+            .unwrap_or_else(|| engine.default_base_url().to_string()),
+    };
     let credentials = match engine {
-        Engine::Cloud => CredentialSource::Keychain,
-        Engine::Local => CredentialSource::None,
+        Some(Engine::Cloud) => CredentialSource::Keychain,
+        Some(Engine::Local) | None => CredentialSource::None,
     };
     ParseConfig {
         engine,
@@ -133,16 +140,19 @@ pub fn parse_config() -> ParseConfig {
 }
 
 /// The parser this install is configured for; every caller about to parse
-/// comes through here. `MinerUCloud` refuses to exist without a token, so
-/// `MissingCredentials` surfaces before a file is touched. A local server that
-/// is not running is the first parse's `Offline`, not a construction error.
+/// comes through here. No chosen engine is `NoEngineChosen`, before a file is
+/// touched and with no other engine tried. `MinerUCloud` refuses to exist
+/// without a token, so `MissingCredentials` surfaces the same way. A local
+/// server that is not running is the first parse's `Offline`, not a
+/// construction error.
 pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
     let config = parse_config();
     match config.engine {
-        Engine::Cloud => Ok(Box::new(super::mineru::client::MinerUCloud::with_config(
+        None => Err(ParseError::NoEngineChosen),
+        Some(Engine::Cloud) => Ok(Box::new(super::mineru::client::MinerUCloud::with_config(
             &config,
         )?)),
-        Engine::Local => Ok(Box::new(super::mineru::local::MinerULocal::new(
+        Some(Engine::Local) => Ok(Box::new(super::mineru::local::MinerULocal::new(
             &config.base_url,
         ))),
     }

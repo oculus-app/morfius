@@ -9,6 +9,10 @@ use std::fmt;
 /// base64 page image) or the account's billing state. Codes only.
 #[derive(Debug, Clone)]
 pub enum EmbedError {
+    /// The student has not confirmed that they opted out of Voyage's use of
+    /// their data for training (`voyageOptOutConfirmedAt` in the `embed` row),
+    /// so no page image or query is sent.
+    OptOutUnconfirmed,
     /// No API key is stored.
     MissingCredentials,
     /// A key may be stored, but the keychain refused to hand it over (a denied
@@ -55,6 +59,7 @@ impl EmbedError {
     /// the credential kinds keep that word.
     pub fn kind(&self) -> &'static str {
         match self {
+            EmbedError::OptOutUnconfirmed => "voyage_opt_out_unconfirmed",
             EmbedError::MissingCredentials => "missing_credentials",
             EmbedError::UnreadableCredentials(_) => "unreadable_credentials",
             EmbedError::Broker(_) => "credential_broker",
@@ -81,7 +86,8 @@ impl EmbedError {
             | EmbedError::NotReady { .. }
             | EmbedError::UnreadableCredentials(_)
             | EmbedError::Broker(_) => true,
-            EmbedError::MissingCredentials
+            EmbedError::OptOutUnconfirmed
+            | EmbedError::MissingCredentials
             | EmbedError::RejectedCredentials { .. }
             | EmbedError::Document { .. }
             | EmbedError::BudgetReached { .. }
@@ -95,7 +101,8 @@ impl EmbedError {
     pub fn latching(&self) -> bool {
         matches!(
             self,
-            EmbedError::MissingCredentials
+            EmbedError::OptOutUnconfirmed
+                | EmbedError::MissingCredentials
                 | EmbedError::UnreadableCredentials(_)
                 | EmbedError::Broker(_)
                 | EmbedError::RejectedCredentials { .. }
@@ -111,6 +118,11 @@ impl EmbedError {
 impl fmt::Display for EmbedError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            EmbedError::OptOutUnconfirmed => write!(
+                f,
+                "Nothing has been sent to Voyage. Voyage's terms let it train on what you send \
+                 unless you opt out, so confirm in Settings → Search index that you have."
+            ),
             EmbedError::MissingCredentials => {
                 write!(
                     f,

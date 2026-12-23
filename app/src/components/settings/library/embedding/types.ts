@@ -61,6 +61,9 @@ export interface EmbedSettings {
   credentials_ready: boolean;
   /** The keychain refused the read; the key may still be saved. */
   credentials_error: string | null;
+  /** The student confirmed they opted out of Voyage's training use; cloud
+   *  embedding refuses until they have. */
+  voyage_opt_out_confirmed: boolean;
   engines: EngineOption[];
   index: {
     files_embedded: number;
