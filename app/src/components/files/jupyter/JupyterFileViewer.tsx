@@ -43,7 +43,7 @@ export function JupyterFileViewer({ source, name }: { source: PreviewSource; nam
 
   if (read?.key !== key) return <LoadingFill />;
   if ("error" in read) return <ReadError message={read.error} name={name} source={source} />;
-  if ("problem" in read) return <ViewerNotice title={`Oculus can't show ${name}`} reason={read.problem} />;
+  if ("problem" in read) return <ViewerNotice title={`Morfius can't show ${name}`} reason={read.problem} />;
   const { notebook } = read;
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">

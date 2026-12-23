@@ -34,7 +34,7 @@ export function ResultCertWarning() {
       </TooltipTrigger>
       <TooltipContent>
         {state.bypassing
-          ? `MinerU's download server certificate expired ${expiryDate(state)}. Oculus is accepting it anyway for parse results, as you chose; everything else about it is still checked. Turn this off in Settings → Parsing.`
+          ? `MinerU's download server certificate expired ${expiryDate(state)}. Morfius is accepting it anyway for parse results, as you chose; everything else about it is still checked. Turn this off in Settings → Parsing.`
           : `MinerU's download server certificate expired ${expiryDate(state)}, so parse results can't download. Accept it in Settings → Parsing, or switch to local MinerU there.`}
       </TooltipContent>
     </Tooltip>

@@ -120,7 +120,7 @@ export function EventCard({ event, onClose }: { event: CalEvent; onClose: () => 
                   ? "Added by you"
                   : event.localSource === "calendar"
                     ? "Added in Calendar"
-                    : "Added in Oculus"}
+                    : "Added in Morfius"}
               </span>
               <button
                 type="button"

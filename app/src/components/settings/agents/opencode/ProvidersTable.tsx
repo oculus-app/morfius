@@ -362,7 +362,7 @@ function ProviderActions({
 }) {
   if (hidden) {
     return (
-      <IconAction label="Show in Oculus" onClick={() => onHide(provider.id, false)}>
+      <IconAction label="Show in Morfius" onClick={() => onHide(provider.id, false)}>
         <Eye size={12} />
       </IconAction>
     );
@@ -384,7 +384,7 @@ function ProviderActions({
       </Button>
       {provider.source === "config" ? (
         // From the student's opencode.json: no credential to delete, so hide.
-        <IconAction label="Hide from Oculus" onClick={() => onHide(provider.id, true)}>
+        <IconAction label="Hide from Morfius" onClick={() => onHide(provider.id, true)}>
           <EyeSlash size={12} />
         </IconAction>
       ) : (

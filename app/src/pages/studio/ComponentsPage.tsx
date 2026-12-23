@@ -43,9 +43,9 @@ export default function ComponentsPage() {
 
   const selected = name ? (components.find((c) => c.name === name) ?? null) : null;
   useEffect(() => {
-    document.title = name ? `${name} · Oculus` : "Components · Oculus";
+    document.title = name ? `${name} · Morfius` : "Components · Morfius";
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [name]);
 

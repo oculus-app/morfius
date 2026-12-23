@@ -38,7 +38,7 @@ function fakeAuthority(disk: Map<string, string>) {
   const current = () => { if (!live || live.phase === "ended") throw new WhiteboardAuthorityError("session-ended", "This whiteboard is no longer shared."); return live; };
   const persist = (s: Live, text: string) => {
     if (!disk.has(s.rel)) { state(s, "ended"); throw new WhiteboardAuthorityError("session-ended", "The whiteboard file was removed."); }
-    if (disk.get(s.rel) !== s.seen) { state(s, "paused"); throw new WhiteboardAuthorityError("external-edit", "The whiteboard file changed outside Oculus. Choose which version to keep."); }
+    if (disk.get(s.rel) !== s.seen) { state(s, "paused"); throw new WhiteboardAuthorityError("external-edit", "The whiteboard file changed outside Morfius. Choose which version to keep."); }
     disk.set(s.rel, text); s.seen = text;
   };
   const io: WhiteboardAuthorityIO<WhiteboardFileRef> = {
@@ -46,7 +46,7 @@ function fakeAuthority(disk: Map<string, string>) {
       calls.push("open");
       if (flags.openGate) await flags.openGate;
       if (live && live.phase !== "ended") return snap(live);
-      if (disk.get(file.relative_path) !== text) throw new WhiteboardAuthorityError("external-edit", "The whiteboard file changed outside Oculus.");
+      if (disk.get(file.relative_path) !== text) throw new WhiteboardAuthorityError("external-edit", "The whiteboard file changed outside Morfius.");
       live = { doc: parseWhiteboardDocument(text), revision: 0, epoch: `epoch-${++epochs}`, phase: "live", rel: file.relative_path, seen: text, receipts: new Map(), viewportPending: false };
       return snap(live);
     },
@@ -54,7 +54,7 @@ function fakeAuthority(disk: Map<string, string>) {
       calls.push("commit");
       ops.push(structuredClone(op));
       const s = current();
-      if (s.phase === "paused") throw new WhiteboardAuthorityError("external-edit", "The whiteboard file changed outside Oculus.");
+      if (s.phase === "paused") throw new WhiteboardAuthorityError("external-edit", "The whiteboard file changed outside Morfius.");
       if (op.epoch && op.epoch !== s.epoch) throw new WhiteboardAuthorityError("session-ended", "This whiteboard is no longer shared.");
       if (flags.staleNext) { flags.staleNext = false; throw new WhiteboardAuthorityError("stale-op", "This change is too old to confirm."); }
       const log = s.receipts.get(op.clientId);
@@ -263,7 +263,7 @@ describe("shared whiteboard sessions", () => {
     const { h, a } = await shared();
     h.disk.set(PATH, whiteboard([rect("a"), rect("outside")]));
     a.session.update(whiteboard([rect("a"), rect("unsent")]));
-    await expect(a.session.flush()).rejects.toThrow("outside Oculus");
+    await expect(a.session.flush()).rejects.toThrow("outside Morfius");
     const restarted = h.client(true);
     restarted.drafts.set("oculus:whiteboard-draft:1", JSON.stringify({ version: 1, base: "shared:epoch-1", text: whiteboard([rect("a"), rect("draft")]) }));
     await restarted.session.load();
@@ -443,7 +443,7 @@ describe("shared whiteboard sessions", () => {
     const { h, a } = await shared();
     h.disk.set(PATH, whiteboard([rect("a"), rect("outside")]));
     a.session.update(whiteboard([rect("a"), rect("mine")]));
-    await expect(a.session.flush()).rejects.toThrow("outside Oculus");
+    await expect(a.session.flush()).rejects.toThrow("outside Morfius");
     h.authority.pump();
     expect(a.session.authority).toBe("paused"); expect(a.drafts.size).toBe(1);
     await a.session.resolveExternal("adopt-disk"); h.authority.pump();
@@ -453,7 +453,7 @@ describe("shared whiteboard sessions", () => {
     const kept = await shared();
     kept.h.disk.set(PATH, whiteboard([rect("a"), rect("outside")]));
     kept.a.session.update(whiteboard([rect("a"), rect("mine")]));
-    await expect(kept.a.session.flush()).rejects.toThrow("outside Oculus");
+    await expect(kept.a.session.flush()).rejects.toThrow("outside Morfius");
     await kept.a.session.resolveExternal("keep-ours");
     expect(ids(kept.h.text())).toEqual(["a", "mine"]); expect(kept.a.session.snapshot().status).toBe("saved");
   });

@@ -117,7 +117,7 @@ export function CanvasCard({
             <p className="text-xs text-destructive">{form.error}</p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Oculus checks it is Canvas and works out how your university signs in.
+              Morfius checks it is Canvas and works out how your university signs in.
             </p>
           )}
         </div>

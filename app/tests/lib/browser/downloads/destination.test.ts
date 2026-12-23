@@ -37,13 +37,13 @@ describe("settleDestination", () => {
 describe("landingProblem", () => {
   const subjects = [{ id: 1, code: "COMP10001" }] as Subject[];
 
-  test("a folder of a subject Oculus knows, or at the top level, takes a download", () => {
+  test("a folder of a subject Morfius knows, or at the top level, takes a download", () => {
     expect(landingProblem("courses/COMP10001/Labs", subjects)).toBeNull();
     expect(landingProblem("", subjects)).toBeNull();
     expect(landingProblem("Receipts", subjects)).toBeNull();
   });
 
-  test("a folder in a subject Oculus does not know does not", () => {
-    expect(landingProblem("courses/GONE10001/Notes", subjects)).toContain("no subject Oculus knows");
+  test("a folder in a subject Morfius does not know does not", () => {
+    expect(landingProblem("courses/GONE10001/Notes", subjects)).toContain("no subject Morfius knows");
   });
 });

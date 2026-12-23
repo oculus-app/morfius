@@ -213,7 +213,7 @@ export function SignInDialog({
         <DialogHeader>
           <DialogTitle>Sign in to {label}</DialogTitle>
           <DialogDescription>
-            {label}&rsquo;s own sign-in page opens in your browser. Oculus never sees the
+            {label}&rsquo;s own sign-in page opens in your browser. Morfius never sees the
             credential — it is the CLI&rsquo;s own store that is written, the same one your
             terminal reads.
           </DialogDescription>

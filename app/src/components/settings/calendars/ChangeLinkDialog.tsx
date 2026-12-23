@@ -64,7 +64,7 @@ export function ChangeLinkDialog({
         <DialogHeader>
           <DialogTitle>Change calendar address</DialogTitle>
           <DialogDescription>
-            Paste a new address for {calendar.name}. Oculus never shows the saved address.
+            Paste a new address for {calendar.name}. Morfius never shows the saved address.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3.5">

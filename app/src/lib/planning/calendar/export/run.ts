@@ -57,10 +57,10 @@ export interface ExportIo {
   removeCalendar(calendarIdentifier: string, known: MacExportKnownRef[]): Promise<MacExportTurnOff>;
 }
 
-export const EXPORT_DENIED_MESSAGE = "Oculus can't write to your calendars";
+export const EXPORT_DENIED_MESSAGE = "Morfius can't write to your calendars";
 
 /** A row's note after a run made its calendar again. */
-export const EXPORT_RECREATED_MESSAGE = "Oculus made its calendar again: it was gone from Calendar";
+export const EXPORT_RECREATED_MESSAGE = "Morfius made its calendar again: it was gone from Calendar";
 
 /**
  * One export run over every Oculus calendar: Oculus Classes and Oculus

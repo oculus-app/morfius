@@ -94,7 +94,7 @@ export default function TaskPage() {
   const isSubtask = task.parent_id != null;
   const backTitle = backPath ? infoOf(backPath).title : "";
   const backLabel = canBack
-    ? backTitle && backTitle !== "Oculus"
+    ? backTitle && backTitle !== "Morfius"
       ? `Back to ${backTitle}`
       : "Back"
     : null;

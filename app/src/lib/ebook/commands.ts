@@ -40,4 +40,4 @@ export const epubOpen = (relativePath: string) => invoke<Book>("epub_open", { re
 export const epubChapter = (relativePath: string, id: string) => invoke<Chapter>("epub_chapter", { relativePath, id });
 
 /** The no-viewer page's line for a book with DRM: Rust's own words. */
-export const DRM_REASON = "This book is protected by DRM, so Oculus can't read it.";
+export const DRM_REASON = "This book is protected by DRM, so Morfius can't read it.";

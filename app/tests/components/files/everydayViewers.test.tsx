@@ -73,14 +73,14 @@ describe("each extension resolves to its viewer", () => {
     for (const [name, viewer] of cases) expect([name, previewViewer(name)]).toEqual([name, viewer]);
   });
 
-  test("HEIC and TIFF draw where WebKit decodes them, macOS, and leave Oculus elsewhere", () => {
+  test("HEIC and TIFF draw where WebKit decodes them, macOS, and leave Morfius elsewhere", () => {
     for (const name of ["scan.heic", "scan.HEIF", "scan.tif", "scan.tiff"]) {
       expect([name, previewViewer(name)]).toEqual([name, isMac ? "picture" : "none"]);
       expect([name, leavesOculus(name)]).toEqual([name, !isMac]);
     }
   });
 
-  test("a sound's Drive card shows its length; no sound leaves Oculus", () => {
+  test("a sound's Drive card shows its length; no sound leaves Morfius", () => {
     for (const ext of fileKindOf("a.mp3").extensions) {
       expect([ext, fileKindOf(`a.${ext}`).card]).toEqual([ext, "audio"]);
       expect([ext, leavesOculus(`a.${ext}`)]).toEqual([ext, false]);

@@ -64,7 +64,7 @@ export function DataFlowConsent({
           className="mt-0.5"
         />
         <label htmlFor={`${boxId}-ack`} className="text-xs/relaxed text-foreground">
-          I understand where my data goes, I accept Oculus's terms, and I'll use it within my
+          I understand where my data goes, I accept Morfius's terms, and I'll use it within my
           university's IT and academic-integrity rules.
         </label>
       </div>

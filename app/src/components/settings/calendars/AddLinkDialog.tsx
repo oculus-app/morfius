@@ -62,7 +62,7 @@ export function AddLinkDialog({ open, onOpenChange }: AddCalendarDialogProps) {
         <DialogHeader>
           <DialogTitle>Add a calendar link</DialogTitle>
           <DialogDescription>
-            Oculus reads its events on each sync and never writes to it.
+            Morfius reads its events on each sync and never writes to it.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3.5">

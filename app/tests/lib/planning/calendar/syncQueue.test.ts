@@ -147,7 +147,7 @@ describe("one sync's steps", () => {
     expect(failures).toEqual([
       "Calendar links: no network",
       "Mac Calendar: Calendar is busy",
-      "Oculus calendar: Couldn't save to Calendar",
+      "Morfius calendar: Couldn't save to Calendar",
     ]);
     expect(await runScope("links", parts([], ["link"]))).toEqual(["Timetable: timed out"]);
   });

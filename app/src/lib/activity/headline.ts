@@ -34,7 +34,7 @@ const LATE: Line[] = [
   (n) => `Burning the midnight oil${n}?`,
   (n) => `Still up${n}? Let's make it count.`,
 ];
-const FIRST: Line[] = [(n) => `Welcome to Oculus${n}.`];
+const FIRST: Line[] = [(n) => `Welcome to Morfius${n}.`];
 const DEEP: Line[] = [
   (n) => `You're in the zone${n}.`,
   (n) => `Deep focus${n}. Keep it going.`,

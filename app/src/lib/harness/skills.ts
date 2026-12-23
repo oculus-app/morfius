@@ -20,7 +20,7 @@ export interface Skill {
 
 /** The badge a menu row shows for a source. */
 export const SKILL_SOURCE_LABEL: Record<SkillSource, string> = {
-  oculus: "Oculus",
+  oculus: "Morfius",
   installed: "Installed",
   personal: "Personal",
 };

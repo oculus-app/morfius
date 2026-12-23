@@ -55,7 +55,7 @@ export const CALENDAR_SOURCES: Record<ExternalSource, CalendarSourceSpec> = {
         : fetchMacCalendarRows(calendars).then(() => {}),
     onDisconnect: disconnectMacCalendars,
     disconnectNote:
-      "Removes Mac calendars and their events from Oculus. macOS access stays granted — revoke it in System Settings → Privacy & Security → Calendars.",
+      "Removes Mac calendars and their events from Morfius. macOS access stays granted — revoke it in System Settings → Privacy & Security → Calendars.",
     removableRows: false,
   },
 };
