@@ -1,7 +1,7 @@
 # Chat widgets
 
 A ` ```widget ` fence in a reply is a small TSX program the agent wrote for one
-question, run in a sandboxed frame inside the reply and built from the Oculus
+question, run in a sandboxed frame inside the reply and built from the Morfius
 kit so it looks like the app. ` ```ui ` draws inline figures, comparisons,
 fixed-data charts and derivations ([generative-ui.md](./generative-ui.md));
 ` ```openui ` draws proposals, jobs, live student data, quizzes, flashcards and

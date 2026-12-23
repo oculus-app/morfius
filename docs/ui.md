@@ -40,7 +40,7 @@ Read this before any UI work.
 | Agent-written widgets and the kit they are built from | `app/src/components/markdown/widget/`, `app/widget-kit/` |
 | Generative UI markup (` ```ui ` fences) and its token-backed vocabulary | `app/src/components/markdown/genui/` |
 | Proposal cards, typed editors and result links | `app/src/components/markdown/openui/proposals/` |
-| The ↗ after the name of a file that opens outside Oculus | `app/src/components/files/LeavesOculus.tsx` |
+| The ↗ after the name of a file that opens outside Morfius | `app/src/components/files/LeavesOculus.tsx` |
 
 ## Study widgets use the reply's primitives and semantic tokens
 
@@ -524,7 +524,7 @@ themes are opt-in and keep the same structure.
   `app/src/components/icons/` on its `IconBase`, so it takes the same `size`
   and `weight` props: opencode's mark, Groq's bolt (`GroqIcon`, the logo
   without its wordmark), Superwhisper's mark (`SuperwhisperIcon`) and
-  Oculus's own owl without its tile (`OculusIcon`), for a spot that names
+  Morfius's own owl without its tile (`OculusIcon`), for a spot that names
   the app among other glyphs. The drawing editor's tool rail is the one exception: its
   tools are coloured drawings in `app/src/components/whiteboard/toolArt/`
   ([drawing-whiteboard.md](./drawing-whiteboard.md#the-bars-are-docked-beside-the-drawing)).
@@ -545,9 +545,9 @@ themes are opt-in and keep the same structure.
   blue Word files, orange slides, green sheets, teal pictures, pink video,
   amber archives, and code in its language's colour. Like the
   `reference-*` tokens they belong to the stylesheet, not to a theme.
-- **A file that opens outside Oculus is marked** with `LeavesOculus`: a
+- **A file that opens outside Morfius is marked** with `LeavesOculus`: a
   muted 12px `ArrowSquareOut` right after the name (before any trailing
-  column), titled "Opens outside Oculus". It goes on any row, card or chip
+  column), titled "Opens outside Morfius". It goes on any row, card or chip
   that opens a file whose kind has no viewer, since that click ends on the
   no-viewer page whose button leaves the app
   ([viewers.md](./viewers.md#a-file-with-no-viewer-has-its-own-page)), and
@@ -564,7 +564,7 @@ themes are opt-in and keep the same structure.
 - **A theme is a small palette** (`ThemeSpec`: ground, card, popover, text,
   muted text, border, accent, nine syntax colours); `derive` mixes it in OKLab
   into every `--color-*` token but the chart slots and shadows, which stay the
-  stylesheet's per mode. Oculus Light and Oculus Dark are the stylesheet
+  stylesheet's per mode. Morfius Light and Morfius Dark are the stylesheet
   itself and write nothing. Every token value is a resolved hex colour, never
   `var()` or `color-mix()`: mermaid reads them through `getComputedStyle`.
   `app/tests/lib/ui/themes.test.ts` holds each theme to 7:1 text, 4.5:1 muted
@@ -630,7 +630,7 @@ themes are opt-in and keep the same structure.
   filtering to a loading or empty line keeps that placement. Its
   class names one position: `cn` keeps the last of two, so a `relative` after
   `fixed` puts the popup in the page's flow, under the window. Rows
-  are a glyph, a name, a muted description and, for a skill, an Oculus or
+  are a glyph, a name, a muted description and, for a skill, a Morfius or
   Personal pill badge. An `@` folder row leads with a disclosure arrow, a
   `span` since the row is itself a button; opened, its glyph is the open
   folder and what it holds sits under it, each level 14px further in, with

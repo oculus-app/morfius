@@ -28,7 +28,7 @@ Rust 1.100's layout.
 | Compiles the on-device speech helper | `app/scripts/build-speech.mjs`, `app/src-tauri/speech/main.swift` |
 | Builds whisper.cpp's `whisper-cli` from a pinned release | `app/scripts/build-whisper.mjs` |
 | Builds llama.cpp's `llama-server`, which runs S1-mini, from a pinned release | `app/scripts/build-llama.mjs` |
-| Finds LibreOffice; the pinned release Oculus downloads on request, and the live tests (the download, a batch run against each file alone) | `app/src-tauri/src/sync/office/find.rs`, `app/src-tauri/src/sync/office/managed/release.rs`, `app/src-tauri/src/sync/office/tests/live.rs`, `app/src-tauri/src/sync/office/tests/batch_live.rs` |
+| Finds LibreOffice; the pinned release Morfius downloads on request, and the live tests (the download, a batch run against each file alone) | `app/src-tauri/src/sync/office/find.rs`, `app/src-tauri/src/sync/office/managed/release.rs`, `app/src-tauri/src/sync/office/tests/live.rs`, `app/src-tauri/src/sync/office/tests/batch_live.rs` |
 | Builds, signs and (main checkout only) installs the dev `oculus-keyd` helper app | `app/scripts/build-keyd.mjs`, `app/scripts/keyd-build.mjs`, `app/keyd/.cargo/config.toml` |
 | The helper app's Info.plist | `app/keyd/bundle/Info.plist` |
 | Builds, signs and stages the release helper app the bundle ships | `app/scripts/stage-keyd.mjs`, `app/scripts/keyd-build.mjs` |
@@ -271,7 +271,7 @@ an `externalBin` through `tauri.macos.conf.json`.
 ## LibreOffice is found, or downloaded at the student's request
 
 Office conversions run whichever LibreOffice `sync/office/find.rs` finds:
-the copy Oculus manages in the data dir's `.oculus/bin/libreoffice/`, then
+the copy Morfius manages in the data dir's `.oculus/bin/libreoffice/`, then
 `OCULUS_SOFFICE`, then the installers' usual places, then `PATH`
 ([parsing.md](./parsing.md#office-documents-and-libreoffice)). To force a
 build, point `OCULUS_SOFFICE` at its `soffice`
@@ -429,9 +429,9 @@ manual step on GitHub.
   the bundle would need `disable-library-validation`, which Tauri would put on
   every sidecar. `tauri dev` embeds `app/src-tauri/Info.plist` into its
   unbundled binary (`__TEXT,__info_plist`), so permission prompts work in dev,
-  but macOS TCC attributes them to the launching terminal rather than Oculus;
+  but macOS TCC attributes them to the launching terminal rather than Morfius;
   use `bun run tauri build` to test microphone or Calendar permission under
-  Oculus's own bundle identity.
+  Morfius's own bundle identity.
 - The installed app and `tauri dev` share the identifier `com.tchan.oculus`, so
   they open the same library, database and keychain items. Never run both at
   once: they write the same database and session files.
@@ -455,7 +455,7 @@ It needs six repository secrets:
    an identity of `-`, which would sign ad-hoc, fails too.
    None at all fails too unless the run sets `allow_unsigned`, which builds
    the ad-hoc bundle with a warning: it runs, but macOS quarantines a
-   downloaded copy (`xattr -dr com.apple.quarantine /Applications/Oculus.app`)
+   downloaded copy (`xattr -dr com.apple.quarantine /Applications/Morfius.app`)
    and, with no team, re-prompts for keychain items whenever keyd's bytes
    change.
 2. **Import the certificate** into a keychain made for the job, with a random
@@ -520,7 +520,7 @@ and [Store version rules](https://learn.microsoft.com/en-us/windows/apps/publish
 
 After `tauri build`, run `bun scripts/package-msix.mjs` from `app/`. It stages
 `oculus-app.exe`, `oculus.exe`, `oculus-keyd.exe` and ffmpeg beside each other,
-with Oculus's root `LICENSE` and `THIRD-PARTY-NOTICES.txt` (it refuses to
+with Morfius's root `LICENSE` and `THIRD-PARTY-NOTICES.txt` (it refuses to
 stage without either), the ffmpeg notices and the committed logos in `src-tauri/windows/Assets`, then
 builds a PRI with the Windows SDK. MakeAppx packs the result with semantic validation enabled,
 following Microsoft's [packaging commands](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool).
@@ -602,13 +602,13 @@ build there (Intel Macs, Linux) have no ffmpeg and the fetch says so.
 v3 and GPL v3 texts with libopus's and dav1d's licences, a README with the
 versions, hashes and configure lines, and the written source offer pointing at
 the release ([README](../app/src-tauri/ffmpeg-notices/README.md)). The `.app`,
-the NSIS installer and the MSIX package also carry Oculus's own `LICENSE`. Upgrading means changing
+the NSIS installer and the MSIX package also carry Morfius's own `LICENSE`. Upgrading means changing
 the pins in `build.sh`, the release URL and hashes in `fetch-ffmpeg.mjs`, and
 those notices together.
 
 ## Third-party notices ship with every package
 
-`THIRD-PARTY-NOTICES.txt` at the repository root names what Oculus bundles
+`THIRD-PARTY-NOTICES.txt` at the repository root names what Morfius bundles
 under another licence — the OFL fonts (Inter, Manrope, JetBrains Mono,
 KaTeX), whisper-cli and llama-server, ring, the vendored and modified wry,
 FFmpeg (pointing at its own notices), KaTeX, katex-rs, Devicon and the main
@@ -647,9 +647,9 @@ is built to give the same bytes for the same source:
   the crate, `~/.cargo` and `~/.rustup` through `--config`, which cargo joins
   onto that file's list. Cargo reads that file only when run from
   `app/keyd`, so build from there.
-- **It runs as a helper app, `Oculus Helper.app`,** so a keychain prompt
-  and the background-activity notice name "Oculus Helper" with the Oculus
-  icon rather than a bare executable: `Contents/MacOS/Oculus Helper` (cargo's
+- **It runs as a helper app, `Morfius Helper.app`,** so a keychain prompt
+  and the background-activity notice name "Morfius Helper" with the Morfius
+  icon rather than a bare executable: `Contents/MacOS/Morfius Helper` (cargo's
   `oculus-keyd`, renamed, because the notice reads the executable's name, not
   the bundle's), `Contents/Info.plist` (from
   `app/keyd/bundle/Info.plist`: bundle identifier `com.tchan.oculus.keyd`,
@@ -674,10 +674,10 @@ is built to give the same bytes for the same source:
   signature without `--features dev`, so the bundled keyd admits only
   executables in the app it is nested in. It signs into `target/bundle/`,
   never replacing the dev build's `target/signed/`, checks the signature with
-  `codesign --verify --strict` (Apple-anchored, under a Developer ID), and copies the helper to `binaries/Oculus
+  `codesign --verify --strict` (Apple-anchored, under a Developer ID), and copies the helper to `binaries/Morfius
   Helper.app` (`--out <dir>` stages somewhere else), checking the copy's
   signature and source hash again. `bundle.macOS.files` in
-  `tauri.macos.conf.json` puts it at `Contents/Helpers/Oculus Helper.app`,
+  `tauri.macos.conf.json` puts it at `Contents/Helpers/Morfius Helper.app`,
   which `keyd::ensure_installed` registers in place at startup.
 - **The keychain trusts `keyd-build.mjs`'s signature.** Tauri copies the
   helper as a plain directory and never re-signs it; signing the app then
@@ -685,7 +685,7 @@ is built to give the same bytes for the same source:
   leaves keyd alone, while an edit to the helper's Info.plist or icon changes
   its signature and costs one keychain prompt like a keyd update.
 - **A dev and a bundled keyd on one Mac** share the LaunchAgent label and the
-  socket. Dev's program is inside `<data_dir>/.oculus/bin/Oculus Helper.app`, the
+  socket. Dev's program is inside `<data_dir>/.oculus/bin/Morfius Helper.app`, the
   bundle's inside the `.app`, so whichever installed last owns it, and
   `oculus keyd status` says which. Their code hashes differ, so switching
   costs a prompt. A Developer ID app or CLI refuses an ad-hoc dev keyd
@@ -720,7 +720,7 @@ is built to give the same bytes for the same source:
   `--all-features` (the internal one). No test touches launchd or
   the keychain; the Okta sign-in runs against a loopback Canvas and Okta.
   Without `dev`, `app/keyd/tests/bundle.rs` lays out and signs a scratch
-  `Oculus.app` with keyd's helper app nested in it and copies of its own test
+  `Morfius.app` with keyd's helper app nested in it and copies of its own test
   binary as `app`, `oculus` and a third executable, and checks that the
   bundled keyd serves each of them, answers no Okta op without
   `internal-okta`, gives only the first two the session ops,
@@ -738,7 +738,7 @@ is built to give the same bytes for the same source:
   never reads as no team.
   `peer.rs`'s ignored `a_built_app_admits_its_app_and_cli` checks the caller
   rules and the seal against a real `tauri build` output
-  (`KEYD_REAL_BUNDLE=<…/Oculus.app> cargo test --all-features -- --ignored`
+  (`KEYD_REAL_BUNDLE=<…/Morfius.app> cargo test --all-features -- --ignored`
   in `app/keyd/core`).
 - **Not covered by any test:** launching the bundle, a launchd-activated
   bundled keyd, what the keychain prompt and Login Items show, and a

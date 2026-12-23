@@ -188,7 +188,7 @@ discipline as `mineru-usage.json`.
   and token ceilings. Skipping the page instead would write a short record and
   leave it unsearchable.
 
-## With `oculus-keyd` installed, no Oculus process holds the Voyage key
+## With `oculus-keyd` installed, no Morfius process holds the Voyage key
 
 `VoyageCloud::with_config` picks the route once per client. If the API root
 is Voyage's own and keyd answers `has voyage`, every request is a keyd

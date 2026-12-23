@@ -61,12 +61,44 @@ from Rust, behind the seams in `app/src-tauri/src/parse/` and
 - Tests live beside the code in Rust (`tests.rs`) and mirror the tree under
   `app/tests/` in TypeScript.
 
-## Oculus starts no child process for parsing or embedding
+## What keeps the name `oculus`
+
+The product is called Morfius in everything a user sees — the bundle
+(`Morfius.app`, the installers, the MSIX file), the window titles, the
+permission prompts, the helper macOS lists (`Morfius Helper`), the calendars it
+writes — and in everything a server receives: the User-Agent
+(`keyd_core::user_agent`), the multipart boundary, the task ids and upload
+names sent to MinerU, and the client name an agent bridge announces. These keep
+`oculus` because an install's data, vault, registrations and sessions are
+found by them:
+
+- the bundle identifier `com.tchan.oculus` and the data folder it names
+  (`%USERPROFILE%\Oculus` on Windows), the hidden `.oculus/` state folder and
+  `oculus.db`;
+- the `oculus` CLI, its commands and `OCULUS_*` variables, and the
+  `oculus-*` skill names;
+- keyd's identifier, binary (`oculus-keyd`), keychain service
+  (`com.tchan.oculus.keyd`) and socket; only the keychain item's label, which a
+  prompt quotes, says Morfius, and an item made before the rename keeps its
+  old label;
+- the Windows MSIX identity (`OCULUS_MSIX_IDENTITY_NAME`), its application id
+  and the `oculus-app.exe` it runs; the package's display name is the
+  `OCULUS_MSIX_DISPLAY_NAME` repository variable;
+- the `oculus-whiteboard` file type and the `X-Oculus-*` headers the device-sharing
+  protocol sends to its own browser page;
+- the Mac calendars an earlier install made keep their old titles; the app
+  finds them by identifier, or by either title if the identifier changes
+  ([calendar.md](./calendar.md#morfius-in-the-macs-calendar)).
+
+`app/tests/repo/productName.test.ts` holds the bundle, window, plist and
+User-Agent names.
+
+## Morfius starts no child process for parsing or embedding
 
 Both are HTTPS calls from inside the Rust process: MinerU for parsing, Voyage
 for embeddings. Parsing has a second engine, a MinerU server on
 `127.0.0.1:8000` — but that is a program the user installed and started, which
-Oculus never launches, supervises or ships. Same boundary as the cloud, different
+Morfius never launches, supervises or ships. Same boundary as the cloud, different
 hostname. Neither engine calls back into the app. The engine choice and
 its failure rules are in [parsing.md](./parsing.md).
 
@@ -100,7 +132,7 @@ changes when its own source does and one keychain approval sticks
 ([development.md](./development.md#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
 The binary is `main.rs` over `oculus-keyd-core` (`app/keyd/core/`), which the
 app links too, for the client and the installer only. On macOS it runs as the
-helper app `Oculus Helper.app`, so the keychain prompt names "Oculus Helper"
+helper app `Morfius Helper.app`, so the keychain prompt names "Morfius Helper"
 with the app's icon.
 
 - **Every OS call is in an adapter.** `app/keyd/core/src/platform/mod.rs`
@@ -114,7 +146,7 @@ with the app's icon.
 - **Started by the OS, not the app.** On macOS the LaunchAgent
   `com.tchan.oculus.keyd` owns `.oculus/keyd.sock` (mode 0600) and starts keyd on the
   first connect. Its `AssociatedBundleIdentifiers` names `com.tchan.oculus`,
-  so Login Items and the background-activity notice list it under Oculus
+  so Login Items and the background-activity notice list it under Morfius
   (`app/keyd/core/src/platform/macos/registrar.rs`). One thread accepts and decides to exit
   (`app/keyd/core/src/server.rs`): it waits a tick for a client on any
   listener, and only when none came does it exit after 60 s with no request
@@ -123,7 +155,7 @@ with the app's icon.
   keyd instead of being dropped. An idle connection — silent or waiting
   between requests in a client's pool — does not keep keyd alive.
 - **One keychain item.** The master key, `com.tchan.oculus.keyd` / `master`,
-  labelled "Oculus keys" because the access prompt quotes the label. keyd
+  labelled "Morfius keys" because the access prompt quotes the label. keyd
   creates it on the first op that needs the vault and never rewrites it; it
   is never read at start or for `ping`, so installing keyd prompts for
   nothing. Concurrent first requests wait on one read. Beside the old items
@@ -230,7 +262,7 @@ with the app's icon.
   `keyd.` are bookkeeping no op can name (`app/keyd/core/src/names.rs`).
 - **The caller check runs once per connection, before any request is read.** The peer's uid must
   be keyd's. A bundled keyd then admits only executables inside the outermost
-  app bundle above it — Oculus.app, which its helper is nested in — while
+  app bundle above it — Morfius.app, which its helper is nested in — while
   that bundle's seal, nested code included, verifies strictly
   (`app/keyd/core/src/platform/macos/peer.rs`); a copy of the helper outside
   any app is its own outermost bundle and serves no app or CLI. When keyd is
@@ -298,8 +330,8 @@ with the app's icon.
   keychain itself; every other error surfaces. The Voyage and MinerU clients,
   Groq transcription, the three keys' Settings commands
   (`credentials::CloudKey`) and the Okta calls (`auth/okta/`) use it
-  ([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-oculus-process-holds-the-voyage-key),
-  [parsing.md](./parsing.md#with-oculus-keyd-installed-no-oculus-process-holds-the-mineru-token),
+  ([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-morfius-process-holds-the-voyage-key),
+  [parsing.md](./parsing.md#with-oculus-keyd-installed-no-morfius-process-holds-the-mineru-token),
   [viewers.md](./viewers.md)). A request's timeout is the caller's own, and
   Groq's upload has none, and neither has `ensure_signed_in`; a session route
   takes `client::SESSION_TIMEOUT` (ten minutes per read), because a rejected
@@ -308,7 +340,7 @@ with the app's icon.
   restored (which asks keyd), and does nothing in a dev
   build; a dev install is the preflight's ([cli.md](./cli.md)). A release
   registers the keyd in its bundled helper,
-  `Contents/Helpers/Oculus Helper.app` (built without `dev`), in place, and
+  `Contents/Helpers/Morfius Helper.app` (built without `dev`), in place, and
   logs the failure when that file is missing or is not a keyd
   ([development.md](./development.md#oculus-keyd-is-built-apart-so-its-signature-only-changes-with-its-source)).
 - **One data dir.** `keyd_core::paths::data_dir` (the OS data dir plus
@@ -455,10 +487,10 @@ on Windows. Inside:
   sign-in attempt record, with `okta-sign-in.log` beside it
   ([auth.md](./auth.md)). The sessions themselves are in the vault.
 - `vault.bin` and its `vault.bin.lock`, `keyd.sock` (launchd's), and `bin/`
-  with a dev-installed `Oculus Helper.app` and keyd's `oculus-keyd.stamp`
+  with a dev-installed `Morfius Helper.app` and keyd's `oculus-keyd.stamp`
   ([above](#oculus-keyd-is-the-only-process-meant-to-read-its-key)), and
-  `bin/libreoffice/LibreOffice.app`, the LibreOffice the student asked Oculus
-  to download (macOS; [parsing.md](./parsing.md#the-copy-oculus-manages)),
+  `bin/libreoffice/LibreOffice.app`, the LibreOffice the student asked Morfius
+  to download (macOS; [parsing.md](./parsing.md#the-copy-morfius-manages)),
   made in `bin/libreoffice/.partial/` first. A data
   dir too deep for `.oculus/keyd.sock` to fit a unix socket path (104 bytes)
   has its socket at the top as `.keyd.sock` instead; `keyd_core::paths::socket`

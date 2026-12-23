@@ -37,7 +37,7 @@ keyd keeps is not: WebKit's WebCrypto master key
 | The guard that no university or single region is named in app code | `app/tests/repo/uniAgnostic.test.ts` |
 | Start over | `app/src-tauri/src/library/storage/start_over.rs`, `app/src/components/settings/library/StartOver.tsx` |
 
-## Oculus works at any university
+## Morfius works at any university
 
 Every student types their own Canvas address, so nothing in app code may
 assume which university, or which region of a service, they are at.
@@ -599,7 +599,7 @@ its item.
   (`run_on_main_thread`), calls each handler exactly once, and is kept for
   every later ask (`cache.rs`), `None` included: a failed first read leaves
   WebKit on its keychain item until the app restarts. The log says
-  `webcrypto: store <uuid|default> asks Oculus for the master key` per store,
+  `webcrypto: store <uuid|default> asks Morfius for the master key` per store,
   then `WebKit asked for its master key; asking oculus-keyd` and `answered N
   waiting request(s) with keyd's key` (or `with nothing; …`).
 
@@ -797,7 +797,7 @@ existing query 403s, as does the bare URL.
 
 ## Gotchas
 
-- Never POST Echo360's `last-played-to-seconds`: an embed launch already records a view under the student's name, and Oculus reports no playback.
+- Never POST Echo360's `last-played-to-seconds`: an embed launch already records a view under the student's name, and Morfius reports no playback.
 - Every sign-in by a person must end in `auth::session_established` (`session_mark(true)`), and keyd's own sign-ins mark themselves — the startup probe reads the flag first, and without it a valid session opens disconnected.
 - keyd calls (`session_get`, `session_status`, `session_put`) can wait on the keychain prompt for 60 s: never from the main thread or a webview callback.
 - Holding a `canvas_session` is not success: Canvas issues an anonymous one before auth, so `complete_saml` accepts one only after posting an assertion and `sign_in` verifies it against `/api/v1/users/self` before writing it.

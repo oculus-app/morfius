@@ -3,7 +3,7 @@
 Every PDF (and every Office document, as its LibreOffice-converted PDF) is
 read by **MinerU** — its cloud service, or a MinerU server the
 user runs on their own Mac over loopback — chosen in Settings → Parsing. Both
-are HTTP calls made in-process from Rust; Oculus never starts or supervises
+are HTTP calls made in-process from Rust; Morfius never starts or supervises
 either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 18% of formulas failing to render in the maths engine on the benchmark deck.
 
@@ -88,7 +88,7 @@ must say so. `ParseError` keeps the answers distinguishable:
   hand one over (a denied prompt, or `oculus` inside an agent sandbox), so
   retrying can work once the prompt is allowed. `Broker` is `oculus-keyd`
   refusing this process or failing to use its vault
-  ([below](#with-oculus-keyd-installed-no-oculus-process-holds-the-mineru-token)).
+  ([below](#with-oculus-keyd-installed-no-morfius-process-holds-the-mineru-token)).
 - **`latching` separates "this file is broken" from "parsing is down for
   everything"**. Both discriminants are optional — a failure from a previous
   session is only `error` in the DB — and unknown is never coerced into either.
@@ -192,7 +192,7 @@ without one, and the sync converts each such file again alone
   still says "Converting…". `OFFICE_CONVERT_TIMEOUT` (180 s) per document
   covers the run, not the wait: a batch of N gets N times that.
 - **Which LibreOffice** (`find.rs`), looked for when the turn comes: the copy
-  Oculus manages, then `OCULUS_SOFFICE`, then the places installers use
+  Morfius manages, then `OCULUS_SOFFICE`, then the places installers use
   (`/Applications` and `~/Applications/LibreOffice.app`, Homebrew's
   `/opt/homebrew/bin` and `/usr/local/bin`; `Program Files\LibreOffice` on
   Windows; `/usr/bin`, `/usr/lib/libreoffice/program`,
@@ -204,7 +204,7 @@ without one, and the sync converts each such file again alone
   viewer's `no-libreoffice`, the parse's `NO_LIBREOFFICE`, a sync's warning, an
   import's "added, but not converted". Nothing falls back to another converter.
 
-### The copy Oculus manages
+### The copy Morfius manages
 
 Where none is installed, Settings → Parsing and the viewer's card offer a
 download, and nothing is fetched until the student presses it
@@ -240,7 +240,7 @@ on disk; a `.docx` then converted in 1.3 s. The copy is signed by The
 Document Foundation's Developer ID, notarised and hardened, and a file our own
 HTTP client writes carries no quarantine attribute, so Gatekeeper does not
 assess it on first launch on the dev machine. **Unverified**: that a signed,
-hardened-runtime Oculus launches it on a clean macOS account the same way.
+hardened-runtime Morfius launches it on a clean macOS account the same way.
 
 Windows and Linux find an installed copy only; [windows.md](./windows.md)
 says why Windows has no download.
@@ -593,7 +593,7 @@ The window is **5 s or 20 files**, with **8 batches in flight**.
 
 **The ledger (`mineru-usage.json`) guesses what is left**, because MinerU has no
 endpoint that says. Files over 200 MB or 200 pages are refused before upload;
-Oculus's own budgets are 50 submits/min, 1000 polls/min and 5000 files/day.
+Morfius's own budgets are 50 submits/min, 1000 polls/min and 5000 files/day.
 Reservations are taken before the network call and **never given back** — a
 rollback drifts the count optimistic, toward server-side rejections. MinerU's
 `-60018` latches the ledger until the day rolls over (assumed UTC+8).
@@ -609,12 +609,12 @@ through keyd when keyd is installed. The client keeps no rejection latch;
 `parse_settings` reports a refused check as `credentials_error`, which Settings
 shows in place of "no token".
 
-## With `oculus-keyd` installed, no Oculus process holds the MinerU token
+## With `oculus-keyd` installed, no Morfius process holds the MinerU token
 
 `MinerUCloud::with_config` picks the route once per client, sharing one
 `Credentialed` broker per library folder (`shared_broker`) so concurrent parses
 reuse pooled `oculus-keyd` connections, as Voyage's does
-([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-oculus-process-holds-the-voyage-key)).
+([retrieval.md](./retrieval.md#with-oculus-keyd-installed-no-morfius-process-holds-the-voyage-key)).
 If the API root is MinerU's own (`https://mineru.net/api/v4`) and keyd answers
 `has mineru`, the two token-bearing calls (the batch submit and the poll) are
 keyd `forward`s under `/api/v4/`. Only an absent keyd means the direct path
