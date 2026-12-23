@@ -20,7 +20,6 @@ bridge per provider, one event stream, a timeline that only sees the stream.
 | Tauri commands (setup, models, turns) | `app/src-tauri/src/harness/app/` |
 | The event enum, tool classification (`classify`) and answer selection | `app/src-tauri/src/harness/event/mod.rs`, `app/src-tauri/src/harness/event/classify.rs`, `app/src-tauri/src/harness/event/answer.rs` |
 | Bridges: Claude (`claude -p`), Codex (`app-server`), opencode (`serve`), Antigravity (`agy acp`) | `app/src-tauri/src/harness/providers/claude/`, `app/src-tauri/src/harness/providers/codex/`, `app/src-tauri/src/harness/providers/opencode/`, `app/src-tauri/src/harness/providers/antigravity/` (`acp/`) |
-| Antigravity's account quota probe and window mapping | `app/src-tauri/src/harness/providers/antigravity/limits/` |
 | Protected library paths and the student's own files, including Antigravity's folder guard; each CLI's rendering (Claude's settings, Codex's writable roots, opencode's ruleset, what Rust answers agy); taking back the agy rules earlier versions wrote | `app/src-tauri/src/harness/protected.rs`, `app/src-tauri/src/harness/providers/claude/settings.rs`, `writable_roots` in `app/src-tauri/src/harness/providers/codex/mod.rs`, `app/src-tauri/templates/OPENCODE.template.json`, `app/src-tauri/src/harness/providers/antigravity/acp/policy.rs`, `app/src-tauri/src/harness/providers/antigravity/cleanup.rs` |
 | Finding, installing, updating and signing in the CLIs | `app/src-tauri/src/harness/cli/discover/`, `app/src-tauri/src/harness/cli/install/`, `app/src-tauri/src/harness/cli/update/`, `app/src-tauri/src/harness/cli/signin/` |
 | …their frontend | `app/src/hooks/agents/useBridgeHealth.ts`, `app/src/hooks/agents/useSignInStatus.ts`, `app/src/components/settings/agents/InstallAgentDialog.tsx`, `app/src/components/settings/agents/UpdateAgents.tsx`, `app/src/components/harness/SignInDialog.tsx`, `app/src/pages/settings/integrations/AgentsPage.tsx` |
@@ -799,8 +798,8 @@ still update the picker.
   window closest to running out, such as a 5-hour or weekly quota
   (`nearestLimit` in `app/src/lib/harness/usageLimit.ts`, the one
   `usageSummary` and the usage-limit notice both read), named in its title.
-  Usage is plan limits only: an agent without plan windows (opencode)
-  shows no ring, and the context window lives in the settings list's strip
+  Usage is plan limits only: an agent without plan windows (opencode,
+  Antigravity) shows no ring, and the context window lives in the settings list's strip
   and the thread info card. Its popover lists every window with its reset.
   Spend is hidden, as subscriptions aren't billed per token. Claude context
   is the last `assistant` usage, since `result.usage` sums the turn.
@@ -814,21 +813,6 @@ still update the picker.
   killed after the read (windows are also read on server start); Claude
   asks a throwaway CLI's `get_usage` control request (`claude/usage.rs`,
   through `control_probe`), the account quota `/usage` shows.
-
-  Antigravity's windows are one 5-hour and one weekly quota per model family
-  (Gemini, Claude & GPT, Argon), read after each agy turn and on each re-read
-  (`antigravity/limits/`, one probe at a time). It POSTs
-  `v1internal:retrieveUserQuotaSummary` to Google's daily and production
-  Cloud Code hosts with agy's own access token; the daily host's reading of
-  a bucket wins for a personal sign-in, production's otherwise. Google
-  answers 403 unless the User-Agent starts with `antigravity/`. agy keeps the
-  token in the login keychain (`gemini` / `antigravity`) through go-keyring,
-  whose item trusts only `/usr/bin/security`, so the probe runs that tool and
-  no keychain prompt appears; elsewhere it reads the CLI's
-  `antigravity-oauth-token` file. The token lasts an hour and Oculus never
-  refreshes it itself: within a minute of expiry the probe runs `agy models`
-  (a listing, nothing billed), which renews and saves agy's sign-in, then
-  reads it again; a failed renewal is retried after ten minutes.
 
 **Names cost a turn outside the thread.** No CLI emits a title, so
 `Harness::name_thread` runs one on the `threadNaming` job's model;
@@ -3530,12 +3514,20 @@ choices. No dictation creates a thread or timeline row.
 
 ## Per-job models
 
-Windows starts new chats with Codex. Job defaults use `gpt-5.6-luna`: lecture
-chapters takes `xhigh`, and the other jobs take `medium`, except the two Studio
-jobs, which keep their Codex entry and drop Claude's, and Widget questions,
-which has no default anywhere. A stored Claude job
-selection resolves to its Windows default in memory without rewriting the
-stored setting; supported provider selections keep their saved model and level.
+Windows starts new chats with Codex. A stored Claude job selection resolves
+to its default in memory on Windows, without rewriting the stored setting;
+supported provider selections keep their saved model and level.
+
+**No job defaults to Claude.** Running Claude Code inside a product falls
+under Anthropic's Commercial Terms, so a background job starts it only when
+the student picked a Claude model for that job in Settings → Jobs. The defaults
+(`default_chain` in `jobs.rs`, `DEFAULT_JOB_MODELS` in `jobModels.ts`, which
+must agree) are Codex `gpt-5.6-luna` — `xhigh` for lecture chapters, `medium`
+for the lecture end and thread naming — and `gpt-6-luna` at `medium` for
+revision marking. Widget questions has no default anywhere. A job whose chain
+is empty or whose Codex is missing fails or is skipped; it never moves to
+Claude. Settings → Jobs writes every row, so a Claude entry in the stored
+registry is read as the student's pick.
 
 Chaptering, the lecture end, thread naming, revision marking and widget
 questions each name an ordered list
