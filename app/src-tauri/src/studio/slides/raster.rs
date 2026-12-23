@@ -17,7 +17,7 @@ use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::{ExtendedColorType, ImageEncoder};
 
 use super::geometry::Frac;
-use crate::library::pdf_render::{self, budget, guarded, OpenError, RENDER_STACK};
+use crate::library::pdf_render::{self, budget, guarded, images, OpenError, RENDER_STACK};
 
 /// RGB8 pixels, row-major.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -79,6 +79,13 @@ pub fn render_region(
     };
     if width == 0 || height == 0 {
         return Err("a raster needs at least one pixel a side".to_owned());
+    }
+    match guarded(|| images::check(page)) {
+        Ok(Ok(())) => {}
+        Ok(Err(images::Refused)) => {
+            return Err("an image on this page is too large to decode safely".to_owned())
+        }
+        Err(_) => return Err("the renderer crashed on this page".to_owned()),
     }
     let _held = budget::global().reserve(budget::Lane::Viewer, budget::estimate(width, height));
     let (pw, ph) = page_size(page);
