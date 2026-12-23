@@ -351,7 +351,8 @@ The `oculus` CLI has no command that sets one and keyd refuses its attempt;
 nothing in any CLI's sandbox, rules or approvals needs to name it. An
 `engineUrl` an agent writes into the `parse` or `embed` row is not used: the
 next parse or embed stops with `engine_address` until the student clears it in
-Settings. No Tauri command an agent can reach sets one (only the main webview
+Settings. Nor is the row's `engine`: which engine runs is keyd's record too, so
+an agent cannot switch a student who kept their PDFs local to the cloud. No Tauri command an agent can reach sets one (only the main webview
 holds the commands, and the widget and generated-UI frames call none).
 
 **Database access through the CLI.** Claude merges `Edit(...)` denies into its

@@ -1,13 +1,14 @@
-//! The address the student confirmed for the parser and the embedder: the one
-//! place an engine's API root is decided, so a key or a PDF goes only where
-//! the student said.
+//! The engine the student chose and the address they confirmed for it, for
+//! the parser and the embedder: the one place an engine and its API root are
+//! decided, so a key or a PDF goes only where the student said.
 //!
 //! The record is kept by `oculus-keyd`, which accepts a change from the app
 //! alone (`keyd_core::engine_url`), or in a keychain item while keyd is
-//! absent. The `parse` and `embed` rows in `oculus.db` hold an `engineUrl`
-//! too, but an agent can edit that file, so a value there is never used: it
-//! is reported (`Problem::Unconfirmed`) and refused until the student
-//! confirms or clears it in Settings.
+//! absent. The `parse` and `embed` rows in `oculus.db` hold an `engine` and an
+//! `engineUrl` too, but an agent can edit that file, so the row's `engine` is
+//! never what runs (none chosen is the cloud) and a value in `engineUrl` is
+//! never used: it is reported (`Problem::Unconfirmed`) and refused until the
+//! student confirms or clears it in Settings.
 
 use std::sync::Mutex;
 
@@ -50,6 +51,17 @@ pub(crate) struct Resolved {
     pub(crate) problem: Option<Problem>,
 }
 
+/// The engine the student chose (`confirmed`, from `confirmed(which)`), `None`
+/// while they have chosen none, and for a record that cannot be read: those
+/// run as the cloud default, and an unreadable one is refused besides
+/// (`resolve_with`).
+pub(crate) fn chosen(confirmed: &Result<Option<Record>, String>) -> Option<&str> {
+    match confirmed {
+        Ok(Some(record)) => Some(record.engine.as_str()),
+        _ => None,
+    }
+}
+
 /// The API root for `engine`: the address the student confirmed for that
 /// engine (`confirmed`, from `confirmed(which)`), else `default`. `stored` is
 /// the `engineUrl` the settings row holds; it is judged, never adopted.
@@ -60,7 +72,9 @@ pub(crate) fn resolve_with(
     stored: Option<&str>,
 ) -> Resolved {
     let base_url = match &confirmed {
-        Ok(Some(record)) if record.engine == engine => record.url.clone(),
+        Ok(Some(record)) if record.engine == engine => {
+            record.url.clone().unwrap_or_else(|| default.to_string())
+        }
         _ => default.to_string(),
     };
     let problem = match confirmed {
@@ -174,8 +188,8 @@ pub fn engine_url_review(url: String) -> Result<Review, String> {
     })
 }
 
-/// Keeps what the student typed as `which`'s address for `engine`; an empty
-/// `url` forgets it. An address away from this computer is kept only when
+/// Keeps `engine` as the student's choice for `which`, with what they typed
+/// as its address; an empty `url` is the engine's default address. An address away from this computer is kept only when
 /// `confirmed_host` is the host it names: the student has been told that the
 /// API key and the files go there. The Settings commands are the only callers.
 pub(crate) fn confirm(
@@ -197,7 +211,10 @@ fn confirm_with(
     let url = url.trim();
     if url.is_empty() {
         save(which, engine, None)?;
-        crate::elog!("[oculus] {} engine address cleared", which.wire());
+        crate::elog!(
+            "[oculus] {} engine set: {engine}, default address",
+            which.wire()
+        );
         return Ok(());
     }
     let address = keyd_core::engine_url::review(url)?;
@@ -220,8 +237,9 @@ fn confirm_with(
     Ok(())
 }
 
-/// Keeps `address` as `which`'s for `engine`, or with `None` forgets it. The
-/// app only: keyd refuses anyone else, and this runs only from `confirm`.
+/// Keeps `engine` as `which`'s, with `address` as its address or with `None`
+/// its default. The app only: keyd refuses anyone else, and this runs only
+/// from `confirm`.
 pub(crate) fn save(which: Which, engine: &str, address: Option<&Address>) -> Result<(), String> {
     let broker = Credentialed::at(&crate::library::paths::data_dir());
     let result = save_in(&broker, which, engine, address, |record| {
@@ -243,14 +261,14 @@ pub(crate) fn save_in(
     keychain: impl FnOnce(Option<String>) -> Result<(), String>,
 ) -> Result<(), String> {
     match broker.engine_url_set(which, engine, address.map(|a| a.url.as_str())) {
-        Err(KeydError::Absent) => keychain(address.map(|a| {
+        Err(KeydError::Absent) => keychain(Some(
             Record {
                 engine: engine.to_string(),
-                url: a.url.clone(),
+                url: address.map(|a| a.url.clone()),
             }
             .to_wire()
-            .to_string()
-        })),
+            .to_string(),
+        )),
         other => other.map_err(|e| e.to_string()),
     }
 }

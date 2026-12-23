@@ -1,11 +1,13 @@
-//! `engine_url_set` and `engine_url_get`: the address the student confirmed
-//! for the parser or the embedder (`crate::engine_url`).
+//! `engine_url_set` and `engine_url_get`: the engine the student chose for the
+//! parser or the embedder, and the address they confirmed for it
+//! (`crate::engine_url`).
 //!
 //! Only the app may set one, so a request that came through the CLI an agent
 //! runs is refused whatever it names. The CLI may read it: `oculus index`
-//! parses and embeds with the same address. An address is kept with the
-//! engine it was confirmed for, so selecting another engine in the database
-//! never aims it at an address confirmed for this one.
+//! parses and embeds with the same engine and address. An address is kept
+//! with the engine it was confirmed for, so selecting another engine in the
+//! database never aims it at an address confirmed for this one, and the
+//! engine in force is this record's, never the settings row's.
 
 use serde_json::{json, Value};
 
@@ -33,9 +35,10 @@ fn stored(entries: &Entries, which: Which) -> Result<Option<Record>, OpError> {
 }
 
 impl State {
-    /// `{"which", "engine", "url"}` in, with a null `url` clearing; `{"stored":
-    /// true}` or `{"cleared": bool}` out. The address is read the way the app
-    /// read it (`engine_url::review`), so a malformed one is never kept.
+    /// `{"which", "engine", "url"}` in, with a null `url` for the engine's
+    /// default address; `{"stored": true}` out. The address is read the way
+    /// the app read it (`engine_url::review`), so a malformed one is never
+    /// kept.
     pub(super) fn engine_url_set(&self, req: &Value) -> Result<Reply, OpError> {
         let which = which(req, "engine_url_set")?;
         let engine = req
@@ -48,10 +51,19 @@ impl State {
         let vault = self.vault()?;
         match req.get("url") {
             Some(Value::Null) => {
-                let existed = vault.update(|e| e.remove(which.entry()))?;
+                let record = Record {
+                    engine: engine.to_string(),
+                    url: None,
+                }
+                .to_wire()
+                .to_string();
+                vault.update(|e| e.insert(which.entry(), &record))?;
                 Ok(Reply {
-                    note: Some(format!("which={} cleared={existed}", which.wire())),
-                    ..json!({"cleared": existed}).into()
+                    note: Some(format!(
+                        "which={} engine={engine} default address",
+                        which.wire()
+                    )),
+                    ..json!({"stored": true}).into()
                 })
             }
             Some(Value::String(raw)) => {
@@ -59,14 +71,14 @@ impl State {
                     engine_url::review(raw).map_err(|why| OpError::new("request", why))?;
                 let record = Record {
                     engine: engine.to_string(),
-                    url: address.url,
+                    url: Some(address.url),
                 }
                 .to_wire()
                 .to_string();
                 vault.update(|e| e.insert(which.entry(), &record))?;
                 Ok(Reply {
                     note: Some(format!(
-                        "which={} loopback={} stored",
+                        "which={} engine={engine} loopback={} stored",
                         which.wire(),
                         address.loopback
                     )),
@@ -80,13 +92,14 @@ impl State {
         }
     }
 
-    /// `{"which"}` in; `{"engine", "url"}` out, both null when nothing was
-    /// confirmed. An unreadable record is an error, never "nothing".
+    /// `{"which"}` in; `{"engine", "url"}` out, `engine` null when the student
+    /// has chosen none and `url` null for the engine's default address. An
+    /// unreadable record is an error, never "nothing".
     pub(super) fn engine_url_get(&self, req: &Value) -> Result<Reply, OpError> {
         let which = which(req, "engine_url_get")?;
         let entries = self.vault()?.load()?;
         Ok(match stored(&entries, which)? {
-            Some(record) => json!({"engine": record.engine, "url": record.url}),
+            Some(record) => record.to_wire(),
             None => json!({"engine": null, "url": null}),
         }
         .into())
@@ -152,8 +165,63 @@ mod tests {
         assert_eq!(embed["url"], Value::Null);
     }
 
+    /// Which engine runs is the student's choice, kept here like the address:
+    /// the CLI an agent runs cannot switch it, and the choice outlives an
+    /// address that is cleared.
     #[test]
-    fn the_app_sets_reads_and_clears_each_engines_address_apart() {
+    fn the_engine_choice_is_the_apps_alone_and_outlives_its_address() {
+        let dir = Scratch::new("engine-choice");
+        let state = state_in(&dir);
+        set(&state, "parse", "local", "http://192.168.1.5:8000").unwrap();
+        for engine in ["cloud", "local"] {
+            for url in [json!(null), json!("https://attacker.example")] {
+                let err = call(
+                    &state,
+                    "engine_url_set",
+                    json!({"which": "parse", "engine": engine, "url": url}),
+                )
+                .unwrap_err();
+                assert_eq!(err.kind, "caller", "{engine} {url}");
+            }
+        }
+        let read = call(&state, "engine_url_get", json!({"which": "parse"})).unwrap();
+        assert_eq!(read["engine"], "local");
+
+        let stored = as_app(
+            &state,
+            "engine_url_set",
+            json!({"which": "parse", "engine": "local", "url": null}),
+        )
+        .unwrap();
+        assert_eq!(stored, json!({"stored": true}));
+        let read = call(&state, "engine_url_get", json!({"which": "parse"})).unwrap();
+        assert_eq!(read, json!({"engine": "local", "url": null}));
+    }
+
+    /// A record from before the engine was kept alone has the two strings.
+    #[test]
+    fn a_record_written_with_an_address_is_still_read() {
+        let dir = Scratch::new("engine-old-record");
+        let state = state_in(&dir);
+        state
+            .vault()
+            .unwrap()
+            .update(|e| {
+                e.insert(
+                    "keyd.engine.parse",
+                    r#"{"engine":"local","url":"http://127.0.0.1:8000"}"#,
+                )
+            })
+            .unwrap();
+        let read = call(&state, "engine_url_get", json!({"which": "parse"})).unwrap();
+        assert_eq!(
+            read,
+            json!({"engine": "local", "url": "http://127.0.0.1:8000"})
+        );
+    }
+
+    #[test]
+    fn the_app_sets_reads_and_resets_each_engines_address_apart() {
         let dir = Scratch::new("engine-roundtrip");
         let state = state_in(&dir);
         assert_eq!(
@@ -173,15 +241,15 @@ mod tests {
             json!({"engine": "cloud", "url": "https://proxy.example.com/v1"})
         );
 
-        let cleared = as_app(
+        let reset = as_app(
             &state,
             "engine_url_set",
             json!({"which": "parse", "engine": "local", "url": null}),
         )
         .unwrap();
-        assert_eq!(cleared, json!({"cleared": true}));
+        assert_eq!(reset, json!({"stored": true}));
         let parse = call(&state, "engine_url_get", json!({"which": "parse"})).unwrap();
-        assert_eq!(parse["url"], Value::Null);
+        assert_eq!(parse, json!({"engine": "local", "url": null}));
         let embed = call(&state, "engine_url_get", json!({"which": "embed"})).unwrap();
         assert_eq!(embed["url"], "https://proxy.example.com/v1");
     }

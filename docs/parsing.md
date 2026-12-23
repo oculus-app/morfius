@@ -511,18 +511,20 @@ not settings**; changing the first two is a re-parse of everything.
 So the engine select has **no confirmation, and none should be added** for
 symmetry with the embedding select, whose engines are different vector spaces
 ([retrieval.md](./retrieval.md#one-space-or-the-ranking-is-noise)).
-`parse_config()` reads the `parse` settings row's `engine` (`cloud` | `local`),
-caches it in memory per database path (invalidated by the `parse_set_*`
-commands) and takes the API root from the student's confirmed address
+`parse_config()` takes the engine (`cloud` | `local`) and the API root from the
+student's confirmed record
 ([below](#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)),
-never from the row; anything missing means `Cloud` at its default root.
+never from the `parse` settings row's `engine` or `engineUrl`; none chosen
+means `Cloud` at its default root. It caches the row's other settings in
+memory per database path (invalidated by the `parse_set_*` commands).
 `parse::backend()` hands the resolved `ParseConfig` directly to the chosen
 engine.
 
 - **Both engines are always offered**: someone must be able to select Local and
   *then* start their server. Reachability is a status line, not a gate.
 - **Switching engine drops the confirmed address**, which would otherwise
-  aim the new engine at the old one's address. Empty means the default.
+  aim the new engine at the old one's address: the record is rewritten with
+  the new engine and no address, which is its default.
 - **The token row renders only under Cloud** — a key field under a backend that
   cannot use it invites pasted secrets.
 - **Settings states the privacy boundary for the selected engine**: Cloud sends
@@ -639,13 +641,16 @@ own. The signed upload PUT and the result download carry no token and always go 
 
 ## An engine's address changes only in Settings, after the student confirms it
 
-The address is where the MinerU token and every PDF go, so a chat agent must
-not be able to move it: a prompt-injected one could aim the app at its own
-server. An agent can edit `oculus.db` (its sandboxes hold the database,
+The address is where the MinerU token and every PDF go, and the engine is
+whether they leave this Mac at all, so a chat agent must not be able to move
+either: a prompt-injected one could aim the app at its own server, or switch a
+student who chose Local to the cloud (or the other way round). An agent can
+edit `oculus.db` (its sandboxes hold the database,
 [harness.md](./harness.md#every-thread-runs-from-agents-it-writes-there-and-in-the-students-own-files)),
-so the address is not kept there.
+so neither is kept there.
 
-- **keyd keeps it.** `engine_url_set` stores `{engine, url}` under
+- **keyd keeps them.** `engine_url_set` stores `{engine, url}` (`url` null for
+  the engine's default address) under
   `keyd.engine.parse` (and `keyd.engine.embed`, [retrieval.md](./retrieval.md#an-embedding-address-is-confirmed-the-same-way))
   and keyd serves it to the app alone; `engine_url_get` is for the app and the
   CLI, so `oculus index` parses where the app does. The generic `store`,
@@ -653,8 +658,15 @@ so the address is not kept there.
   keychain item (`providers/engine_url/`). Only an absent keyd falls back; a
   refusal or a record that does not parse is `EngineAddress`, never "no
   address".
+- **The row's `engine` is never what runs.** `parse_config()` takes the
+  engine from the record, so an edit to the row moves nothing, and none chosen
+  is Cloud, which is also what a record that cannot be read runs as (that is
+  refused, below). An earlier build kept the choice only in the row, so at
+  launch `adopt_chosen_engine` carries a `local` row over to the record once,
+  while none exists; without it that student's PDFs would be uploaded. Cloud
+  is the default and needs no record.
 - **The row's `engineUrl` is never read.** `parse_config()` resolves the root
-  from the confirmed address for the selected engine, else the default. An
+  from the confirmed address for the chosen engine, else the default. An
   address in the row (a leftover from before, or an agent's edit) that matches
   neither is `url_problem`: `ParseConfig::ensure_url` refuses it with
   `EngineAddress` before `MinerUCloud` builds a client, reads the token or
@@ -662,8 +674,8 @@ so the address is not kept there.
   continue against the default. Settings shows the stray address and
   `parse_set_engine_url` removes it from the row on any save or clear.
 - **A record is for one engine.** An address confirmed for Local is not used
-  when the row is flipped to Cloud, so a token never meets an address that was
-  confirmed for a server that holds none.
+  by Cloud, so a token never meets an address that was confirmed for a server
+  that holds none.
 - **Settings is the only writer.** `ParserSection`'s address row calls
   `engine_url_review` for the host, shows it in a dialog that says the token
   and the PDFs go there, and only then `parse_set_engine_url(url,
@@ -673,6 +685,7 @@ so the address is not kept there.
   the default case of the local engine. Anything else asks, Local included —
   its PDFs still leave. The CLI has no command that writes it, and keyd
   refuses `engine_url_set` from any caller but the app.
+  `parse_set_engine` is the only place the engine is chosen.
 - **An address is `http(s)://host[:port][/path]`**: no credentials, query or
   fragment, so the host the student confirms is the host a request reaches.
 

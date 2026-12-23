@@ -26,7 +26,7 @@ from Rust, behind the seams in `app/src-tauri/src/parse/` and
 | Crash-safe file/JSON ledger replace, wall clock, test scaffolding | `app/src-tauri/src/runtime/atomic_write.rs`, `app/src-tauri/src/runtime/clock.rs`, `app/src-tauri/src/test_support/` |
 | Credential broker `oculus-keyd`: its `main`, its core (vault, wire format, ops, server loop, client), its OS adapters, and its installer | `app/keyd/src/main.rs`, `app/keyd/core/src/`, `app/keyd/core/src/platform/`; `app/src-tauri/src/auth/keyd/` |
 | Credential storage (keychain, and `CloudKey` for the three cloud keys keyd holds), the keyd client; provider probes; the Okta calls, which keyd answers or the keychain does when it is absent | `app/src-tauri/src/providers/credentials/`, `app/keyd/core/src/client.rs`; `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/voyage.rs`, `app/src-tauri/src/providers/groq.rs`, `app/src-tauri/src/auth/okta/` |
-| The address the student confirmed for the parser and the embedder: keyd's op and client call, the app's resolver and save | `app/keyd/core/src/engine_url.rs`, `app/keyd/core/src/ops/engine_url.rs`, `app/keyd/core/src/client/engine_url.rs`, `app/src-tauri/src/providers/engine_url/` |
+| The engine the student chose and the address they confirmed for the parser and the embedder: keyd's op and client call, the app's resolver and save | `app/keyd/core/src/engine_url.rs`, `app/keyd/core/src/ops/engine_url.rs`, `app/keyd/core/src/client/engine_url.rs`, `app/src-tauri/src/providers/engine_url/` |
 | Lecture video server | `app/src-tauri/src/lectures/media.rs` |
 | This machine's addresses, observed once for the process (device sharing subscribes) | `app/src-tauri/src/runtime/network/` |
 | Device-sharing server, on the LAN only while a drawing is shared ([device-sharing.md](./device-sharing.md)) | `app/src-tauri/src/companion/` |
@@ -148,7 +148,7 @@ with the app's icon.
   session ops `session_get`, `session_put`, `session_clear`, `session_status`,
   `session_mark` and `sign_out` ([auth.md](./auth.md#with-keyd-installed-keyd-holds-the-login-sessions)),
   `site_set` ([auth.md](./auth.md#keyd-sends-the-session-only-to-the-profiles-university)),
-  and `engine_url_set` and `engine_url_get`, the address the student confirmed
+  and `engine_url_set` and `engine_url_get`, the engine the student chose and the address they confirmed
   for the parser and the embedder
   ([parsing.md](./parsing.md#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)).
   No op reads a stored secret back: none returns a key, a password, a seed or

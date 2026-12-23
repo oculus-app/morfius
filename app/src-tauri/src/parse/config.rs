@@ -1,4 +1,5 @@
-//! Which backend parses, read from the `parse` settings row.
+//! Which backend parses: the engine the student chose in Settings, kept where
+//! an agent cannot change it (`crate::providers::engine_url`).
 
 use super::{ParseError, Parser};
 use crate::providers::engine_url::{self, Problem, Which};
@@ -6,10 +7,11 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// Which backend *is* the parser. Only the `engine` key selects one; the
-/// blob's legacy `backend` key (`local | cloud | auto`, a fallback policy) is
-/// ignored, because its "local" named a different program. Absent means
-/// `Cloud`.
+/// Which backend *is* the parser. Only the student's confirmed choice selects
+/// one, never the `parse` row's `engine` (an agent can edit that file, and
+/// `Local` keeps PDFs on this Mac where `Cloud` uploads them) nor its legacy
+/// `backend` key (`local | cloud | auto`, a fallback policy whose "local"
+/// named a different program). None chosen means `Cloud`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
@@ -98,6 +100,9 @@ pub const LOCAL_BASE_URL: &str = "http://127.0.0.1:8000";
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct StoredParseSettings {
     /// A string, not `Engine`: a stale value costs this field, not the row.
+    /// What an earlier build kept the choice in: read once, to carry a
+    /// `local` choice over to the confirmed record ([`adopt_chosen_engine`]),
+    /// and never to decide a parse.
     pub(super) engine: Option<String>,
     pub(super) engine_url: Option<String>,
     pub(super) accept_expired_result_cert: Option<bool>,
@@ -125,23 +130,23 @@ impl StoredParseSettings {
     }
 }
 
-/// The backend selection from the `parse` settings row. Unreadable, missing
-/// or nonsense settings resolve to the cloud default.
+/// The backend selection: the student's confirmed engine and address, and the
+/// `parse` row's other settings. Nothing chosen, or a record that cannot be
+/// read, resolves to the cloud default (an unreadable record also refuses the
+/// parse, `ParseConfig::ensure_url`).
 pub fn parse_config() -> ParseConfig {
     let stored = stored_settings().unwrap_or_default();
     config_from(stored, engine_url::confirmed(Which::Parse))
 }
 
-/// `parse_config` with its two inputs given: the `parse` row, and the address
-/// the student confirmed.
+/// `parse_config` with its two inputs given: the `parse` row, and the record
+/// of what the student chose.
 pub(super) fn config_from(
     stored: StoredParseSettings,
     confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
 ) -> ParseConfig {
     let accept_expired_result_cert = stored.accepts_expired_result_cert();
-    let engine = stored
-        .engine
-        .as_deref()
+    let engine = engine_url::chosen(&confirmed)
         .and_then(Engine::parse)
         .unwrap_or(Engine::Cloud);
     let resolved = engine_url::resolve_with(
@@ -178,6 +183,31 @@ pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
             &config.base_url,
         ))),
     }
+}
+
+/// Carries a `local` choice an earlier build kept only in the `parse` row over
+/// to the confirmed record, once, at launch: without it that student's next
+/// parse would upload PDFs to the cloud. Only while nothing is chosen; after
+/// that the row is never consulted. Cloud is the default and needs no record.
+pub fn adopt_chosen_engine() {
+    let stored = stored_settings().unwrap_or_default();
+    if !adopts_local(&stored, &engine_url::confirmed(Which::Parse)) {
+        return;
+    }
+    match engine_url::confirm(Which::Parse, Engine::Local.as_str(), "", None) {
+        Ok(()) => invalidate_config_cache(),
+        Err(e) => elog!("[oculus] could not keep the local parse engine as chosen: {e}"),
+    }
+}
+
+/// Whether the row's `local` is to be kept as the student's choice: only while
+/// nothing is chosen. A record that cannot be read adopts nothing.
+pub(super) fn adopts_local(
+    stored: &StoredParseSettings,
+    confirmed: &Result<Option<keyd_core::engine_url::Record>, String>,
+) -> bool {
+    stored.engine.as_deref().and_then(Engine::parse) == Some(Engine::Local)
+        && matches!(confirmed, Ok(None))
 }
 
 /// Process-wide cache of the `parse` settings row, keyed by the database path.

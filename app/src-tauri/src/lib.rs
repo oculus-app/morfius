@@ -150,6 +150,9 @@ pub fn run() {
                 auth::keyd::ensure_installed();
                 // keyd sends the session only to the profile's university.
                 sources::institution::tell_keyd();
+                // An earlier build kept a local parse engine in the database,
+                // which an agent can edit: keyd keeps the choice now.
+                parse::adopt_chosen_engine();
                 // An install that played Spotify: its keyd login and settings rows.
                 shell::spotify_cleanup::run();
                 // Replay the stored session with a server-side ping.

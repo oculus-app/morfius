@@ -1,6 +1,7 @@
-//! `engine_url_get` and `engine_url_set`: the address the student confirmed
-//! for the parser or the embedder (`crate::engine_url`). keyd serves the
-//! first to the app and the CLI and the second to the app alone.
+//! `engine_url_get` and `engine_url_set`: the engine the student chose for the
+//! parser or the embedder, and the address they confirmed for it
+//! (`crate::engine_url`). keyd serves the first to the app and the CLI and
+//! the second to the app alone.
 
 use serde_json::{json, Value};
 
@@ -8,15 +9,15 @@ use super::{Client, KeydError, OP_TIMEOUT};
 use crate::engine_url::{Record, Which};
 
 impl Client {
-    /// The address confirmed for `which` and the engine it was confirmed for,
-    /// or `None` when the student has confirmed none.
+    /// The engine chosen for `which` and the address confirmed for it, or
+    /// `None` when the student has chosen none.
     pub fn engine_url(&self, which: Which) -> Result<Option<Record>, KeydError> {
         let (reply, _) = self.exchange(
             &json!({"op": "engine_url_get", "which": which.wire()}),
             &[],
             Some(OP_TIMEOUT),
         )?;
-        match reply.get("url") {
+        match reply.get("engine") {
             Some(Value::Null) => Ok(None),
             Some(_) => Record::from_wire(&reply)
                 .map(Some)
@@ -25,8 +26,8 @@ impl Client {
         }
     }
 
-    /// Keeps `url` as `which`'s address for `engine`, or with `None` forgets
-    /// it. Refused (`Caller`) unless the app is the one asking.
+    /// Keeps `engine` as `which`'s, with `url` as its address, or with `None`
+    /// its default. Refused (`Caller`) unless the app is the one asking.
     pub fn engine_url_set(
         &self,
         which: Which,
