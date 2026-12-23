@@ -24,6 +24,7 @@ pub(super) fn check(command: Option<&Command>, agent: bool) -> Result<(), String
         return Err("Revision deletion belongs to the student in Revision or their terminal; propose ordinary field changes with `EditItems`".into());
     }
     let card = match command {
+        Some(Command::Agent(_)) => return Err("`oculus agent` starts another agent turn, with its own shell and network, outside the rules this agent runs under; ask the student to run it in their terminal".into()),
         Some(Command::Auth { .. } | Command::Keyd { .. }) => return Err("authentication and credential broker commands must be run by the student in their terminal".into()),
         Some(Command::Project { action: ProjectAction::Create(_) }) => Some("NewProject"),
         Some(Command::Project { action: ProjectAction::Update(_) }) => Some("ProjectChanges"),
@@ -99,6 +100,24 @@ mod tests {
                 "{args}"
             );
             assert!(check(cli.command.as_ref(), false).is_ok());
+        }
+    }
+
+    /// An agent's allowed `oculus *` must not start a second agent: that turn
+    /// runs in a shell of its own, which the first agent's rules never see.
+    #[test]
+    fn an_agent_cannot_start_another_agent() {
+        for args in [
+            "agent hello",
+            "agent -p codex run-anything",
+            "--json agent -p claude hello",
+            "agent --provider opencode hello",
+        ] {
+            let cli = Cli::try_parse_from(std::iter::once("oculus").chain(args.split_whitespace()))
+                .unwrap();
+            let error = check(cli.command.as_ref(), true).unwrap_err();
+            assert!(error.contains("another agent"), "{args}: {error}");
+            assert!(check(cli.command.as_ref(), false).is_ok(), "{args}");
         }
     }
 

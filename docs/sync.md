@@ -523,7 +523,9 @@ the launch, Bearer and CDN signing are in
   writes the row. A link's media never changes, so the row is kept for good.
   Its paths are data-dir-relative, and one whose file is gone from disk comes
   back null (a deleted download is cleared from the row).
-- `echo360_embed_download` refuses a `restrict_download` video. A recording
+- `echo360_embed_download` refuses a `restrict_download` video; player
+  properties that do not say `restrictDownload` `false` make it one
+  (`embed/properties.rs`). A recording
   another link of the subject already downloaded is pointed at, not fetched
   again. Otherwise it takes fresh player properties (signed URLs expire),
   then the highest-`BANDWIDTH` variant of the video master (the lowest
@@ -921,9 +923,11 @@ works while a scrape runs.
   logged. The guards: an empty listing prunes nothing, a failed listing is never
   saved, and when the rows to delete are more than half of what the subject
   holds, none is deleted and the sync logs it (a bad listing, not a clean-up).
-- A lecture whose syllabus entry has a `restrictDownload` of `true` anywhere
-  in it, whatever else nests elsewhere (`syllabus::download_restricted`), is
-  stored with `lectures.restrict_download` 1 (migration 80), rewritten on
+- A lecture is downloadable only when its syllabus entry says `restrictDownload`
+  `false` wherever it says it, however it nests (`syllabus::download_restricted`).
+  A `true`, a value that is not a boolean, or no `restrictDownload` at all (a
+  response shape that changed) makes it restricted: it is stored with
+  `lectures.restrict_download` 1 (migration 80), rewritten on
   every lecture sync. Its download endpoint is never probed for a camera. `echo360_download_video` refuses such a lecture before any request,
   with "Download is turned off for this video: the university's Echo360
   copyright settings restrict downloading this recording. Watch it on

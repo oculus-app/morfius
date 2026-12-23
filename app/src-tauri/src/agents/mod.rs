@@ -28,6 +28,7 @@ mod taste;
 #[cfg(test)]
 #[cfg(unix)]
 mod tests;
+mod workspace;
 
 pub use docs::{ensure_library_docs, ensure_library_docs_with, LibraryDocs, AGENTS_DOC};
 pub use frontmatter::frontmatter;
@@ -36,6 +37,7 @@ pub use switches::{
     builtin_skills, locked_skills, off_skills, skills_in_row, switchable_off, EXTRAS_KEY, USED_BY,
 };
 pub use taste::{refresh_taste, Refresh};
+pub use workspace::{verify as verify_workspace, Reader as WorkspaceReader};
 
 use std::path::{Path, PathBuf};
 

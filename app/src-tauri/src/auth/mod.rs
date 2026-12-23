@@ -5,6 +5,7 @@
 
 pub mod commands;
 mod cookies;
+mod identity;
 pub mod keyd;
 mod login_window;
 #[cfg(feature = "internal-okta")]
