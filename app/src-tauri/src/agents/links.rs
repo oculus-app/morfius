@@ -4,8 +4,8 @@ use crate::library::layout;
 
 use super::docs::{Skill, SKILLS};
 use super::{
-    agents_dir, AGENTS_DOC_NAME, MEMORIES_DIR, MEMORY_INDEX_NAME, RETIRED_AGENTS_DOC_REL,
-    SKILLS_DIR, SKILL_DOC_NAME,
+    agents_dir, write_unlinked, AGENTS_DOC_NAME, MEMORIES_DIR, MEMORY_INDEX_NAME,
+    RETIRED_AGENTS_DOC_REL, SKILLS_DIR, SKILL_DOC_NAME,
 };
 
 /// Claude Code walks up from its cwd for `.claude/skills` and Codex for
@@ -249,7 +249,7 @@ fn link_dir(data_dir: &Path, dir: &Path) -> Result<Link, String> {
              The list below is written by `oculus memory` from the files beside it,\n\
              so it cannot fall behind them. Everything above the marker is yours.\n"
         );
-        std::fs::write(&index, body)
+        write_unlinked(&index, body)
             .map_err(|e| format!("cannot write agents/memories/{name}/{MEMORY_INDEX_NAME}: {e}"))?;
     }
 

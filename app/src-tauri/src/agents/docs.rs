@@ -162,7 +162,7 @@ pub fn ensure_library_docs_with(data_dir: &Path, off: &[String]) -> Result<Libra
 
     // Generated: overwritten every time.
     let path = dir.join(AGENTS_DOC_NAME);
-    std::fs::write(&path, AGENTS_DOC)
+    super::write_unlinked(&path, AGENTS_DOC)
         .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     docs.generated.push(AGENTS_DOC_NAME);
 
@@ -180,7 +180,8 @@ pub fn ensure_library_docs_with(data_dir: &Path, off: &[String]) -> Result<Libra
         if path.exists() {
             continue;
         }
-        std::fs::write(&path, body).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        super::write_unlinked(&path, body)
+            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
         docs.created.push(name);
     }
 

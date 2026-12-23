@@ -98,7 +98,8 @@ pub(super) fn refresh_index(
         }
     }
     if out != old {
-        std::fs::write(&path, out).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        crate::agents::write_unlinked(&path, out)
+            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     }
     Ok(entries.len())
 }
@@ -167,7 +168,7 @@ fn backfill(path: &str, title: Option<&str>) {
     }
     if touched {
         order_meta(&mut front);
-        let _ = std::fs::write(path, render_front(&front) + body_suffix);
+        let _ = crate::agents::write_unlinked(file, render_front(&front) + body_suffix);
     }
 }
 
