@@ -92,13 +92,16 @@ pub fn own_zone(rel: &str) -> bool {
 }
 
 /// App-owned folders inside the writable agents' workspace: generated
-/// skills, skills installed from a link, and the links scanning CLIs find
-/// them through (`crate::agents`).
-pub const WORKSPACE_DIRS: [&str; 4] = [
+/// skills, skills installed from a link, the links scanning CLIs find them
+/// through (`crate::agents`), and opencode's project folder, whose
+/// `opencode.json` its server loads with the app's own (no agent writes a
+/// config another bridge's server will run).
+pub const WORKSPACE_DIRS: [&str; 5] = [
     "skills",
     crate::agents::installed::INSTALLED_DIR,
     ".claude",
     ".agents",
+    ".opencode",
 ];
 
 /// The workspace's folders that are the agent's own rather than its work:
@@ -435,7 +438,8 @@ mod tests {
                 ".oculus/agents/skills",
                 ".oculus/agents/skills-installed",
                 ".oculus/agents/.claude",
-                ".oculus/agents/.agents"
+                ".oculus/agents/.agents",
+                ".oculus/agents/.opencode"
             ]
         );
     }

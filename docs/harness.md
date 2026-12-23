@@ -219,6 +219,13 @@ never protected whole: the database's files, `agents/` and `studio/` are in
 it, so its rules name folders and one-segment file patterns, and a Claude
 `Edit` deny on the folder would cancel `allowWrite` for all three.
 
+The workspace's folders `workspace_dir_rels` names include `.opencode/`:
+opencode's server loads `agents/.opencode/opencode.json` beside the app's own
+config, so a file there from another bridge's thread would be a config the
+unsandboxed server runs. Claude's `Edit` deny, Antigravity's guard and Rust's
+request check refuse it; Codex's `workspace-write` roots the whole workspace,
+so a Codex shell can still plant one (open).
+
 | CLI | The own zone | `Course/` and `.oculus/` |
 | --- | --- | --- |
 | Claude | `<data>/courses` and the student's own entries at the top in `sandbox.filesystem.allowWrite`, their folders, `courses/` and Studio as `--add-dir` (from one read of the top level at launch, so the three agree); never the data dir itself, which holds `.oculus/` (the CLI grants an added folder's writes, not only its reads, measured on 2.1.332), so the library is read through a `Read(//<data>/**)` allow instead. A top-level entry made later is added with an `apply_flag_settings` control request before each send and after each tool result (`providers/claude/grants.rs`), so the next command in the same turn can write it; the file tools' write to a new top-level folder comes to Rust as a prompt and is allowed unseen. The CLI keeps a grant for the session and does not follow one that later became a symlink (measured). the folders `library_dirs` names (`.library-move/**`, `.oculus/canvas-session/**`, `.oculus/bin/**`, `.oculus/derived/**`) are `Edit` denies | `Edit(//<data>/courses/*/Course)` and `…/Course/**`, the same for `.oculus` (`*` is one segment, so a subject synced mid-thread is covered), plus `Edit(//<data>/courses/<code>/Course)` and `…/.oculus` named for each subject on disk at spawn, which makes the sandbox refuse moving that subject's folder; the CLI merges `Edit` denies into `denyWrite` |
