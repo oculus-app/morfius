@@ -55,7 +55,7 @@ pub fn write_config(
     std::fs::create_dir_all(directory)
         .map_err(|e| format!("cannot create {}: {e}", directory.display()))?;
     let path = directory.join(CONFIG_NAME);
-    std::fs::write(&path, render_config(library, prompt, one_off, extras))
+    crate::agents::write_unlinked(&path, render_config(library, prompt, one_off, extras))
         .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     Ok(path)
 }
@@ -463,6 +463,35 @@ mod tests {
             assert_eq!(v["agent"][agent]["permission"]["*"], "deny", "{agent}");
             assert_eq!(v["agent"][agent]["prompt"], prompt, "{agent}");
         }
+    }
+
+    /// The config opencode reads is written beside a link an agent planted
+    /// at its name, not through it.
+    #[cfg(unix)]
+    #[test]
+    fn the_config_replaces_a_planted_link_instead_of_writing_through_it() {
+        let scratch = crate::test_support::Scratch::new("opencode-config-link");
+        let workspace = scratch.join("agents");
+        std::fs::create_dir_all(&workspace).unwrap();
+        let victim = scratch.join("victim.txt");
+        std::fs::write(&victim, "dummy").unwrap();
+        std::os::unix::fs::symlink(&victim, workspace.join(CONFIG_NAME)).unwrap();
+
+        let path = write_config(
+            &workspace,
+            Path::new(LIB),
+            "p",
+            &OneOffPrompts {
+                naming: "n",
+                lecture_end: "l",
+            },
+            &(json!("allow"), json!({})),
+        )
+        .unwrap();
+
+        assert_eq!(std::fs::read_to_string(&victim).unwrap(), "dummy");
+        assert!(std::fs::symlink_metadata(&path).unwrap().is_file());
+        serde_json::from_str::<Value>(&std::fs::read_to_string(&path).unwrap()).unwrap();
     }
 
     /// Skills off are denied by name in `permission.skill`; a server off is

@@ -702,3 +702,48 @@ fn the_agent_docs_spell_the_layout_they_describe() {
         }
     }
 }
+
+/// A symlink a sandboxed agent plants in the workspace, where the app writes
+/// later, is replaced by the file and never written through: neither an
+/// existing file outside it is overwritten nor a missing one created.
+#[cfg(unix)]
+#[test]
+fn a_link_planted_in_the_workspace_is_replaced_not_written_through() {
+    let root = Scratch::new("agents-planted-links");
+    let outside = Scratch::new("agents-planted-outside");
+    let dir = agents_dir(&root);
+    std::fs::create_dir_all(dir.join(MEMORIES_DIR)).unwrap();
+    let victim = outside.join("victim.txt");
+    std::fs::write(&victim, "dummy victim content").unwrap();
+    let created = outside.join("created-by-app.txt");
+    let other = outside.join("never-made.txt");
+    for (link, target) in [
+        (dir.join(AGENTS_DOC_NAME), &victim),
+        (dir.join(MEMORIES_DIR).join(MEMORY_INDEX_NAME), &created),
+        (dir.join(OCULUS_DOC_NAME), &other),
+    ] {
+        std::os::unix::fs::symlink(target, link).unwrap();
+    }
+
+    ensure_library_docs(&root).unwrap();
+
+    assert_eq!(
+        std::fs::read_to_string(&victim).unwrap(),
+        "dummy victim content"
+    );
+    assert!(!created.exists());
+    assert!(!other.exists());
+    for name in [AGENTS_DOC_NAME, OCULUS_DOC_NAME] {
+        let meta = std::fs::symlink_metadata(dir.join(name)).unwrap();
+        assert!(meta.is_file(), "{name} is a plain file again");
+    }
+    assert!(std::fs::read_to_string(dir.join(AGENTS_DOC_NAME))
+        .unwrap()
+        .starts_with('#'));
+    let leftovers: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".tmp"))
+        .collect();
+    assert!(leftovers.is_empty(), "{leftovers:?}");
+}

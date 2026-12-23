@@ -455,7 +455,10 @@ running server is not stopped for it.
 `developerInstructions` (Codex) or `_meta.antigravity.systemPrompt.append` on
 `agy acp`'s `session/new` and `session/load`. opencode's agent `prompt` *replaces* the
 system prompt, so the brief is the `oculus` agent's prompt in
-`agents/opencode.json`, rewritten on every server start. Where there is no
+`agents/opencode.json`, rewritten on every server start (and every other file the
+app writes in `agents/`, through a new file renamed over the old one, so a
+link an agent planted there is replaced, never written through:
+`agents::write_unlinked`). Where there is no
 per-call append (opencode), the per-thread half rides the first user
 message.
 
