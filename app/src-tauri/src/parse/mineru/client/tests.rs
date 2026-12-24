@@ -420,16 +420,23 @@ fn a_batch_runs_end_to_end_and_sums_progress_monotonically() {
     let client = client(&fake, book.clone()).with_pages_per_task(2);
     let document = CloudDocument::new(&pdf, &scratch.join("deck_images"), "deck_images");
 
+    let seen: Arc<Mutex<Vec<(u32, u32)>>> = Arc::default();
     // The batcher's split, by hand: a worker parses, this thread `wait`s.
     let worker = {
         let client = client.clone();
         let document = document.clone();
+        let seen = Arc::clone(&seen);
         std::thread::spawn(move || {
             let mut results = client.extract_documents(std::slice::from_ref(&document));
+            // An answer overtakes progress not yet delivered, so the last
+            // pages are seen before this one is given.
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while hold(&seen).last() != Some(&(3, 3)) && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(5));
+            }
             document.finish(results.remove(0));
         })
     };
-    let seen: Mutex<Vec<(u32, u32)>> = Mutex::new(Vec::new());
     let phases: Mutex<Vec<Progress>> = Mutex::new(Vec::new());
     let output = document
         .wait(&|progress| {
