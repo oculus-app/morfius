@@ -1,4 +1,5 @@
-//! Which backend embeds, read from the `embed` settings row.
+//! Which backend embeds: the engine the student chose in Settings, kept where
+//! an agent cannot change it (`crate::providers::engine_url`).
 
 use serde::{Deserialize, Serialize};
 
@@ -92,27 +93,25 @@ pub const LOCAL_BASE_URL: &str = "http://127.0.0.1:9548";
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct StoredEmbedSettings {
-    /// A string, not `Engine`, so a stale value costs this field, not the row.
-    pub(super) engine: Option<String>,
+    /// Judged, never used (`engine_url::resolve_with`). The row's own `engine`
+    /// is not read: the choice is the confirmed record's.
     pub(super) engine_url: Option<String>,
 }
 
-/// Read the backend selection from the `embed` settings row. Anything
-/// unreadable resolves to the cloud default.
+/// The backend selection: the student's confirmed engine and address. Nothing
+/// chosen, or anything unreadable, resolves to the cloud default.
 pub fn embed_config() -> EmbedConfig {
     let stored = stored_settings().unwrap_or_default();
     config_from(stored, engine_url::confirmed(Which::Embed))
 }
 
-/// `embed_config` with its two inputs given: the `embed` row, and the address
-/// the student confirmed.
+/// `embed_config` with its two inputs given: the `embed` row, and the record
+/// of what the student chose.
 pub(super) fn config_from(
     stored: StoredEmbedSettings,
     confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
 ) -> EmbedConfig {
-    let engine = stored
-        .engine
-        .as_deref()
+    let engine = engine_url::chosen(&confirmed)
         .and_then(Engine::parse)
         .unwrap_or(Engine::Cloud);
     let default = match engine {

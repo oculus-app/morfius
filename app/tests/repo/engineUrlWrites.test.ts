@@ -30,7 +30,7 @@ test("the CLI and the harness never write or read an engine address's record", (
   expect(touching).toEqual([]);
 });
 
-test("only the Settings commands save an address", () => {
+test("only the Settings commands and the launch's one-time carry-over save a choice", () => {
   const callers = files(TAURI, /\.rs$/)
     .filter((path) => !path.includes("/providers/engine_url/"))
     .filter((path) => /engine_url::(confirm|save)\b/.test(text(path)))
@@ -39,6 +39,7 @@ test("only the Settings commands save an address", () => {
   expect(callers).toEqual([
     "src-tauri/src/embed/commands.rs",
     "src-tauri/src/parse/commands.rs",
+    "src-tauri/src/parse/config.rs",
   ]);
 
   // The keyd client's setter is called from one place: the save behind them.
@@ -62,6 +63,16 @@ test("the settings rows' engineUrl is not an input to the API root", () => {
     expect(source).toContain("engine_url::resolve_with(");
     expect(source).not.toMatch(/stored\s*\.engine_url\s*\.filter/);
     expect(source).not.toMatch(/engine_url\.unwrap_or/);
+  }
+});
+
+test("the settings rows' engine never picks the parser or the embedder", () => {
+  // The engine runs from the confirmed record (`engine_url::chosen`); the row
+  // an agent can edit is read only to carry a local choice over, once.
+  for (const file of ["parse/config.rs", "embed/config.rs"]) {
+    const source = text(join(TAURI, file));
+    expect(source).toContain("engine_url::chosen(&confirmed)");
+    expect(source).not.toMatch(/stored\s*\.engine\s*\.as_deref\(\)\s*\.and_then\(Engine::parse\)\s*\.unwrap_or/);
   }
 });
 

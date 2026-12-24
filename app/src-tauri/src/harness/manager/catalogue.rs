@@ -213,6 +213,7 @@ impl Harness {
         // Codex thread can write: nothing the app did not write is let in,
         // whether the server is up already or not.
         crate::agents::verify_workspace(&directory, crate::agents::WorkspaceReader::Opencode)?;
+        crate::agents::installed::seal::verify(&self.data_dir)?;
         if let Some(s) = slot.as_ref().filter(|s| s.is_alive()) {
             return Ok(s.clone());
         }

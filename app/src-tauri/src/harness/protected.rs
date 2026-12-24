@@ -204,6 +204,24 @@ mod tests {
         }
     }
 
+    /// The installed skills' seal and the narration server's grant are the
+    /// copies an agent cannot also rewrite (`agents::installed::seal`,
+    /// `studio::voice::grant`): every bridge's deny covers them.
+    #[test]
+    fn the_records_a_sandbox_is_held_to_are_protected() {
+        let lib = Path::new("/l");
+        for name in ["installed-skills.json", "voice-server.json"] {
+            let record = crate::library::paths::state_dir(lib).join(name);
+            let path = crate::library::paths::slash_path(&record);
+            assert!(
+                state_file_globs()
+                    .iter()
+                    .any(|g| glob_covers(&format!("/l/{g}"), &path)),
+                "no state glob covers {path}"
+            );
+        }
+    }
+
     /// The state folder holds what agents write beside what they must not:
     /// no rule covers the database's files, the workspace, Studio or keyd's
     /// socket, at either place the socket may be.

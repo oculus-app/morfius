@@ -1,10 +1,11 @@
-//! The address a student confirmed for an engine that is sent their files and
-//! its API key: the parser (MinerU) and the embedder (Voyage).
+//! The engine a student chose and the address they confirmed for it, for the
+//! parser (MinerU) and the embedder (Voyage): the two that are sent their
+//! files and an API key.
 //!
 //! The record lives in keyd's vault, so the only writer is `engine_url_set`,
 //! which keyd serves to the app alone: neither the `oculus` CLI an agent runs
 //! nor a file the agent can edit (the database, a settings row) can move it.
-//! Readers resolve the engine's address from it and from nothing else.
+//! Readers resolve the engine and its address from it and from nothing else.
 
 use serde_json::{json, Value};
 
@@ -90,12 +91,14 @@ pub fn review(raw: &str) -> Result<Address, String> {
     })
 }
 
-/// A stored record: the engine it was confirmed for, and its address. An
-/// address confirmed for one engine is never used for another.
+/// A stored record: the engine the student chose, and the address they
+/// confirmed for it, if they gave one. An address confirmed for one engine is
+/// never used for another.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Record {
     pub engine: String,
-    pub url: String,
+    /// `None` is the engine's own default address.
+    pub url: Option<String>,
 }
 
 impl Record {
@@ -103,10 +106,17 @@ impl Record {
         json!({"engine": self.engine, "url": self.url})
     }
 
+    /// A record written before the engine was kept alone has a string `url`
+    /// always; a `null` or missing one is no address.
     pub fn from_wire(v: &Value) -> Option<Record> {
+        let url = match v.get("url") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(url)) => Some(url.clone()),
+            Some(_) => return None,
+        };
         Some(Record {
             engine: v.get("engine")?.as_str()?.to_string(),
-            url: v.get("url")?.as_str()?.to_string(),
+            url,
         })
     }
 }

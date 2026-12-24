@@ -332,20 +332,38 @@ fn only_the_confirmed_address_for_the_selected_engine_is_used() {
     use keyd_core::engine_url::Record;
     let confirmed = Ok(Some(Record {
         engine: "cloud".into(),
-        url: "https://proxy.example.com/v1".into(),
+        url: Some("https://proxy.example.com/v1".into()),
     }));
-    let config = config::config_from(row(r#"{"engine":"cloud"}"#), confirmed.clone());
+    let config = config::config_from(row("{}"), confirmed.clone());
     assert_eq!(config.base_url, "https://proxy.example.com/v1");
     config.ensure_url().unwrap();
 
+    // The address was confirmed for the cloud engine; the local one gets its
+    // own default.
     let other = config::config_from(
-        row(r#"{"engine":"local"}"#),
+        row("{}"),
         Ok(Some(Record {
-            engine: "cloud".into(),
-            url: "https://proxy.example.com/v1".into(),
+            engine: "local".into(),
+            url: None,
         })),
     );
     assert_eq!(other.base_url, LOCAL_BASE_URL);
+}
+
+/// The row's `engine` (an agent can edit it) never picks the embedder.
+#[test]
+fn an_agent_cannot_switch_the_embedder_by_editing_the_row() {
+    use keyd_core::engine_url::Record;
+    let local = config::config_from(row(r#"{"engine":"local"}"#), Ok(None));
+    assert_eq!(local.engine, Engine::Cloud);
+    let chosen = config::config_from(
+        row(r#"{"engine":"cloud"}"#),
+        Ok(Some(Record {
+            engine: "local".into(),
+            url: None,
+        })),
+    );
+    assert_eq!(chosen.engine, Engine::Local);
 }
 
 #[test]

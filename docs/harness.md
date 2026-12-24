@@ -22,7 +22,7 @@ bridge per provider, one event stream, a timeline that only sees the stream.
 | Bridges: Claude (`claude -p`), Codex (`app-server`), opencode (`serve`), Antigravity (`agy acp`) | `app/src-tauri/src/harness/providers/claude/`, `app/src-tauri/src/harness/providers/codex/`, `app/src-tauri/src/harness/providers/opencode/`, `app/src-tauri/src/harness/providers/antigravity/` (`acp/`) |
 | Antigravity's account quota probe and window mapping | `app/src-tauri/src/harness/providers/antigravity/limits/` |
 | Protected library paths and the student's own files, including Antigravity's folder guard; each CLI's rendering (Claude's settings, Codex's writable roots, opencode's ruleset, what Rust answers agy); taking back the agy rules earlier versions wrote | `app/src-tauri/src/harness/protected.rs`, `app/src-tauri/src/harness/providers/claude/settings.rs`, `writable_roots` in `app/src-tauri/src/harness/providers/codex/mod.rs`, `app/src-tauri/templates/OPENCODE.template.json`, `app/src-tauri/src/harness/providers/antigravity/acp/policy.rs`, `app/src-tauri/src/harness/providers/antigravity/cleanup.rs` |
-| Refusing to start Claude Code or opencode beside workspace config the app did not write | `app/src-tauri/src/agents/workspace.rs`, `app/src-tauri/src/harness/manager/launch_tests.rs` |
+| Refusing to start a CLI beside workspace config or instruction files the app did not write, and beside an installed skill that is not as the app left it | `app/src-tauri/src/agents/workspace.rs`, `app/src-tauri/src/agents/installed/seal.rs`, `app/src-tauri/src/harness/manager/launch_tests.rs` |
 | Finding, installing, updating and signing in the CLIs | `app/src-tauri/src/harness/cli/discover/`, `app/src-tauri/src/harness/cli/install/`, `app/src-tauri/src/harness/cli/update/`, `app/src-tauri/src/harness/cli/signin/` |
 | …their frontend | `app/src/hooks/agents/useBridgeHealth.ts`, `app/src/hooks/agents/useSignInStatus.ts`, `app/src/components/settings/agents/InstallAgentDialog.tsx`, `app/src/components/settings/agents/UpdateAgents.tsx`, `app/src/components/harness/SignInDialog.tsx`, `app/src/pages/settings/integrations/AgentsPage.tsx` |
 | Hidden native processes, Windows job ownership and npm shim resolution | `app/src-tauri/src/runtime/platform/` |
@@ -351,7 +351,8 @@ The `oculus` CLI has no command that sets one and keyd refuses its attempt;
 nothing in any CLI's sandbox, rules or approvals needs to name it. An
 `engineUrl` an agent writes into the `parse` or `embed` row is not used: the
 next parse or embed stops with `engine_address` until the student clears it in
-Settings. No Tauri command an agent can reach sets one (only the main webview
+Settings. Nor is the row's `engine`: which engine runs is keyd's record too, so
+an agent cannot switch a student who kept their PDFs local to the cloud. No Tauri command an agent can reach sets one (only the main webview
 holds the commands, and the widget and generated-UI frames call none).
 
 **Database access through the CLI.** Claude merges `Edit(...)` denies into its
@@ -387,21 +388,43 @@ shared server inherits it at spawn for its shell children.
 
 **A CLI does not start beside config the app did not write.** A thread's cwd
 is `agents/`, and Codex's `workspace-write` roots all of it (a root cannot
-leave a folder under it out), so a Codex thread can write files that Claude Code
-and opencode load from there and run as the student, outside any sandbox:
+leave a folder under it out), so a Codex thread can write files that the CLIs
+load from there, some of which run as the student outside any sandbox:
 Claude's `.claude/settings*.json` (hooks) and `.mcp.json`, opencode's
-`.opencode/` and `opencode.jsonc`. `agents::verify_workspace`
-(`agents/workspace.rs`) runs before every Claude Code spawn (threads and
-one-off turns) and every use of the opencode server (`Harness::opencode_server`,
-up or not). It requires that `.claude/` and `.agents/` hold only a real
-`skills/` of the app's links (relative, into `../../skills/<name>` or
+`.opencode/` and `opencode.jsonc`, and the instruction files `CLAUDE.md`,
+`CLAUDE.local.md` (Claude Code), `AGENTS.override.md` (Codex) and `GEMINI.md`
+(Antigravity), which would steer every later thread whatever it had read.
+`agents::verify_workspace` (`agents/workspace.rs`) runs before every Claude
+Code spawn (threads and one-off turns), every use of the opencode server
+(`Harness::opencode_server`, up or not) and every thread start on any of the
+four (`Harness::ensure`). It requires that `.claude/` and `.agents/` hold only
+a real `skills/` of the app's links (relative, into `../../skills/<name>` or
 `../../skills-installed/<name>`, or its managed copy), that Claude has no
-`.mcp.json` and that opencode has neither `.opencode/` nor `opencode.jsonc`.
+`.mcp.json`, `CLAUDE.md` or `CLAUDE.local.md`, that Codex has no
+`AGENTS.override.md`, that Antigravity has no `GEMINI.md` and that opencode
+has neither `.opencode/` nor `opencode.jsonc`. Anything else refuses the start
+with an error naming it; nothing is deleted. `opencode.json` is the app's own,
+rewritten at every server start.
 Two leftovers no CLI loads are let be: Finder's `.DS_Store`, and the
 `.claude/.cc-writes/` folder Claude Code makes in its cwd.
-Anything else refuses the start with an error naming it; nothing is deleted.
-`opencode.json` is the app's own, rewritten at every server start. The skills'
-own files and instruction files are not checked.
+
+The instruction files the app does write are not compared: `AGENTS.md` and
+every built-in skill are rewritten before each thread (`ensure_library_docs`,
+so a student's edit to them does not last, by design), `OCULUS.md`, `TASTE.md`
+and the memories are the student's and the agent's to write. An installed
+skill (`skills-installed/`) is not regenerated, so it is sealed: its folder's
+hash, kept in `.oculus/installed-skills.json`, which is outside the workspace
+and under the state folder's `*.json` deny on every bridge, and which only an
+install, an update or a removal changes (`agents/installed/seal.rs`).
+`lock.json` carries the same hash but sits in the writable folder, so an agent
+that rewrote a skill could rewrite it too. A thread does not start, and the
+opencode server is not used, while an installed folder differs from its seal
+or has none; the error names the skill and says to remove it in Settings →
+Skills and MCP and install it again. A library from before the seal is sealed
+at its first thread start, only where a folder still matches its lock entry,
+and that seal is saved, so `lock.json` is never asked again. The hash leaves
+out `.DS_Store`; agents' children carry `PYTHONDONTWRITEBYTECODE=1`, so running
+a skill's script adds no `__pycache__/` to its folder.
 
 **Each sandbox lets `oculus` reach `oculus-keyd` its own way.** `oculus search`
 and the other keyed commands connect to keyd's Unix socket from inside the
@@ -425,16 +448,24 @@ The app is not involved: once keyd is installed, launchd starts it on the first
 connect, so a chat agent's `oculus search` works with the app closed.
 
 **The TTS server is the one network host a thread is granted.** `oculus
-studio narrate` calls the server in Settings → Studio → Narration. At each spawn the
-bridges read the `voice` row (`studio::voice::server_host`: the base URL's
-host and port, or nothing without a row, a URL or a host; never a
-wildcard), so a changed server reaches the next spawn. The Kokoro engine
-needs no grant: it reads its packs from `<app data>/models/voice/` and
-makes no request.
+studio narrate` calls the server in Settings → Studio → Narration. At each spawn
+the bridge reads the grant (`studio::voice::granted_host`: the base URL's host
+and port, or nothing without a URL or a host; never a wildcard), so a changed
+server reaches the next spawn. The grant is not read from the `voice` row: an
+agent can edit `oculus.db`, so a host written there would be granted to every
+later thread (a Claude thread's sandbox is otherwise without network beyond
+loopback). It is its own record, `.oculus/voice-server.json` (`studio/voice/grant.rs`),
+written by `studio_set_voice_settings` when the student saves the voice and by
+nothing else but a one-time carry-over at launch of a server an earlier build
+kept only in the row; its `*.json` name is under the state folder's deny on
+every bridge and in no Codex root. An agent that rewrites the row still
+changes what `oculus studio narrate` dials, but the sandbox grants nothing
+for it. The Kokoro engine needs no grant: it reads its packs from
+`<app data>/models/voice/` and makes no request.
 
 | CLI | Grant | What reaches the server |
 | --- | --- | --- |
-| Claude | `sandbox.network.allowedDomains: ["<host>:<port>"]` (omitted with no row; the CLI matches the port too); none on a one-off turn | A loopback server (`localhost`, `127.0.0.1`, `::1`) needs no entry on macOS: with `allowLocalBinding` a sandboxed command may connect to any localhost port, and the CLI sets `NO_PROXY` so loopback is dialled directly (Claude Code's sandboxing docs, "A command fails to reach a server on localhost"). Any other host is reachable only through the sandbox's filtering proxy (`HTTP(S)_PROXY`/`ALL_PROXY`), where the entry admits it; `oculus`'s TTS client (ureq 2) reads no proxy variable and dials directly, so a non-loopback server is not reached from a Claude thread |
+| Claude | `sandbox.network.allowedDomains: ["<host>:<port>"]` (omitted with no saved server; the CLI matches the port too); none on a one-off turn | A loopback server (`localhost`, `127.0.0.1`, `::1`) needs no entry on macOS: with `allowLocalBinding` a sandboxed command may connect to any localhost port, and the CLI sets `NO_PROXY` so loopback is dialled directly (Claude Code's sandboxing docs, "A command fails to reach a server on localhost"). Any other host is reachable only through the sandbox's filtering proxy (`HTTP(S)_PROXY`/`ALL_PROXY`), where the entry admits it; `oculus`'s TTS client (ureq 2) reads no proxy variable and dials directly, so a non-loopback server is not reached from a Claude thread |
 | Codex | none needed: the `workspace-write` policy's `networkAccess` is already on (for keyd's socket) | Any host |
 | opencode | none: no sandbox | Any host |
 | Antigravity | none: Oculus writes no rules | Not measured: agy's docs say sandboxed commands have no network by default |
@@ -501,7 +532,11 @@ system prompt, so the brief is the `oculus` agent's prompt in
 `agents/opencode.json`, rewritten on every server start (and every other file the
 app writes in `agents/`, through a new file renamed over the old one, so a
 link an agent planted there is replaced, never written through:
-`agents::write_unlinked`). Where there is no
+`agents::write_unlinked`; and every folder it writes into there is a real
+folder at each step below `agents/`, a link swapped in for one replaced the
+same way: `agents::real_dir`, which `memories/`, `skills/<name>/`, the
+scanned `.claude/skills` and `.agents/skills`, `skills-installed/` and
+`threads/` go through). Where there is no
 per-call append (opencode), the per-thread half rides the first user
 message.
 
@@ -4204,8 +4239,10 @@ recorded in `agents/skills-installed/lock.json` (`lock.rs`: `source`,
 folder's sorted paths and bytes — `installedAt`, `updatedAt`, the `skills`
 CLI's names where they fit). A review folder goes on update, on
 `harness_skill_discard`, and once a day old, swept at startup.
-`harness_skill_remove` deletes the folder, its links and its lock entry, and
-drops the name from `agent_extras`.
+`harness_skill_remove` deletes the folder, its links, its lock entry and its
+seal, and drops the name from `agent_extras`. An install and an update seal the
+folder they wrote ([above](#every-thread-runs-from-agents-it-writes-there-and-in-the-students-own-files) names
+what a changed seal refuses).
 
 `skills-installed` is one of `WORKSPACE_DIRS`, so every bridge's write
 protection covers it as it covers `skills/`. Its rows are group "installed",

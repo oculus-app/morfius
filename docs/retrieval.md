@@ -220,8 +220,9 @@ dialog in Settings → Library's *API address* row, never the `embed` row's
 `EmbedConfig::ensure_url` stops `VoyageCloud::with_config` — before the key is
 read or keyd asked — with `EmbedError::EngineAddress` (kind `engine_address`,
 latching, not retryable) when the row holds an address nobody confirmed or the
-confirmation cannot be read. `embed_set_engine` drops the record with the
-index it discards.
+confirmation cannot be read. The record holds the engine too, so the `embed`
+row's `engine` never picks the embedder; `embed_set_engine` rewrites the record
+for the engine chosen, with no address, with the index it discards.
 
 ## Ingest follows a parse, through one queue
 

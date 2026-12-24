@@ -6,7 +6,7 @@ use std::cell::RefCell;
 fn record(engine: &str, url: &str) -> Record {
     Record {
         engine: engine.into(),
-        url: url.into(),
+        url: Some(url.into()),
     }
 }
 
