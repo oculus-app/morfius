@@ -12,6 +12,12 @@ pub fn connect(canvas: &crate::sources::canvas::Canvas, course_id: i64) -> Resul
 
 /// POST one launch form to Echo360 and read the session off where it lands.
 fn launch((lti_url, action, fields): &LaunchForm) -> Result<Session, String> {
+    // The tab is the course's, so its form and where it lands are checked as
+    // an embed's are: a tool on a lookalike host never gets the Canvas-signed
+    // form, and never becomes the session's base.
+    if !is_echo360_url(action) {
+        return Err("The Canvas launch form does not post to Echo360".to_string());
+    }
     let body = url::form_urlencoded::Serializer::new(String::new())
         .extend_pairs(fields)
         .finish();
@@ -27,6 +33,9 @@ fn launch((lti_url, action, fields): &LaunchForm) -> Result<Session, String> {
         .map_err(|e| format!("Echo360 LTI POST failed: {e}"))?;
     drop(slot);
 
+    if !is_echo360_url(resp.get_url()) {
+        return Err("The Echo360 launch landed somewhere that is not Echo360".to_string());
+    }
     let section_id = extract_section_id(resp.get_url())?;
     let base = url::Url::parse(resp.get_url())
         .map(|u| u.origin().ascii_serialization())
@@ -65,6 +74,13 @@ fn launch((lti_url, action, fields): &LaunchForm) -> Result<Session, String> {
         s.section_id
     );
     Ok(s)
+}
+
+/// An `https` URL on one of Echo360's regions, which the signed launch form
+/// and a session base must be.
+pub(super) fn is_echo360_url(url: &str) -> bool {
+    url::Url::parse(url)
+        .is_ok_and(|u| u.scheme() == "https" && u.host_str().is_some_and(super::embed::is_region))
 }
 
 /// The launch page's URL, where its form posts, and the form's fields.

@@ -1,4 +1,6 @@
-use super::auth::{extract_section_id, first_launch, parse_lti_form, tool_candidates, LaunchForm};
+use super::auth::{
+    extract_section_id, first_launch, is_echo360_url, parse_lti_form, tool_candidates, LaunchForm,
+};
 use super::ffmpeg::{compress_args, sibling_gap};
 use super::intro::{
     after_download, capture_secs, intro_from_classroom, iso_duration, leftover, IntroClip,
@@ -245,6 +247,24 @@ fn a_new_source_is_cut_only_to_match_a_trimmed_older_one() {
     assert_eq!(sibling_gap(2831.6, 2832.0), 0.0);
     // The other source lost a lead-in cut on its keyframe at 10.07 s.
     assert!((sibling_gap(2842.0, 2831.93) - 10.07).abs() < 1e-9);
+}
+
+#[test]
+fn a_course_launch_posts_and_lands_only_on_an_echo360_region_over_https() {
+    for ok in ["https://echo360.net.au/lti", "https://echo360.org/lti"] {
+        assert!(is_echo360_url(ok), "{ok}");
+    }
+    for refused in [
+        "https://echo360.attacker.example/lti",
+        "https://echo360.org.attacker.example/lti",
+        "https://evilecho360.org/lti",
+        "http://echo360.org/lti",
+        "https://echo360.org@attacker.example/lti",
+        "https://attacker.example/echo360.org",
+        "not a url",
+    ] {
+        assert!(!is_echo360_url(refused), "{refused}");
+    }
 }
 
 #[test]

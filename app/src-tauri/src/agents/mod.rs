@@ -96,6 +96,30 @@ pub fn readable(relative: &Path) -> bool {
     plain && (in_library || relative.starts_with(agents_rel()))
 }
 
+/// Writes `body` to `path` without ever writing through a link at `path`: a
+/// new file beside it, then a rename over it, which replaces a symlink an
+/// agent planted there rather than following it to a file outside the
+/// workspace. A link in a folder above `path` is not seen; the workspace's
+/// own folders are made by the app.
+pub fn write_unlinked(path: &Path, body: impl AsRef<[u8]>) -> std::io::Result<()> {
+    use std::io::Write;
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let temp = path.with_file_name(format!(".{name}.{}.{unique}.tmp", std::process::id()));
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)
+        .and_then(|mut file| file.write_all(body.as_ref()))
+        .and_then(|()| std::fs::rename(&temp, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+    written
+}
+
 /// The one copy of the skills. Everything else about them is a route to here.
 pub fn skills_dir(data_dir: &Path) -> PathBuf {
     agents_dir(data_dir).join(SKILLS_DIR)
