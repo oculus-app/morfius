@@ -263,7 +263,7 @@ pub(super) fn capture_secs(start: &str, end: &str) -> Option<f64> {
             })
     }
     let ms = (at(end)? - at(start)?).num_milliseconds();
-    (ms >= 0).then(|| ms as f64 / 1000.0)
+    (ms >= 0).then_some(ms as f64 / 1000.0)
 }
 
 /// What is left of the intro in a file: its length past the capture's,
