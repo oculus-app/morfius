@@ -5,8 +5,7 @@ use super::route::Unanswered;
 use super::upload::UploadBody;
 use super::MinerUCloud;
 use super::{ATTEMPTS, TRANSFER_STALL, UPLOAD_CHUNK, UPLOAD_REPORT_EVERY};
-use crate::parse::mineru::result_tls;
-use crate::parse::{parse_config, ParseError};
+use crate::parse::ParseError;
 use crate::providers::ratelimit::{nap, transport_detail, Retry, TokenBucket};
 use serde_json::{json, Value};
 use std::fs;
@@ -155,9 +154,12 @@ impl MinerUCloud {
     pub(super) fn download_zip(&self, url: &str, destination: &Path) -> Result<(), ParseError> {
         check_transfer_url(url, "result")?;
         let mut last = ParseError::Offline("result download failed".into());
-        let accept_expired = parse_config().accept_expired_result_cert;
+        // Stall timeouts, not a deadline (`TRANSFER_STALL`).
+        let agent = ureq::AgentBuilder::new()
+            .timeout_connect(TRANSFER_STALL)
+            .timeout_read(TRANSFER_STALL)
+            .build();
         for attempt in 0..3u32 {
-            let agent = result_tls::agent(accept_expired);
             let attempted = agent
                 .get(url)
                 .call()
@@ -183,11 +185,7 @@ impl MinerUCloud {
                     }
                 }
                 Err(ureq::Error::Transport(transport)) => {
-                    let (error, retry) = result_transport_failure(&transport, accept_expired);
-                    if !retry {
-                        return Err(error);
-                    }
-                    last = error;
+                    last = ParseError::Offline(transport_detail(&transport));
                 }
             }
             if attempt < 2 {
@@ -197,53 +195,3 @@ impl MinerUCloud {
         Err(last)
     }
 }
-
-/// What a result download's transport failure becomes, and whether another
-/// attempt could help. Only a handshake that refused an expired certificate,
-/// while Settings → Parsing does not accept one, says what to do
-/// (`EXPIRED_REFUSED`) and stops: retrying meets the same certificate. Every
-/// other failure keeps its own detail.
-pub(super) fn result_transport_failure(
-    transport: &ureq::Transport,
-    accept_expired: bool,
-) -> (ParseError, bool) {
-    if !accept_expired && expired_certificate(transport) {
-        (ParseError::Offline(EXPIRED_REFUSED.into()), false)
-    } else {
-        (ParseError::Offline(transport_detail(transport)), true)
-    }
-}
-
-/// Whether `error`'s chain holds rustls refusing an expired certificate. ureq
-/// wraps the handshake's `rustls::Error` in an `io::Error`, whose own
-/// `source` skips it, so the wrapped error is read through `get_ref`.
-fn expired_certificate(error: &(dyn std::error::Error + 'static)) -> bool {
-    let mut next = Some(error);
-    while let Some(error) = next {
-        if let Some(tls) = error.downcast_ref::<rustls::Error>() {
-            return matches!(
-                tls,
-                rustls::Error::InvalidCertificate(
-                    rustls::CertificateError::Expired
-                        | rustls::CertificateError::ExpiredContext { .. }
-                )
-            );
-        }
-        if let Some(inner) = error
-            .downcast_ref::<std::io::Error>()
-            .and_then(std::io::Error::get_ref)
-        {
-            if expired_certificate(inner) {
-                return true;
-            }
-        }
-        next = error.source();
-    }
-    false
-}
-
-/// The failure a parse shows while the result CDN's certificate is expired
-/// and not accepted.
-pub(crate) const EXPIRED_REFUSED: &str = "MinerU's result download server has an expired \
-     certificate, so the parse result was not downloaded. Turn on \"Accept an expired download \
-     certificate\" in Settings → Parsing, or switch to local MinerU.";

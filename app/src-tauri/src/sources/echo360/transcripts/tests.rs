@@ -110,6 +110,78 @@ async fn skips_lectures_that_have_a_transcript() {
     );
 }
 
+/// A lecture `id` whose `transcript.vtt` is on record with `body`, as an
+/// earlier build left it.
+async fn with_saved_transcript(pool: &SqlitePool, dir: &Scratch, id: &str, body: &str) -> String {
+    let folder = dir.join(id);
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("transcript.vtt");
+    std::fs::write(&path, body).unwrap();
+    store::set_lecture_path(pool, id, "transcript_path", &path.to_string_lossy())
+        .await
+        .unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+const FORMAT_1: &str =
+    "WEBVTT\n\nNOTE oculus: lecture time\n\n00:00:01.000 --> 00:00:02.000\nHello\n";
+
+#[tokio::test]
+async fn asks_again_for_an_echo360_transcript_saved_before_the_intro_was_kept() {
+    let dir = Scratch::new("echo360-transcripts");
+    let lectures = [lecture("a"), lecture("b")];
+    let pool = pool_with(&lectures).await;
+    with_saved_transcript(&pool, &dir, "a", FORMAT_1).await;
+    let current = format!(
+        "WEBVTT\n\n{}\n\n00:00:01.000 --> 00:00:02.000\nHello\n",
+        crate::sources::echo360::timeline::MARKER
+    );
+    with_saved_transcript(&pool, &dir, "b", &current).await;
+
+    let (result, asked) = run(&pool, &dir, &lectures, |_| Ok(Captions::Vtt(VTT.into()))).await;
+
+    assert_eq!(asked, ["a"], "only the older format is fetched again");
+    assert_eq!(result.unwrap().fetched, 1);
+    let saved = transcript_path(&pool, "a").await.expect("a is recorded");
+    let rewritten = std::fs::read_to_string(&saved).unwrap();
+    assert!(
+        rewritten.contains(crate::sources::echo360::timeline::MARKER),
+        "{rewritten}"
+    );
+}
+
+#[tokio::test]
+async fn an_older_transcript_stays_when_echo360_no_longer_publishes_it() {
+    let dir = Scratch::new("echo360-transcripts");
+    let lectures = [lecture("a")];
+    let pool = pool_with(&lectures).await;
+    let old = with_saved_transcript(&pool, &dir, "a", FORMAT_1).await;
+
+    let (result, asked) = run(&pool, &dir, &lectures, |_| Ok(Captions::NotReady)).await;
+
+    assert_eq!(asked, ["a"]);
+    assert_eq!(std::fs::read_to_string(&old).unwrap(), FORMAT_1);
+    assert_eq!(result.unwrap().not_ready, 1);
+}
+
+#[tokio::test]
+async fn our_own_older_transcription_is_not_asked_for_again() {
+    let dir = Scratch::new("echo360-transcripts");
+    let lectures = [lecture("a")];
+    let pool = pool_with(&lectures).await;
+    let folder = dir.join("a");
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("source1.mp4.vtt");
+    std::fs::write(&path, FORMAT_1).unwrap();
+    store::set_lecture_path(&pool, "a", "transcript_path", &path.to_string_lossy())
+        .await
+        .unwrap();
+
+    let (_, asked) = run(&pool, &dir, &lectures, |_| Ok(Captions::Vtt(VTT.into()))).await;
+
+    assert!(asked.is_empty(), "{asked:?}");
+}
+
 #[tokio::test]
 async fn carries_on_after_a_failure_and_logs_it() {
     let dir = Scratch::new("echo360-transcripts");

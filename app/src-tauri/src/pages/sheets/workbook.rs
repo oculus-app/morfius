@@ -2,10 +2,15 @@
 
 use std::io::{Cursor, Read, Seek};
 
-use calamine::{CellType, Data, Dimensions, Range, Reader, SheetType, Sheets};
+use calamine::{CellType, Data, DataRef, Dimensions, Range, Reader, SheetType, Sheets, XlsxError};
 
 use super::csv::{cell, escape};
 use super::formulas::{formula_body, formula_list};
+
+/// Rows times columns a sheet's used extent may span, empty cells between
+/// included. calamine allocates that whole rectangle, so a file with two cells
+/// at A1 and XFD1048576 would ask for 512 GiB.
+pub const MAX_SHEET_CELLS: u64 = 2_000_000;
 
 /// One `## sheet` section per worksheet, in workbook order. Chart, dialog and
 /// macro sheets hold no cells and are left out.
@@ -22,16 +27,96 @@ pub fn sections(bytes: &[u8]) -> Result<Vec<String>, String> {
         .iter()
         .map(|name| {
             let failed = |e: String| format!("sheet {name}: {e}");
+            check_extent(&mut book, name).map_err(failed)?;
             let values = book
                 .worksheet_range(name)
                 .map_err(|e| failed(e.to_string()))?;
+            check_area(&values).map_err(failed)?;
             let formulas = book
                 .worksheet_formula(name)
                 .map_err(|e| failed(e.to_string()))?;
+            check_area(&formulas).map_err(failed)?;
+            if let Some((start, end)) = union(&values, &formulas) {
+                too_large(
+                    u64::from(end.0 - start.0) + 1,
+                    u64::from(end.1 - start.1) + 1,
+                )
+                .map_err(failed)?;
+            }
             let merges = merged_regions(&mut book, name).map_err(failed)?;
             Ok(section(name, &values, &formulas, &merges))
         })
         .collect()
+}
+
+/// Refuses a sheet whose cells span more than [`MAX_SHEET_CELLS`], before
+/// calamine builds its grid. xlsx and xlsb are read cell by cell for the
+/// rectangle they cover (no grid, and it stops at the first cell past the
+/// limit). xls and ods are parsed into grids as the workbook opens, bounded by
+/// their formats and by calamine's own cell limit, so only [`check_area`]
+/// sees them.
+fn check_extent<RS: Read + Seek>(book: &mut Sheets<RS>, name: &str) -> Result<(), String> {
+    let mut extent = Extent::default();
+    match book {
+        Sheets::Xlsx(xlsx) => {
+            let mut cells = match xlsx.worksheet_cells_reader(name) {
+                Ok(cells) => cells,
+                Err(XlsxError::NotAWorksheet(_)) => return Ok(()),
+                Err(e) => return Err(e.to_string()),
+            };
+            while let Some(cell) = cells.next_cell_with_formula().map_err(|e| e.to_string())? {
+                if cell.value != DataRef::Empty || cell.formula.is_some() {
+                    extent.include(cell.pos)?;
+                }
+            }
+        }
+        Sheets::Xlsb(xlsb) => {
+            let mut cells = xlsb
+                .worksheet_cells_reader(name)
+                .map_err(|e| e.to_string())?;
+            while let Some(cell) = cells.next_cell().map_err(|e| e.to_string())? {
+                if *cell.get_value() != DataRef::Empty {
+                    extent.include(cell.get_position())?;
+                }
+            }
+        }
+        Sheets::Xls(_) | Sheets::Ods(_) => {}
+    }
+    Ok(())
+}
+
+/// The rectangle of the cells seen so far.
+#[derive(Default)]
+pub(super) struct Extent(Option<(u32, u32, u32, u32)>);
+
+impl Extent {
+    /// Widens the rectangle to hold `(row, col)`; an error once it spans more
+    /// than [`MAX_SHEET_CELLS`].
+    pub(super) fn include(&mut self, (row, col): (u32, u32)) -> Result<(), String> {
+        let (top, left, bottom, right) = self.0.unwrap_or((row, col, row, col));
+        let grown = (top.min(row), left.min(col), bottom.max(row), right.max(col));
+        self.0 = Some(grown);
+        too_large(
+            u64::from(grown.2 - grown.0) + 1,
+            u64::from(grown.3 - grown.1) + 1,
+        )
+    }
+}
+
+/// Refuses a range the grid of which is past [`MAX_SHEET_CELLS`], before the
+/// text of each of its cells is built.
+pub(super) fn check_area<T: CellType>(range: &Range<T>) -> Result<(), String> {
+    let (rows, cols) = range.get_size();
+    too_large(rows as u64, cols as u64)
+}
+
+fn too_large(rows: u64, cols: u64) -> Result<(), String> {
+    if rows.saturating_mul(cols) > MAX_SHEET_CELLS {
+        return Err(format!(
+            "its cells span {rows} rows by {cols} columns, past the {MAX_SHEET_CELLS}-cell limit"
+        ));
+    }
+    Ok(())
 }
 
 /// A sheet's merged regions in absolute sheet coordinates. xlsx and xls
@@ -82,25 +167,30 @@ fn section(
     out
 }
 
-/// Each cell as table text, over both ranges (they can start apart): its
-/// value, or `=FORMULA` where the file stored no result for a formula — a
-/// workbook written by a script and never recalculated has none.
-pub(super) fn texts(values: &Range<Data>, formulas: &Range<String>) -> Range<String> {
+/// The corners of the rectangle holding both ranges.
+fn union(values: &Range<Data>, formulas: &Range<String>) -> Option<((u32, u32), (u32, u32))> {
     let mut extents = [
         values.start().zip(values.end()),
         formulas.start().zip(formulas.end()),
     ]
     .into_iter()
     .flatten();
-    let Some(first) = extents.next() else {
-        return Range::empty();
-    };
-    let (start, end) = extents.fold(first, |(s, e), (s2, e2)| {
+    let first = extents.next()?;
+    Some(extents.fold(first, |(s, e), (s2, e2)| {
         (
             (s.0.min(s2.0), s.1.min(s2.1)),
             (e.0.max(e2.0), e.1.max(e2.1)),
         )
-    });
+    }))
+}
+
+/// Each cell as table text, over both ranges (they can start apart): its
+/// value, or `=FORMULA` where the file stored no result for a formula — a
+/// workbook written by a script and never recalculated has none.
+pub(super) fn texts(values: &Range<Data>, formulas: &Range<String>) -> Range<String> {
+    let Some((start, end)) = union(values, formulas) else {
+        return Range::empty();
+    };
     let mut out = Range::new(start, end);
     let origin = values.start().unwrap_or_default();
     for (row, col, value) in values.used_cells() {

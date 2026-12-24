@@ -24,6 +24,9 @@ pub const SHEET_UNREADABLE: &str = "sheet-unreadable";
 /// the signed upload URLs. Errors carry the code, never the body.
 #[derive(Debug, Clone)]
 pub enum ParseError {
+    /// The student has not chosen a parser (cloud or a local server), so
+    /// nothing is read and nothing is uploaded.
+    NoEngineChosen,
     /// No token is stored. Nothing will parse until one is.
     MissingCredentials,
     /// A token may be stored, but the keychain refused to hand it over (a
@@ -32,6 +35,9 @@ pub enum ParseError {
     /// `oculus-keyd`, which holds the token, refused this process or could not
     /// use its vault. Latching: every request goes through it.
     Broker(String),
+    /// The API root is not one the student confirmed, or the confirmation
+    /// could not be read. Nothing was sent. Latching: every file would hit it.
+    EngineAddress(String),
     /// The backend refused the token. Latching: every other file would too.
     RejectedCredentials { code: Option<String>, expired: bool },
     /// The daily allowance is spent; repairs itself at the next reset.
@@ -59,9 +65,11 @@ impl ParseError {
     /// against it, so every credential variant keeps that word.
     pub fn kind(&self) -> &'static str {
         match self {
+            ParseError::NoEngineChosen => "no_engine_chosen",
             ParseError::MissingCredentials => "missing_credentials",
             ParseError::UnreadableCredentials(_) => "unreadable_credentials",
             ParseError::Broker(_) => "credential_broker",
+            ParseError::EngineAddress(_) => "engine_address",
             ParseError::RejectedCredentials { .. } => "rejected_credentials",
             ParseError::QuotaExhausted => "quota_exhausted",
             ParseError::Offline(_) => "offline",
@@ -85,7 +93,9 @@ impl ParseError {
             | ParseError::NotReady { .. }
             | ParseError::UnreadableCredentials(_)
             | ParseError::Broker(_) => true,
-            ParseError::MissingCredentials
+            ParseError::NoEngineChosen
+            | ParseError::MissingCredentials
+            | ParseError::EngineAddress(_)
             | ParseError::RejectedCredentials { .. }
             | ParseError::TooLarge { .. }
             | ParseError::Document { .. }
@@ -98,9 +108,11 @@ impl ParseError {
     pub fn latching(&self) -> bool {
         matches!(
             self,
-            ParseError::MissingCredentials
+            ParseError::NoEngineChosen
+                | ParseError::MissingCredentials
                 | ParseError::UnreadableCredentials(_)
                 | ParseError::Broker(_)
+                | ParseError::EngineAddress(_)
                 | ParseError::RejectedCredentials { .. }
                 | ParseError::QuotaExhausted
                 | ParseError::VersionMismatch { .. }
@@ -113,6 +125,11 @@ impl ParseError {
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            ParseError::NoEngineChosen => write!(
+                f,
+                "No parser is chosen, so no PDF has been read or uploaded. Choose MinerU cloud \
+                 or a local MinerU server in Settings → Parsing."
+            ),
             ParseError::MissingCredentials => {
                 write!(
                     f,
@@ -129,6 +146,7 @@ impl fmt::Display for ParseError {
                 "oculus-keyd, which holds the MinerU token, could not send this request: \
                  {detail}"
             ),
+            ParseError::EngineAddress(why) => f.write_str(why),
             ParseError::RejectedCredentials { code, expired } => {
                 let code = code
                     .as_deref()

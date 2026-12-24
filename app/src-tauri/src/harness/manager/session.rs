@@ -266,6 +266,11 @@ impl Harness {
         if let Err(e) = crate::agents::ensure_library_docs(&self.data_dir) {
             elog!("[oculus] agent docs: {e}");
         }
+        // What the rewrite above cannot vouch for: instruction files the app
+        // never writes, and installed skills changed since the app left them.
+        // A sandboxed Codex thread can write all of the workspace.
+        crate::agents::verify_workspace(&cwd, workspace_reader(provider))?;
+        crate::agents::installed::seal::verify(&self.data_dir)?;
         if provider == Provider::Antigravity {
             if let Err(e) = crate::harness::app::extras::write_antigravity_manifest(&self.data_dir)
             {
@@ -371,7 +376,7 @@ impl Harness {
                         ),
                         one_off: false,
                     },
-                    self.with_antigravity_rate_limits(sink),
+                    sink,
                 )
                 .map_err(|e| match e {
                     crate::harness::antigravity::acp::OpenError::Load(e) => {
@@ -453,6 +458,17 @@ impl Harness {
         if let Some(s) = self.opencode.lock().unwrap().take() {
             s.kill();
         }
+    }
+}
+
+/// The workspace check each provider's CLI is held to before it starts there.
+fn workspace_reader(provider: Provider) -> crate::agents::WorkspaceReader {
+    use crate::agents::WorkspaceReader as Reader;
+    match provider {
+        Provider::Claude => Reader::Claude,
+        Provider::Codex => Reader::Codex,
+        Provider::Opencode => Reader::Opencode,
+        Provider::Antigravity => Reader::Antigravity,
     }
 }
 

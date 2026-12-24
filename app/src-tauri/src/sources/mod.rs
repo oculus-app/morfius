@@ -1,5 +1,6 @@
 pub mod calendar;
 pub mod canvas;
+pub(crate) mod classmates;
 pub mod echo360;
 pub mod ed;
 pub(crate) mod http;

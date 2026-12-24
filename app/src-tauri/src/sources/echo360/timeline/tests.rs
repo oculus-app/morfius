@@ -2,10 +2,10 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::kind::{jaccard, learn, plan, writer_of, Action, Pending, Writer};
-use super::vtt::{is_lecture_time, shifted, to_lecture_time, words_before};
+use super::vtt::{format_of, is_lecture_time, is_stale, shifted, to_lecture_time, words_before};
 use super::{
     chapters_in_lecture_time, file_shift, file_time, intro, lecture_second, lecture_time,
-    transcript_in_file_time, MARKER,
+    transcript_in_file_time, FORMAT, INTRO_NOTE, MARKER,
 };
 use crate::db::store::{Chapter, TranscriptOnRecord};
 
@@ -263,16 +263,31 @@ fn an_old_cut_file_takes_the_whole_intro_off_echo360s_and_the_leftover_off_ours(
 }
 
 #[test]
-fn converting_drops_the_voice_over_by_midpoint_and_moves_the_rest_back() {
+fn converting_moves_the_voice_over_into_a_note_by_midpoint_and_moves_the_rest_back() {
     let vtt = to_lecture_time(&file_timed(VOICE_OVER), INTRO);
     assert!(is_lecture_time(&vtt));
     assert!(vtt.starts_with(&format!("WEBVTT\n\n{MARKER}\n\n")));
     let cues = parse_transcript(&vtt);
-    assert_eq!(cues.len(), 2, "all five voice-over cues go: {cues:?}");
+    assert_eq!(
+        cues.len(),
+        2,
+        "all five voice-over cues leave the cues: {cues:?}"
+    );
     assert!((cues[0].start - 17.86).abs() < 1e-3, "{}", cues[0].start);
     assert!((cues[0].end - 20.57).abs() < 1e-3);
     assert!((cues[1].start - 45.92).abs() < 1e-3);
-    assert!(!vtt.contains("Copyright"), "the voice-over's words go too");
+    assert!(
+        vtt.starts_with(&format!(
+            "WEBVTT\n\n{MARKER}\n\n{INTRO_NOTE}\n00:00:00.009 "
+        )),
+        "the intro's note follows the marker: {vtt}"
+    );
+    let note = vtt.split("\n\n").nth(2).unwrap();
+    assert_eq!(note.lines().count(), 6, "a title and the five cues: {note}");
+    assert!(!note.contains("-->"), "a note holds no timing line: {note}");
+    assert!(note.contains("<v Speaker 0>of the Copyright Act 1968."));
+    assert!(note.contains("00:00:10.520 <v Speaker 0>For more information"));
+    assert!(!note.contains("Testing"), "only the intro's cues: {note}");
     assert_eq!(
         vtt.matches("NOTE CONF").count(),
         2,
@@ -286,6 +301,73 @@ fn converting_drops_the_voice_over_by_midpoint_and_moves_the_rest_back() {
     assert!(
         out.contains("00:00:00.000 --> 00:00:03.920 align:start\nhello"),
         "{out}"
+    );
+}
+
+#[test]
+fn a_capture_timed_file_gets_no_note() {
+    let vtt = to_lecture_time(&capture_timed("So you'll have an adjustment"), 0.0);
+    assert!(!vtt.contains(INTRO_NOTE), "{vtt}");
+}
+
+#[test]
+fn the_note_leaves_what_every_reader_takes_as_lecture_speech_unchanged() {
+    let vtt = to_lecture_time(&file_timed(VOICE_OVER), INTRO);
+    let without: Vec<Cue> = parse_transcript(&vtt);
+    assert!(
+        without.iter().all(|c| !c.text.contains("Copyright")),
+        "no cue carries the notice: {without:?}"
+    );
+    // Back on the file's timeline for chapters, the note is still there and
+    // the cues are where they were.
+    let in_file = transcript_in_file_time(&vtt, Some(INTRO));
+    assert!(in_file.contains(INTRO_NOTE) && in_file.contains("Copyright Act 1968"));
+    let cues = parse_transcript(&in_file);
+    assert_eq!(cues.len(), 2);
+    assert!((cues[0].start - 31.94).abs() < 1e-3, "{}", cues[0].start);
+}
+
+#[test]
+fn a_cue_with_a_timing_arrow_in_its_words_cannot_turn_the_note_into_a_cue() {
+    let vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nA --> B\n\n\
+               00:00:20.000 --> 00:00:22.000\nhello\n";
+    let out = to_lecture_time(vtt, 10.0);
+    assert!(out.contains("00:00:01.000 A -> B"), "{out}");
+    assert_eq!(parse_transcript(&out).len(), 1);
+}
+
+#[test]
+fn our_own_transcription_keeps_the_leftover_in_the_note_too() {
+    let ours = "WEBVTT\n\n00:00:03.000 --> 00:00:05.000\nnotice\n\n\
+                00:00:04.100 --> 00:00:09.000\nwelcome back\n";
+    let out = to_lecture_time(ours, 4.07);
+    assert!(
+        out.contains(&format!("{INTRO_NOTE}\n00:00:03.000 notice\n")),
+        "{out}"
+    );
+}
+
+#[test]
+fn the_marker_names_the_format_and_an_older_one_is_stale() {
+    assert_eq!(FORMAT, 2);
+    let current = to_lecture_time(&file_timed(VOICE_OVER), INTRO);
+    assert_eq!(format_of(&current), Some(FORMAT));
+    assert!(is_lecture_time(&current) && !is_stale(&current));
+
+    let v1 = "WEBVTT\n\nNOTE oculus: lecture time\n\n00:00:01.000 --> 00:00:02.000\nhi\n";
+    assert_eq!(format_of(v1), Some(1));
+    assert!(is_lecture_time(v1) && is_stale(v1));
+    assert_eq!(
+        to_lecture_time(v1, INTRO),
+        v1,
+        "an older file is in lecture time and never converted again"
+    );
+
+    assert_eq!(format_of(&file_timed(VOICE_OVER)), None);
+    assert!(!is_stale(&file_timed(VOICE_OVER)), "unmarked is not stale");
+    assert_eq!(
+        format_of("WEBVTT\n\nNOTE oculus: lecture time vx\n\n"),
+        None
     );
 }
 

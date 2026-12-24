@@ -25,7 +25,8 @@ pub mod events;
 pub mod mineru;
 
 pub use config::{
-    backend, parse_config, CredentialSource, Engine, ParseConfig, CLOUD_BASE_URL, LOCAL_BASE_URL,
+    adopt_chosen_engine, backend, parse_config, CredentialSource, Engine, ParseConfig,
+    CLOUD_BASE_URL, LOCAL_BASE_URL,
 };
 pub use error::{check_size, ParseError, CONVERSION_FAILED, NO_LIBREOFFICE, SHEET_UNREADABLE};
 pub use health::{preflight, Health};

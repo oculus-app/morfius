@@ -3,18 +3,20 @@ import type { EngineOption } from "../../shared/EngineSelect";
 /** Mirrors `ParseSettings` in `app/src-tauri/src/parse/commands.rs`. */
 export interface ParseSettings {
   engine: string;
-  /** The endpoint in force — the override when there is one, else the default. */
+  /** The endpoint in force — the confirmed address when there is one, else the default. */
   base_url: string;
   /** What the endpoint field offers when nothing is overridden. */
   default_base_url: string;
   overridden: boolean;
+  /** An address in the settings file that nobody confirmed; it is not used. */
+  url_unconfirmed: string | null;
+  /** The confirmed address could not be read. */
+  url_error: string | null;
   /** The version *this app* writes, for the handshake below. */
   parser_version: number;
   credentials_ready: boolean;
   /** The keychain or oculus-keyd refused to say whether a token is saved. */
   credentials_error: string | null;
-  /** Download results through MinerU's expired CDN certificate. */
-  accept_expired_result_cert: boolean;
   engines: EngineOption[];
 }
 

@@ -342,6 +342,7 @@ mod tests {
             source_url: None,
             source_dates: Default::default(),
             action: "new",
+            moved_from: None,
         });
         batcher.queue_parse(scratch.to_path_buf(), rel.into(), 1);
         batcher.finish();

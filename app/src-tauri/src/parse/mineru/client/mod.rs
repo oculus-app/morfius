@@ -51,7 +51,7 @@ const ATTEMPTS: u32 = 4;
 const API_TIMEOUT: Duration = Duration::from_secs(30);
 /// Transfers end on a stall, never on a deadline: a 40 MB PUT over a slow
 /// link takes hours, and ureq's overall `timeout` would fail its response read
-/// the moment the last byte went up. Result downloads: `result_tls::agent`.
+/// the moment the last byte went up.
 pub(super) const TRANSFER_STALL: Duration = Duration::from_secs(120);
 const UPLOAD_CHUNK: usize = 1024 * 1024;
 /// How long a batch may stay unfinished. Also the only bound on the 429 loop
@@ -108,6 +108,7 @@ impl MinerUCloud {
         data_dir: &Path,
         direct_token: impl FnOnce() -> Result<Option<String>, ParseError>,
     ) -> Result<Self, ParseError> {
+        config.ensure_url()?;
         let cloud_root = config.base_url.trim_end_matches('/') == CLOUD_BASE_URL;
         if config.credentials == CredentialSource::Keychain && cloud_root {
             let broker = shared_broker(data_dir);

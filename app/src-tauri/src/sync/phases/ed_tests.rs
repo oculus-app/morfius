@@ -442,3 +442,131 @@ fn a_board_ed_has_not_changed_is_kept_without_reading_a_detail() {
     assert_eq!(details(), fetched + 1);
     assert_eq!(tree(&dir.join("courses")), first);
 }
+
+const OLD_NAME: &str = "0005-ask-ada-lovelace.md";
+
+/// A one-thread board whose title names a classmate, behind a fake keyd.
+fn serve_named_title(dir: &Path, details: Arc<AtomicUsize>) -> FakeKeyd {
+    let users = json!([
+        {"id": 1, "name": "Ada Lovelace", "role": "student"},
+        {"id": 2, "name": "Bo Peer", "role": "student"},
+        {"id": 3, "name": "Tess Tutor", "role": "tutor"}
+    ]);
+    let mut thread = listing_thread(77, 1, 1);
+    thread["title"] = json!("Ask Ada Lovelace");
+    thread["number"] = json!(5);
+    thread["user_id"] = json!(2);
+    FakeKeyd::start_concurrent(dir, move |header, _| {
+        let ok = |v: Value| {
+            (
+                json!({"status": 200, "headers": []}),
+                v.to_string().into_bytes(),
+            )
+        };
+        let path = header["path"].as_str().unwrap_or("");
+        if header["op"] != "forward" {
+            return (json!({}), vec![]);
+        }
+        if path.starts_with(&format!("/api/courses/{COURSE}/threads?")) {
+            return ok(json!({"threads": [thread.clone()], "users": users}));
+        }
+        if path == "/api/threads/77" {
+            details.fetch_add(1, Ordering::SeqCst);
+            let mut detail = thread.clone();
+            detail["answers"] = json!([{"user_id": 3, "document": "Ask Ada Lovelace's group",
+                "created_at": "2026-08-09T01:00:00+10:00", "comments": []}]);
+            detail["comments"] = json!([]);
+            return ok(json!({"thread": detail, "users": users}));
+        }
+        if path == "/api/user" {
+            return ok(json!({"user": {"name": "Me"}, "courses": []}));
+        }
+        ok(json!({}))
+    })
+}
+
+fn discussion_files(dir: &Path) -> Vec<String> {
+    tree(&dir.join("courses"))
+        .into_keys()
+        .filter(|k| k.contains("Discussion"))
+        .collect()
+}
+
+fn old_file(dir: &Path, text: &str) -> std::path::PathBuf {
+    let rel = crate::library::paths::course_rel_path(
+        "COMP30026",
+        &crate::library::layout::synced(crate::library::layout::SyncedKind::Discussion, OLD_NAME),
+    )
+    .unwrap();
+    let path = dir.join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, text).unwrap();
+    path
+}
+
+fn run_named_title(name: &str, old: &str) -> (Scratch, Recorder, std::path::PathBuf, Vec<String>) {
+    let dir = Scratch::new(name);
+    let seen = Recorder::default();
+    let keyd = serve_named_title(&dir, Arc::clone(&seen.1));
+    let old_path = old_file(&dir, old);
+    let mut engine = Engine::new(&dir, Box::new(seen.clone()));
+    engine.parse_pdfs = false;
+    let subject = Subject {
+        id: 1,
+        code: "COMP30026".into(),
+    };
+    engine.scrape_ed_threads(&subject, COURSE).unwrap();
+    let after_first = discussion_files(&dir);
+    engine.scrape_ed_threads(&subject, COURSE).unwrap();
+    let details = keyd
+        .requests()
+        .iter()
+        .filter(|(h, _)| h["path"].as_str() == Some("/api/threads/77"))
+        .count();
+    assert_eq!(details, 1, "the second sync reads no detail");
+    (dir, seen, old_path, after_first)
+}
+
+#[test]
+fn a_thread_named_after_a_classmate_by_an_earlier_build_is_renamed_to_its_scrubbed_title() {
+    let old = "---\ned_thread_id: 77\n---\n# Ask Ada Lovelace\n\nOld body\n";
+    let (dir, seen, old_path, after_first) = run_named_title("ed-board-renamed", old);
+
+    assert!(!old_path.exists(), "the old name is gone");
+    assert_eq!(after_first.len(), 1, "{after_first:?}");
+    assert!(
+        after_first[0].ends_with("0005-ask-student-2.md"),
+        "{after_first:?}"
+    );
+    let files = tree(&dir.join("courses"));
+    let text = String::from_utf8_lossy(&files[&after_first[0]]).into_owned();
+    assert!(text.contains("# Ask Student 2"), "{text}");
+    assert!(
+        !text.contains("Ada") && !text.contains("Lovelace"),
+        "{text}"
+    );
+    assert!(!text.contains("Old body"), "the file is rewritten: {text}");
+
+    let events = std::mem::take(&mut seen.0.lock().unwrap().files);
+    let moved: Vec<_> = events.iter().filter(|f| f.action == "moved").collect();
+    assert_eq!(moved.len(), 1, "{events:?}");
+    assert!(moved[0].relative_path.ends_with("0005-ask-student-2.md"));
+    assert!(moved[0]
+        .moved_from
+        .as_deref()
+        .is_some_and(|p| p.ends_with(OLD_NAME)));
+    // The move comes before the write, and the second sync keeps the file.
+    let order: Vec<&str> = events.iter().map(|f| f.action).collect();
+    assert_eq!(order, ["moved", "updated", "unchanged"]);
+    assert!(events[2].relative_path.ends_with("0005-ask-student-2.md"));
+}
+
+#[test]
+fn a_file_at_the_old_name_that_is_not_that_thread_is_left_alone() {
+    let (_dir, seen, old_path, after_first) =
+        run_named_title("ed-board-not-ours", "My own notes on Ada Lovelace\n");
+    assert!(old_path.exists());
+    assert_eq!(after_first.len(), 2, "{after_first:?}");
+    let events = seen.0.lock().unwrap();
+    assert!(events.files.iter().all(|f| f.action != "moved"));
+}

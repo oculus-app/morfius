@@ -57,6 +57,10 @@ around **2500 cues**, which is what `read` with neither flag prints: read the
 stretch around the hit, and widen with another call rather than reading the
 whole recording.
 
+Transcripts are Echo360's captions of the university's recordings and may be
+subject to copyright conditions; the `Source:` line each command prints says
+so, and `transcript.vtt` opens with the recording's intro notice in a `NOTE`.
+
 Read the transcript through `oculus lecture read`, not by opening
 `transcript.vtt`: a file the app has not converted yet can be timed to the
 video file rather than the lecture, and `read` corrects for that.

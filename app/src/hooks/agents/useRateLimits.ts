@@ -17,6 +17,11 @@ const POLL_MS = 2 * 60_000;
 /** A focus or a new composer within this of the last read reuses it. */
 const MIN_GAP_MS = 30_000;
 
+/** opencode and Antigravity have no plan windows to read. */
+function reportsWindows(provider: Provider) {
+  return provider !== "opencode" && provider !== "antigravity";
+}
+
 /** One poller per agent, however many composers show it. */
 const pollers = new Map<Provider, { users: number; last: number; timer: ReturnType<typeof setInterval> }>();
 
@@ -55,20 +60,21 @@ document.addEventListener("visibilitychange", onWake);
  * An agent's plan windows for `UsageMeter`: the stored reading at once, then
  * re-read while a composer shows it — on mount, every few minutes, on window
  * focus and when a window resets. A window past its reset reads 0% until the
- * re-read lands. opencode reports none.
+ * re-read lands. opencode and Antigravity report none.
  */
 export function useRateLimits(provider: Provider): RateWindow[] {
-  const windows = useHarnessStore((s) => s.rateLimits[provider]);
+  const reports = reportsWindows(provider);
+  const windows = useHarnessStore((s) => (reports ? s.rateLimits[provider] : undefined));
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (windows) return;
+    if (!reports || windows) return;
     getHarnessRateLimits(provider).then((w) => {
       if (w.length) useHarnessStore.setState((s) => ({ rateLimits: { ...s.rateLimits, [provider]: w } }));
     });
-  }, [provider, windows]);
+  }, [provider, windows, reports]);
 
-  useEffect(() => (provider === "opencode" ? undefined : subscribe(provider)), [provider]);
+  useEffect(() => (reports ? subscribe(provider) : undefined), [provider, reports]);
 
   useEffect(() => {
     const at = nextReset(windows ?? NONE, Date.now());

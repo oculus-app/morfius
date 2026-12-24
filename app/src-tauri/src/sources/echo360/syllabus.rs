@@ -151,24 +151,31 @@ pub(super) fn second_source_hint(lesson: &serde_json::Value) -> Option<bool> {
     find_key(lesson, "primaryFiles").map(|_| false)
 }
 
-/// Whether Echo360's copyright settings turn download off for a lesson:
-/// `restrictDownload` true in its `copyrightData`, as the player's properties
-/// carry it (`embed/properties.rs`), searched for since the syllabus's nesting
-/// is not stable; any `true` in the lesson restricts it. Absent is allowed, as
-/// Echo360 shows a download button then.
+/// Whether a lesson may not be downloaded. `restrictDownload` is read from
+/// the lesson's `copyrightData`, as the player's properties carry it
+/// (`embed/properties.rs`), and searched for since the syllabus's nesting is
+/// not stable. Only a lesson that says `false` wherever it says anything is
+/// downloadable: a `true`, a value of another type, or no `restrictDownload`
+/// at all (a changed response shape) restricts it.
 pub(super) fn download_restricted(lesson: &serde_json::Value) -> bool {
-    any_key(lesson, "restrictDownload", &|v| v.as_bool() == Some(true))
+    let mut said = Vec::new();
+    collect_key(lesson, "restrictDownload", &mut said);
+    said.is_empty() || said.iter().any(|v| v.as_bool() != Some(false))
 }
 
-/// Whether any value under `key`, anywhere in the tree, satisfies `test`:
-/// unlike `find_key`, a later match counts after an earlier one that fails.
-fn any_key(v: &serde_json::Value, key: &str, test: &dyn Fn(&serde_json::Value) -> bool) -> bool {
+/// Every value under `key`, anywhere in the tree.
+fn collect_key<'a>(v: &'a serde_json::Value, key: &str, out: &mut Vec<&'a serde_json::Value>) {
     match v {
-        serde_json::Value::Object(map) => map
-            .iter()
-            .any(|(k, child)| (k == key && test(child)) || any_key(child, key, test)),
-        serde_json::Value::Array(items) => items.iter().any(|child| any_key(child, key, test)),
-        _ => false,
+        serde_json::Value::Object(map) => {
+            for (k, child) in map {
+                if k == key {
+                    out.push(child);
+                }
+                collect_key(child, key, out);
+            }
+        }
+        serde_json::Value::Array(items) => items.iter().for_each(|c| collect_key(c, key, out)),
+        _ => {}
     }
 }
 

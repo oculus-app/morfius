@@ -88,6 +88,7 @@ impl Engine {
             source_url: None,
             source_dates: SourceDates::file(info),
             action: if existed { "updated" } else { "new" },
+            moved_from: None,
         });
         let modified = modified_of(info);
         if !modified.is_empty() {

@@ -32,9 +32,12 @@ function runLabel(progress: IndexProgress): string {
 export function IndexRunRow({
   outstanding,
   ready,
+  needsOptOut = false,
 }: {
   outstanding: number | null;
   ready: boolean;
+  /** Not ready because the Voyage opt-out is unconfirmed, not for want of a key. */
+  needsOptOut?: boolean;
 }) {
   const nothingToDo = outstanding === 0;
   const running = useIndexStore((state) => state.running);
@@ -103,7 +106,9 @@ export function IndexRunRow({
 
       {!ready && !running ? (
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Save a Voyage API key first — there is nothing to embed against without one.
+          {needsOptOut
+            ? "Confirm your Voyage opt-out first — nothing is sent to Voyage until you do."
+            : "Save a Voyage API key first — there is nothing to embed against without one."}
         </p>
       ) : null}
 

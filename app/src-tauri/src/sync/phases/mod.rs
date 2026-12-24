@@ -1,4 +1,6 @@
 mod announcements;
+#[cfg(test)]
+mod announcements_tests;
 mod assignments;
 mod ed;
 mod ed_lessons;
@@ -17,6 +19,7 @@ mod office_queue_tests;
 pub(in crate::sync) mod output;
 mod placement;
 pub(in crate::sync) mod prefetch;
+mod renamed;
 mod videos;
 mod writes;
 

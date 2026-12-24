@@ -7,7 +7,6 @@ pub mod acp;
 pub mod cleanup;
 mod extras;
 mod json;
-pub(in crate::harness) mod limits;
 mod models;
 mod skill;
 #[cfg(test)]

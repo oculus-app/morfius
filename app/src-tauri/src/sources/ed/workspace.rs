@@ -1,19 +1,28 @@
-//! A challenge workspace's zip, unpacked into the files worth keeping; the
+//! A challenge workspace's zip, read into the files worth keeping; the
 //! guard every workspace path goes through; and the prune that makes a
 //! slide's workspace folder hold only what Ed's zip has.
 
 use std::collections::HashSet;
-use std::io::Read;
+use std::io::{Read, Seek};
 use std::path::{Path, PathBuf};
 
 /// A file bigger than this is left out of the library and named in the log.
 pub const MAX_ENTRY_BYTES: u64 = 20 * 1024 * 1024;
 
+/// What a workspace may hold in all: the zip as downloaded, and what is
+/// unpacked from it. A student's code is far under it; a zip that is not
+/// is refused whole, so a hostile or runaway tree cannot fill the disk.
+pub const MAX_WORKSPACE_BYTES: u64 = 256 * 1024 * 1024;
+
+/// Entries in a zip, of every kind, before it is refused.
+pub const MAX_ENTRIES: usize = 10_000;
+
 /// One file of a workspace, at its path inside the workspace.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorkspaceFile {
     /// `/`-separated, never absolute and never climbing out (`enclosed_name`).
     pub path: String,
-    pub bytes: Vec<u8>,
+    index: usize,
 }
 
 /// A file of the zip left out for its size or an unsafe path; it displays
@@ -31,61 +40,119 @@ impl std::fmt::Display for Skipped {
     }
 }
 
-/// The kept files, in the zip's order, plus each file left out for its
-/// size or an unsafe path. Directories, dotfiles, anything inside a
-/// dot-directory and macOS's `__MACOSX` resource forks are dropped silently.
-pub fn unpack(zip: &[u8]) -> Result<(Vec<WorkspaceFile>, Vec<Skipped>), String> {
-    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip))
-        .map_err(|e| format!("the workspace download is not a zip: {e}"))?;
-    let (mut files, mut skipped) = (Vec::new(), Vec::new());
-    for i in 0..archive.len() {
-        let mut entry = archive
-            .by_index(i)
-            .map_err(|e| format!("unreadable zip entry: {e}"))?;
-        if entry.is_dir() {
-            continue;
+/// A workspace zip that passed its limits. Opening it reads every entry once
+/// into a sink, so the sizes counted are what the zip really holds, not what
+/// its headers claim; [`Workspace::read`] then hands out one file's bytes at
+/// a time, so the tree is never in memory whole.
+pub struct Workspace<R: Read + Seek> {
+    archive: zip::ZipArchive<R>,
+    /// The kept files, in the zip's order.
+    pub files: Vec<WorkspaceFile>,
+    /// Each file left out for its size or an unsafe path. Directories,
+    /// dotfiles, anything inside a dot-directory and macOS's `__MACOSX`
+    /// resource forks are dropped silently.
+    pub skipped: Vec<Skipped>,
+}
+
+impl<R: Read + Seek> Workspace<R> {
+    /// Refused, with a sentence for the log: not a zip, more than
+    /// [`MAX_ENTRIES`] entries, or more than [`MAX_WORKSPACE_BYTES`] once
+    /// unpacked.
+    pub fn open(zip: R) -> Result<Self, String> {
+        let mut archive = zip::ZipArchive::new(zip)
+            .map_err(|e| format!("the workspace download is not a zip: {e}"))?;
+        if archive.len() > MAX_ENTRIES {
+            return Err(format!(
+                "the workspace has {} files; Oculus keeps at most {MAX_ENTRIES}",
+                archive.len()
+            ));
         }
-        let Some(name) = entry.enclosed_name() else {
-            skipped.push(Skipped {
-                path: entry.name().to_string(),
-                reason: "unsafe path",
-            });
-            continue;
+        let too_big = || {
+            format!(
+                "the workspace is over {} MB unpacked; Oculus keeps at most that",
+                MAX_WORKSPACE_BYTES / (1024 * 1024)
+            )
         };
-        let parts: Vec<String> = name
-            .components()
-            .filter_map(|c| match c {
-                std::path::Component::Normal(s) => Some(s.to_string_lossy().into_owned()),
-                _ => None,
-            })
-            .collect();
-        if parts.is_empty() || parts.iter().any(|p| p.starts_with('.') || p == "__MACOSX") {
-            continue;
+        let (mut files, mut skipped) = (Vec::new(), Vec::new());
+        let (mut declared, mut inflated) = (0u64, 0u64);
+        for index in 0..archive.len() {
+            let entry = archive
+                .by_index(index)
+                .map_err(|e| format!("unreadable zip entry: {e}"))?;
+            if entry.is_dir() {
+                continue;
+            }
+            let Some(name) = entry.enclosed_name() else {
+                skipped.push(Skipped {
+                    path: entry.name().to_string(),
+                    reason: "unsafe path",
+                });
+                continue;
+            };
+            let parts: Vec<String> = name
+                .components()
+                .filter_map(|c| match c {
+                    std::path::Component::Normal(s) => Some(s.to_string_lossy().into_owned()),
+                    _ => None,
+                })
+                .collect();
+            if parts.is_empty() || parts.iter().any(|p| p.starts_with('.') || p == "__MACOSX") {
+                continue;
+            }
+            let path = parts.join("/");
+            if entry.size() > MAX_ENTRY_BYTES {
+                skipped.push(Skipped {
+                    path,
+                    reason: "over 20 MB",
+                });
+                continue;
+            }
+            // The header's size is the zip's claim: a cheap refusal before
+            // any inflating. The count below is what the entry really holds.
+            declared = declared.saturating_add(entry.size());
+            if declared > MAX_WORKSPACE_BYTES {
+                return Err(too_big());
+            }
+            let held = std::io::copy(&mut entry.take(MAX_ENTRY_BYTES + 1), &mut std::io::sink())
+                .map_err(|e| format!("{path}: unreadable in the zip: {e}"))?;
+            // Before the skip below: a file left out was still unpacked to
+            // here, and a zip of those must not unpack without end.
+            inflated += held;
+            if inflated > MAX_WORKSPACE_BYTES {
+                return Err(too_big());
+            }
+            if held > MAX_ENTRY_BYTES {
+                skipped.push(Skipped {
+                    path,
+                    reason: "over 20 MB",
+                });
+                continue;
+            }
+            files.push(WorkspaceFile { path, index });
         }
-        let path = parts.join("/");
-        if entry.size() > MAX_ENTRY_BYTES {
-            skipped.push(Skipped {
-                path,
-                reason: "over 20 MB",
-            });
-            continue;
-        }
-        // The header's size is the zip's claim; the read is capped regardless.
+        Ok(Self {
+            archive,
+            files,
+            skipped,
+        })
+    }
+
+    /// One kept file's bytes, never more than [`MAX_ENTRY_BYTES`].
+    pub fn read(&mut self, file: &WorkspaceFile) -> Result<Vec<u8>, String> {
+        let entry = self
+            .archive
+            .by_index(file.index)
+            .map_err(|e| format!("{}: unreadable in the zip: {e}", file.path))?;
         let mut bytes = Vec::new();
-        (&mut entry)
+        entry
             .take(MAX_ENTRY_BYTES + 1)
             .read_to_end(&mut bytes)
-            .map_err(|e| format!("{path}: unreadable in the zip: {e}"))?;
+            .map_err(|e| format!("{}: unreadable in the zip: {e}", file.path))?;
         if bytes.len() as u64 > MAX_ENTRY_BYTES {
-            skipped.push(Skipped {
-                path,
-                reason: "over 20 MB",
-            });
-            continue;
+            return Err(format!("{}: grew past 20 MB in the zip", file.path));
         }
-        files.push(WorkspaceFile { path, bytes });
+        Ok(bytes)
     }
-    Ok((files, skipped))
 }
 
 /// Where workspace file `rel` sits under `root`, the slide's workspace

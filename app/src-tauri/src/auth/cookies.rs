@@ -9,7 +9,7 @@ use std::sync::{LazyLock, Mutex};
 use tauri::webview::Cookie;
 use tauri::{AppHandle, Manager};
 
-use super::{session, tab};
+use super::{identity, tab};
 use crate::providers::credentials::Credentialed;
 use crate::shell::browser::scope;
 
@@ -38,6 +38,15 @@ fn cookie_header<'a>(cookies: impl IntoIterator<Item = (&'a str, &'a str)>) -> S
         .join("; ")
 }
 
+/// A host's cookies scoped out of the jar.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Scoped {
+    header: String,
+    /// A cookie in `header` was set on a parent domain, which a sibling host
+    /// of the university could have planted (`auth::identity`).
+    from_parent: bool,
+}
+
 /// Wry's macOS `cookies_for_url` compares domains for equality, omitting
 /// parent-domain cookies. Read the jar and scope it ourselves before saving:
 /// the host's own cookies, and a parent domain's only when it is the
@@ -47,9 +56,9 @@ fn scoped_header(
     url: &url::Url,
     university: Option<&str>,
     seeded: &SeededCookies,
-) -> String {
+) -> Scoped {
     let Some(host) = url.host_str() else {
-        return String::new();
+        return Scoped::default();
     };
     let mut scoped: Vec<_> = cookies
         .iter()
@@ -67,32 +76,59 @@ fn scoped_header(
             .is_some_and(|value| value == cookie.value());
         (is_seeded, std::cmp::Reverse(domain.len()))
     });
-    cookie_header(scoped.into_iter().map(|c| (c.name(), c.value())))
+    // The header keeps the first cookie of each name: those are the ones
+    // that came from where it says.
+    let mut seen = std::collections::HashSet::new();
+    let kept: Vec<_> = scoped
+        .into_iter()
+        .filter(|cookie| seen.insert(cookie.name()))
+        .collect();
+    let from_parent = kept
+        .iter()
+        .any(|c| c.domain().is_some_and(|d| scope::at_parent(d, host)));
+    Scoped {
+        header: cookie_header(kept.into_iter().map(|c| (c.name(), c.value()))),
+        from_parent,
+    }
+}
+
+/// What a live webview's jar holds of the sessions to store.
+struct Snapshot {
+    sessions: Vec<(Kind, String)>,
+    /// The Canvas header has a cookie from a parent domain.
+    canvas_from_parent: bool,
 }
 
 /// The Canvas and SSO cookies from a live webview (HttpOnly included), as
 /// the sessions to store: the profile's hosts, whatever the university's IdP,
 /// except a shared provider's (`Institution::session_sso_host`). An empty
 /// header means that host had none yet. Only reads the jar; no socket call.
-fn snapshot(app: &AppHandle) -> Vec<(Kind, String)> {
+fn snapshot(app: &AppHandle) -> Snapshot {
     let Some(inst) = crate::sources::institution::current() else {
-        return Vec::new();
+        return Snapshot {
+            sessions: Vec::new(),
+            canvas_from_parent: false,
+        };
     };
     let university = inst.session_domain();
     let university = university.as_deref();
-    let mut sessions = vec![(Kind::Canvas, webview_header(app, &inst.canvas, university))];
+    let canvas = webview_header(app, &inst.canvas, university);
+    let mut sessions = vec![(Kind::Canvas, canvas.header)];
     if let Some(sso) = inst.session_sso_host() {
-        let header = webview_header(app, &format!("https://{sso}"), university);
+        let header = webview_header(app, &format!("https://{sso}"), university).header;
         sessions.push((Kind::Sso, header));
     }
-    sessions
+    Snapshot {
+        sessions,
+        canvas_from_parent: canvas.from_parent,
+    }
 }
 
 /// Scoped by domain after reading the jar: every webview shares one jar
 /// (the default profile on Windows; `data_directory` is a no-op on WKWebView).
-fn webview_header(app: &AppHandle, base: &str, university: Option<&str>) -> String {
+fn webview_header(app: &AppHandle, base: &str, university: Option<&str>) -> Scoped {
     let Ok(base) = base.parse::<url::Url>() else {
-        return String::new();
+        return Scoped::default();
     };
     // Same jar either way; fall back to an in-app browser tab when the login
     // window is gone.
@@ -104,22 +140,22 @@ fn webview_header(app: &AppHandle, base: &str, university: Option<&str>) -> Stri
             .find(|(label, _)| label.starts_with(crate::shell::browser::LABEL_PREFIX))
         {
             Some((_, webview)) => webview.cookies(),
-            None => return String::new(),
+            None => return Scoped::default(),
         },
     };
     let host = base.host_str().unwrap_or_default();
     match cookies {
         Ok(cookies) => {
             let seeded = SEEDED.lock().unwrap_or_else(|e| e.into_inner());
-            let header = scoped_header(&cookies, &base, university, &seeded);
-            if header.is_empty() {
+            let scoped = scoped_header(&cookies, &base, university, &seeded);
+            if scoped.header.is_empty() {
                 elog!("[oculus] no {host} cookies to save yet");
             }
-            header
+            scoped
         }
         Err(e) => {
             elog!("[oculus] cookies() failed for {host}: {e}");
-            String::new()
+            Scoped::default()
         }
     }
 }
@@ -129,10 +165,7 @@ fn webview_header(app: &AppHandle, base: &str, university: Option<&str>) -> Stri
 /// anonymous `canvas_session` Canvas hands every visitor. Blocks on keyd, so
 /// not from the main thread. True when the Canvas session was stored.
 pub fn save_session_cookie(app: &AppHandle) -> bool {
-    session::store_snapshot(
-        &Credentialed::at(&crate::library::paths::data_dir()),
-        &snapshot(app),
-    )
+    store(&snapshot(app))
 }
 
 /// `save_session_cookie` for a browser tab's page-load callback, which runs
@@ -144,16 +177,46 @@ pub fn save_browser_session(app: &AppHandle) {
     std::thread::spawn(move || {
         let snapshot = snapshot(&app);
         let keyd = Credentialed::at(&crate::library::paths::data_dir());
-        if session::store_snapshot(&keyd, &snapshot) {
+        if store_in(&keyd, &snapshot) {
             tab::confirm_browser_sign_in(&app, &keyd);
         }
     });
+}
+
+fn store(snapshot: &Snapshot) -> bool {
+    store_in(
+        &Credentialed::at(&crate::library::paths::data_dir()),
+        snapshot,
+    )
+}
+
+/// Hands keyd the snapshot, after asking Canvas whose a session from a parent
+/// domain is ([`identity::store_checked`]).
+fn store_in(keyd: &Credentialed, snapshot: &Snapshot) -> bool {
+    identity::store_checked(
+        keyd,
+        &snapshot.sessions,
+        snapshot.canvas_from_parent,
+        &identity::Live {
+            data_dir: crate::library::paths::data_dir(),
+        },
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::{cookie_header, scoped_header, SeededCookies};
     use tauri::webview::Cookie;
+
+    /// What `scoped_header` selects, as a header.
+    fn header(
+        cookies: &[Cookie<'_>],
+        url: &url::Url,
+        university: Option<&str>,
+        seeded: &SeededCookies,
+    ) -> String {
+        scoped_header(cookies, url, university, seeded).header
+    }
 
     /// A university whose Canvas and SSO share `rmit.edu.au`.
     const UNI: Option<&str> = Some("rmit.edu.au");
@@ -187,7 +250,7 @@ mod tests {
         ];
         let canvas = "https://canvas.lms.unimelb.edu.au/".parse().unwrap();
         assert_eq!(
-            scoped_header(
+            header(
                 &cookies,
                 &canvas,
                 Some("unimelb.edu.au"),
@@ -196,10 +259,7 @@ mod tests {
             "canvas_session=canvas; shared=university"
         );
         let google = "https://accounts.google.com/".parse().unwrap();
-        assert_eq!(
-            scoped_header(&cookies, &google, None, &SeededCookies::new()),
-            ""
-        );
+        assert_eq!(header(&cookies, &google, None, &SeededCookies::new()), "");
     }
 
     #[test]
@@ -225,23 +285,17 @@ mod tests {
         ];
         let canvas = "https://rmit.instructure.com/".parse().unwrap();
         assert_eq!(
-            scoped_header(&cookies, &canvas, None, &SeededCookies::new()),
+            header(&cookies, &canvas, None, &SeededCookies::new()),
             "canvas_session=canvas"
         );
         let sso = "https://myapps.rmit.edu.au/".parse().unwrap();
         assert_eq!(
-            scoped_header(&cookies, &sso, Some("rmit.edu.au"), &SeededCookies::new()),
+            header(&cookies, &sso, Some("rmit.edu.au"), &SeededCookies::new()),
             "idp=sso"
         );
-        assert_eq!(
-            scoped_header(&cookies, &sso, None, &SeededCookies::new()),
-            ""
-        );
+        assert_eq!(header(&cookies, &sso, None, &SeededCookies::new()), "");
         let http = "http://rmit.instructure.com/".parse().unwrap();
-        assert_eq!(
-            scoped_header(&cookies, &http, None, &SeededCookies::new()),
-            ""
-        );
+        assert_eq!(header(&cookies, &http, None, &SeededCookies::new()), "");
     }
 
     #[test]
@@ -254,7 +308,7 @@ mod tests {
             .build();
         let url = "https://myapps.rmit.edu.au/".parse().unwrap();
         assert_eq!(
-            scoped_header(
+            header(
                 &[parent.clone(), host.clone()],
                 &url,
                 UNI,
@@ -263,7 +317,7 @@ mod tests {
             "sid=host"
         );
         assert_eq!(
-            scoped_header(&[host, parent], &url, UNI, &SeededCookies::new()),
+            header(&[host, parent], &url, UNI, &SeededCookies::new()),
             "sid=host"
         );
     }
@@ -280,18 +334,61 @@ mod tests {
             SeededCookies::from([(("myapps.rmit.edu.au".into(), "sid".into()), "saved".into())]);
         let url = "https://myapps.rmit.edu.au/".parse().unwrap();
         assert_eq!(
-            scoped_header(&[host.clone(), parent.clone()], &url, UNI, &seeded),
+            header(&[host.clone(), parent.clone()], &url, UNI, &seeded),
             "sid=rotated"
         );
         assert_eq!(
-            scoped_header(&[parent.clone(), host.clone()], &url, UNI, &seeded),
+            header(&[parent.clone(), host.clone()], &url, UNI, &seeded),
             "sid=rotated"
         );
         let mut fresh_host = host;
         fresh_host.set_value("new-host");
         assert_eq!(
-            scoped_header(&[parent, fresh_host], &url, UNI, &seeded),
+            header(&[parent, fresh_host], &url, UNI, &seeded),
             "sid=new-host"
         );
+    }
+
+    /// C-04: which snapshots hold a cookie a sibling host could have planted.
+    #[test]
+    fn a_snapshot_says_when_a_cookie_in_it_came_from_a_parent_domain() {
+        let url = "https://canvas.lms.unimelb.edu.au/".parse().unwrap();
+        let uni = Some("unimelb.edu.au");
+        let host = Cookie::build(("canvas_session", "STUDENT"))
+            .domain("canvas.lms.unimelb.edu.au")
+            .secure(true)
+            .build();
+        let planted = Cookie::build(("canvas_session", "ATTACKER"))
+            .domain(".unimelb.edu.au")
+            .secure(true)
+            .build();
+        let seeded: SeededCookies = [(
+            (
+                "canvas.lms.unimelb.edu.au".to_string(),
+                "canvas_session".to_string(),
+            ),
+            "STUDENT".to_string(),
+        )]
+        .into();
+
+        let only_host = scoped_header(
+            std::slice::from_ref(&host),
+            &url,
+            uni,
+            &SeededCookies::new(),
+        );
+        assert_eq!(only_host.header, "canvas_session=STUDENT");
+        assert!(!only_host.from_parent);
+
+        // The planted cookie outranks the host copy seeding wrote, and is the
+        // one the header carries: it is flagged for the identity check.
+        let both = scoped_header(&[host.clone(), planted.clone()], &url, uni, &seeded);
+        assert_eq!(both.header, "canvas_session=ATTACKER");
+        assert!(both.from_parent);
+
+        // Beside a host copy the server set, it is not in the header at all.
+        let beside = scoped_header(&[host, planted], &url, uni, &SeededCookies::new());
+        assert_eq!(beside.header, "canvas_session=STUDENT");
+        assert!(!beside.from_parent);
     }
 }
