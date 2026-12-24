@@ -405,6 +405,8 @@ a real `skills/` of the app's links (relative, into `../../skills/<name>` or
 has neither `.opencode/` nor `opencode.jsonc`. Anything else refuses the start
 with an error naming it; nothing is deleted. `opencode.json` is the app's own,
 rewritten at every server start.
+Two leftovers no CLI loads are let be: Finder's `.DS_Store`, and the
+`.claude/.cc-writes/` folder Claude Code makes in its cwd.
 
 The instruction files the app does write are not compared: `AGENTS.md` and
 every built-in skill are rewritten before each thread (`ensure_library_docs`,
@@ -417,9 +419,12 @@ install, an update or a removal changes (`agents/installed/seal.rs`).
 `lock.json` carries the same hash but sits in the writable folder, so an agent
 that rewrote a skill could rewrite it too. A thread does not start, and the
 opencode server is not used, while an installed folder differs from its seal
-or has none (a library from before the seal is sealed on first look only where
-a folder still matches its lock entry); the error names the skill and says
-to remove it in Settings → Skills and MCP and install it again.
+or has none; the error names the skill and says to remove it in Settings →
+Skills and MCP and install it again. A library from before the seal is sealed
+at its first thread start, only where a folder still matches its lock entry,
+and that seal is saved, so `lock.json` is never asked again. The hash leaves
+out `.DS_Store`; agents' children carry `PYTHONDONTWRITEBYTECODE=1`, so running
+a skill's script adds no `__pycache__/` to its folder.
 
 **Each sandbox lets `oculus` reach `oculus-keyd` its own way.** `oculus search`
 and the other keyed commands connect to keyd's Unix socket from inside the
