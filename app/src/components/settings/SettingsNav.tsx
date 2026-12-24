@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { useSideNavPanel } from "@/hooks/ui/useSideNavPanel";
 import { useJobAttention } from "@/stores/agents/jobAttentionStore";
+import { updateOf, useUpdateStore } from "@/stores/shell/updateStore";
 
 /**
  * Settings' own column: a search over `SETTINGS_ENTRIES`, and the pages in
@@ -33,6 +34,7 @@ export default function SettingsNav({ panel }: { panel: ReturnType<typeof useSid
   const results = useMemo(() => searchSettings(query), [query]);
   const searching = query.trim() !== "";
   const jobsNeedAttention = useJobAttention((s) => s.attention);
+  const updateWaiting = useUpdateStore((s) => updateOf(s.status) !== null);
 
   const open = (entry: SettingsEntry) => {
     const jump: SettingsJump = { section: entry.section ?? null };
@@ -102,6 +104,8 @@ export default function SettingsNav({ panel }: { panel: ReturnType<typeof useSid
                   trailing={
                     page.id === "jobs" && jobsNeedAttention ? (
                       <span className="size-1.5 rounded-full bg-destructive" />
+                    ) : page.id === "about" && updateWaiting ? (
+                      <span className="size-1.5 rounded-full bg-brand" />
                     ) : null
                   }
                 />

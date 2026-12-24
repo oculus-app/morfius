@@ -49,6 +49,7 @@ Rust 1.100's layout.
 | Third-party notices: the file, its bundling and its tests | `THIRD-PARTY-NOTICES.txt`, `app/src-tauri/tauri.macos.conf.json`, `app/src-tauri/tauri.windows.conf.json`, `app/scripts/bundle-config.test.mjs`, `app/src-tauri/src/shell/about.rs` |
 | ffmpeg licence notices, source offer and the Windows release gate | `app/src-tauri/ffmpeg-notices/README.md` |
 | CI checks and the release bundle | `.github/workflows/ci.yml`, `.github/workflows/release.yml` |
+| The updater's signing key check, signed artifacts and `latest.json` ([updater.md](./updater.md)) | `app/scripts/updater-key.mjs`, `app/src-tauri/tauri.updater.conf.json`, `.github/workflows/updater-manifest.yml`, `app/scripts/updater-manifest.mjs`, `app/scripts/updater.test.mjs` |
 
 ## Commands
 
@@ -74,6 +75,7 @@ bun run math          # build the maths wasm into app/math-core/pkg/
 bun run whiteboard    # build the drawing geometry wasm into app/whiteboard-core/pkg/
 bun run widget-kit    # build the chat widgets' kit into app/dist/widget-kit/ (docs/widgets.md)
 bun run worktree:warm # in a new worktree: link node_modules/binaries, clone the main Rust build
+bun run updater:check # is the updater's public key in tauri.conf.json a real one (docs/updater.md)
 ```
 
 ## wry is vendored at the version Tauri resolves
@@ -405,10 +407,16 @@ PowerShell script's syntax before building. `tauri-apps/tauri-action` runs
 helper, builds the maths wasm and stages keyd and the CLI) and publishes
 nothing. Once the macOS bundle is verified
 ([below](#macos-releases-are-developer-id-signed-and-notarised)), its `.dmg`
-and `.app` (as a `.tar.gz`) are kept as the `oculus-macos` workflow artifact
+and the `.app` as the `.tar.gz` Tauri signed for the updater, with its `.sig`,
+are kept as the `oculus-macos` workflow artifact
 and attached to a draft prerelease tagged `v<version>` on that commit, made
 with `gh release create` or, on a rerun, replaced. Publishing the draft is a
-manual step on GitHub.
+manual step on GitHub, and it must be published as the latest release: that
+runs `updater-manifest.yml`, which attaches the `latest.json` installed copies
+read. Both jobs first check the updater key (`TAURI_SIGNING_PRIVATE_KEY` signs
+for the public key in `tauri.conf.json`, which is not the placeholder) and
+build with `tauri.updater.conf.json` for the signed artifacts; the keys, the
+secrets and the owner's setup are in [updater.md](./updater.md).
 
 - The macOS matrix builds Apple Silicon; a separate Windows x64 job builds
   NSIS and, with real Store configuration, MSIX. Sidecars are named by

@@ -65,6 +65,7 @@ pub fn run() {
         // ⌘T / ⌘W reach the app as menu events, not key events — see shell/menu.rs.
         .menu(shell::menu::build)
         .on_menu_event(shell::menu::handle)
+        .manage(shell::updates::Updates::default())
         .manage(AuthState(Arc::new(Mutex::new(false))))
         .manage(SubjectsState(Arc::new(Mutex::new(vec![]))))
         .manage(Echo360Cache(Arc::new(Mutex::new(
@@ -197,6 +198,9 @@ pub fn run() {
         )
         // Native open panel: returns paths, so file bytes never cross IPC.
         .plugin(tauri_plugin_dialog::init())
+        // Read from `plugins.updater`; the check and install are our own
+        // commands (`shell::updates`), so the plugin's are granted to no one.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_sql::Builder::new()
                 .add_migrations(
@@ -217,6 +221,8 @@ pub fn run() {
             harness::app::proposal_jobs::metadata::proposal_job_info,
             harness::app::proposal_jobs::lifecycle::proposal_job_start,
             harness::app::proposal_jobs::subagent::proposal_subagent_stop,
+            shell::updates::update_check,
+            shell::updates::update_install,
             auth::commands::get_auth_status,
             auth::commands::check_canvas_session,
             auth::commands::canvas_short_name,
@@ -584,12 +590,18 @@ pub fn run() {
             }
             // Don't let a CLI agent, a whiteboard share or S1-mini's server outlive the app.
             if matches!(event, tauri::RunEvent::Exit) {
-                harness::app::shutdown(app_handle);
-                companion::commands::shutdown(app_handle);
-                transcribe::cleanup::commands::shutdown();
-                library::files::whiteboards::authority::global().close_all();
-                // A delete whose Undo toast was still up is final.
-                library::drive::ops::delete::commands::finish_all_at_exit();
+                shutdown_children(app_handle);
             }
         });
+}
+
+/// What must not outlive the app: its agents, a whiteboard share, S1-mini's
+/// server, and a delete whose Undo toast was still up. `RunEvent::Exit` runs
+/// it; an update that ends the process another way (`shell::updates`) calls it.
+pub(crate) fn shutdown_children(app_handle: &tauri::AppHandle) {
+    harness::app::shutdown(app_handle);
+    companion::commands::shutdown(app_handle);
+    transcribe::cleanup::commands::shutdown();
+    library::files::whiteboards::authority::global().close_all();
+    library::drive::ops::delete::commands::finish_all_at_exit();
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowsClockwise, WarningCircle } from "@phosphor-icons/react";
 
 import { DataFlowList } from "@/components/privacy/DataFlowList";
+import { UpdateRow } from "@/components/settings/about/UpdateRow";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,8 @@ import {
   WHEN_USED,
 } from "@/lib/privacy/dataFlows";
 
-/** Settings → About & Licenses: the version, Oculus's license, where data
- *  goes, and the third-party notices bundled beside the app. */
+/** Settings → About & Licenses: the version and its updates, Oculus's license,
+ *  where data goes, and the third-party notices bundled beside the app. */
 export default function SettingsAboutPage() {
   const [about, setAbout] = useState<About | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export default function SettingsAboutPage() {
     <>
       <Section title="Version">
         <StatRow label="Oculus" value={about?.version ?? (error ? "—" : "…")} />
+        <UpdateRow />
       </Section>
 
       {error && (
