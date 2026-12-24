@@ -387,7 +387,14 @@ while Ctrl+Shift+Z is Redo.
   the real route table (an agent's absolute file paths are not routes). A file
   chip is the one exception, carried by `openCitation` in
   `app/src/lib/files/openFile.ts`. Plain external links open in the in-app browser
-  through a capture handler in `AppLayout`: `openLink`
+  through a capture handler in `AppLayout`, which resolves the `href` with the
+  URL parser, as WebKit would (`externalTarget`,
+  `app/src/lib/browser/target.ts`): `https:host`, ` https://host` and
+  `https:\\host` are web links too, and a link in synced content (a PDF's link
+  layer) must not slip past it. A `mailto:` or `tel:` link goes to the
+  system's app for it (`systemTarget`). The window has a native backstop
+  ([viewers.md](./viewers.md#the-in-app-browser-is-a-native-page-per-tab-owned-by-rust)).
+  `openLink`
   (`app/src/lib/shell/tabRouters.ts`) puts the page in the side panel, and
   ⌘-click gives it a tab of its own. The system browser only when Settings →
   Browser asks for it, or as the fallback when an in-app page fails. The
