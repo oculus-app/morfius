@@ -107,6 +107,19 @@ impl FakeNetwork {
         }
     }
 
+    /// Waits until the observer has made the one read it does on its own as
+    /// the stream opens, so every later read is the test's.
+    pub async fn opened(&self) {
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while self.reads() < 2 {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the observer never re-read the list"
+            );
+            tokio::time::sleep(Duration::from_millis(2)).await;
+        }
+    }
+
     pub fn reads(&self) -> usize {
         self.list.reads.load(Ordering::SeqCst)
     }
