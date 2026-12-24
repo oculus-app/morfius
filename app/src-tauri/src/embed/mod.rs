@@ -27,7 +27,8 @@ pub mod raster;
 pub mod voyage;
 
 pub use config::{
-    backend, embed_config, CredentialSource, EmbedConfig, Engine, CLOUD_BASE_URL, LOCAL_BASE_URL,
+    backend, embed_config, voyage_opt_out_confirmed, CredentialSource, EmbedConfig, Engine,
+    CLOUD_BASE_URL, LOCAL_BASE_URL,
 };
 pub use embedder::Embedder;
 pub use error::EmbedError;

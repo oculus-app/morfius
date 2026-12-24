@@ -6,7 +6,7 @@
 //! alone (`keyd_core::engine_url`), or in a keychain item while keyd is
 //! absent. The `parse` and `embed` rows in `oculus.db` hold an `engine` and an
 //! `engineUrl` too, but an agent can edit that file, so the row's `engine` is
-//! never what runs (none chosen is the cloud) and a value in `engineUrl` is
+//! never what runs and a value in `engineUrl` is
 //! never used: it is reported (`Problem::Unconfirmed`) and refused until the
 //! student confirms or clears it in Settings.
 
@@ -52,9 +52,9 @@ pub(crate) struct Resolved {
 }
 
 /// The engine the student chose (`confirmed`, from `confirmed(which)`), `None`
-/// while they have chosen none, and for a record that cannot be read: those
-/// run as the cloud default, and an unreadable one is refused besides
-/// (`resolve_with`).
+/// while they have chosen none, and for a record that cannot be read. With none
+/// the parser refuses (`parse::backend`) and the embedder is the cloud one; an
+/// unreadable record stops both.
 pub(crate) fn chosen(confirmed: &Result<Option<Record>, String>) -> Option<&str> {
     match confirmed {
         Ok(Some(record)) => Some(record.engine.as_str()),

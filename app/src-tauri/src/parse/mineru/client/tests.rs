@@ -858,7 +858,7 @@ fn a_batch_id_is_unreserved_characters_only() {
 
 fn cloud() -> ParseConfig {
     ParseConfig {
-        engine: crate::parse::Engine::Cloud,
+        engine: Some(crate::parse::Engine::Cloud),
         base_url: CLOUD_BASE_URL.to_string(),
         url_problem: None,
         credentials: CredentialSource::Keychain,

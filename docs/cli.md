@@ -174,6 +174,11 @@ rewriting itself in place is how a long run is told from a stuck one.
 
 - Embedding is the slower half: without a payment method Voyage allows under
   three pages a minute, so a large deck takes an hour.
+- `index`, `search` and `lecture spans --embed` refuse with
+  `voyage_opt_out_unconfirmed` until the student has confirmed in the app that
+  they opted out of Voyage's training use. Any parse with no parser chosen
+  (`status` shows the backend as `none`) fails with `no_engine_chosen` and
+  uploads nothing ([retrieval.md](./retrieval.md#voyages-terms-and-the-opt-out-the-student-confirms)).
 - `index` re-embeds any file whose vectors came from another model, dim or
   instruction, or cover too few pages (`embed::is_embedded`). There is no
   migration between embedding spaces.
@@ -204,7 +209,7 @@ rewriting itself in place is how a long run is told from a stuck one.
 ## Read commands fail loudly rather than return nothing
 
 - `search` embeds the query with the same cloud model as the pages, so it
-  needs a Voyage key and a network, and spends a few tokens. With no vectors in
+  needs a Voyage key, the confirmed opt-out and a network, and spends a few tokens. With no vectors in
   the current model's space it exits 1 and names `oculus index` — separately
   for "nothing indexed" and "indexed by a retired model" — because a caller
   given an empty result concludes the library has no answer. `status` prints

@@ -14,11 +14,9 @@ fn the_config_is_readable_from_inside_an_async_runtime() {
         .enable_all()
         .build()
         .unwrap();
-    let base = runtime.block_on(async { parse_config().base_url });
-    assert!(
-        !base.is_empty(),
-        "a backend always resolves to some API root"
-    );
+    let config = runtime.block_on(async { parse_config() });
+    // An engine always has an API root; none chosen has none.
+    assert_eq!(config.engine.is_none(), config.base_url.is_empty());
 }
 
 /// A real scratch folder: the staging rename must be same-filesystem.
@@ -449,6 +447,39 @@ fn a_stale_fallback_policy_is_not_an_engine() {
 }
 
 #[test]
+fn nothing_chosen_means_no_parser_never_the_cloud() {
+    for raw in [
+        "{}",
+        r#"{"engine":null}"#,
+        r#"{"engine":"auto"}"#,
+        r#"{"engine":"cloud"}"#,
+        r#"{"engine":"local"}"#,
+        r#"{"engineUrl":"http://127.0.0.1:9000"}"#,
+        r#"{"backend":"cloud"}"#,
+    ] {
+        let config = config::config_from(row(raw), Ok(None));
+        assert_eq!(config.engine, None, "{raw}");
+        assert!(config.base_url.is_empty(), "{raw}: {}", config.base_url);
+        assert_eq!(config.credentials, CredentialSource::None, "{raw}");
+        config.ensure_url().unwrap();
+    }
+}
+
+#[test]
+fn choosing_no_engine_is_a_latching_setting_failure_that_names_the_fix() {
+    let error = ParseError::NoEngineChosen;
+    assert_eq!(error.kind(), "no_engine_chosen");
+    assert!(!error.retryable());
+    assert!(error.latching());
+    let shown = error.to_string();
+    assert!(shown.contains("Settings → Parsing"), "{shown}");
+    assert!(
+        shown.contains("nothing") || shown.contains("no PDF"),
+        "{shown}"
+    );
+}
+
+#[test]
 fn oversized_files_are_refused_with_both_numbers() {
     let dir = scratch("size");
     let pdf = dir.join("big.pdf");
@@ -554,12 +585,9 @@ fn an_engine_url_an_agent_wrote_into_the_row_is_not_where_files_go() {
                 url: None,
             })),
         );
-        assert_eq!(config.engine.as_str(), engine);
-        assert_eq!(
-            config.base_url,
-            config.engine.default_base_url(),
-            "{engine}"
-        );
+        let runs = config.engine.unwrap();
+        assert_eq!(runs.as_str(), engine);
+        assert_eq!(config.base_url, runs.default_base_url(), "{engine}");
         let refused = config.ensure_url().unwrap_err();
         assert_eq!(refused.kind(), "engine_address");
         assert!(refused.latching() && !refused.retryable());
@@ -605,11 +633,12 @@ fn an_agent_cannot_switch_the_engine_by_editing_the_row() {
         }))
     };
     for (row_says, confirmed, runs) in [
-        ("local", Ok(None), Engine::Cloud),
-        ("cloud", record("local"), Engine::Local),
-        ("local", record("cloud"), Engine::Cloud),
-        ("auto", record("local"), Engine::Local),
-        ("cloud", record("nonsense"), Engine::Cloud),
+        ("local", Ok(None), None),
+        ("cloud", Ok(None), None),
+        ("cloud", record("local"), Some(Engine::Local)),
+        ("local", record("cloud"), Some(Engine::Cloud)),
+        ("auto", record("local"), Some(Engine::Local)),
+        ("cloud", record("nonsense"), None),
     ] {
         let config = config::config_from(
             row(&format!(r#"{{"engine":"{row_says}"}}"#)),
@@ -619,16 +648,15 @@ fn an_agent_cannot_switch_the_engine_by_editing_the_row() {
         assert_eq!(
             config.credentials,
             match runs {
-                Engine::Cloud => CredentialSource::Keychain,
-                Engine::Local => CredentialSource::None,
+                Some(Engine::Cloud) => CredentialSource::Keychain,
+                Some(Engine::Local) | None => CredentialSource::None,
             }
         );
-        assert_eq!(config.base_url, runs.default_base_url());
+        assert_eq!(config.base_url, runs.map_or("", Engine::default_base_url));
     }
-    // A record that cannot be read runs nothing: the cloud default is only
-    // the shape of the refusal.
+    // A record that cannot be read runs nothing, and is not "none chosen".
     let unreadable = config::config_from(row(r#"{"engine":"local"}"#), Err("keyd refused".into()));
-    assert_eq!(unreadable.engine, Engine::Cloud);
+    assert_eq!(unreadable.engine, None);
     assert_eq!(
         unreadable.ensure_url().unwrap_err().kind(),
         "engine_address"
@@ -665,7 +693,7 @@ fn a_local_choice_made_before_the_record_is_carried_over_once() {
 #[test]
 fn a_confirmation_that_cannot_be_read_stops_the_parse_instead_of_guessing() {
     let config = config::config_from(row(r#"{"engine":"cloud"}"#), Err("keyd refused".into()));
-    assert_eq!(config.base_url, CLOUD_BASE_URL);
+    assert!(config.base_url.is_empty(), "{}", config.base_url);
     let refused = config.ensure_url().unwrap_err();
     assert_eq!(refused.kind(), "engine_address");
     assert!(refused.latching());

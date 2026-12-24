@@ -452,6 +452,7 @@ pub fn run() {
             embed::commands::embed_set_engine,
             embed::commands::embed_set_engine_url,
             embed::commands::embed_set_budget,
+            embed::commands::embed_set_voyage_opt_out,
             embed::commands::embed_blocked,
             embed::commands::embed_estimate,
             parse::commands::parse_settings,

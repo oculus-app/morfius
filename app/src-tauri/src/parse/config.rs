@@ -11,7 +11,8 @@ use std::sync::Mutex;
 /// one, never the `parse` row's `engine` (an agent can edit that file, and
 /// `Local` keeps PDFs on this Mac where `Cloud` uploads them) nor its legacy
 /// `backend` key (`local | cloud | auto`, a fallback policy whose "local"
-/// named a different program). None chosen means `Cloud`.
+/// named a different program). Until one is chosen nothing parses
+/// (`ParseConfig::engine` is `None`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
@@ -37,7 +38,7 @@ impl Engine {
     }
 
     /// Anything that is not one of the two names — `"auto"` included — is not
-    /// an engine, and is treated as if the field were absent.
+    /// an engine, and is treated as if the field were absent: no choice made.
     pub(super) fn parse(value: &str) -> Option<Self> {
         match value.trim() {
             "cloud" => Some(Engine::Cloud),
@@ -74,10 +75,13 @@ impl CredentialSource {
 
 #[derive(Debug, Clone)]
 pub struct ParseConfig {
-    pub engine: Engine,
+    /// The student's choice. `None` until they make one: uploading every PDF
+    /// to a service in the PRC is never a default.
+    pub engine: Option<Engine>,
     /// API root for the chosen engine: the address the student confirmed in
-    /// Settings, else the default. Never the settings blob's `engineUrl`,
-    /// which an agent can edit (`crate::providers::engine_url`).
+    /// Settings, else the default, and empty while no engine is chosen. Never
+    /// the settings blob's `engineUrl`, which an agent can edit
+    /// (`crate::providers::engine_url`).
     pub base_url: String,
     /// Set when `base_url` must not be used yet; `ensure_url` refuses then.
     pub(crate) url_problem: Option<Problem>,
@@ -118,10 +122,9 @@ impl ParseConfig {
     }
 }
 
-/// The backend selection: the student's confirmed engine and address, and the
-/// `parse` row's other settings. Nothing chosen, or a record that cannot be
-/// read, resolves to the cloud default (an unreadable record also refuses the
-/// parse, `ParseConfig::ensure_url`).
+/// The backend selection: the student's confirmed engine and address. Nothing
+/// chosen resolves to no engine, not to a default one; a record that cannot be
+/// read does too, and says so (`ParseConfig::ensure_url`).
 pub fn parse_config() -> ParseConfig {
     let stored = stored_settings().unwrap_or_default();
     config_from(stored, engine_url::confirmed(Which::Parse))
@@ -133,18 +136,22 @@ pub(super) fn config_from(
     stored: StoredParseSettings,
     confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
 ) -> ParseConfig {
-    let engine = engine_url::chosen(&confirmed)
-        .and_then(Engine::parse)
-        .unwrap_or(Engine::Cloud);
-    let resolved = engine_url::resolve_with(
-        confirmed,
-        engine.as_str(),
-        engine.default_base_url(),
-        stored.engine_url.as_deref(),
-    );
+    let engine = engine_url::chosen(&confirmed).and_then(Engine::parse);
+    let resolved = match engine {
+        Some(engine) => engine_url::resolve_with(
+            confirmed,
+            engine.as_str(),
+            engine.default_base_url(),
+            stored.engine_url.as_deref(),
+        ),
+        None => engine_url::Resolved {
+            base_url: String::new(),
+            problem: confirmed.err().map(Problem::Unreadable),
+        },
+    };
     let credentials = match engine {
-        Engine::Cloud => CredentialSource::Keychain,
-        Engine::Local => CredentialSource::None,
+        Some(Engine::Cloud) => CredentialSource::Keychain,
+        Some(Engine::Local) | None => CredentialSource::None,
     };
     ParseConfig {
         engine,
@@ -155,17 +162,20 @@ pub(super) fn config_from(
 }
 
 /// The parser this install is configured for; every caller about to parse
-/// comes through here. `MinerUCloud` refuses to exist without a token, so
-/// `MissingCredentials` surfaces before a file is touched. A local server that
-/// is not running is the first parse's `Offline`, not a construction error.
+/// comes through here. No chosen engine is `NoEngineChosen`, before a file is
+/// touched and with no other engine tried. `MinerUCloud` refuses to exist
+/// without a token, so `MissingCredentials` surfaces the same way. A local
+/// server that is not running is the first parse's `Offline`, not a
+/// construction error.
 pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
     let config = parse_config();
     config.ensure_url()?;
     match config.engine {
-        Engine::Cloud => Ok(Box::new(super::mineru::client::MinerUCloud::with_config(
+        None => Err(ParseError::NoEngineChosen),
+        Some(Engine::Cloud) => Ok(Box::new(super::mineru::client::MinerUCloud::with_config(
             &config,
         )?)),
-        Engine::Local => Ok(Box::new(super::mineru::local::MinerULocal::new(
+        Some(Engine::Local) => Ok(Box::new(super::mineru::local::MinerULocal::new(
             &config.base_url,
         ))),
     }
@@ -173,8 +183,9 @@ pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
 
 /// Carries a `local` choice an earlier build kept only in the `parse` row over
 /// to the confirmed record, once, at launch: without it that student's next
-/// parse would upload PDFs to the cloud. Only while nothing is chosen; after
-/// that the row is never consulted. Cloud is the default and needs no record.
+/// parse would be refused as if they had chosen nothing. Only while nothing is
+/// chosen; after that the row is never consulted. A `cloud` there is not
+/// carried over: an agent can write it, and it would upload every PDF.
 pub fn adopt_chosen_engine() {
     let stored = stored_settings().unwrap_or_default();
     if !adopts_local(&stored, &engine_url::confirmed(Which::Parse)) {

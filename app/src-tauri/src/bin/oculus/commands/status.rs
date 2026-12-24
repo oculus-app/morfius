@@ -98,7 +98,10 @@ impl Ctx {
                 },
             },
             Err(e) => ParserStatus {
-                backend: app_lib::parse::parse_config().engine.as_str().to_string(),
+                backend: app_lib::parse::parse_config()
+                    .engine
+                    .map_or("none", app_lib::parse::Engine::as_str)
+                    .to_string(),
                 ready: false,
                 parser_version: None,
                 detail: Some(e.to_string()),

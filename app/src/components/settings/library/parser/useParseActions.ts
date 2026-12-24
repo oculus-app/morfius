@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { chooseParser } from "./chooseParser";
 import type { ParseSettings } from "./types";
 
 interface ParseActionsInput {
@@ -22,7 +22,7 @@ export function useParseActions({
     setSwitching(true);
     setError(null);
     try {
-      applySettings(await invoke<ParseSettings>("parse_set_engine", { engine }));
+      applySettings(await chooseParser(engine));
     } catch (cause) {
       console.error("parse engine change failed", cause);
       setError(String(cause));
