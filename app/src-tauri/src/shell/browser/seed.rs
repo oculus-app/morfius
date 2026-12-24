@@ -8,7 +8,7 @@ use tauri::AppHandle;
 use super::layout::page;
 #[cfg(feature = "internal-okta")]
 use super::page::reload_page;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", test))]
 use super::scope;
 pub(super) use super::scope::sent_to;
 use crate::sources::institution;
