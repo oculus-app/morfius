@@ -75,7 +75,8 @@ pub fn refresh_taste(path: &Path) -> Result<Refresh, String> {
     if out == current {
         return Ok(Refresh::Current);
     }
-    std::fs::write(path, out).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+    super::write_unlinked(path, out)
+        .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     Ok(Refresh::Rewritten)
 }
 

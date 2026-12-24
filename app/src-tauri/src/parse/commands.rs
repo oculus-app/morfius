@@ -14,6 +14,7 @@ use serde_json::Value;
 use super::mineru::local::{self, LocalHealth};
 use super::{parse_config, Engine, LOCAL_BASE_URL, PARSER_VERSION};
 use crate::db::store::{db_path, edit_setting, pool};
+use crate::providers::engine_url::{self, Problem, Which};
 
 /// The `settings` row this module writes; `parse::parse_config` reads it.
 const SETTINGS_KEY: &str = "parse";
@@ -40,8 +41,13 @@ pub struct ParseSettings {
     pub base_url: String,
     /// What `base_url` would be with no override — the field's placeholder.
     pub default_base_url: &'static str,
-    /// Is `base_url` an `engineUrl` override rather than the default?
+    /// Is `base_url` an address the student confirmed rather than the default?
     pub overridden: bool,
+    /// An address the settings row holds that nobody confirmed. It is not
+    /// used: every parse is refused until it is confirmed or cleared.
+    pub url_unconfirmed: Option<String>,
+    /// The confirmed address could not be read, so none is assumed.
+    pub url_error: Option<String>,
     /// The artifact version both backends write.
     pub parser_version: u32,
     /// Cloud: a token is saved, in keyd's vault or the keychain. Local:
@@ -94,14 +100,17 @@ fn view() -> ParseSettings {
         },
         Engine::Local => (true, None),
     };
-    let overridden = super::config::stored_settings()
-        .and_then(|stored| stored.engine_url)
-        .is_some_and(|url| !url.trim().is_empty());
+    let overridden = config.base_url != config.engine.default_base_url();
     ParseSettings {
         engine: config.engine.as_str(),
         base_url: config.base_url,
         default_base_url: config.engine.default_base_url(),
         overridden,
+        url_unconfirmed: Problem::unconfirmed(&config.url_problem),
+        url_error: match &config.url_problem {
+            Some(Problem::Unreadable(detail)) => Some(detail.clone()),
+            _ => None,
+        },
         parser_version: PARSER_VERSION,
         credentials_ready,
         credentials_error,
@@ -127,10 +136,12 @@ pub async fn parse_set_engine(engine: String) -> Result<ParseSettings, String> {
         return Ok(view());
     }
 
+    // An address belongs to one engine's API: the confirmed one goes first, so
+    // a failure leaves the old engine with its own address.
+    engine_url::confirm(Which::Parse, chosen.as_str(), "", None)?;
     let db = pool(&db_path()).await?;
     let result = edit_setting(&db, SETTINGS_KEY, |object| {
         object.insert("engine".into(), Value::String(chosen.as_str().into()));
-        // An override belongs to one engine's API.
         object.remove("engineUrl");
     })
     .await;
@@ -142,30 +153,28 @@ pub async fn parse_set_engine(engine: String) -> Result<ParseSettings, String> {
 }
 
 /// Point the selected engine at a different address. An empty `url` clears
-/// the override rather than storing a copy of the default.
+/// it. The Settings page calls this after it has shown `engine_url_review`'s
+/// host and the student confirmed: an address away from this computer is
+/// refused unless `confirmed_host` names its host, because the MinerU token
+/// and every PDF go to it. Nothing but this command and keyd's app-only op
+/// can set one; the settings row's `engineUrl` is never read.
 #[tauri::command]
-pub async fn parse_set_engine_url(url: String) -> Result<ParseSettings, String> {
-    let override_url = url.trim().trim_end_matches('/').to_string();
-    if !override_url.is_empty() {
-        // Checked now: a typo found at the first parse looks like a broken parser.
-        let parsed = url::Url::parse(&override_url)
-            .map_err(|_| "That is not an address — it needs to look like http://127.0.0.1:8000.")?;
-        if !matches!(parsed.scheme(), "http" | "https")
-            || parsed.host_str().unwrap_or_default().is_empty()
-        {
-            return Err(
-                "That is not an address — it needs to look like http://127.0.0.1:8000.".to_string(),
-            );
-        }
-    }
-
+pub async fn parse_set_engine_url(
+    url: String,
+    confirmed_host: Option<String>,
+) -> Result<ParseSettings, String> {
+    let engine = parse_config().engine;
+    engine_url::confirm(
+        Which::Parse,
+        engine.as_str(),
+        &url,
+        confirmed_host.as_deref(),
+    )?;
+    // The row's own `engineUrl` is a leftover or an agent's edit; either way
+    // it goes, so the page stops reporting it.
     let db = pool(&db_path()).await?;
     let result = edit_setting(&db, SETTINGS_KEY, |object| {
-        if override_url.is_empty() {
-            object.remove("engineUrl");
-        } else {
-            object.insert("engineUrl".into(), Value::String(override_url));
-        }
+        object.remove("engineUrl");
     })
     .await;
     db.close().await;

@@ -7,14 +7,7 @@ export function useParseSettings() {
   const [settings, setSettings] = useState<ParseSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // The endpoint as typed; empty means "no override" (`default_base_url`).
-  const [urlDraft, setUrlDraft] = useState("");
-
-  // Rust owns the endpoint in force, so re-seed the field from every answer.
-  const applySettings = useCallback((next: ParseSettings) => {
-    setSettings(next);
-    setUrlDraft(next.overridden ? next.base_url : "");
-  }, []);
+  const applySettings = useCallback((next: ParseSettings) => setSettings(next), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,7 +35,5 @@ export function useParseSettings() {
     applySettings,
     error,
     setError,
-    urlDraft,
-    setUrlDraft,
   };
 }

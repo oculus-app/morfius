@@ -1,5 +1,7 @@
 mod batch_live;
 mod find;
+#[cfg(unix)]
+mod hardened_live;
 #[cfg(target_os = "macos")]
 mod live;
 mod managed;

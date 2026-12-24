@@ -44,7 +44,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Your AI agent's provider",
     hosts: "Anthropic, OpenAI, Google, or the provider opencode uses",
-    what: "Whatever the agent reads from your library to answer you. Classmates' names in Ed threads are replaced before they are saved.",
+    what: "Whatever the agent reads from your library to answer you. In Ed threads (titles, posts, replies) and Canvas announcements, a classmate's full name that the course lists, or an @mention of them, is replaced with Student 1, Student 2, … before the file is saved. Everything else is sent as it is: PDFs, slides, other pages and lecture transcripts are not scrubbed, and a first name on its own, or a name the course does not list, can remain.",
     when: "Each chat, under that provider's own terms.",
   },
   {

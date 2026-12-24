@@ -57,7 +57,7 @@ impl Ed {
         canvas_course_id: i64,
     ) -> Result<i64, String> {
         let tool_path = find_ed_tool(canvas, canvas_course_id)?;
-        let (login_token, destination) = walk_lti_chain(canvas, &tool_path)?;
+        let (login_token, destination) = walk_lti_chain(canvas, &tool_path, is_ed_host)?;
         // The login token goes only to Ed: a tab merely labelled like Ed may
         // launch another tool.
         let host = destination.host_str().unwrap_or("");
@@ -230,10 +230,14 @@ struct Leg {
 /// Follow redirects and auto-submit forms until a redirect carries
 /// `_logintoken`; returns it and the Ed course URL. Canvas legs go through
 /// oculus-keyd, which attaches the session; the other hosts' cookies are
-/// jarred here per host and never go anywhere else.
+/// jarred here per host and never go anywhere else. Only a leg on a host
+/// `may_mint` (Ed) can hand out the token: a tool that redirects to an Ed URL
+/// carrying its own token would otherwise sign Oculus in as the tool's
+/// account.
 pub(super) fn walk_lti_chain(
     canvas: &crate::sources::canvas::Canvas,
     tool_path: &str,
+    may_mint: impl Fn(&str) -> bool,
 ) -> Result<(String, url::Url), String> {
     let mut jar: HashMap<String, HashMap<String, String>> = HashMap::new();
     let agent = crate::sources::http::agent().redirects(0).build();
@@ -400,6 +404,12 @@ pub(super) fn walk_lti_chain(
                 .join(&loc)
                 .map_err(|e| format!("bad redirect target: {e}"))?;
             if let Some((_, token)) = next.query_pairs().find(|(k, _)| k == "_logintoken") {
+                let issuer = url.host_str().unwrap_or("");
+                if !may_mint(issuer) {
+                    return Err(format!(
+                        "{issuer} redirected the Ed launch with a login token, and is not Ed"
+                    ));
+                }
                 let token = token.into_owned();
                 return Ok((token, next));
             }

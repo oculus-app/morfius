@@ -5,12 +5,15 @@
 //! else in the folder is deleted, but only once a download has come in and
 //! unpacked.
 
+use std::io::{Read, Seek};
+use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 
 use crate::library::layout::{self, SyncedKind};
 use crate::library::paths;
 use crate::sources::ed;
-use crate::sources::ed::workspace::{self, Keep, Pruned};
+use crate::sources::ed::workspace::{self, Keep, Pruned, MAX_WORKSPACE_BYTES};
+use crate::sources::ed::Workspace;
 use crate::sync::{Engine, FileEvent, Subject};
 
 /// Data-dir folder of per-challenge records, `<challenge_id>.json`, each
@@ -18,6 +21,33 @@ use crate::sync::{Engine, FileEvent, Subject};
 /// Resync replaces them, says how many in one log line, then deletes its
 /// record.
 pub(in crate::sync) const EDIT_RECORDS: &str = "ed-workspaces";
+
+/// A workspace zip streamed to the library volume's scratch folder rather
+/// than held in memory; the file goes with this value.
+pub(in crate::sync) struct ScratchZip {
+    file: std::fs::File,
+    path: PathBuf,
+}
+
+impl Read for ScratchZip {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        self.file.read(buf)
+    }
+}
+
+impl Seek for ScratchZip {
+    fn seek(&mut self, to: std::io::SeekFrom) -> std::io::Result<u64> {
+        self.file.seek(to)
+    }
+}
+
+impl Drop for ScratchZip {
+    fn drop(&mut self) {
+        if let Err(e) = std::fs::remove_file(&self.path) {
+            elog!("[oculus] {}: could not delete: {e}", self.path.display());
+        }
+    }
+}
 
 /// What one mirror did to a challenge's folder: Ed's files written new,
 /// rewritten or left as they were, and the files Ed lacks deleted.
@@ -58,11 +88,10 @@ impl Engine {
         slide_title: &str,
         slide_stem: &str,
     ) -> Result<Mirrored, String> {
-        // `fetch_bytes` names neither the URL nor the ticket in its errors.
         let zip = self
             .ed
             .workspace_zip(challenge_id, ed::open_live_workspace, |url| {
-                self.fetch_bytes(url)
+                self.download_workspace(url, challenge_id)
             });
         let record = self
             .data_dir
@@ -76,17 +105,43 @@ impl Engine {
         Ok(mirrored)
     }
 
+    /// The workspace zip streamed to a scratch file, so a runaway download
+    /// stops at [`MAX_WORKSPACE_BYTES`] instead of filling memory. The ticket
+    /// is a credential: the errors name neither it nor the URL (the host,
+    /// at most).
+    fn download_workspace(&self, url: &str, challenge_id: i64) -> Result<ScratchZip, String> {
+        let dir = paths::scratch_dir(&self.data_dir);
+        std::fs::create_dir_all(&dir).map_err(|e| format!("no scratch folder: {e}"))?;
+        let path = dir.join(format!(
+            "ed-workspace-{challenge_id}-{}.zip",
+            std::process::id()
+        ));
+        let got = self
+            .canvas
+            .download_capped(url, &path, MAX_WORKSPACE_BYTES, &|_| {}, &|| self.stopped());
+        // Owns the file from here, so every exit below deletes it.
+        let opened = got.and_then(|_| std::fs::File::open(&path).map_err(|e| e.to_string()));
+        match opened {
+            Ok(file) => Ok(ScratchZip { file, path }),
+            Err(e) => {
+                let _ = std::fs::remove_file(&path);
+                Err(e)
+            }
+        }
+    }
+
     /// Make the slide's folder hold exactly the files of Ed's `zip`: the
-    /// rest deleted, then each of Ed's written. A failed download or a zip
-    /// that will not unpack leaves the folder as it is: a `warning`, and the
-    /// error. `had_edits` counts what this replaced towards the Resync's line
-    /// about local edits.
-    pub(super) fn mirror_workspace(
+    /// rest deleted, then each of Ed's written, one at a time. A failed
+    /// download, a zip that will not unpack and one over its limits
+    /// (`workspace::MAX_WORKSPACE_BYTES`, `MAX_ENTRIES`) leave the folder as
+    /// it is: a `warning`, and the error. `had_edits` counts what this
+    /// replaced towards the Resync's line about local edits.
+    pub(super) fn mirror_workspace<R: Read + Seek>(
         &self,
         c: &Subject,
         slide_title: &str,
         slide_stem: &str,
-        zip: Result<Vec<u8>, String>,
+        zip: Result<R, String>,
         had_edits: bool,
     ) -> Result<Mirrored, String> {
         let say = |level: &str, line: &str| {
@@ -100,10 +155,12 @@ impl Engine {
             say("warning", &e);
             Err(e)
         };
-        let (files, skipped) = match zip.and_then(|zip| ed::unpack_workspace(&zip)) {
-            Ok(unpacked) => unpacked,
+        let mut workspace = match zip.and_then(Workspace::open) {
+            Ok(workspace) => workspace,
             Err(e) => return failed(e),
         };
+        let skipped = std::mem::take(&mut workspace.skipped);
+        let files = std::mem::take(&mut workspace.files);
         let Some(dir) = paths::course_rel_path(&c.code, slide_stem) else {
             return failed(format!("invalid path: {slide_stem}"));
         };
@@ -136,6 +193,7 @@ impl Engine {
                 source_url: None,
                 source_dates: Default::default(),
                 action: "removed",
+                moved_from: None,
             });
         }
         let mut replaced = pruned.removed.iter().filter(|p| is_edit(p)).count();
@@ -144,8 +202,11 @@ impl Engine {
             ..Mirrored::default()
         };
 
-        for f in files {
-            match self.store_workspace_file(c, &dir, &f.path, &f.bytes) {
+        for f in &files {
+            let stored = workspace
+                .read(f)
+                .and_then(|bytes| self.store_workspace_file(c, &dir, &f.path, &bytes));
+            match stored {
                 Ok(paths::WriteAction::New) => mirrored.added += 1,
                 Ok(paths::WriteAction::Updated) => {
                     mirrored.updated += 1;
@@ -229,6 +290,7 @@ impl Engine {
             source_url: None,
             source_dates: Default::default(),
             action: action.as_str(),
+            moved_from: None,
         });
         if self.parse_pdfs && paths::is_pdf(&rel) {
             self.trigger_parse(&rel, c.id);

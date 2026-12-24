@@ -26,16 +26,16 @@ fn admit(state: &mut PacerState, now: Duration) -> Duration {
 }
 
 #[test]
-fn the_burst_goes_at_once_and_then_one_every_quarter_second() {
+fn the_burst_goes_at_once_and_then_one_every_half_second() {
     let mut state = PacerState::default();
     for _ in 0..BURST as usize {
         assert_eq!(admit(&mut state, Duration::ZERO), Duration::ZERO);
     }
-    assert_eq!(admit(&mut state, Duration::ZERO), 250 * MS);
-    assert!(!admit(&mut state, 249 * MS).is_zero());
+    assert_eq!(admit(&mut state, Duration::ZERO), 500 * MS);
+    assert!(!admit(&mut state, 499 * MS).is_zero());
     for i in 1..=20 {
-        assert_eq!(admit(&mut state, 250 * MS * i), Duration::ZERO, "{i}");
-        assert!(!admit(&mut state, 250 * MS * i).is_zero(), "{i}");
+        assert_eq!(admit(&mut state, 500 * MS * i), Duration::ZERO, "{i}");
+        assert!(!admit(&mut state, 500 * MS * i).is_zero(), "{i}");
     }
 }
 
@@ -51,7 +51,7 @@ fn a_thread_blocked_on_the_bucket_goes_when_the_clock_reaches_its_token() {
         let permit = waiter.acquire(&|| false);
         tx.send(permit.is_ok()).unwrap();
     });
-    clock.advance(249 * MS);
+    clock.advance(499 * MS);
     assert!(rx.recv_timeout(SETTLE).is_err(), "let through early");
     clock.advance(MS);
     assert!(rx.recv_timeout(PROMPTLY).unwrap());
@@ -121,7 +121,7 @@ fn a_refusal_pauses_every_caller_then_refills_from_empty_with_half_the_burst() {
     rx.recv_timeout(PROMPTLY).unwrap();
     assert!(rx.recv_timeout(SETTLE).is_err(), "the bucket was not empty");
     for _ in 0..3 {
-        clock.advance(250 * MS);
+        clock.advance(500 * MS);
         rx.recv_timeout(PROMPTLY).unwrap();
     }
 

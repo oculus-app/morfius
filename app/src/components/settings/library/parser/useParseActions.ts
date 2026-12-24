@@ -6,23 +6,16 @@ interface ParseActionsInput {
   settings: ParseSettings | null;
   applySettings: (next: ParseSettings) => void;
   setError: Dispatch<SetStateAction<string | null>>;
-  urlDraft: string;
-  runProbe: (url?: string) => Promise<void>;
 }
 
-/** The engine switch and endpoint: every write on this page but the MinerU
- *  token, which is `useMineruKey`'s. */
+/** The engine switch: the one write on this page that is neither the MinerU
+ *  token (`useMineruKey`'s) nor the address (`useEngineUrl`'s). */
 export function useParseActions({
   settings,
   applySettings,
   setError,
-  urlDraft,
-  runProbe,
 }: ParseActionsInput) {
   const [switching, setSwitching] = useState(false);
-
-  const [urlNote, setUrlNote] = useState<string | null>(null);
-  const [savingUrl, setSavingUrl] = useState(false);
 
   const choose = async (engine: string) => {
     if (!settings || engine === settings.engine) return;
@@ -38,26 +31,8 @@ export function useParseActions({
     }
   };
 
-  // Not guarded on non-empty: an empty field clears the override.
-  const saveUrl = async () => {
-    setUrlNote(null);
-    setSavingUrl(true);
-    try {
-      applySettings(await invoke<ParseSettings>("parse_set_engine_url", { url: urlDraft.trim() }));
-      await runProbe();
-    } catch (cause) {
-      console.error("parse endpoint change failed", cause);
-      setUrlNote(String(cause));
-    } finally {
-      setSavingUrl(false);
-    }
-  };
-
   return {
     switching,
-    urlNote,
-    savingUrl,
     choose,
-    saveUrl,
   };
 }

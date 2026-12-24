@@ -80,7 +80,8 @@ where
 
 /// Commit a batch of scraped file events in one SQLite transaction: upserts
 /// `files` rows, resets pipeline state for updated PDF-backed files, records
-/// `sync_run_files` when `run_id` is present, and deletes `"removed"` rows.
+/// `sync_run_files` when `run_id` is present, deletes `"removed"` rows and
+/// renames the row of a `"moved"` file in place (`move_file_row_tx`).
 /// Returns `(relative_path, deleted_file_id)` for removed rows that existed.
 pub async fn upsert_files_batch(
     pool: &SqlitePool,
@@ -93,6 +94,12 @@ pub async fn upsert_files_batch(
     let mut tx = pool.begin().await.map_err(|e| e.to_string())?;
     let mut removed = Vec::new();
     for f in events {
+        if f.action == "moved" {
+            if let Some(gone) = move_file_row_tx(&mut tx, f).await? {
+                removed.push(gone);
+            }
+            continue;
+        }
         if f.action == "removed" {
             let existing: Option<i64> = sqlx::query_scalar(
                 "SELECT id FROM files WHERE subject_id = ?1 AND relative_path = ?2",
@@ -230,6 +237,54 @@ async fn delete_file_row_tx(tx: &mut sqlx::Transaction<'_, Sqlite>, id: i64) -> 
             .map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+/// A synced file the sync renamed on disk: its row takes the new path and
+/// name and keeps its id, so its saves, versions and pages stay attached. A
+/// row already at the new path (a file written there first) wins, and the old
+/// row is deleted, returned as `(old path, id)`.
+async fn move_file_row_tx(
+    tx: &mut sqlx::Transaction<'_, Sqlite>,
+    f: &crate::sync::FileEvent,
+) -> Result<Option<(String, i64)>, String> {
+    let Some(from) = f.moved_from.as_deref() else {
+        return Ok(None);
+    };
+    let id_at = |path: String| {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT id FROM files WHERE subject_id = ?1 AND relative_path = ?2",
+        )
+        .bind(f.subject_id)
+        .bind(path)
+    };
+    let Some(old) = id_at(from.to_string())
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(|e| e.to_string())?
+    else {
+        return Ok(None);
+    };
+    let taken = id_at(f.relative_path.clone())
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(|e| e.to_string())?;
+    if taken.is_some() {
+        delete_file_row_tx(tx, old).await?;
+        return Ok(Some((from.to_string(), old)));
+    }
+    let filename = f
+        .relative_path
+        .rsplit('/')
+        .next()
+        .unwrap_or(&f.relative_path);
+    sqlx::query("UPDATE files SET filename = ?1, relative_path = ?2 WHERE id = ?3")
+        .bind(filename)
+        .bind(&f.relative_path)
+        .bind(old)
+        .execute(&mut **tx)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(None)
 }
 
 /// `files.id` for one artifact, needed to hang embedded pages off it.

@@ -8,7 +8,7 @@ use std::path::Path;
 use serde::Serialize;
 use sqlx::{Row, SqlitePool};
 
-use super::{windows, Passage, Window};
+use super::{recording_notice, windows, Passage, Window};
 use crate::db::store::{self, TranscriptOnRecord};
 use crate::lectures::chapters::parse_transcript;
 use crate::sources::echo360::timeline;
@@ -50,6 +50,9 @@ pub struct Hit {
     pub to: u32,
     pub text: String,
     pub reference: Option<String>,
+    /// Where the text is from and that conditions may apply
+    /// ([`recording_notice`]).
+    pub source: String,
     pub score: f64,
 }
 
@@ -79,6 +82,7 @@ impl Library {
                     to,
                     text: p.text,
                     reference: r.reference(from, to),
+                    source: recording_notice(r.code.as_deref(), &r.title, &r.date),
                     score: (p.score * 1000.0).round() / 1000.0,
                 }
             })

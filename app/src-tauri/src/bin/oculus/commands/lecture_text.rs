@@ -89,6 +89,13 @@ impl Ctx {
         println!(
             "\n{}",
             paint(
+                &search::courses_notice(hits.iter().filter_map(|h| h.subject.as_deref())),
+                DIM
+            )
+        );
+        println!(
+            "{}",
+            paint(
                 &format!(
                     "read around a hit: oculus lecture read {} --from {} --to {}",
                     short_id(&first.id),
@@ -146,6 +153,8 @@ impl Ctx {
             ));
         }
 
+        let notice =
+            search::recording_notice(recording.code.as_deref(), &recording.title, &recording.date);
         if self.json {
             #[derive(Serialize)]
             struct Cue<'a> {
@@ -160,6 +169,8 @@ impl Ctx {
                 subject: Option<&'a str>,
                 title: &'a str,
                 folder: Option<&'a str>,
+                /// Where the text is from and that conditions may apply.
+                source: String,
                 cues: Vec<Cue<'a>>,
             }
             let millis = |s: f32| (f64::from(s) * 1000.0).round() / 1000.0;
@@ -169,6 +180,7 @@ impl Ctx {
                 subject: recording.code.as_deref(),
                 title: &recording.title,
                 folder: recording.folder.as_deref(),
+                source: notice,
                 cues: shown
                     .iter()
                     .map(|c| Cue {
@@ -186,6 +198,7 @@ impl Ctx {
             recording.date,
             paint(recording.code.as_deref().unwrap_or("unknown subject"), DIM)
         );
+        println!("{}", paint(&notice, DIM));
         for cue in &shown {
             println!(
                 "{} {}",

@@ -84,6 +84,45 @@ fn a_link_out_of_the_outputs_is_refused() {
     assert_eq!(target(&dir, &rel), Err("outside-library".to_string()));
 }
 
+/// A course file's name is the author's, an agent's output is the model's:
+/// what the system would run is never handed to it.
+#[test]
+fn a_program_is_never_opened_in_the_library_or_the_outputs() {
+    let dir = data("programs");
+    let output = format!("{}/{OUTPUTS_DIR}", agents_rel());
+    let programs = [
+        "courses/X/Notes/week1.command".to_string(),
+        "courses/X/Notes/settings.terminal".to_string(),
+        "courses/X/Notes/Tool.app/Contents/Resources/readme.txt".to_string(),
+        "courses/X/Notes/setup.EXE".to_string(),
+        format!("{output}/run.command"),
+    ];
+    for rel in &programs {
+        write_creating(dir.join(rel), "echo hi");
+        let refused = target(&dir, rel).unwrap_err();
+        assert!(
+            refused.contains("Oculus will not open it"),
+            "{rel}: {refused}"
+        );
+        assert_eq!(default_app_in(&dir, rel), Err(refused), "{rel}");
+    }
+    // The same folders still open what is not a program.
+    assert!(target(&dir, "courses/X/Notes/deck.key").is_ok());
+}
+
+#[test]
+#[cfg(unix)]
+fn an_executable_an_agent_made_is_refused_without_an_extension() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = data("exec-bit");
+    let rel = format!("{}/{OUTPUTS_DIR}/report", agents_rel());
+    write_creating(dir.join(&rel), "#!/bin/sh\necho hi\n");
+    assert!(target(&dir, &rel).is_ok());
+    std::fs::set_permissions(dir.join(&rel), std::fs::Permissions::from_mode(0o755)).unwrap();
+    let refused = target(&dir, &rel).unwrap_err();
+    assert!(refused.contains("marked executable"), "{refused}");
+}
+
 #[test]
 fn the_app_serialises_as_the_frontend_reads_it() {
     let app = DefaultApp {

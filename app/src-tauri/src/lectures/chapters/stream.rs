@@ -53,7 +53,7 @@ pub fn detect(
     if source == Some(2) {
         if !second.exists() {
             return Err(format!(
-                "{} has no second source on disk — `oculus run -l --videos` fetches both",
+                "{} has no second source on disk — download it in the app first",
                 lecture_dir.display()
             ));
         }

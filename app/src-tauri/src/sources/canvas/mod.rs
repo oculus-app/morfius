@@ -394,20 +394,35 @@ impl Canvas {
     /// is dead: `Unreachable` covers a flat network, a Canvas outage and a
     /// missing oculus-keyd, so none of them forces a fresh sign-in.
     pub fn probe(&self) -> SessionProbe {
+        self.probe_user().0
+    }
+
+    /// [`Self::probe`], with the id of the user a valid session signs in.
+    pub fn probe_user(&self) -> (SessionProbe, Option<i64>) {
         match self.get("/api/v1/users/self") {
             Ok(r) if r.ok() => match r.json() {
-                Ok(v) => SessionProbe::Valid(display_name(&v)),
-                Err(e) => SessionProbe::Unreachable(format!("unreadable Canvas response: {e}")),
+                Ok(v) => (SessionProbe::Valid(display_name(&v)), v["id"].as_i64()),
+                Err(e) => (
+                    SessionProbe::Unreachable(format!("unreadable Canvas response: {e}")),
+                    None,
+                ),
             },
-            Ok(r) if r.status == 401 => SessionProbe::Rejected(
-                "Canvas rejected the session (401) — sign in again.".to_string(),
+            Ok(r) if r.status == 401 => (
+                SessionProbe::Rejected(
+                    "Canvas rejected the session (401) — sign in again.".to_string(),
+                ),
+                None,
             ),
-            Ok(r) if r.status >= 500 => {
-                SessionProbe::Unreachable(format!("Canvas returned HTTP {}", r.status))
-            }
-            Ok(r) => SessionProbe::Rejected(format!("Canvas returned HTTP {}", r.status)),
-            Err(e @ CanvasError::Expired(_)) => SessionProbe::Rejected(e.to_string()),
-            Err(e) => SessionProbe::Unreachable(e.to_string()),
+            Ok(r) if r.status >= 500 => (
+                SessionProbe::Unreachable(format!("Canvas returned HTTP {}", r.status)),
+                None,
+            ),
+            Ok(r) => (
+                SessionProbe::Rejected(format!("Canvas returned HTTP {}", r.status)),
+                None,
+            ),
+            Err(e @ CanvasError::Expired(_)) => (SessionProbe::Rejected(e.to_string()), None),
+            Err(e) => (SessionProbe::Unreachable(e.to_string()), None),
         }
     }
 

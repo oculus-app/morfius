@@ -108,6 +108,7 @@ impl MinerUCloud {
         data_dir: &Path,
         direct_token: impl FnOnce() -> Result<Option<String>, ParseError>,
     ) -> Result<Self, ParseError> {
+        config.ensure_url()?;
         let cloud_root = config.base_url.trim_end_matches('/') == CLOUD_BASE_URL;
         if config.credentials == CredentialSource::Keychain && cloud_root {
             let broker = shared_broker(data_dir);

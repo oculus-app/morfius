@@ -250,7 +250,11 @@ fn serve(course: i64, path: &str) -> Option<(Value, Vec<u8>)> {
             {"id": course * 10 + 2, "title": "Week 2", "message": "<p>Readings are up</p>",
              "posted_at": "2026-03-08T00:00:00Z", "created_at": "2026-03-08T00:00:00Z"}
         ])
-    } else if path.starts_with(&format!("{base}/quizzes?")) {
+    } else if path.starts_with(&format!("{base}/users?enrollment_type[]=teacher")) {
+        json!([{"id": course * 1000 + 1, "name": "Course Teacher"}])
+    } else if path.starts_with(&format!("{base}/users?enrollment_type[]=student"))
+        || path.starts_with(&format!("{base}/quizzes?"))
+    {
         json!([])
     } else if path.starts_with(&format!("{base}/assignments?")) {
         json!([{"id": course * 10 + 5, "name": "Essay", "description": "<p>Write it</p>",
@@ -417,6 +421,9 @@ impl Rig {
                 if *count <= 3 {
                     return reply(500, &[], b"{}");
                 }
+            }
+            if path == "/api/v1/users/self" {
+                return json_reply(&json!({"id": 4242, "name": "Test Student"}));
             }
             match course.and_then(|c| serve(c, &path)) {
                 Some(answer) => answer,

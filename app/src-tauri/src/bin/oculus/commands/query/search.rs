@@ -112,6 +112,8 @@ impl Ctx {
                 from: u32,
                 to: u32,
                 reference: Option<String>,
+                /// Where the lecture's text is from and that conditions may apply.
+                source: String,
             },
         }
         let subject = |id: i64| codes.get(&id).cloned().unwrap_or_default();
@@ -128,6 +130,11 @@ impl Ctx {
                 },
                 Ranked::Moment(m) => Hit::Moment {
                     score: m.score,
+                    source: app_lib::lectures::search::recording_notice(
+                        codes.get(&m.subject_id).map(String::as_str),
+                        &m.title,
+                        &m.date,
+                    ),
                     subject: subject(m.subject_id),
                     reference: m
                         .folder
@@ -205,6 +212,19 @@ impl Ctx {
                     );
                 }
             }
+        }
+        let courses: Vec<&str> = hits
+            .iter()
+            .filter_map(|h| match h {
+                Hit::Moment { subject, .. } => Some(subject.as_str()),
+                Hit::Page { .. } => None,
+            })
+            .collect();
+        if !courses.is_empty() {
+            println!(
+                "\n{}",
+                paint(&app_lib::lectures::search::courses_notice(courses), DIM)
+            );
         }
         if !args.full {
             if let Some(Hit::Page { path, page_no, .. }) =

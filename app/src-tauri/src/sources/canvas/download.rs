@@ -18,6 +18,21 @@ impl Canvas {
         on_progress: &dyn Fn(u8),
         cancelled: &dyn Fn() -> bool,
     ) -> Result<u64, String> {
+        self.download_capped(url_or_path, dest, u64::MAX, on_progress, cancelled)
+    }
+
+    /// [`download_to`](Self::download_to) for a host that is not trusted with
+    /// the size of what it sends: a body past `max` bytes, announced or not,
+    /// stops the copy and is refused. The caller removes `dest` on failure.
+    pub fn download_capped(
+        &self,
+        url_or_path: &str,
+        dest: &Path,
+        max: u64,
+        on_progress: &dyn Fn(u8),
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<u64, String> {
+        let too_big = || format!("the download is over {} MB", max / (1024 * 1024));
         let resp = self
             .open_stream(url_or_path, cancelled)
             .map_err(|e| match e {
@@ -37,10 +52,13 @@ impl Canvas {
         let total = resp
             .header("content-length")
             .and_then(|s| s.trim().parse::<u64>().ok());
+        if total.is_some_and(|t| t > max) {
+            return Err(too_big());
+        }
 
         let last_pct = std::cell::Cell::new(u8::MAX);
-        let mut body = resp.body;
-        copy_to_file(
+        let mut body = std::io::Read::take(resp.body, max.saturating_add(1));
+        let done = copy_to_file(
             &mut body,
             dest,
             total,
@@ -53,7 +71,11 @@ impl Canvas {
                 }
             },
             cancelled,
-        )
+        )?;
+        if done > max {
+            return Err(too_big());
+        }
+        Ok(done)
     }
 
     /// The final response of the redirect chain from `url_or_path`, its body

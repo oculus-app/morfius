@@ -387,7 +387,7 @@ pub async fn lecture_grab_frames(
     } = downloaded_streams(&lecture_id).await?;
     if sources.is_empty() {
         return Err(format!(
-            "{title} is not downloaded — `oculus run -l --videos` fetches it"
+            "{title} is not downloaded — download it in the app first"
         ));
     }
     let ffmpeg = crate::sources::echo360::find_ffmpeg(None)

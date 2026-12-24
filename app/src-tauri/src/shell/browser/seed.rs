@@ -1,5 +1,3 @@
-#[cfg(target_os = "macos")]
-use std::collections::HashSet;
 use std::sync::Mutex;
 #[cfg(feature = "internal-okta")]
 use std::time::Duration;
@@ -105,6 +103,79 @@ pub(super) fn sessions_from(
         .chain(sso)
         .filter(|(_, header, _)| !header.trim().is_empty())
         .collect()
+}
+
+/// A cookie in the browser's jar: its domain without the leading dot, its
+/// name and its value.
+#[cfg(any(target_os = "macos", test))]
+pub(super) struct Jarred {
+    pub(super) domain: String,
+    pub(super) name: String,
+    pub(super) value: String,
+}
+
+/// A stored cookie to put in the jar: for `host`, whether it `replace`s the
+/// jar's copy of the name.
+#[cfg(any(target_os = "macos", test))]
+pub(super) struct Wanted {
+    pub(super) host: String,
+    pub(super) name: String,
+    pub(super) value: String,
+    pub(super) replace: bool,
+}
+
+/// What seeding does to the jar: the indices in it to delete, then those of
+/// the wanted cookies to set.
+#[cfg(any(target_os = "macos", test))]
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct Plan {
+    pub(super) stale: Vec<usize>,
+    pub(super) fresh: Vec<usize>,
+}
+
+/// Decides a seed from the jar and the stored cookies.
+///
+/// A replacing cookie's host copies are deleted before it is set, because
+/// WebKit drops an API-set cookie that would replace an HttpOnly one a server
+/// set. A name the jar also holds on a parent domain is not set (a host copy
+/// would shadow that cookie), and a host copy is deleted for it only when the
+/// parent's value is the stored one: a parent cookie of another value may be
+/// one a sibling host planted, and deleting the student's own copy would
+/// leave it the only one the tab sends. What capture keeps of it is checked
+/// before it is stored (`auth::identity`).
+#[cfg(any(target_os = "macos", test))]
+pub(super) fn plan(jar: &[Jarred], wanted: &[Wanted]) -> Plan {
+    let parents = |w: &Wanted| {
+        jar.iter()
+            .filter(|c| c.name == w.name && scope::at_parent(&c.domain, &w.host))
+            .collect::<Vec<_>>()
+    };
+    let held_apart = |w: &Wanted| parents(w).iter().any(|c| c.value != w.value);
+    let stale = jar
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| {
+            wanted.iter().any(|w| {
+                w.replace
+                    && c.name == w.name
+                    && scope::on_host(&c.domain, &w.host)
+                    && !held_apart(w)
+            })
+        })
+        .map(|(i, _)| i)
+        .collect();
+    let fresh = wanted
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| {
+            let present = jar
+                .iter()
+                .any(|c| c.name == w.name && scope::on_host(&c.domain, &w.host));
+            parents(w).is_empty() && (w.replace || !present)
+        })
+        .map(|(i, _)| i)
+        .collect();
+    Plan { stale, fresh }
 }
 
 /// Copies the stored Canvas and SSO sessions into WebKit's shared jar, each
@@ -239,52 +310,47 @@ fn seed_webkit(
         let get_store = store.clone();
         let got_all = RcBlock::new(move |all: NonNull<NSArray<NSHTTPCookie>>| {
             let all = unsafe { all.as_ref() };
-            let key = |c: &NSHTTPCookie| {
-                let domain = c.domain().to_string();
-                (
-                    domain.trim_start_matches('.').to_string(),
-                    c.name().to_string(),
-                )
-            };
-            let present: HashSet<_> = all.iter().map(|c| key(&c)).collect();
-            let replacing: HashSet<_> = cookies
+            let jar: Vec<Retained<NSHTTPCookie>> = all.iter().collect();
+            let wanted: Vec<Wanted> = cookies
                 .iter()
-                .filter(|(_, _, _, replace)| *replace)
-                .map(|(host, name, _, _)| (host.clone(), name.clone()))
-                .collect();
-            let stale: Vec<_> = all
-                .iter()
-                .filter(|c| {
-                    let (domain, name) = key(c);
-                    replacing.iter().any(|(host, replacing_name)| {
-                        name == *replacing_name && scope::on_host(&domain, host)
-                    })
+                .map(|(host, name, value, replace)| Wanted {
+                    host: host.clone(),
+                    name: name.clone(),
+                    value: value.clone(),
+                    replace: *replace,
                 })
                 .collect();
-            let from_parent: HashSet<_> = cookies
+            let seen: Vec<Jarred> = jar
                 .iter()
-                .filter(|(host, name, _, _)| {
-                    all.iter().any(|c| {
-                        c.name().to_string() == *name
-                            && scope::at_parent(&c.domain().to_string(), host)
-                    })
+                .map(|c| Jarred {
+                    domain: c.domain().to_string().trim_start_matches('.').to_string(),
+                    name: c.name().to_string(),
+                    value: c.value().to_string(),
                 })
-                .map(|(host, name, _, _)| (host.clone(), name.clone()))
                 .collect();
-            let fresh: Vec<_> = cookies
+            let plan = plan(&seen, &wanted);
+            let stale: Vec<_> = plan.stale.iter().map(|&i| jar[i].clone()).collect();
+            let fresh: Vec<_> = plan
+                .fresh
                 .iter()
-                .filter(|(host, name, _, replace)| {
-                    let at = (host.clone(), name.clone());
-                    !from_parent.contains(&at) && (*replace || !present.contains(&at))
-                })
-                .filter_map(|(host, name, value, _)| {
-                    let in_jar = all
+                .filter_map(|&i| {
+                    let w = &wanted[i];
+                    let in_jar = jar
                         .iter()
-                        .find(|c| key(c) == (host.clone(), name.clone()))
-                        .map(|c| c.isHTTPOnly());
-                    let cookie = session_cookie(host, name, value, seeded_http_only(name, in_jar));
+                        .zip(&seen)
+                        .find(|(_, j)| j.domain == w.host && j.name == w.name)
+                        .map(|(c, _)| c.isHTTPOnly());
+                    let cookie = session_cookie(
+                        &w.host,
+                        &w.name,
+                        &w.value,
+                        seeded_http_only(&w.name, in_jar),
+                    );
                     if cookie.is_none() {
-                        elog!("[oculus] browser: not seeding a {host} cookie that would not parse as itself");
+                        elog!(
+                            "[oculus] browser: not seeding a {} cookie that would not parse as itself",
+                            w.host
+                        );
                     }
                     cookie
                 })
