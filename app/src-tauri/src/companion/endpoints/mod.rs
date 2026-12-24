@@ -191,15 +191,16 @@ mod tests {
         let (_, generation) = addresses.current();
         assert!(addresses.contains("10.0.0.2".parse().unwrap()));
         net.set(vec![addr("10.0.0.2", "en0"), addr("10.0.0.3", "en0")]);
+        // Before the first miss, so it covers the whole window that miss opens.
+        let started = std::time::Instant::now();
         assert!(
             addresses.contains("10.0.0.3".parse().unwrap()),
             "a miss re-reads"
         );
         assert_eq!(addresses.current().1, generation + 1);
         let reads = net.reads();
-        let started = std::time::Instant::now();
         assert!(!addresses.contains("10.0.0.4".parse().unwrap()));
-        // A loaded machine can stretch the lookup past the window; only a prompt one proves the limit.
+        // A loaded machine can stretch the lookups past the window; only a prompt one proves the limit.
         if started.elapsed() < RECHECK / 2 {
             assert_eq!(
                 net.reads(),
