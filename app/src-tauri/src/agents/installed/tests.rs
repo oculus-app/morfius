@@ -239,10 +239,32 @@ fn a_library_without_a_seal_trusts_only_what_its_lock_vouches_for() {
     std::fs::remove_file(&seal_file).unwrap();
     assert!(seal::verify(&data).is_ok());
 
-    std::fs::remove_file(&seal_file).ok();
-    let skill = installed_dir(&data).join("pdf/SKILL.md");
-    std::fs::write(&skill, "changed").unwrap();
+    // That start saved the seal, so rewriting the skill and its lock entry
+    // together no longer passes.
+    let root = installed_dir(&data);
+    std::fs::write(root.join("pdf/SKILL.md"), "changed").unwrap();
+    let mut held = lock::read(&root);
+    held.skills.get_mut("pdf").unwrap().hash = lock::folder_hash(&root.join("pdf")).unwrap();
+    lock::write(&root, &held).unwrap();
     assert!(seal::verify(&data).is_err());
+
+    held.skills.get_mut("pdf").unwrap().hash = "0".repeat(64);
+    lock::write(&root, &held).unwrap();
+    std::fs::remove_file(&seal_file).unwrap();
+    assert!(seal::verify(&data).is_err());
+}
+
+#[test]
+fn opening_a_skill_in_finder_does_not_change_its_hash() {
+    let dir = Scratch::new("skill-hash-finder");
+    std::fs::create_dir(dir.join("scripts")).unwrap();
+    std::fs::write(dir.join("SKILL.md"), doc("pdf")).unwrap();
+    let before = lock::folder_hash(&dir).unwrap();
+    std::fs::write(dir.join(".DS_Store"), "x").unwrap();
+    std::fs::write(dir.join("scripts/.DS_Store"), "x").unwrap();
+    assert_eq!(lock::folder_hash(&dir).unwrap(), before);
+    std::fs::write(dir.join("scripts/run.py"), "x").unwrap();
+    assert_ne!(lock::folder_hash(&dir).unwrap(), before);
 }
 
 /// An update swaps the folder in, so the seal follows it.

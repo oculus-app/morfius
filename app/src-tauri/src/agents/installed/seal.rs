@@ -20,14 +20,17 @@ fn path(data_dir: &Path) -> PathBuf {
     crate::library::paths::state_dir(data_dir).join(SEAL_NAME)
 }
 
-/// The sealed hash of each installed skill by name. Without a seal (a library
-/// from before it existed) a folder is sealed as it is only if it still
-/// matches its lock entry, so a skill changed since its install stays unsealed.
+/// The seal as saved; `None` in a library from before it existed.
+fn saved(data_dir: &Path) -> Option<BTreeMap<String, String>> {
+    let text = std::fs::read_to_string(path(data_dir)).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+/// The sealed hash of each installed skill by name. Without a seal a folder is
+/// sealed as it is only if it still matches its lock entry, so a skill changed
+/// since its install stays unsealed.
 fn read(data_dir: &Path) -> BTreeMap<String, String> {
-    if let Some(sealed) = std::fs::read_to_string(path(data_dir))
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-    {
+    if let Some(sealed) = saved(data_dir) {
         return sealed;
     }
     let root = installed_dir(data_dir);
@@ -82,7 +85,12 @@ pub fn changed(data_dir: &Path) -> Vec<String> {
 }
 
 /// Refuses to start a thread beside an installed skill the app did not leave.
+/// A library with no seal gets one here, before any agent runs: the lock it is
+/// made from is the agents' to write, so it is trusted once.
 pub fn verify(data_dir: &Path) -> Result<(), String> {
+    if saved(data_dir).is_none() && !installed_names(data_dir).is_empty() {
+        store(data_dir, &read(data_dir))?;
+    }
     let changed = changed(data_dir);
     if changed.is_empty() {
         return Ok(());

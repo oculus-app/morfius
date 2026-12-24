@@ -461,9 +461,6 @@ impl Harness {
     }
 }
 
-/// The video a newly spawned session's instructions named. A resumed session
-/// counts as told about none: not every CLI re-applies instructions on
-/// resume, so the first send carries the section again.
 /// The workspace check each provider's CLI is held to before it starts there.
 fn workspace_reader(provider: Provider) -> crate::agents::WorkspaceReader {
     use crate::agents::WorkspaceReader as Reader;
@@ -475,6 +472,9 @@ fn workspace_reader(provider: Provider) -> crate::agents::WorkspaceReader {
     }
 }
 
+/// The video a newly spawned session's instructions named. A resumed session
+/// counts as told about none: not every CLI re-applies instructions on
+/// resume, so the first send carries the section again.
 fn briefed(resume: Option<&str>, opts: &SendOptions) -> Option<super::studio::StudioBrief> {
     match resume {
         Some(_) => None,
