@@ -16,7 +16,6 @@ import { useSyncStore } from "@/stores/sync/syncStore";
 import { useInstitution } from "@/stores/sync/institutionStore";
 import { usePipelineStore } from "@/stores/sync/pipelineStore";
 import { PipelineTable } from "@/components/sync/PipelineTable";
-import { ResultCertWarning } from "@/components/sync/ResultCertWarning";
 import { SyncHistoryTable } from "@/components/sync/SyncHistoryTable";
 import { SubjectPicker } from "@/components/sync/SubjectPicker";
 import { SyncSettings } from "@/components/sync/SyncSettings";
@@ -213,8 +212,6 @@ export default function SyncPage() {
             </div>
 
             <span className="flex-1" />
-
-            <ResultCertWarning />
 
             {counts.paused > 0 && (
               <Button

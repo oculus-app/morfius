@@ -12,7 +12,6 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::mineru::local::{self, LocalHealth};
-use super::mineru::result_tls::{self, CertState};
 use super::{parse_config, Engine, LOCAL_BASE_URL, PARSER_VERSION};
 use crate::db::store::{db_path, edit_setting, pool};
 use crate::providers::engine_url::{self, Problem, Which};
@@ -57,9 +56,6 @@ pub struct ParseSettings {
     /// Cloud: the keychain or oculus-keyd refused to say whether a token is
     /// saved, so `credentials_ready` is false without the token being missing.
     pub credentials_error: Option<String>,
-    /// Download results through MinerU's expired CDN certificate (on unless
-    /// turned off); see `mineru::result_tls`.
-    pub accept_expired_result_cert: bool,
     pub engines: Vec<EngineOption>,
 }
 
@@ -118,7 +114,6 @@ fn view() -> ParseSettings {
         parser_version: PARSER_VERSION,
         credentials_ready,
         credentials_error,
-        accept_expired_result_cert: config.accept_expired_result_cert,
         engines: engines(),
     }
 }
@@ -187,33 +182,6 @@ pub async fn parse_set_engine_url(
     super::config::invalidate_config_cache();
 
     Ok(view())
-}
-
-/// Allow or refuse result downloads through the CDN's expired certificate.
-#[tauri::command]
-pub async fn parse_set_accept_expired_result_cert(accept: bool) -> Result<ParseSettings, String> {
-    let db = pool(&db_path()).await?;
-    let result = edit_setting(&db, SETTINGS_KEY, |object| {
-        object.insert("acceptExpiredResultCert".into(), Value::Bool(accept));
-    })
-    .await;
-    db.close().await;
-    result?;
-    super::config::invalidate_config_cache();
-    Ok(view())
-}
-
-/// What the result CDN's certificate looked like at the last download. With
-/// `probe`, a bare TLS handshake first — no API call, so nothing is billed.
-#[tauri::command]
-pub async fn parse_result_cert(probe: Option<bool>) -> Result<CertState, String> {
-    let accept = parse_config().accept_expired_result_cert;
-    if !probe.unwrap_or(false) {
-        return Ok(result_tls::state(accept));
-    }
-    tokio::task::spawn_blocking(move || result_tls::probe(accept))
-        .await
-        .map_err(|e| e.to_string())
 }
 
 /// Ask what is listening, at `url` (so the field is testable before it is

@@ -1,12 +1,10 @@
 import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
 import { EngineUrlRow } from "../shared/EngineUrlRow";
 import { useEngineUrl } from "../shared/useEngineUrl";
 import { tokenish } from "@/lib/pipeline/parseState";
-import { expiryDate } from "@/lib/pipeline/resultCert";
 import { useMineruKey } from "@/hooks/keys/useMineruKey";
 import { useParseStore } from "@/stores/sync/parseStore";
 import { Section, StatRow } from "@/components/settings/shared/section";
@@ -30,10 +28,9 @@ export function ParserSection() {
     applySettings,
     error,
     setError,
-    cert,
   } = useParseSettings();
   const { probe, probing, probeError, runProbe } = useLocalProbe(settings?.engine);
-  const { switching, savingCert, certError, choose, setAcceptExpired } = useParseActions({
+  const { switching, choose } = useParseActions({
     settings,
     applySettings,
     setError,
@@ -134,37 +131,6 @@ export function ParserSection() {
               </p>
             ) : null}
           </CredentialField>
-        ) : null}
-
-        {isCloud ? (
-          <div className="py-2">
-            <div className="settings-row flex items-center justify-between gap-4">
-              <label htmlFor="accept-expired-cert">
-                <p className="text-xs text-foreground">Accept an expired download certificate</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Off by default. MinerU result downloads only; the chain, signature and host are
-                  still checked.
-                </p>
-              </label>
-              <Switch
-                id="accept-expired-cert"
-                checked={settings?.accept_expired_result_cert ?? false}
-                disabled={!settings || savingCert}
-                onCheckedChange={(checked) => void setAcceptExpired(checked)}
-                className="shrink-0"
-              />
-            </div>
-            {cert?.certificate === "expired" ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-warning">
-                {cert.bypassing
-                  ? `MinerU's download server certificate expired ${expiryDate(cert)}. Parse results are downloading anyway; this stops on its own once MinerU renews it.`
-                  : `MinerU's download server certificate expired ${expiryDate(cert)}. Parse results can't download until MinerU renews it. To go on now, turn this on, or switch the parser to local MinerU.`}
-              </p>
-            ) : null}
-            {certError ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-destructive">{certError}</p>
-            ) : null}
-          </div>
         ) : null}
 
         <EngineUrlRow

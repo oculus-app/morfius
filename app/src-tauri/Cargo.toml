@@ -130,7 +130,7 @@ url = "2"
 # Codex's `config.toml`, read by Settings → Skills and MCP (`harness/app/extras/codex.rs`).
 toml = "1.1.2"
 ureq = { version = "2", features = ["cookies"] }
-# The rustls and roots ureq already uses, for `parse::mineru::result_tls`.
+# The rustls and roots ureq already uses, for the Ed socket below.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "0.26"
 # The Ed workspace socket (`sources/ed/live.rs`), over the rustls above: no

@@ -2,12 +2,12 @@ use std::io::Cursor;
 
 use calamine::{Data, Dimensions, ExcelDateTime, Range};
 
-use crate::parse::ParsePage;
+use crate::parse::{self, ParseError, ParsePage};
 
 use super::csv::{cell, csv_rows, csv_section, delimiter};
 use super::db::forget;
 use super::formulas::{block_name, blocks, column_name, formula_list, relative};
-use super::workbook::{fill_merges, table, texts};
+use super::workbook::{fill_merges, table, texts, MAX_SHEET_CELLS};
 use super::*;
 
 #[test]
@@ -186,6 +186,58 @@ fn a_workbook_becomes_one_section_per_sheet() {
         format!("# m.xlsx\n\n{}\n\n{}\n", sections[0], sections[1])
     );
     assert!(super::sections(b"not a workbook").is_err());
+}
+
+/// A sheet whose only cells are A1 and `far`, as a few-hundred-byte file.
+fn sparse(far: &str, body: &str) -> Vec<u8> {
+    xlsx(&format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
+<row r="1"><c r="A1" t="s"><v>0</v></c></row>
+<row r="{row}"><c r="{far}"{body}</row>
+</sheetData></worksheet>"#,
+        row = far.trim_start_matches(|c: char| c.is_ascii_alphabetic()),
+    ))
+}
+
+#[test]
+fn a_sparse_sheet_is_refused_before_its_grid_is_allocated() {
+    // Two cells, 1.0e6 rows by 16 384 columns apart: calamine would ask for
+    // 512 GiB, and the process would abort.
+    let far = sparse("XFD1048576", "><v>1</v></c>");
+    assert!(far.len() < 4_000, "the fixture stays tiny: {}", far.len());
+    let error = sections(&far).unwrap_err();
+    assert!(error.starts_with("sheet Marks: "), "{error}");
+    assert!(error.contains("1048576 rows by 16384 columns"), "{error}");
+
+    // Only a formula far away counts as well: its cell is in the formula range.
+    let formula = sparse("XFD1048576", "><f>1+1</f></c>");
+    assert!(sections(&formula).unwrap_err().contains("-cell limit"));
+
+    // A blank styled cell far away holds nothing and costs nothing.
+    let blank = sparse("XFD1048576", " s=\"1\"/>");
+    assert!(sections(&blank).is_ok());
+
+    // Under the limit it reads as before: 1000 rows by 10 columns.
+    let near = sparse("J1000", "><v>1</v></c>");
+    assert!(sections(&near).unwrap()[0].starts_with("## Marks"));
+
+    // The caller sees an unreadable spreadsheet, not an abort.
+    assert!(matches!(
+        text("far.xlsx", &far),
+        Err(ParseError::Document { code }) if code == parse::SHEET_UNREADABLE
+    ));
+}
+
+#[test]
+fn a_grid_past_the_limit_is_refused_wherever_it_came_from() {
+    let wide: Range<Data> = Range::new((0, 0), (MAX_SHEET_CELLS as u32, 1));
+    assert!(super::workbook::check_area(&wide).is_err());
+    let fits: Range<Data> = Range::new((0, 0), (999, 1));
+    assert!(super::workbook::check_area(&fits).is_ok());
+    let mut extent = super::workbook::Extent::default();
+    assert!(extent.include((5, 5)).is_ok());
+    assert!(extent.include((1_048_575, 16_383)).is_err());
 }
 
 #[test]

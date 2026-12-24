@@ -211,7 +211,6 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   ...section("parsing", "PDF processing", ["mineru", "parse", "pdf"], [
     ["Parser", ["engine"]],
     ["MinerU API token"],
-    ["Accept an expired download certificate", ["certificate", "tls", "ssl"]],
     ["Server address", ["url", "local"]],
     ["Server status"],
   ]),

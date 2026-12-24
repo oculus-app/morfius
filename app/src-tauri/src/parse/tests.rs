@@ -530,17 +530,12 @@ fn skip_wakes_waiting_cloud_document_without_polling_delay() {
 }
 
 #[test]
-fn an_expired_result_certificate_is_refused_unless_the_student_opted_in() {
-    let accepts = |raw: &str| {
-        serde_json::from_str::<super::config::StoredParseSettings>(raw)
-            .unwrap()
-            .accepts_expired_result_cert()
-    };
-    assert!(!accepts("{}"));
-    assert!(!accepts(r#"{"engine": "cloud"}"#));
-    assert!(!accepts(r#"{"acceptExpiredResultCert": null}"#));
-    assert!(!accepts(r#"{"acceptExpiredResultCert": false}"#));
-    assert!(accepts(r#"{"acceptExpiredResultCert": true}"#));
+fn a_stored_expired_certificate_switch_from_an_older_install_is_ignored() {
+    // The setting is gone: its key in a saved blob costs nothing, and the
+    // rest of the row still reads.
+    let stored: super::config::StoredParseSettings =
+        serde_json::from_str(r#"{"engine": "local", "acceptExpiredResultCert": true}"#).unwrap();
+    assert_eq!(stored.engine.as_deref(), Some("local"));
 }
 
 fn row(json: &str) -> config::StoredParseSettings {

@@ -82,9 +82,6 @@ pub struct ParseConfig {
     /// Set when `base_url` must not be used yet; `ensure_url` refuses then.
     pub(crate) url_problem: Option<Problem>,
     pub credentials: CredentialSource,
-    /// Download results through the CDN's expired certificate (see
-    /// `super::mineru::result_tls`). Off unless the student turns it on.
-    pub accept_expired_result_cert: bool,
 }
 
 /// MinerU's published API root.
@@ -105,7 +102,6 @@ pub(super) struct StoredParseSettings {
     /// and never to decide a parse.
     pub(super) engine: Option<String>,
     pub(super) engine_url: Option<String>,
-    pub(super) accept_expired_result_cert: Option<bool>,
 }
 
 impl ParseConfig {
@@ -119,14 +115,6 @@ impl ParseConfig {
                 problem.describe("the MinerU server"),
             )),
         }
-    }
-}
-
-impl StoredParseSettings {
-    /// Only an explicit opt-in excuses an expired certificate: missing or
-    /// unreadable is off, so a result download is checked like any other.
-    pub(super) fn accepts_expired_result_cert(&self) -> bool {
-        self.accept_expired_result_cert == Some(true)
     }
 }
 
@@ -145,7 +133,6 @@ pub(super) fn config_from(
     stored: StoredParseSettings,
     confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
 ) -> ParseConfig {
-    let accept_expired_result_cert = stored.accepts_expired_result_cert();
     let engine = engine_url::chosen(&confirmed)
         .and_then(Engine::parse)
         .unwrap_or(Engine::Cloud);
@@ -164,7 +151,6 @@ pub(super) fn config_from(
         base_url: resolved.base_url,
         url_problem: resolved.problem,
         credentials,
-        accept_expired_result_cert,
     }
 }
 

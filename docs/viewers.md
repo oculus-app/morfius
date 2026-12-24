@@ -832,13 +832,17 @@ classes work even when there are no dollar delimiters.
     of the embedder's
     ([retrieval.md](./retrieval.md#rendering-has-two-guards-that-look-removable)).
     Each hayro call runs under `catch_unwind`, so a
-    PDF that crashes hayro fails only that call. A raster is exactly the size
+    PDF that crashes hayro fails only that call, and a page is refused before
+    hayro decodes any of it when an image it can reach declares more than
+    64M pixels (or its images together 256M): hayro sizes an image's buffer
+    from the declared width and height, and a failed allocation aborts the
+    whole app (`pdf_render/images.rs`). A raster is exactly the size
     asked for, opaque on white. Lines come in reading order from PdfCraft's
     layout: baseline segments, blocks, columns left to right, inferred word
     spaces. Links resolve URIs and in-document destinations, named ones
     included. Errors are codes: `not-found`, `encrypted`, `invalid`,
     `outside-library`, `page-out-of-range`, `invalid-size`, `too-large`,
-    `render-failed`.
+    `render-failed`, `image-too-large`.
 - **A PDF that can't be shown says why, calmly** (`PdfNotice`, copy in
   `app/src/lib/pdf/pdfNotice.ts`): a warning glyph in `warning` on its soft
   tint, a title and one plain reason, centred on the card, and at most one

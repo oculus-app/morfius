@@ -8,17 +8,14 @@ interface ParseActionsInput {
   setError: Dispatch<SetStateAction<string | null>>;
 }
 
-/** The engine switch and certificate toggle: every write on this page but the
- *  MinerU token (`useMineruKey`'s) and the address (`useEngineUrl`'s). */
+/** The engine switch: the one write on this page that is neither the MinerU
+ *  token (`useMineruKey`'s) nor the address (`useEngineUrl`'s). */
 export function useParseActions({
   settings,
   applySettings,
   setError,
 }: ParseActionsInput) {
   const [switching, setSwitching] = useState(false);
-
-  const [savingCert, setSavingCert] = useState(false);
-  const [certError, setCertError] = useState<string | null>(null);
 
   const choose = async (engine: string) => {
     if (!settings || engine === settings.engine) return;
@@ -34,26 +31,8 @@ export function useParseActions({
     }
   };
 
-  const setAcceptExpired = async (accept: boolean) => {
-    setSavingCert(true);
-    setCertError(null);
-    try {
-      applySettings(
-        await invoke<ParseSettings>("parse_set_accept_expired_result_cert", { accept }),
-      );
-    } catch (cause) {
-      console.error("result certificate setting failed", cause);
-      setCertError(String(cause));
-    } finally {
-      setSavingCert(false);
-    }
-  };
-
   return {
     switching,
-    savingCert,
-    certError,
     choose,
-    setAcceptExpired,
   };
 }

@@ -177,6 +177,14 @@ discipline as `mineru-usage.json`.
   layered design export can reach 65, which the estimate cannot see; the
   render ceiling below and the viewer's 16M-pixel cap bound what one such
   page can take (~1 GB at the viewer's cap).
+- **A page whose images declare too many pixels is refused, not rendered.**
+  hayro reserves an image's decode buffer from its declared width and height
+  before reading its data, outside the budget above, and an allocation that
+  fails aborts the app. `pdf_render::images::check` reads every image a page
+  reaches (XObjects and their masks, forms, patterns, soft-mask groups, Type 3
+  glyphs, inline images) and refuses the page when one declares over 64M
+  pixels or all together over 256M, as `RenderError::ImageTooLarge`, so the
+  file fails with that page's error like any other render failure.
 - **A page over 4.2M pixels is rendered smaller, not refused.**
   `dpi_for_page` (`raster/dpi.rs`) clamps DPI only for such pages (posters,
   design exports, A0 sheets) to `batch::MAX_RENDER_PIXELS`
