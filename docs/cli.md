@@ -215,7 +215,10 @@ rewriting itself in place is how a long run is told from a stuck one.
   lecture moments, in one ranking by score: a moment prints its date, title,
   range in lecture time and the `<recording folder>#t=<from>-<to>` reference
   that `lecture search` prints; `--json` tags each hit `"kind": "page"` or
-  `"moment"`.
+  `"moment"`. A moment's text is Echo360's transcript, so text output ends
+  its hits with one `Source:` line naming the courses and that the text may be
+  subject to copyright conditions, and each `--json` moment has a `source`
+  line of its own (`lectures::search::notice`).
 - `grep` covers both halves of the library: markdown on disk, and PDF page
   text that exists only in `pages`. Ripgrep over `courses/` misses every slide
   deck. It scans in subject-then-path order and stops at its limit, so a
@@ -264,7 +267,8 @@ rewriting itself in place is how a long run is told from a stuck one.
   140 recordings and 1.4 s for a library of 974 (release build). Times are
   lecture time, through `timeline::read_in_lecture_time`
   ([sync.md](./sync.md#saved-transcripts-are-in-lecture-time)), and each hit
-  carries its citation, `<folder_rel>#t=<from>-<to>` in whole seconds. A
+  carries its citation, `<folder_rel>#t=<from>-<to>` in whole seconds, and
+  its `source` line (the same `Source:` notice, once under the printed list). A
   subject that records each lecture twice returns both recordings. A query
   with no word left after the stop list, and a scope with no transcript on
   disk, exit 1; no matching passage is an empty result.
@@ -287,7 +291,10 @@ rewriting itself in place is how a long run is told from a stuck one.
 - `lecture read <id> [--from T] [--to T]` prints the cues that overlap the
   stretch as `[mm:ss] text`, in the same lecture time; `T` is seconds or a
   clock (`24:05`, `1:02:10`, `search::parse_clock`), and neither flag prints
-  the whole transcript. It ends by naming the recording's `#t=` reference.
+  the whole transcript. It opens with a `Source:` line naming the recording,
+  its course and Echo360, and that the transcript may be subject to
+  copyright conditions (`--json`: `source`), and ends by naming the
+  recording's `#t=` reference.
   A lecture with no transcript, a file gone from disk, `--to` before
   `--from`, and a stretch past the transcript's end exit 1, each saying why
   (the first, that a lecture sync fetches it).

@@ -1,5 +1,7 @@
 //! A lecture sync's transcripts: Echo360's captions for each synced lecture
-//! with no transcript on record, saved through `timeline::save_transcript`.
+//! with no transcript on record, or whose Echo360 transcript was saved before
+//! the intro's cues were kept (`timeline::stale_transcripts`), saved through
+//! `timeline::save_transcript`.
 //! The app's sync (`cache::sync_lectures`) and `oculus run -l` both run it
 //! once the rows are saved. Captions Echo360 has not published yet are asked
 //! for again at the next sync; nothing records that they were missing.
@@ -10,7 +12,7 @@ use std::sync::Arc;
 
 use sqlx::SqlitePool;
 
-use super::timeline::save_transcript;
+use super::timeline::{save_transcript, stale_transcripts};
 use super::Lecture;
 use crate::db::store;
 
@@ -89,8 +91,9 @@ pub struct Tally {
 }
 
 /// Fetch and save the transcript of each of a subject's synced `lectures`
-/// whose row has none (an Echo360 one or our own transcription), one at a
-/// time. `fetch` asks Echo360 for one lecture's captions; `progress(done,
+/// whose row has none (an Echo360 one or our own transcription) or an
+/// Echo360 one in an older format, one at a time. Captions that are no longer
+/// published leave the older file as it is. `fetch` asks Echo360 for one lecture's captions; `progress(done,
 /// total)` comes before each fetch and once at the end. A lecture that fails
 /// is a `sync_log` warning and the pass goes on; a session refused
 /// `DEAD_AFTER` times in a row stops it with an error.
@@ -106,10 +109,11 @@ pub async fn sync_transcripts<F>(
 where
     F: Fn(&Lecture) -> Result<Captions, FetchError> + Send + Sync + 'static,
 {
+    let stale = stale_transcripts(pool).await?;
     let missing: HashSet<String> = store::lectures(pool, subject_id)
         .await?
         .into_iter()
-        .filter(|row| !row.has_transcript)
+        .filter(|row| !row.has_transcript || stale.contains(&row.id))
         .map(|row| row.id)
         .collect();
     let wanted: Vec<&Lecture> = lectures
