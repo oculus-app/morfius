@@ -23,10 +23,10 @@ export function LibreOfficeCard({ path, onConvert }: { path: string; onConvert: 
   const name = path.slice(path.lastIndexOf("/") + 1);
   const Icon = fileKindOf(name).icon;
   const { status, live, failed, cancelling, download, cancel } = useLibreOffice();
-  const app = useDefaultApp(path);
+  const { app, refusal } = useDefaultApp(path);
   const [problem, setProblem] = useState<string | null>(null);
   const bytes = status?.downloadBytes ?? null;
-  const open = <OpenOutsideButton path={path} app={app} onProblem={setProblem} />;
+  const open = !refusal && <OpenOutsideButton path={path} app={app} onProblem={setProblem} />;
 
   let line = "Needs LibreOffice to show Office documents";
   if (live) line = live.phase === "installing" ? "Installing LibreOffice" : "Downloading LibreOffice";
@@ -84,9 +84,9 @@ export function LibreOfficeCard({ path, onConvert }: { path: string; onConvert: 
         </div>
       )}
 
-      {(failed || problem) && (
+      {(failed || problem || refusal) && (
         <p role="alert" className="max-w-96 text-[12.5px] text-destructive">
-          {failed ?? problem}
+          {failed ?? problem ?? refusal}
         </p>
       )}
     </div>

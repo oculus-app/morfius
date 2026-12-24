@@ -127,7 +127,9 @@ which brings an existing database's schema up before rewriting its paths
   its lectures are missing through the app's own pass and prints how many
   came, how many Echo360 has not published yet and how many failed
   ([sync.md](./sync.md#a-lecture-sync-fetches-the-transcripts-it-is-missing)).
-  `--videos` also downloads each lecture's Presenter screen.
+  It never downloads videos: Echo360's terms forbid high-volume automated
+  access, so a recording is fetched only when the student asks for that one
+  in the app.
 - Subject codes match on prefix (`MULT20015` finds `MULT20015_2026_SM2`),
   with space, `-` and `_` alike (`paths::fold_code`), so `cs-101` finds
   `CS 101 Fall 2026` and its `CS_101_Fall_2026` folder; lecture ids match on a
@@ -364,7 +366,7 @@ Chat provider children carry `OCULUS_AGENT=1`. Before opening the database,
 the CLI refuses project create/update; task add/update/move/refile/rm; tag
 add/rename/color/rm; run, index, transcribe; lecture chapters/end; and Studio
 voice/aligner downloads. Its error names the corresponding card. Auth and
-keyd commands must be run by the student. Reads, memory, tooling and Studio
+keyd commands, and `oculus agent`, must be run by the student. Reads, memory, tooling and Studio
 video work remain available. This gate is a confirmation rule, not a sandbox
 security boundary: [harness.md](./harness.md) describes the containment and
 how shared provider servers propagate it.

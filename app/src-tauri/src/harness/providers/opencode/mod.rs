@@ -15,6 +15,8 @@
 //! the session's first message.
 
 mod auth;
+#[cfg(test)]
+mod bash_rules;
 mod basic;
 mod config;
 mod events;

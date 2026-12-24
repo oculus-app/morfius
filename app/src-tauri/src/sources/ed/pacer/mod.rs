@@ -20,12 +20,15 @@ pub(crate) use clock::VirtualClock;
 use state::PacerState;
 
 /// A recorded sync was refused after ~294 requests in ~13.7 s, then let 9 or
-/// 10 through per 2.35 s: a bucket of about 240 refilling at about 4.0/s. The
-/// burst stays under it; a refusal halves it, so a lower limit costs one pause.
-pub(crate) const BURST: f64 = 220.0;
-pub(crate) const REFILL_PER_SEC: f64 = 4.0;
+/// 10 through per 2.35 s: a bucket of about 240 refilling at about 4.0/s. Ed
+/// publishes no limit, so the pacer stays well clear of that measurement
+/// instead of sitting just under it: a burst of 100 (under half the bucket)
+/// refilling at 2.0/s (half the rate), a pace a student's own browsing could
+/// reach. A refusal halves the burst, so a lower limit costs one pause.
+pub(crate) const BURST: f64 = 100.0;
+pub(crate) const REFILL_PER_SEC: f64 = 2.0;
 /// Concurrent Ed requests from one student, whatever runs at once.
-pub(crate) const MAX_IN_FLIGHT: usize = 4;
+pub(crate) const MAX_IN_FLIGHT: usize = 2;
 /// The pause after a 429 without `Retry-After` before refilling from empty.
 pub(crate) const REFUSED_PAUSE: Duration = Duration::from_millis(1500);
 /// Each refusal halves the burst, never below this.

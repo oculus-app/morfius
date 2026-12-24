@@ -39,7 +39,7 @@ impl Source {
     pub(crate) fn video(&self) -> Result<PathBuf, String> {
         let path = self.video.as_deref().ok_or_else(|| {
             format!(
-                "{} is not downloaded — `oculus run -l --videos` fetches it",
+                "{} is not downloaded — download it in the app first",
                 self.title
             )
         })?;

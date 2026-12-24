@@ -13,7 +13,7 @@ mod oculus_bin;
 #[cfg(test)]
 mod tests;
 
-pub use env::child_env;
+pub use env::{child_env, NO_BYTECODE};
 pub use health::{forget_health, health, BridgeHealth};
 pub use locate::{binary, forget, tool};
 pub use oculus_bin::oculus_cli;

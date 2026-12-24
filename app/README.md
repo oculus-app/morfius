@@ -56,7 +56,6 @@ oculus index                    # re-parse + re-embed PDFs already on record
 oculus index MULT20015
 
 oculus run -l MULT20015                 # sync the lecture list and its transcripts
-oculus run -l MULT20015 --videos        # + download and trim the videos
 ```
 
 ### Querying the library

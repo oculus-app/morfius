@@ -5,6 +5,8 @@
 mod catalogue;
 mod handle;
 mod instructions;
+#[cfg(test)]
+mod launch_tests;
 mod naming;
 mod one_off;
 mod opencode_config;

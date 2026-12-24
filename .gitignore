@@ -21,7 +21,7 @@ Thumbs.db
 *.db
 
 # ffmpeg sidecar (fetched by app/scripts/fetch-ffmpeg.mjs)
-app/src-tauri/binaries/
+app/src-tauri/binaries
 
 # The editor core's WebAssembly build (app/scripts/build-editor-wasm.mjs)
 app/src/components/documents/editor/shadow/pkg/

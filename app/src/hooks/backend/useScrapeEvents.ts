@@ -22,7 +22,7 @@ export interface ScrapeFilePayload {
   source_url: string | null;
   source_created_at: string | null;
   source_updated_at: string | null;
-  action: SyncFileAction | "removed";
+  action: SyncFileAction | "removed" | "moved";
 }
 
 export interface ScrapeFilesBatchPayload {
@@ -42,7 +42,7 @@ export function applyScrapedBatch(
   const now = Date.now();
   const updates: PipelineBatchUpdate[] = [];
   for (const f of payload.events) {
-    if (f.action === "removed") continue;
+    if (f.action === "removed" || f.action === "moved") continue;
     if (!isPipelineFile(f.relative_path)) continue;
     if (f.action === "unchanged") {
       updates.push({ kind: "confirm", relativePath: f.relative_path });
@@ -137,6 +137,9 @@ export function useScrapeEvents() {
         );
         return;
       }
+      // A rename the batcher's commit already applied to the row; only a sync
+      // run's batch sends one.
+      if (action === "moved") return;
       if (isPipelineFile(relative_path)) {
         if (action === "unchanged") {
           pipeline().confirmDownload(relative_path);
