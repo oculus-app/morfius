@@ -14,7 +14,7 @@ afterAll(() => {
 });
 
 const { isHostMessage } = await import("../../widget-kit/runtime/host");
-const { request } = await import("../../widget-kit/ask/pending");
+const { request, settle } = await import("../../widget-kit/ask/pending");
 const { isStreaming, setStreaming } = await import("../../widget-kit/runtime/mode");
 const { PREVIEW_WORK_MS, previewScope, retire, scopeHandles } = await import("../../widget-kit/runtime/preview");
 const { QUIET_FLAG, STILL_WRITING } = await import("../../widget-kit/protocol");
@@ -40,7 +40,7 @@ describe("the module message", () => {
 
 describe("the frame's streaming gate", () => {
   test("refuses requests while streaming, before anything is posted, and quiets the guard", async () => {
-    const posted: unknown[] = [];
+    const posted: { id: string }[] = [];
     setStreaming(true);
     expect(isStreaming()).toBe(true);
     expect((window as unknown as Record<string, unknown>)[QUIET_FLAG]).toBe(true);
@@ -49,8 +49,11 @@ describe("the frame's streaming gate", () => {
     expect(posted).toEqual([]);
     setStreaming(false);
     expect((window as unknown as Record<string, unknown>)[QUIET_FLAG]).toBe(false);
-    void request({ kind: "send", text: "hi" }, (m) => posted.push(m));
+    const sent = request({ kind: "send", text: "hi" }, (m) => posted.push(m));
     expect(posted.length).toBe(1);
+    // Settled, so no other file's count of waiting requests includes it.
+    settle({ type: "oculus-host", kind: "reply", id: posted[0].id, ok: true, value: null });
+    await sent;
   });
 });
 
