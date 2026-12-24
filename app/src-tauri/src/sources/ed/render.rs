@@ -1,6 +1,6 @@
 //! Rendering a thread's replies and metadata to Markdown.
 
-use super::document::document_md;
+use super::document::document_md_with;
 use super::names::Names;
 
 /// A reply and its children, each level one blockquote deeper.
@@ -23,7 +23,7 @@ pub(super) fn render_reply(
         names.author(item),
         fmt_ts(item["created_at"].as_str().unwrap_or(""))
     );
-    let body = names.scrub(&content_md(item));
+    let body = content_md(item, names);
 
     let quote = "> ".repeat(depth);
     out.push('\n');
@@ -42,16 +42,16 @@ pub(super) fn render_reply(
 }
 
 /// The `<document>` XML when present (it keeps images and links), else the
-/// plain-text `document` field.
-pub(super) fn content_md(item: &serde_json::Value) -> String {
+/// plain-text `document` field, either with its classmates replaced.
+pub(super) fn content_md(item: &serde_json::Value, names: &mut Names) -> String {
     let xml = item["content"].as_str().unwrap_or("");
     if !xml.is_empty() {
-        let md = document_md(xml);
+        let md = document_md_with(xml, |doc| names.scrub_document(doc));
         if !md.trim().is_empty() {
             return md;
         }
     }
-    item["document"].as_str().unwrap_or("").trim().to_string()
+    names.scrub(item["document"].as_str().unwrap_or("").trim())
 }
 
 /// `"2026-08-07T15:42:01.522942+10:00"` → `"2026-08-07 15:42"` (already local).

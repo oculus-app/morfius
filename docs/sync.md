@@ -59,7 +59,8 @@ emits Tauri events, the CLI prints. During an app sync run,
 and commits `files`, `sync_run_files` and updated-PDF pipeline resets in batched
 SQLite transactions (`db::store::upsert_files_batch`, up to 32 files or 150 ms
 per batch, flushed before spreadsheet conversion and before `scrape-complete`),
-emits `scrape-files-batch` (`{ events, removedIds }`) after commit, and spawns
+renames the row of a `moved` file in place, emits `scrape-files-batch`
+(`{ events, removedIds }`) after commit, and spawns
 that batch's PDF parses right after commit so every row exists before
 `parse-status` or `record_pages` runs. One-off downloads (`canvas_download_video`,
 `ed_resync_workspace`, `echo360_embed_download`) emit single `scrape-file`
@@ -635,7 +636,7 @@ every value is a JSON literal, which is also valid YAML. Missing data is
 `https://edstem.org/<region>/…` from the profile's Ed region, and are `null`
 (with no `source_url`) while it is unknown.
 
-A thread, `Course/Discussion/NNNN-<slug>.md` (`NNNN` is Ed's per-course number), keeps its
+A thread, `Course/Discussion/NNNN-<slug>.md` (`NNNN` is Ed's per-course number, `<slug>` its title with classmates replaced, [below](#classmates-named-inside-the-text)), keeps its
 Markdown below the front matter: `ed_thread_id`, `number`, `type`
 (question, post, announcement), `answered` (a question's resolved state, the
 same one its `**#46 · question · resolved …**` meta line shows; `null` for
@@ -699,16 +700,18 @@ only make requests; the phase's own thread writes each file and reports
 progress (`ed`, n of the board's threads) in the listing's order as its detail
 arrives.
 
-The board is incremental. Each written thread's `file-manifest.json` entry
-`ed-thread-<id>` holds its version (`ed::thread_version`,
-`sources/ed/threads.rs`): the file format, then the listing's `updated_at`,
+The board is incremental. Each written thread's `file-manifest.json` entries
+`ed-thread-<id>` (its version) and `ed-thread-path-<id>` (where it was
+written) record it. The version (`ed::thread_version`,
+`sources/ed/threads.rs`) is the file format, then the listing's `updated_at`,
 `reply_count`, `is_answered` and `is_staff_answered`, the profile's Ed region,
 the category colour and the student's Ed user id. A thread whose version
 matches and whose file is on disk is neither fetched nor rewritten: it reports
 `unchanged` with its listing's dates, the reply date left as last recorded. A
 listing entry without `updated_at` is always fetched.
 
-A thread file never names a classmate (`sources/ed/names.rs`). Its authors are
+A thread file never shows a classmate as an author (`sources/ed/names.rs`),
+and [names inside the text](#classmates-named-inside-the-text) are replaced too. Its authors are
 read from the thread's and the listing's `users`: the student is `You` (Ed's
 `/api/user` id), staff keep their name with ` (staff)`, or read `Staff` when
 Ed sends none (a course role of admin, staff, mentor, tutor, lecturer,
@@ -717,21 +720,82 @@ anonymous post stays `Anonymous`, and every other author is `Student N`,
 numbered by first appearance within that thread. The same numbering covers
 the **By:** line and every answer and comment.
 
-A classmate named inside the text gets the same label (`Names::scrub`): the
-title and every post body have each roster name that is neither staff nor the
-student replaced by that person's `Student N`, matched on the full name, in
-any case and with any whitespace between its words, only as whole words. The
-roster is the thread's own `users`, so a classmate the thread never lists, a
-first name alone and a name inside a link are not found. The thread's file
-name still carries its title as Ed wrote it. A mention is numbered where it
-is first met, so a person named before they reply keeps that number.
+### Classmates named inside the text
 
-A Canvas announcement's **From:** line follows the same rule
-(`announcements::author_label`). The course's staff (Canvas's teacher, TA and
-designer enrolments, read once from `/courses/<id>/users` when an
-announcement has an author) keep their names; any other author reads
-`Student N`. When Canvas does not list the staff, nothing says who is a
-classmate and the name stays; the sync logs that once per course.
+`sources/classmates` (`Roster`) is the one place that finds a classmate in
+text, for Ed threads and Canvas announcements alike, and gives each the
+`Student N` of their first sight. What it finds, and nothing else:
+
+- **A full name from the course's roster**, two words or more, in any case and
+  with any whitespace between its words, only as whole words ("Ada Lovelace"
+  matches "thanks, ada  lovelace!", not "Ada Lovelaces"). A one-word roster
+  name is never matched: it is as likely to be an ordinary word as a name.
+- **A name split by markup inside its block.** A post is parsed first
+  (`classmates::scrub_tree`) and names are matched on each block's text, so
+  `Ada <link>Lovelace</link>`, `**Ada** Lovelace`, two links side by side and a
+  line break between the words are one name. The label goes where the name
+  began and keeps that piece's link; a link left with no text is dropped. A
+  name is never joined across two paragraphs or list items.
+- **Link text**, in the same pass: `[Ada Lovelace](url)` reads
+  `[Student 1](url)`. The link's target is left as it is.
+- **A mention by user id**: an element named `mention` (`user-id`), a Canvas
+  `class="mention"` or `data-mention` element, or a link to `/users/<id>`
+  becomes the label of that user unless they are staff or the student. Neither
+  Ed nor Canvas documents this markup, so these shapes are the ones the code
+  knows; a mention in another shape is not found. An id the roster does not
+  list is a classmate when the roster knows every staff member (always for Ed)
+  and is left alone when it does not.
+
+First names on their own are not matched, and neither is a classmate the
+roster does not list; both stay in the text.
+
+**Ed.** A thread's roster is its own `users` (and the listing's embedded
+`user`): the title, the post body and every answer and comment go through it,
+as the XML `content` is parsed or, without it, as the plain `document` text.
+A mention is numbered where it is first met, after the title's author; a
+person named before they reply keeps that number.
+
+**A thread's file name** is made from the title as the file shows it
+(`ed::thread_file`'s `title`), so `0005-ask-student-2.md`, never the title as
+Ed wrote it. Only the detail settles that, so the path is chosen when the
+thread is written, and the manifest entry `ed-thread-path-<id>` records it:
+a current thread is found at the recorded path without a request. The first
+sync after the format changed (`THREAD_FORMAT` is part of the version, so
+every thread is written once) renames an earlier file in place: whichever of
+the recorded path and the path the title as Ed wrote it makes holds a file
+whose front matter has this thread's `ed_thread_id` is renamed to the new
+path (`Engine::rename_synced`, `sync/phases/renamed.rs`), then written. A file
+there that is not that thread's is never touched. The rename is a `scrape-file`
+event with action `moved` and `moved_from`; the app's listener renames the
+`files` row by id (`db::store::upsert_files_batch`), so its saved chats,
+versions and pages stay attached, and the parse artifacts go with the old
+name. A name that cannot be renamed is deleted and rewritten.
+
+**Canvas announcements.** The course roster is built once per course, when
+the first announcement with a message needs it, from
+`/courses/<id>/users`: the teacher, TA and designer enrolments keep their
+names, the student enrolments (name and sortable name) are the classmates,
+and `/users/self` is the student, who keeps theirs. A non-staff author is
+`Student N` on the **From:** line and is added to the roster by name; numbers
+start again in each announcement, so a newer one never rewrites the rest. The
+title, the message HTML (`classmates::scrub_fragment`) and the file name
+(`<date>-<slug>.md`, from the scrubbed title) follow the rules above, and the
+body is converted from the scrubbed HTML; crawl links are still read from the
+original. An earlier file named after the title as Canvas has it is renamed
+the same way when its first line is `# <that title>`. When Canvas does not
+list the staff, nothing says who is a classmate: authors keep their names,
+and a mention of an unlisted user is left alone. When it lists only some
+students, or none, a name the list lacks stays; the sync logs it once per
+course. Announcements are rewritten every sync, so a body an earlier build
+saved with a name is replaced on the next one. The app saves no reply to an
+announcement, so there is no reply text to scrub.
+
+Not scrubbed, whatever the roster: Canvas pages, assignments and quizzes,
+PDFs, slides and their parsed text, lecture transcripts, a link's target
+(`href`), an image's `alt` text, the progress label and warnings a sync shows
+while it runs, and the sync history rows an earlier sync wrote under the old
+file name (`sync_run_files`, `inbox_item_entries`). The in-app data-flow text
+(`app/src/lib/privacy/dataFlows.ts`) and the README table say the same.
 
 Lessons go
 in sidebar order (module, then `index` with unset ones last, then id), each to
@@ -833,7 +897,8 @@ leaves the last whole lesson.
   folder (`FILE_SCRAPED_EVENT` carries the path, ten seconds at most) it
   raises `WORKSPACE_RESYNCED_EVENT`, on which `useSubjectFiles` reloads.
 - Each deleted file is also a `scrape-file` event with action `removed`, the
-  only phase that sends one, and its `files` row goes with it: the app's
+  only phase that sends one (a renamed thread or announcement sends `moved`
+  instead, [below](#classmates-named-inside-the-text)), and its `files` row goes with it: the app's
   listener (`app/src/hooks/backend/useScrapeEvents.ts`) looks the row up by
   path and deletes it with its pages and page pictures, and `oculus run`
   deletes it the same way (`db::store::delete_file_row`). A file with no row
