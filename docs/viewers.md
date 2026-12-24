@@ -425,7 +425,18 @@ app's name arrives:
   opens either way. The click calls `open_outside`, which checks the path
   as `file_view` does (the library, and the agents' `outputs/` and
   `attachments/`, judged again once links resolve) and hands it to that
-  app. A failure is said under the buttons (`role="alert"`), never a toast.
+  app, unless the system would run it rather than show it
+  (`refuse_program`, `app/src-tauri/src/library/open_outside/program.rs`): a
+  `.command`, `.terminal`, `.exe`, `.bat`, `.lnk`, `.pkg`, `.jar`, `.py` or
+  other program, script, disk image or link-file type (after the trailing dots
+  and spaces Windows ignores are cut), anything inside an `.app` bundle, and
+  on Unix a file with an execute bit and no extension, which macOS runs in
+  Terminal. With an extension the bit is ignored: macOS opens the file by its
+  type, and exFAT and FAT volumes report the bit on every file. A file's name
+  comes from the course's author and its bytes may come from a model, so these
+  are refused with a sentence. `default_app` refuses the same files, and the
+  page then says why and has no Open button. A failure is said under the
+  buttons (`role="alert"`), never a toast.
   `OpenOutside.tsx` is the one module in `app/src` that names
   `open_outside` (`app/tests/repo/filesStayInApp.test.ts`).
 - **Show in Finder** (`revealPreview`), which only selects the file.
@@ -446,7 +457,7 @@ file chip, and a browser download's row. It is decided from the kind alone
 a row asks Rust nothing; an extension no kind claims gets none, since it
 may open as text, and neither does a drawing. A download saved outside the
 library carries ↗ on its row and on its menu's Open, which hands it to its
-app (`browser_download_open`).
+app (`browser_download_open`), which refuses a program the same way.
 
 ## One markdown renderer serves every surface
 
@@ -1771,6 +1782,14 @@ without a dark theme retain their own colours.
   only `blob:`, `data:`, `about:blank` and `about:srcdoc`, which a site's own
   frames use (WebKit asks for every frame). `file:`, `asset:`, `tauri:`,
   `ipc:` and any other scheme are refused.
+- **The app's own webview is guarded the other way round.** A plugin
+  `on_navigation` in `lib.rs` runs `may_navigate_app` on the `main` webview
+  only: `tauri://localhost` (WebView2's `tauri.localhost`, the dev server in a
+  debug build), `about:blank`/`srcdoc`, `http://127.0.0.1:<port>` and
+  `https://player.vimeo.com` — the frames the CSP's `frame-src` names — and
+  nothing else. A link that gets past `AppLayout`'s click net therefore cannot
+  replace the window with a remote page, Vimeo's player excepted: the hook does
+  not say which frame asks. The refusal is logged.
 
 ### Downloads wait for a destination while their bytes arrive
 

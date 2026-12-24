@@ -2,7 +2,7 @@
 //! no network, the zip handed in as the download's result.
 
 use std::collections::BTreeMap;
-use std::io::Write;
+use std::io::{Cursor, Write};
 use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
@@ -114,7 +114,7 @@ fn a_synced_challenge_folder_ends_exactly_as_eds_zip() {
     ]);
     let (engine, seen) = engine(&data);
 
-    let mirrored = engine.mirror_workspace(&subject(), "Q1a", SLIDE, Ok(zip), true);
+    let mirrored = engine.mirror_workspace(&subject(), "Q1a", SLIDE, Ok(Cursor::new(zip)), true);
 
     assert_eq!(
         mirrored,
@@ -177,12 +177,14 @@ fn a_failed_download_leaves_the_folder_untouched() {
     let before = tree(&root);
     let (engine, seen) = engine(&data);
 
-    let failed = |zip| engine.mirror_workspace(&subject(), "Q1a", SLIDE, zip, true);
+    let failed = |zip: Result<Cursor<Vec<u8>>, String>| {
+        engine.mirror_workspace(&subject(), "Q1a", SLIDE, zip, true)
+    };
     assert_eq!(
         failed(Err("could not reach the workspace server (Dns)".into())),
         Err("could not reach the workspace server (Dns)".into())
     );
-    assert!(failed(Ok(b"not a zip".to_vec())).is_err());
+    assert!(failed(Ok(Cursor::new(b"not a zip".to_vec()))).is_err());
 
     assert_eq!(tree(&root), before);
     assert_eq!(engine.replaced_edits.load(Ordering::Relaxed), 0);
@@ -198,12 +200,49 @@ fn a_failed_download_leaves_the_folder_untouched() {
 }
 
 #[test]
+fn a_workspace_over_its_limits_fails_visibly_and_leaves_the_folder_untouched() {
+    let data = Scratch::new("ed-mirror-oversize");
+    let root = edited_folder(&data);
+    let before = tree(&root);
+    let (engine, seen) = engine(&data);
+
+    // 20 entries one byte under the per-file cap: a small zip of 400 MB.
+    let zeros = vec![0u8; 20 * 1024 * 1024 - 1];
+    let mut w = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for i in 0..20 {
+        w.start_file(format!("pad/{i}.bin"), opts).unwrap();
+        w.write_all(&zeros).unwrap();
+    }
+    let zip = w.finish().unwrap();
+
+    let failed = engine.mirror_workspace(&subject(), "Q1a", SLIDE, Ok(zip), true);
+
+    let error = failed.unwrap_err();
+    assert!(error.contains("unpacked"), "{error}");
+    assert_eq!(tree(&root), before);
+    assert_eq!(engine.replaced_edits.load(Ordering::Relaxed), 0);
+    let seen = seen.0.lock().unwrap();
+    assert!(seen.files.is_empty());
+    assert_eq!(seen.logs.len(), 1, "{:?}", seen.logs);
+    assert_eq!(seen.logs[0].0, "warning");
+    assert!(seen.logs[0].1.contains(&error), "{:?}", seen.logs);
+}
+
+#[test]
 fn an_empty_workspace_on_ed_empties_the_folder_and_says_so() {
     let data = Scratch::new("ed-mirror-empty");
     let root = edited_folder(&data);
     let (engine, seen) = engine(&data);
 
-    let mirrored = engine.mirror_workspace(&subject(), "Q1a", SLIDE, Ok(zip_of(&[])), false);
+    let mirrored = engine.mirror_workspace(
+        &subject(),
+        "Q1a",
+        SLIDE,
+        Ok(Cursor::new(zip_of(&[]))),
+        false,
+    );
 
     assert_eq!(
         mirrored,
@@ -244,7 +283,7 @@ fn a_kept_pdf_keeps_its_parse_and_a_dropped_one_takes_its_parse_along() {
             &subject(),
             "Q1a",
             SLIDE,
-            Ok(zip_of(&[("notes.pdf", "pdf")])),
+            Ok(Cursor::new(zip_of(&[("notes.pdf", "pdf")]))),
             false,
         )
         .unwrap();

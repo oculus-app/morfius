@@ -760,14 +760,23 @@ leaves the last whole lesson.
      the web app's `Origin`, and waits up to 30 s for the `init` frame.
   3. `POST /workspaces/<w>/download {"path": "."}` returns a one-shot ticket,
      and the zip comes from `sahara.<region>.edstem.org/download/<ticket>` with no
-     credentials, through the same no-cookie fetch as a Canvas file CDN.
+     credentials, through the same no-cookie fetch as a Canvas file CDN. It is
+     streamed to a scratch file (`.oculus/tmp/`, deleted when the mirror ends),
+     never held in memory, and a body past 256 MB, announced or not, is refused
+     (`Canvas::download_capped`).
   4. The socket closes once the zip is in.
 
   Both tickets are credentials: neither goes through keyd, and no URL that
   carries one reaches a log.
 - Zip entries are read with `enclosed_name` (an escaping path is refused and
   logged); directories, dotfiles, dot-directories and `__MACOSX` are dropped,
-  and a file over 20 MB is skipped with a log line. Each file is stored at
+  and a file over 20 MB is skipped with a log line. A zip is refused whole
+  when it has more than 10,000 entries or unpacks to over 256 MB
+  (`Workspace::open`, which counts what each entry really inflates to, kept
+  or skipped, not what its header claims, before anything is written); the Resync
+  fails with that sentence as a `warning` and the folder is left as it was.
+  The kept files are then read out of the zip one at a time, so no more than
+  one file (20 MB) is in memory. Each file is stored at
   Ed's own workspace-relative path (no renaming, unlike other library files),
   through one guard (`workspace::resolve`: no empty, absolute, `.`/`..`,
   hidden, `\`, `:` or NUL component, and nothing a symlink takes outside the

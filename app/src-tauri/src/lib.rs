@@ -166,6 +166,26 @@ pub fn run() {
                 .open_js_links_on_click(false)
                 .build(),
         )
+        // The app's own webview holds the library and the Tauri bridge: a link
+        // in synced content that slips past `AppLayout`'s click net must not
+        // replace it with a remote page. Browser pages have their own guard.
+        .plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("main-navigation")
+                .on_navigation(|webview, url| {
+                    if webview.label() != shell::browser::MAIN
+                        || shell::browser::scheme::may_navigate_app(url)
+                    {
+                        return true;
+                    }
+                    elog!(
+                        "[oculus] main window: refused a navigation to {}://{}",
+                        url.scheme(),
+                        url.host_str().unwrap_or("")
+                    );
+                    false
+                })
+                .build(),
+        )
         // Native open panel: returns paths, so file bytes never cross IPC.
         .plugin(tauri_plugin_dialog::init())
         .plugin(
