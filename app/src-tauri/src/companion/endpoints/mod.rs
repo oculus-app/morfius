@@ -189,6 +189,7 @@ mod tests {
         let (observer, net) = fake(vec![addr("10.0.0.2", "en0")], Duration::from_secs(60));
         let addresses = Addresses::new(observer);
         let (_, generation) = addresses.current();
+        net.opened().await;
         assert!(addresses.contains("10.0.0.2".parse().unwrap()));
         net.set(vec![addr("10.0.0.2", "en0"), addr("10.0.0.3", "en0")]);
         // Before the first miss, so it covers the whole window that miss opens.
