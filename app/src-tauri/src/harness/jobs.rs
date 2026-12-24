@@ -30,6 +30,8 @@ pub enum Job {
     RevisionMarking,
     /// A chat widget's `ask` from `oculus/ask` (`widgets::ask`).
     WidgetAsk,
+    /// A selection's translation or code explanation (`translate`).
+    Translation,
 }
 
 impl Job {
@@ -41,6 +43,7 @@ impl Job {
             Job::ThreadNaming => "threadNaming",
             Job::RevisionMarking => "revisionMarking",
             Job::WidgetAsk => "widgetAsk",
+            Job::Translation => "translation",
         }
     }
 
@@ -52,6 +55,7 @@ impl Job {
             Job::ThreadNaming => "Chat thread names",
             Job::RevisionMarking => "Revision marking",
             Job::WidgetAsk => "Widget questions",
+            Job::Translation => "Translation",
         }
     }
 }
@@ -84,7 +88,9 @@ pub fn default_chain(job: Job) -> Vec<JobSelection> {
     };
     match job {
         Job::LectureChapters => vec![one("gpt-5.6-luna", "xhigh")],
-        Job::LectureEnd | Job::ThreadNaming => vec![one("gpt-5.6-luna", "medium")],
+        Job::LectureEnd | Job::ThreadNaming | Job::Translation => {
+            vec![one("gpt-5.6-luna", "medium")]
+        }
         Job::RevisionMarking => vec![one("gpt-6-luna", "medium")],
         Job::WidgetAsk => Vec::new(),
     }
@@ -381,6 +387,7 @@ mod tests {
             Job::ThreadNaming,
             Job::RevisionMarking,
             Job::WidgetAsk,
+            Job::Translation,
         ] {
             assert!(
                 default_chain(job)
@@ -424,10 +431,33 @@ mod tests {
         }
     }
 
+    #[test]
+    fn translation_is_a_job_with_its_own_key_and_a_default() {
+        assert_eq!(Job::Translation.key(), "translation");
+        assert_eq!(Job::Translation.label(), "Translation");
+        assert_eq!(default_chain(Job::Translation).len(), 1);
+        let body = r#"{"translation":[{"provider":"codex","model":"gpt-6-luna","reasoningEffort":"low"}]}"#;
+        assert_eq!(models(&from_json(body, Job::Translation)), ["gpt-6-luna"]);
+        assert!(is_default(
+            &from_json(body, Job::ThreadNaming),
+            Job::ThreadNaming
+        ));
+        assert!(from_json(r#"{"translation":[]}"#, Job::Translation).is_empty());
+        assert!(is_default(
+            &from_json("not json", Job::Translation),
+            Job::Translation
+        ));
+    }
+
     #[cfg(windows)]
     #[test]
     fn native_windows_jobs_do_not_resolve_a_stored_claude_selection() {
-        for job in [Job::LectureChapters, Job::LectureEnd, Job::ThreadNaming] {
+        for job in [
+            Job::LectureChapters,
+            Job::LectureEnd,
+            Job::ThreadNaming,
+            Job::Translation,
+        ] {
             let raw = format!(
                 r#"{{"{}":{{"provider":"claude","model":"claude-opus-5","reasoningEffort":"max"}}}}"#,
                 job.key()
