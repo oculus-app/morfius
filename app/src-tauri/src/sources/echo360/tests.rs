@@ -456,7 +456,7 @@ fn a_download_takes_the_stated_intro_unless_it_was_cut_to_its_sibling() {
 }
 
 #[test]
-fn a_lesson_whose_copyright_data_restricts_download_is_found_wherever_it_nests() {
+fn a_lesson_is_downloadable_only_when_it_says_so_and_never_says_otherwise() {
     let restricted = serde_json::json!({
         "medias": [{ "id": "m1", "media": { "copyrightData": { "restrictDownload": true } } }]
     });
@@ -466,14 +466,26 @@ fn a_lesson_whose_copyright_data_restricts_download_is_found_wherever_it_nests()
         "copyrightData": { "restrictDownload": false }, "medias": [{ "id": "m1" }]
     });
     assert!(!download_restricted(&allowed));
-    assert!(!download_restricted(
-        &serde_json::json!({ "medias": [{ "id": "m1" }] })
-    ));
-    assert!(!download_restricted(
-        &serde_json::json!({ "copyrightData": null })
-    ));
 
-    // Fails closed: one true anywhere wins over a false found first.
+    // Fails closed: a response that does not say is a restricted recording.
+    for silent in [
+        serde_json::json!({ "medias": [{ "id": "m1" }] }),
+        serde_json::json!({ "copyrightData": null }),
+        serde_json::json!({ "copyrightData": {} }),
+        serde_json::json!({}),
+    ] {
+        assert!(download_restricted(&silent), "{silent}");
+    }
+    // A value that is not a boolean is no permission either.
+    for odd in [
+        serde_json::json!({ "copyrightData": { "restrictDownload": null } }),
+        serde_json::json!({ "copyrightData": { "restrictDownload": "false" } }),
+        serde_json::json!({ "copyrightData": { "restrictDownload": 0 } }),
+    ] {
+        assert!(download_restricted(&odd), "{odd}");
+    }
+
+    // One true anywhere wins over a false found first.
     let mixed = serde_json::json!({
         "copyrightData": { "restrictDownload": false },
         "medias": [{ "id": "m1", "copyrightData": { "restrictDownload": true } }]
