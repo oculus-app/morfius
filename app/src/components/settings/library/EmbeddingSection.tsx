@@ -2,6 +2,8 @@ import { Section, StatRow } from "@/components/settings/shared/section";
 import { useVoyageKey } from "@/hooks/keys/useVoyageKey";
 import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
+import { EngineUrlRow } from "../shared/EngineUrlRow";
+import { useEngineUrl } from "../shared/useEngineUrl";
 import { ReindexConfirmDialog } from "./ReindexConfirmDialog";
 import { IndexRunRow } from "./embedding/IndexRunRow";
 import { LectureCutRow } from "./embedding/LectureCutRow";
@@ -36,6 +38,7 @@ export function EmbeddingSection() {
     setError,
     loadEstimate,
   });
+  const url = useEngineUrl({ scope: "embed", settings, onSaved: setSettings });
   const keyField = useVoyageKey({
     onSaved: () =>
       setSettings((prev) => (prev ? { ...prev, credentials_ready: true, credentials_error: null } : prev)),
@@ -88,6 +91,14 @@ export function EmbeddingSection() {
           onSave={() => void keyField.save()}
           onRemove={() => void keyField.remove()}
           note={keyField.note}
+        />
+
+        <EngineUrlRow
+          url={url}
+          settings={settings}
+          label="API address"
+          ariaLabel="Voyage API address"
+          sends="your Voyage key and an image of every page"
         />
 
         <StatRow

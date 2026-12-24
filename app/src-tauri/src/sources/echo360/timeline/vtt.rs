@@ -1,12 +1,26 @@
-//! WebVTT at the block level: cues retimed or dropped, every other block kept
-//! as it is, and the marker that says a file is in lecture time.
+//! WebVTT at the block level: cues retimed or moved into a note, every other
+//! block kept as it is, and the marker that says a file is in lecture time.
 
 use std::collections::BTreeSet;
 
-/// The block that marks a saved transcript as converted to lecture time. A
-/// NOTE block has no `-->` line, so every cue parser skips it (`parseVtt`,
-/// `chapters::parse_transcript`, `cue_gaps`).
-pub const MARKER: &str = "NOTE oculus: lecture time";
+/// The version of the saved-transcript format [`MARKER`] names. 2 keeps the
+/// intro's cues in a note ([`INTRO_NOTE`]); 1, which has no version in its
+/// marker, dropped them.
+pub const FORMAT: u32 = 2;
+
+/// The block that marks a saved transcript as converted to lecture time, and
+/// the format it was written in. A NOTE block has no `-->` line, so every cue
+/// parser skips it (`parseVtt`, `chapters::parse_transcript`, `cue_gaps`).
+pub const MARKER: &str = "NOTE oculus: lecture time v2";
+
+/// Format 1's marker: the file is in lecture time but lost the intro's cues.
+const MARKER_V1: &str = "NOTE oculus: lecture time";
+
+/// First line of the note that holds the cues spoken before lecture time 0.
+/// Each following line is a cue's start in file time and its text. WebVTT has
+/// no negative time and every reader takes a cue as lecture speech, so a note
+/// is the one place the intro's words can stay in the file.
+pub const INTRO_NOTE: &str = "NOTE oculus: intro, spoken before lecture time 0";
 
 /// The file's blocks, line endings normalised, blank runs collapsed.
 fn blocks(vtt: &str) -> Vec<String> {
@@ -27,9 +41,10 @@ fn is_header(block: &str) -> bool {
     block.starts_with("WEBVTT")
 }
 
-/// Whether `vtt` carries [`MARKER`] as the block after its header, where
-/// [`to_lecture_time`] puts it, so the file's first KB or so is enough.
-pub fn is_lecture_time(vtt: &str) -> bool {
+/// The format of a file in lecture time, from the marker as the block after
+/// its header, where [`to_lecture_time`] puts it, so the file's first KB or
+/// so is enough; `None` for a file not converted.
+pub fn format_of(vtt: &str) -> Option<u32> {
     let text = vtt.replace("\r\n", "\n");
     let mut blocks = text
         .split("\n\n")
@@ -39,7 +54,26 @@ pub fn is_lecture_time(vtt: &str) -> bool {
         Some(first) if is_header(first) => blocks.next(),
         other => other,
     };
-    after_header.and_then(|b| b.lines().next()).map(str::trim) == Some(MARKER)
+    let line = after_header.and_then(|b| b.lines().next())?.trim();
+    if line == MARKER_V1 {
+        return Some(1);
+    }
+    line.strip_prefix(MARKER_V1)?
+        .trim()
+        .strip_prefix('v')?
+        .parse()
+        .ok()
+}
+
+/// Whether `vtt` is in lecture time, in any format: it is never converted again.
+pub fn is_lecture_time(vtt: &str) -> bool {
+    format_of(vtt).is_some()
+}
+
+/// Whether `vtt` is in lecture time but written before the intro's cues were
+/// kept ([`FORMAT`]), so only Echo360's captions can give them back.
+pub fn is_stale(vtt: &str) -> bool {
+    format_of(vtt).is_some_and(|f| f < FORMAT)
 }
 
 /// Seconds out of `HH:MM:SS.mmm` or `MM:SS.mmm`, as `parseVtt` reads them.
@@ -119,14 +153,37 @@ fn map_cues(vtt: &str, retime: impl Fn(f64, f64) -> Option<(f64, f64)>) -> Vec<S
     out
 }
 
+/// The cues whose midpoint is before `intro`, as the lines of an
+/// [`INTRO_NOTE`]: start in file time, then the text on one line. Nothing for
+/// a file with none, and a cue with no words adds no line.
+fn intro_note(vtt: &str, intro: f64) -> Option<String> {
+    let lines: Vec<String> = blocks(vtt)
+        .iter()
+        .filter_map(|block| {
+            let (at, start, end) = cue(block)?;
+            if (start + end) / 2.0 >= intro {
+                return None;
+            }
+            let text = block.lines().skip(at + 1).collect::<Vec<_>>().join(" ");
+            // A cue's text holds no `-->`, but a note must not hold one at all.
+            let text = text.replace("-->", "->");
+            let text = text.trim();
+            (!text.is_empty()).then(|| format!("{} {text}", stamp(start)))
+        })
+        .collect();
+    (!lines.is_empty()).then(|| format!("{INTRO_NOTE}\n{}", lines.join("\n")))
+}
+
 /// `vtt` in lecture time, given the seconds of file before lecture time 0 it
 /// was timed with, and marked. A cue whose midpoint is before that is the
-/// intro's and is dropped; the rest move back, clamped at 0. 0 only marks.
+/// intro's: it leaves the cues for an [`INTRO_NOTE`] after the marker, with
+/// its words as they were; the rest move back, clamped at 0. 0 only marks.
 /// A marked file comes back as it is, so converting twice changes nothing.
 pub fn to_lecture_time(vtt: &str, intro: f64) -> String {
     if is_lecture_time(vtt) {
         return vtt.to_string();
     }
+    let note = (intro > 0.0).then(|| intro_note(vtt, intro)).flatten();
     let mut out = if intro > 0.0 {
         map_cues(vtt, |start, end| {
             ((start + end) / 2.0 >= intro)
@@ -142,7 +199,7 @@ pub fn to_lecture_time(vtt: &str, intro: f64) -> String {
             1
         }
     };
-    out.insert(at, MARKER.to_string());
+    out.splice(at..at, std::iter::once(MARKER.to_string()).chain(note));
     join(&out)
 }
 

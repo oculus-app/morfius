@@ -189,11 +189,16 @@ impl Harness {
     /// before every start so neither is stale.
     pub(super) fn opencode_server(&self) -> Result<Arc<OpencodeServer>, String> {
         let mut slot = self.opencode.lock().unwrap();
+        let directory = thread_cwd(&self.data_dir);
+        // Its project config is loaded unsandboxed, from a folder a sandboxed
+        // Codex thread can write: nothing the app did not write is let in,
+        // whether the server is up already or not.
+        crate::agents::verify_workspace(&directory, crate::agents::WorkspaceReader::Opencode)?;
+        crate::agents::installed::seal::verify(&self.data_dir)?;
         if let Some(s) = slot.as_ref().filter(|s| s.is_alive()) {
             return Ok(s.clone());
         }
         let bin = discover::binary(Provider::Opencode)?;
-        let directory = thread_cwd(&self.data_dir);
         super::opencode_config::write_opencode_config(&self.data_dir)?;
         let server = OpencodeServer::spawn(OpencodeSpawn {
             bin,

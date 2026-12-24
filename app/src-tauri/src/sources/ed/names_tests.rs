@@ -1,7 +1,7 @@
 //! A thread file names no classmate: students are numbered per thread,
 //! staff keep their names, and the student's own posts read `You`.
 
-use super::threads::{thread_md, thread_version, Board};
+use super::threads::{thread_file, thread_md, thread_version, Board};
 use serde_json::{json, Value};
 
 fn roster() -> Value {
@@ -133,4 +133,120 @@ fn the_version_moves_with_what_the_file_shows() {
     let mut undated = listing.clone();
     undated["updated_at"] = Value::Null;
     assert_eq!(thread_version(&undated, &board(None)), None);
+}
+
+fn render_with(thread: Value, me: Option<i64>) -> String {
+    let cats = vec!["General".to_string()];
+    let board = Board {
+        region: Some("au"),
+        course_id: 1,
+        categories: &cats,
+        me,
+    };
+    thread_md(&json!({"id": 77}), &thread, &board)
+}
+
+fn mentioning() -> Value {
+    json!({"thread": {
+        "id": 77, "number": 3, "type": "post", "title": "Ask Ada Lovelace",
+        "category": "General", "subcategory": "", "subsubcategory": "",
+        "created_at": "2026-10-01T09:30:00+10:00",
+        "document": "Cy Classmate and ada  lovelace had this, and Bo Tutor said so. Di Me too.",
+        "user_id": 3, "is_anonymous": false,
+        "answers": [],
+        "comments": [
+            {"user_id": 9, "is_anonymous": true, "document": "thanks CY CLASSMATE, and Eve Mentor!",
+             "created_at": "2026-10-01T10:00:00+10:00"}
+        ]
+    }, "users": roster()})
+}
+
+#[test]
+fn a_classmate_named_in_a_title_or_body_is_replaced() {
+    let md = render_with(mentioning(), Some(4));
+    for name in ["Ada", "Lovelace", "Cy Classmate", "CY CLASSMATE"] {
+        assert!(!md.contains(name), "{name} leaked:\n{md}");
+    }
+    // The author is numbered first, then whoever the text names next.
+    assert!(md.contains("# Ask Student 2"), "{md}");
+    assert!(md.contains("**By:** Student 1"), "{md}");
+    assert!(md.contains("Student 1 and Student 2 had this"), "{md}");
+    assert!(md.contains("thanks Student 1, and"), "{md}");
+}
+
+#[test]
+fn staff_and_the_student_keep_their_names_in_a_body() {
+    let md = render_with(mentioning(), Some(4));
+    assert!(md.contains("Bo Tutor said so"), "{md}");
+    assert!(md.contains("Eve Mentor!"), "{md}");
+    assert!(md.contains("Di Me too"), "{md}");
+}
+
+#[test]
+fn a_name_inside_a_longer_word_is_left_alone() {
+    let mut thread = mentioning();
+    thread["thread"]["document"] =
+        json!("Ada Lovelaces and xAda Lovelace stay; (Ada Lovelace) goes.");
+    let md = render_with(thread, Some(4));
+    assert!(md.contains("Ada Lovelaces and xAda Lovelace stay"), "{md}");
+    assert!(md.contains("(Student 2) goes"), "{md}");
+}
+
+fn with_content(xml: &str) -> Value {
+    let mut thread = mentioning();
+    thread["thread"]["content"] = json!(format!("<document version=\"2.0\">{xml}</document>"));
+    thread
+}
+
+#[test]
+fn a_name_split_across_a_link_or_bold_in_a_post_is_replaced() {
+    let md = render_with(
+        with_content(
+            r#"<paragraph>See <link href="https://example.com/a">Ada</link> Lovelace, or <bold>Cy</bold> Classmate, or <link href="https://example.com/b">Ada Lovelace</link>.</paragraph>"#,
+        ),
+        Some(4),
+    );
+    for name in ["Ada", "Lovelace", "Cy", "Classmate"] {
+        assert!(!md.contains(name), "{name} leaked:\n{md}");
+    }
+    assert!(md.contains("[Student 2](https://example.com/a)"), "{md}");
+    assert!(md.contains("**Student 1**"), "{md}");
+    assert!(md.contains("[Student 2](https://example.com/b)"), "{md}");
+}
+
+#[test]
+fn a_mention_by_user_id_is_replaced_and_a_staff_mention_is_kept() {
+    let md = render_with(
+        with_content(
+            r#"<paragraph>cc <mention user-id="3">@cy</mention> and <mention user-id="2">@Bo Tutor</mention> and <mention user-id="4">@me</mention></paragraph>"#,
+        ),
+        Some(4),
+    );
+    assert!(md.contains("cc Student 1 and"), "{md}");
+    assert!(md.contains("@Bo Tutor"), "{md}");
+    assert!(md.contains("@me"), "{md}");
+}
+
+#[test]
+fn a_reply_scrubs_names_inside_its_links_too() {
+    let mut thread = mentioning();
+    thread["thread"]["comments"][0]["content"] = json!(
+        r#"<document version="2.0"><paragraph>ask <link href="https://example.com">Cy Classmate</link></paragraph></document>"#
+    );
+    let md = render_with(thread, Some(4));
+    assert!(md.contains("ask [Student 1](https://example.com)"), "{md}");
+}
+
+#[test]
+fn the_title_a_file_name_is_made_from_has_the_classmate_replaced() {
+    let cats = vec!["General".to_string()];
+    let board = Board {
+        region: Some("au"),
+        course_id: 1,
+        categories: &cats,
+        me: Some(4),
+    };
+    let file = thread_file(&json!({"id": 77}), &mentioning(), &board);
+    assert_eq!(file.title, "Ask Student 2");
+    assert!(file.md.contains("# Ask Student 2\n"), "{}", file.md);
 }

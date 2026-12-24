@@ -150,6 +150,15 @@ pub fn run() {
                 auth::keyd::ensure_installed();
                 // keyd sends the session only to the profile's university.
                 sources::institution::tell_keyd();
+                // An earlier build kept a local parse engine in the database,
+                // which an agent can edit: keyd keeps the choice now.
+                parse::adopt_chosen_engine();
+                // The TTS server Claude's sandbox may reach: Settings' record,
+                // not the row an agent can edit.
+                studio::voice::adopt_granted_host(
+                    &library::paths::data_dir(),
+                    &studio::voice::settings(),
+                );
                 // An install that played Spotify: its keyd login and settings rows.
                 shell::spotify_cleanup::run();
                 // Replay the stored session with a server-side ping.
@@ -164,6 +173,26 @@ pub fn run() {
         .plugin(
             tauri_plugin_opener::Builder::new()
                 .open_js_links_on_click(false)
+                .build(),
+        )
+        // The app's own webview holds the library and the Tauri bridge: a link
+        // in synced content that slips past `AppLayout`'s click net must not
+        // replace it with a remote page. Browser pages have their own guard.
+        .plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("main-navigation")
+                .on_navigation(|webview, url| {
+                    if webview.label() != shell::browser::MAIN
+                        || shell::browser::scheme::may_navigate_app(url)
+                    {
+                        return true;
+                    }
+                    elog!(
+                        "[oculus] main window: refused a navigation to {}://{}",
+                        url.scheme(),
+                        url.host_str().unwrap_or("")
+                    );
+                    false
+                })
                 .build(),
         )
         // Native open panel: returns paths, so file bytes never cross IPC.
@@ -415,19 +444,19 @@ pub fn run() {
             pages::retrieval::commands::embed_file,
             pages::retrieval::commands::search_pages,
             pages::retrieval::commands::embedding_stats,
+            providers::engine_url::engine_url_review,
             providers::mineru::mineru_set_api_key,
             providers::mineru::mineru_has_api_key,
             providers::mineru::mineru_delete_api_key,
             embed::commands::embed_settings,
             embed::commands::embed_set_engine,
+            embed::commands::embed_set_engine_url,
             embed::commands::embed_set_budget,
             embed::commands::embed_blocked,
             embed::commands::embed_estimate,
             parse::commands::parse_settings,
             parse::commands::parse_set_engine,
             parse::commands::parse_set_engine_url,
-            parse::commands::parse_set_accept_expired_result_cert,
-            parse::commands::parse_result_cert,
             parse::commands::parse_probe_local,
             providers::voyage::voyage_set_api_key,
             providers::voyage::voyage_has_api_key,

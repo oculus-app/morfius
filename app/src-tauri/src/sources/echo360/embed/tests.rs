@@ -195,7 +195,10 @@ fn properties_tolerate_nulls_string_track_types_and_a_second_camera() {
     let info = parse(&json).unwrap();
     assert_eq!(info.name, "");
     assert_eq!(info.duration_s, Some(61.5));
-    assert!(!info.restrict_download);
+    assert!(
+        info.restrict_download,
+        "a video whose copyright data says nothing is restricted"
+    );
     assert_eq!(info.captions_url.as_deref(), Some("https://cdn/c.vtt"));
     assert_eq!(info.poster_url, None);
     assert_eq!(info.video_master.as_deref(), Some("https://cdn/s1_av.m3u8"));
@@ -205,6 +208,10 @@ fn properties_tolerate_nulls_string_track_types_and_a_second_camera() {
 
     let restricted = serde_json::json!({"copyrightData": {"restrictDownload": true}});
     assert!(parse(&restricted).unwrap().restrict_download);
+    let allowed = serde_json::json!({"copyrightData": {"restrictDownload": false}});
+    assert!(!parse(&allowed).unwrap().restrict_download);
+    let unsaid = serde_json::json!({"copyrightData": {"restrictDownload": null}});
+    assert!(parse(&unsaid).unwrap().restrict_download);
 }
 
 fn patterns() -> Vec<QueryString> {

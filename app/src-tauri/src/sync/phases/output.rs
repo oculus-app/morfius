@@ -135,6 +135,7 @@ impl Engine {
             source_url,
             source_dates,
             action: action.as_str(),
+            moved_from: None,
         });
 
         if self.parse_pdfs && paths::is_pdf(rel_path) {

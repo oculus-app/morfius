@@ -14,6 +14,7 @@ use super::voyage::ledger::{self, UsageLedger};
 use super::{Engine, EMBED_DIM, EMBED_MODEL};
 use crate::db::store::{db_path, edit_setting, pool};
 use crate::pages::retrieval::IndexStats;
+use crate::providers::engine_url::{self, Problem, Which};
 
 /// The `settings` row this module writes and `embed::embed_config` reads.
 const SETTINGS_KEY: &str = "embed";
@@ -101,8 +102,17 @@ fn usage_view() -> VoyageUsage {
 pub struct EmbedSettings {
     /// The selected engine: `"cloud"` or `"local"`.
     pub engine: &'static str,
-    /// The API root in force, default or overridden.
+    /// The API root in force, default or confirmed.
     pub base_url: String,
+    /// What `base_url` would be with no confirmed address.
+    pub default_base_url: &'static str,
+    /// Is `base_url` an address the student confirmed rather than the default?
+    pub overridden: bool,
+    /// An address the settings row holds that nobody confirmed. It is not
+    /// used: every embed is refused until it is confirmed or cleared.
+    pub url_unconfirmed: Option<String>,
+    /// The confirmed address could not be read, so none is assumed.
+    pub url_error: Option<String>,
     /// The space this app writes into and searches.
     pub model: &'static str,
     pub dim: usize,
@@ -153,8 +163,19 @@ async fn view(db: &Path) -> Result<EmbedSettings, String> {
         },
         Engine::Local => (true, None),
     };
+    let default_base_url = match config.engine {
+        Engine::Cloud => super::CLOUD_BASE_URL,
+        Engine::Local => super::LOCAL_BASE_URL,
+    };
     Ok(EmbedSettings {
         engine: config.engine.as_str(),
+        overridden: config.base_url != default_base_url,
+        default_base_url,
+        url_unconfirmed: Problem::unconfirmed(&config.url_problem),
+        url_error: match &config.url_problem {
+            Some(Problem::Unreadable(detail)) => Some(detail.clone()),
+            _ => None,
+        },
         base_url: config.base_url,
         model: EMBED_MODEL,
         dim: EMBED_DIM,
@@ -183,6 +204,34 @@ pub async fn embed_settings() -> Result<EmbedSettings, String> {
 pub async fn embed_set_budget(percent: u8) -> Result<EmbedSettings, String> {
     UsageLedger::shared().store_stop_at(percent);
     view(&db_path()).await
+}
+
+/// Point the embedder at a different address. An empty `url` clears it. The
+/// Settings page calls this after it has shown `engine_url_review`'s host and
+/// the student confirmed: an address away from this computer is refused unless
+/// `confirmed_host` names its host, because the Voyage key and every page
+/// image go to it. The settings row's `engineUrl` is never read.
+#[tauri::command]
+pub async fn embed_set_engine_url(
+    url: String,
+    confirmed_host: Option<String>,
+) -> Result<EmbedSettings, String> {
+    let engine = super::embed_config().engine;
+    engine_url::confirm(
+        Which::Embed,
+        engine.as_str(),
+        &url,
+        confirmed_host.as_deref(),
+    )?;
+    let database = db_path();
+    let db = pool(&database).await?;
+    let result = edit_setting(&db, SETTINGS_KEY, |object| {
+        object.remove("engineUrl");
+    })
+    .await;
+    db.close().await;
+    result?;
+    view(&database).await
 }
 
 /// Is something account-wide stopping the run? The message, or `None` when the
@@ -318,8 +367,9 @@ async fn embeddable_paths(db: &sqlx::SqlitePool) -> Result<Vec<String>, String> 
 }
 
 /// Write the engine into the `embed` row, editing the shared JSON blob in
-/// place. `engineUrl` is dropped: it pointed at the old engine.
+/// place. The confirmed address is dropped: it pointed at the old engine.
 async fn write_engine(db: &sqlx::SqlitePool, engine: Engine) -> Result<(), String> {
+    engine_url::confirm(Which::Embed, engine.as_str(), "", None)?;
     edit_setting(db, SETTINGS_KEY, |object| {
         object.insert(
             "engine".into(),

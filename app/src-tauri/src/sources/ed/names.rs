@@ -4,10 +4,14 @@
 //! appear in that thread (its author, then its replies as rendered). Teaching
 //! staff, as Ed's role metadata marks them, keep their names with `(staff)`;
 //! the student's own posts are `You`; an anonymous post stays `Anonymous`.
+//! A classmate named inside a title or a post body, or mentioned there, gets
+//! the same label (`sources/classmates`).
 
 use std::collections::HashMap;
 
 use serde_json::Value;
+
+use crate::sources::classmates::{scrub_tree, Roster};
 
 /// Ed's course roles (and site roles) that mark teaching staff. Anything
 /// else, or no role at all, is a student.
@@ -32,16 +36,20 @@ pub(super) struct Names {
     people: HashMap<i64, Person>,
     /// The student's own Ed user id, when `/api/user` named it.
     me: Option<i64>,
-    /// Classmates in the order they were first labelled.
-    students: Vec<i64>,
+    /// The classmates the thread's users list, and their numbers.
+    roster: Roster,
 }
 
 impl Names {
     pub(super) fn new(me: Option<i64>) -> Self {
+        let mut roster = Roster::new(true);
+        if let Some(me) = me {
+            roster.keep(me);
+        }
         Names {
             people: HashMap::new(),
             me,
-            students: Vec::new(),
+            roster,
         }
     }
 
@@ -58,6 +66,11 @@ impl Names {
             person.name = Some(name.to_string());
         }
         person.staff |= is_staff(user);
+        if person.staff {
+            self.roster.keep(id);
+        } else if let Some(name) = &person.name {
+            self.roster.add(id, name);
+        }
     }
 
     /// How `item` (a thread, answer or comment) names its author.
@@ -81,14 +94,17 @@ impl Names {
                 None => "Staff".to_string(),
             };
         }
-        let n = match self.students.iter().position(|&s| s == id) {
-            Some(i) => i + 1,
-            None => {
-                self.students.push(id);
-                self.students.len()
-            }
-        };
-        format!("Student {n}")
+        self.roster.label(id)
+    }
+
+    /// `text` with every classmate it names replaced by their label.
+    pub(super) fn scrub(&mut self, text: &str) -> String {
+        self.roster.scrub(text)
+    }
+
+    /// A parsed post body with its mentions and names replaced.
+    pub(super) fn scrub_document(&mut self, doc: &mut scraper::Html) {
+        scrub_tree(&mut self.roster, doc);
     }
 }
 

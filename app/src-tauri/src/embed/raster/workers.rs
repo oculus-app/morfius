@@ -135,6 +135,7 @@ pub(super) fn render_one(
     let rgba = pdf_render::render_rgba(page, width, height).map_err(|error| match error {
         RenderError::BadSize => failed(format!("{width}x{height} is past the renderer's size")),
         RenderError::Panicked => failed("the renderer crashed on it".into()),
+        RenderError::ImageTooLarge => failed("an image on it is too large to decode safely".into()),
     })?;
     let rgb = into_rgb(rgba);
 

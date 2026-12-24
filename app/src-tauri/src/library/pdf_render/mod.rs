@@ -8,11 +8,15 @@
 //!   ([`render_rgba`]), on a thread with room for hayro's recursion.
 //! * Every hayro call runs under `catch_unwind` ([`guarded`]): a malformed PDF
 //!   fails its own call, never the process.
-//! * Every render first reserves memory from one process-wide budget
-//!   ([`budget`]), which also caps how many run at once.
+//! * Every render reserves memory from one process-wide budget ([`budget`]),
+//!   which also caps how many run at once, and [`render_rgba`] refuses a page
+//!   whose images declare more pixels than can be decoded ([`images`]): the
+//!   budget counts output pixels, and hayro sizes an image's buffer from its
+//!   declared dimensions.
 
 pub mod budget;
 mod documents;
+pub mod images;
 mod render;
 #[cfg(test)]
 mod tests;

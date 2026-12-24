@@ -239,7 +239,7 @@ pub(super) fn upsert(
             WriteOutcome::MetadataUpdated => render_front(&front) + body_suffix,
             _ => render(&front, &body),
         };
-        std::fs::create_dir_all(&dir)
+        crate::agents::real_dir(data_dir, &dir)
             .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
         std::fs::OpenOptions::new()
             .write(true)

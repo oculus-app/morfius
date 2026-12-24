@@ -149,6 +149,18 @@ describe("the no-viewer page", () => {
     act(() => root.unmount());
   });
 
+  test("a file Rust will not open says why and has no Open", async () => {
+    const why = "setup.key is marked executable, so Oculus will not open it.";
+    answer = async (command) => {
+      if (command === "default_app") throw why;
+      return { size: 1024, modified: null, face: { type: "none" } };
+    };
+    const { el, root } = await mount(<NoViewer name="setup.key" source={{ kind: "library", path: PATH }} />);
+    expect(buttons(el)).toEqual(["Show in Finder"]);
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe(why);
+    act(() => root.unmount());
+  });
+
   test("a skill's file has no Open, and asks Rust nothing", async () => {
     answer = answering({ name: "Keynote" });
     const { el, root } = await mount(<NoViewer name="logo.psd" source={{ kind: "skill", path: "/skills/brand/logo.psd" }} />);

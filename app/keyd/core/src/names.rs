@@ -72,6 +72,11 @@ pub const KEYD_PREFIX: &str = "keyd.";
 /// The university keyd serves (`crate::site`), as `site_set` stored it.
 pub const SITE: &str = "keyd.site";
 
+/// The address the student confirmed for the parser and the embedder
+/// (`crate::engine_url`), as `engine_url_set` stored it.
+pub const ENGINE_PARSE: &str = "keyd.engine.parse";
+pub const ENGINE_EMBED: &str = "keyd.engine.embed";
+
 /// Present once keyd has copied `name`'s old keychain item into the vault (or
 /// found nothing to copy), so a later delete is never undone by a re-import.
 pub fn imported(name: &str) -> String {

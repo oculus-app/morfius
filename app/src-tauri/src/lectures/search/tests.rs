@@ -186,3 +186,36 @@ fn a_clock_is_mm_ss_under_an_hour_and_h_mm_ss_from_one() {
     assert_eq!(clock(3599), "59:59");
     assert_eq!(clock(3730), "1:02:10");
 }
+
+#[test]
+fn a_recording_notice_names_the_recording_its_course_and_echo360() {
+    assert_eq!(
+        recording_notice(Some("MULT20015"), "Lecture 4", "2026-09-08T11:05:00.000"),
+        "Source: Echo360 lecture recording \"Lecture 4\" (MULT20015, 2026-09-08); its \
+         transcript may be subject to copyright conditions."
+    );
+    assert!(recording_notice(None, "Lecture 4", "2026-09-08")
+        .contains("(2026-09-08); its transcript may be subject to copyright conditions"));
+}
+
+#[test]
+fn a_courses_notice_lists_each_course_once() {
+    assert_eq!(
+        courses_notice(["MULT20015", "COMP10001", "MULT20015", ""]),
+        "Source: transcripts of Echo360 lecture recordings of COMP10001, MULT20015; the text \
+         may be subject to copyright conditions."
+    );
+    assert!(courses_notice([]).contains("recordings; the text may be subject to copyright"));
+}
+
+#[test]
+fn the_intro_note_of_a_saved_transcript_adds_no_cue() {
+    use crate::lectures::chapters::parse_transcript;
+    let saved = "WEBVTT\n\nNOTE oculus: lecture time v2\n\n\
+                 NOTE oculus: intro, spoken before lecture time 0\n\
+                 00:00:01.000 This material is subject to copyright.\n\n\
+                 00:00:06.000 --> 00:00:10.000\nToday we start on limits.\n";
+    let cues = parse_transcript(saved);
+    assert_eq!(cues.len(), 1);
+    assert_eq!(cues[0].text, "Today we start on limits.");
+}

@@ -37,6 +37,7 @@ pub(super) fn render_page(
         match error {
             RenderError::BadSize => "invalid-size",
             RenderError::Panicked => "render-failed",
+            RenderError::ImageTooLarge => "image-too-large",
         }
         .to_string()
     })

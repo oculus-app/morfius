@@ -14,6 +14,7 @@ pub mod find;
 pub mod install;
 pub mod link;
 pub mod lock;
+pub mod seal;
 pub mod stage;
 #[cfg(test)]
 mod tests;

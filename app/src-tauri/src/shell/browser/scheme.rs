@@ -33,6 +33,33 @@ pub fn may_navigate(url: &url::Url) -> bool {
         || (url.scheme() == "about" && matches!(url.path(), "blank" | "srcdoc"))
 }
 
+/// A navigation the app's own webview may make, in any frame. It holds the
+/// student's library and the Tauri bridge, so a link in synced content must
+/// not be able to replace it with a remote page: only the app's own document
+/// (`tauri://localhost`, WebView2's `tauri.localhost`, the dev server in a
+/// debug build) and the frames its CSP names (`frame-src` in
+/// `tauri.conf.json`: the loopback media server and Vimeo's player), plus the
+/// empty frames the markdown viewers build. The hook does not say which frame
+/// asks, so the window itself may go to those addresses too. `mailto:` and
+/// `tel:` never get here: `AppLayout`'s click net hands them to the system.
+pub fn may_navigate_app(url: &url::Url) -> bool {
+    let host = url
+        .host_str()
+        .map(|h| h.trim_end_matches('.').to_ascii_lowercase());
+    match url.scheme() {
+        "tauri" => host.as_deref() == Some("localhost"),
+        "http" | "https" => {
+            host.as_deref() == Some("tauri.localhost")
+                || (cfg!(debug_assertions) && is_dev_server(url))
+                || (url.scheme() == "http"
+                    && url.host() == Some(url::Host::Ipv4(std::net::Ipv4Addr::LOCALHOST)))
+                || (url.scheme() == "https" && host.as_deref() == Some("player.vimeo.com"))
+        }
+        "about" => matches!(url.path(), "blank" | "srcdoc"),
+        _ => false,
+    }
+}
+
 fn is_dev_server(url: &url::Url) -> bool {
     url.port_or_known_default() == Some(DEV_PORT)
         && match url.host() {
@@ -106,6 +133,53 @@ mod tests {
         ] {
             assert!(!may_navigate(&url(refused)), "{refused}");
         }
+    }
+
+    #[test]
+    fn the_app_window_never_leaves_the_app_for_a_remote_page() {
+        for ok in [
+            "tauri://localhost/",
+            "tauri://localhost/index.html",
+            "http://tauri.localhost/",
+            "https://tauri.localhost./x",
+            "http://127.0.0.1:51234/widget-kit/host.html",
+            "https://player.vimeo.com/video/76979871?h=abc",
+            "about:blank",
+            "about:srcdoc",
+        ] {
+            assert!(may_navigate_app(&url(ok)), "{ok}");
+        }
+        // What a link's spelling resolves to once WebKit has parsed it.
+        for refused in [
+            "https://evil.example/p",
+            "http://evil.example/",
+            "https://tauri.localhost.evil.example/",
+            "tauri://evil.example/",
+            "http://localhost:8000/",
+            "http://127.0.0.2:8000/",
+            "https://127.0.0.1:8000/",
+            "http://[::1]:8000/",
+            "http://player.vimeo.com/video/1",
+            "https://player.vimeo.com.evil.example/",
+            "https://vimeo.com/76979871",
+            "file:///etc/passwd",
+            "data:text/html,<form action=https://evil.example>",
+            "blob:https://evil.example/7d2c",
+            "javascript:alert(1)",
+            "asset://localhost/%2FUsers",
+            "about:config",
+        ] {
+            assert!(!may_navigate_app(&url(refused)), "{refused}");
+        }
+    }
+
+    #[test]
+    fn the_app_window_may_load_the_dev_server_only_in_a_debug_build() {
+        assert_eq!(
+            may_navigate_app(&url("http://localhost:1420/")),
+            cfg!(debug_assertions)
+        );
+        assert!(may_navigate_app(&url("http://127.0.0.1:1420/")));
     }
 
     #[test]
