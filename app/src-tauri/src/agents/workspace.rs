@@ -82,8 +82,26 @@ fn foreign(workspace: &Path, reader: Reader) -> Vec<PathBuf> {
     found
 }
 
+/// Claude Code's own staging folder, which it makes in the `.claude/` of its
+/// cwd and loads nothing from.
+const CLAUDE_STAGING: &str = ".cc-writes";
+
+/// An entry no CLI loads, left by something other than an agent: Finder's
+/// `.DS_Store` anywhere, and [`CLAUDE_STAGING`]. Refusing over one would stop
+/// every chat for a student who opened the folder or ran Claude Code once.
+/// A link, or the other kind of entry under that name, is not excused.
+fn is_harmless(path: &Path) -> bool {
+    let name = path.file_name().unwrap_or_default();
+    let in_claude = path.parent().and_then(Path::file_name) == Some(".claude".as_ref());
+    match kind_of(path) {
+        Some(Kind::Other) => name == ".DS_Store",
+        Some(Kind::Folder) => in_claude && name == CLAUDE_STAGING,
+        _ => false,
+    }
+}
+
 /// `<workspace>/.claude` or `.agents`: a real folder holding a real
-/// `skills/` of the app's links, and nothing else.
+/// `skills/` of the app's links, and nothing else a CLI loads.
 fn scan_skill_folder(dir: &Path, found: &mut Vec<PathBuf>) {
     let Some(kind) = kind_of(dir) else { return };
     if kind != Kind::Folder {
@@ -100,6 +118,9 @@ fn scan_skill_folder(dir: &Path, found: &mut Vec<PathBuf>) {
             continue;
         };
         let path = entry.path();
+        if is_harmless(&path) {
+            continue;
+        }
         if entry.file_name() != SKILLS_DIR || kind_of(&path) != Some(Kind::Folder) {
             found.push(path);
             continue;
@@ -110,7 +131,7 @@ fn scan_skill_folder(dir: &Path, found: &mut Vec<PathBuf>) {
         };
         for skill in skills {
             match skill {
-                Ok(skill) if is_ours(&skill.path()) => {}
+                Ok(skill) if is_ours(&skill.path()) || is_harmless(&skill.path()) => {}
                 Ok(skill) => found.push(skill.path()),
                 Err(_) => found.push(path.clone()),
             }
@@ -295,6 +316,40 @@ mod tests {
         Link(&'static str),
         Folder,
         File,
+    }
+
+    /// What Finder and Claude Code themselves leave there stops no chat, but
+    /// its name excuses neither a link nor the folder anywhere else.
+    #[test]
+    fn leftovers_no_cli_loads_do_not_stop_a_start() {
+        let root = workspace("workspace-leftovers");
+        std::fs::create_dir(root.join(".claude/.cc-writes")).unwrap();
+        for at in [
+            ".claude/.DS_Store",
+            ".claude/skills/.DS_Store",
+            ".agents/.DS_Store",
+        ] {
+            std::fs::write(root.join(at), "x").unwrap();
+        }
+        for reader in [Reader::Claude, Reader::Opencode] {
+            assert_eq!(foreign(&root, reader), Vec::<PathBuf>::new());
+        }
+
+        for (at, link) in [
+            (".claude/.cc-writes", true),
+            (".claude/.DS_Store", true),
+            (".agents/.cc-writes", false),
+            (".claude/skills/.cc-writes", false),
+            (".claude/skills/.DS_Store", false),
+        ] {
+            let root = workspace("workspace-leftovers-planted");
+            if link {
+                symlink("/tmp", root.join(at)).unwrap();
+            } else {
+                std::fs::create_dir(root.join(at)).unwrap();
+            }
+            assert!(verify(&root, Reader::Claude).is_err(), "{at}");
+        }
     }
 
     /// The managed copy used where links are unavailable is the app's too.

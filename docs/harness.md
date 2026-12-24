@@ -357,6 +357,8 @@ up or not). It requires that `.claude/` and `.agents/` hold only a real
 `skills/` of the app's links (relative, into `../../skills/<name>` or
 `../../skills-installed/<name>`, or its managed copy), that Claude has no
 `.mcp.json` and that opencode has neither `.opencode/` nor `opencode.jsonc`.
+Two leftovers no CLI loads are let be: Finder's `.DS_Store`, and the
+`.claude/.cc-writes/` folder Claude Code makes in its cwd.
 Anything else refuses the start with an error naming it; nothing is deleted.
 `opencode.json` is the app's own, rewritten at every server start. The skills'
 own files and instruction files are not checked.
