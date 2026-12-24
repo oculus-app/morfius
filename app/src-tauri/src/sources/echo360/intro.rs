@@ -42,7 +42,7 @@ pub fn course_intro(session: &Session, lesson_id: &str, ffmpeg: Option<&Path>) -
     let url = format!("{}/lesson/{lesson_id}/classroom", session.base);
     let page = {
         let _slot = slot();
-        ureq::get(&url)
+        crate::sources::http::get(&url)
             .set("Cookie", &session.cookie_header())
             .call()
             .map_err(|e| e.to_string())
@@ -126,7 +126,7 @@ fn measure_clip(ffmpeg: &Path, url: &str) -> Result<f64, String> {
         let mut bytes = Vec::new();
         {
             let _slot = slot();
-            ureq::get(url)
+            crate::sources::http::get(url)
                 .call()
                 .map_err(|e| e.to_string())?
                 .into_reader()

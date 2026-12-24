@@ -127,7 +127,9 @@ which brings an existing database's schema up before rewriting its paths
   its lectures are missing through the app's own pass and prints how many
   came, how many Echo360 has not published yet and how many failed
   ([sync.md](./sync.md#a-lecture-sync-fetches-the-transcripts-it-is-missing)).
-  `--videos` also downloads each lecture's Presenter screen.
+  It never downloads videos: Echo360's terms forbid high-volume automated
+  access, so a recording is fetched only when the student asks for that one
+  in the app.
 - Subject codes match on prefix (`MULT20015` finds `MULT20015_2026_SM2`),
   with space, `-` and `_` alike (`paths::fold_code`), so `cs-101` finds
   `CS 101 Fall 2026` and its `CS_101_Fall_2026` folder; lecture ids match on a

@@ -173,7 +173,7 @@ Every `Canvas` client in the process — sync, calendar fetches, on-demand video
 
 Every Ed API request through oculus-keyd's `ed` route — `Ed::get`, `put`, `post` and the token's `renew` — waits its turn at one process-wide pacer (`app/src-tauri/src/sources/ed/pacer/`), shared by every `Ed` client: sync, the board and lesson views, and any courses syncing at once. Requests to other hosts (lesson PDFs on Ed's static host, a workspace zip) do not pass it.
 
-- **Bucket and in-flight cap.** Ed publishes no rate limit. A recorded first sync was refused after about 294 requests in about 13.7 s, then let 9 or 10 through per 2.35 s: a token bucket of about 240 refilling at about 4.0 a second, whose 429 is a 61-byte JSON body with no `Retry-After`. The pacer's bucket starts full at 220 and refills at 4.0 a second, and at most 4 Ed requests are in flight at once.
+- **Bucket and in-flight cap.** Ed publishes no rate limit. A recorded first sync was refused after about 294 requests in about 13.7 s, then let 9 or 10 through per 2.35 s: a token bucket of about 240 refilling at about 4.0 a second, whose 429 is a 61-byte JSON body with no `Retry-After`. The pacer deliberately stays well clear of that measurement rather than just under it: its bucket starts full at 100 (under half of Ed's) and refills at 2.0 a second (half Ed's rate), and at most 2 Ed requests are in flight at once. A first sync of a big board is slower for it; nothing here is a timeout.
 - **A 429 anyway.** The refused request frees its slot and pauses every Ed caller in the process for 1.5 s (`Retry-After` instead when Ed sends one, clamped to 1–60 s); the bucket then refills from empty, and the burst halves for the rest of the process (never below 20). A 429 for a request sent before that pause began is part of the same overshoot and changes nothing. A refused request is sent again up to six times, then its 429 is the answer. The first 429 a client meets is logged once, with every header whose name starts `x-ratelimit`, `ratelimit` or `retry-after`.
 - **Cancellation.** `Engine::new` hands `Ed::with_cancel` the run's stop check: cancelled, or the Canvas session dead; every pacer wait polls it at least every 100 ms, and a stopped wait fails the request with `cancelled`. A stopped Ed phase logs no warning. Nothing here is a timeout: a request waits as long as the pacing says.
 
@@ -189,7 +189,7 @@ Their sites expect a browser, and the suffix says which client it is. The
 app's direct requests take it from `app/src-tauri/src/sources/http.rs`
 (`get`, `post`, `head`, `agent`); keyd's forward sets it per route
 (`Route::user_agent`), and its cloud routes (Voyage, MinerU, Groq) send
-plain `Oculus` (`user_agent::APP`), as does the oEmbed lookup.
+plain `Oculus` (`user_agent::APP`), as does the oEmbed lookup. That includes the intro fetches: the classroom page and the intro clip a lecture sync measures (`sources/echo360/intro.rs`).
 
 ## The current term is ranked, not compared as text
 
@@ -694,7 +694,7 @@ page's `users`. A thread whose listing entry has `reply_count` 0, a body
 embedded `user`, or a `user_id` in the listing's `users`) is written from the
 listing alone (`detail_from_listing`, `sources/ed/threads.rs`): Ed's
 `/threads/<t>` is the same thread plus its answers and comments, so the file is
-the same bytes. Every other thread's detail is fetched by four workers that
+the same bytes. Every other thread's detail is fetched by two workers (the pacer's in-flight cap) that
 only make requests; the phase's own thread writes each file and reports
 progress (`ed`, n of the board's threads) in the listing's order as its detail
 arrives.
@@ -716,6 +716,22 @@ instructor, teacher or ta), an
 anonymous post stays `Anonymous`, and every other author is `Student N`,
 numbered by first appearance within that thread. The same numbering covers
 the **By:** line and every answer and comment.
+
+A classmate named inside the text gets the same label (`Names::scrub`): the
+title and every post body have each roster name that is neither staff nor the
+student replaced by that person's `Student N`, matched on the full name, in
+any case and with any whitespace between its words, only as whole words. The
+roster is the thread's own `users`, so a classmate the thread never lists, a
+first name alone and a name inside a link are not found. The thread's file
+name still carries its title as Ed wrote it. A mention is numbered where it
+is first met, so a person named before they reply keeps that number.
+
+A Canvas announcement's **From:** line follows the same rule
+(`announcements::author_label`). The course's staff (Canvas's teacher, TA and
+designer enrolments, read once from `/courses/<id>/users` when an
+announcement has an author) keep their names; any other author reads
+`Student N`. When Canvas does not list the staff, nothing says who is a
+classmate and the name stays; the sync logs that once per course.
 
 Lessons go
 in sidebar order (module, then `index` with unset ones last, then id), each to
@@ -941,8 +957,7 @@ works while a scrape runs.
   with "Download is turned off for this video: the university's Echo360
   copyright settings restrict downloading this recording. Watch it on
   Echo360 instead." (`lectures::commands::restricted_error`); the app's
-  `downloadLecture` refuses it first with the same sentence, and
-  `oculus run --videos` skips it with a line saying why.
+  `downloadLecture` refuses it first with the same sentence.
 - `cache::sync_lectures` reports its steps (`SyncStep`): connecting,
   listing, saving with the lecture count, transcripts with how many of the
   missing ones have been asked for

@@ -344,7 +344,7 @@ migration 81).
 - **Nothing else is cut by itself.** The queue lives in memory, and the app
   never sweeps the library for uncut lectures at startup: a lecture whose
   cut was still waiting when the app quit, or one the queue never saw (from
-  `oculus run -l --videos` or an older install), waits for Settings →
+  an older install), waits for Settings →
   Embeddings' **Cut N older lectures** (`LectureCutRow`, beside the
   estimate). It counts lectures with a slide file on record and on disk, no
   spans and no status (`uncut_downloads`, `spans::auto::uncut`), queues them

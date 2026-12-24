@@ -283,6 +283,14 @@ fn two_courses_of_one_institution_measure_its_intro_clip_once() {
         "each course still reads its own page"
     );
     assert_eq!(count("/s0q0.mp4"), 1, "the clip is downloaded once");
+    for hit in &hits {
+        assert_eq!(
+            hit.header("user-agent"),
+            Some(keyd_core::user_agent::BROWSER),
+            "{}",
+            hit.url
+        );
+    }
 }
 
 #[test]

@@ -4,9 +4,12 @@
 //! appear in that thread (its author, then its replies as rendered). Teaching
 //! staff, as Ed's role metadata marks them, keep their names with `(staff)`;
 //! the student's own posts are `You`; an anonymous post stays `Anonymous`.
+//! A classmate named inside a title or a post body gets the same label
+//! (`Names::scrub`): the full name from the thread's roster, any case.
 
 use std::collections::HashMap;
 
+use regex::Regex;
 use serde_json::Value;
 
 /// Ed's course roles (and site roles) that mark teaching staff. Anything
@@ -34,6 +37,9 @@ pub(super) struct Names {
     me: Option<i64>,
     /// Classmates in the order they were first labelled.
     students: Vec<i64>,
+    /// The roster's classmate names as one pattern, built on first use and
+    /// dropped when `learn` meets a new name.
+    pattern: Option<Regex>,
 }
 
 impl Names {
@@ -42,6 +48,7 @@ impl Names {
             people: HashMap::new(),
             me,
             students: Vec::new(),
+            pattern: None,
         }
     }
 
@@ -54,10 +61,14 @@ impl Names {
             name: None,
             staff: false,
         });
+        let before = (person.name.clone(), person.staff);
         if let Some(name) = user["name"].as_str() {
             person.name = Some(name.to_string());
         }
         person.staff |= is_staff(user);
+        if before != (person.name.clone(), person.staff) {
+            self.pattern = None;
+        }
     }
 
     /// How `item` (a thread, answer or comment) names its author.
@@ -81,15 +92,97 @@ impl Names {
                 None => "Staff".to_string(),
             };
         }
-        let n = match self.students.iter().position(|&s| s == id) {
+        format!("Student {}", self.number(id))
+    }
+
+    /// A classmate's number, handed out on first sight.
+    fn number(&mut self, id: i64) -> usize {
+        match self.students.iter().position(|&s| s == id) {
             Some(i) => i + 1,
             None => {
                 self.students.push(id);
                 self.students.len()
             }
-        };
-        format!("Student {n}")
+        }
     }
+
+    /// `text` with every classmate the roster names replaced by their label,
+    /// so a post that quotes or greets one does not carry the name. Staff and
+    /// the student keep theirs, and a roster name must stand alone as words:
+    /// "Ada Lovelace" matches "thanks, ada  lovelace!" and not "Ada Lovelaces".
+    pub(super) fn scrub(&mut self, text: &str) -> String {
+        if self.pattern.is_none() {
+            self.pattern = self.classmate_pattern();
+        }
+        let Some(pattern) = self.pattern.clone() else {
+            return text.to_string();
+        };
+        let mut out = String::with_capacity(text.len());
+        let mut from = 0;
+        for m in pattern.find_iter(text) {
+            let before = text[..m.start()].chars().next_back();
+            let after = text[m.end()..].chars().next();
+            let alone = !before.is_some_and(char::is_alphanumeric)
+                && !after.is_some_and(char::is_alphanumeric);
+            let Some(id) = alone.then(|| self.id_named(m.as_str())).flatten() else {
+                continue;
+            };
+            out.push_str(&text[from..m.start()]);
+            out.push_str(&format!("Student {}", self.number(id)));
+            from = m.end();
+        }
+        out.push_str(&text[from..]);
+        out
+    }
+
+    /// Whom the roster means by `name`, as it was written in a post.
+    fn id_named(&self, name: &str) -> Option<i64> {
+        let key = fold(name);
+        self.classmates()
+            .find(|(_, n)| fold(n) == key)
+            .map(|(id, _)| id)
+    }
+
+    /// The roster's named people who are neither staff nor the student, by id.
+    fn classmates(&self) -> impl Iterator<Item = (i64, &str)> {
+        let mut found: Vec<_> = self
+            .people
+            .iter()
+            .filter(|(id, p)| !p.staff && self.me != Some(**id))
+            .filter_map(|(id, p)| Some((*id, p.name.as_deref()?.trim())))
+            .filter(|(_, name)| !name.is_empty())
+            .collect();
+        found.sort();
+        found.into_iter()
+    }
+
+    /// Every classmate name, longest first so "Ada Lovelace-Smith" wins over
+    /// "Ada Lovelace", words separated by any whitespace.
+    fn classmate_pattern(&self) -> Option<Regex> {
+        let mut names: Vec<String> = self
+            .classmates()
+            .map(|(_, name)| {
+                name.split_whitespace()
+                    .map(regex::escape)
+                    .collect::<Vec<_>>()
+                    .join(r"\s+")
+            })
+            .collect();
+        names.sort_by_key(|n| std::cmp::Reverse(n.len()));
+        names.dedup();
+        if names.is_empty() {
+            return None;
+        }
+        Regex::new(&format!("(?i){}", names.join("|"))).ok()
+    }
+}
+
+/// A name as compared: whitespace collapsed, case folded.
+fn fold(name: &str) -> String {
+    name.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
 }
 
 fn is_staff(user: &Value) -> bool {

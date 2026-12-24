@@ -1,4 +1,6 @@
 mod announcements;
+#[cfg(test)]
+mod announcements_tests;
 mod assignments;
 mod ed;
 mod ed_lessons;

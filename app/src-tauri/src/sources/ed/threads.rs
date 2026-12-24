@@ -116,7 +116,7 @@ pub struct Board<'a> {
 
 /// What `thread_md` writes changed shape; bump it whenever its output does,
 /// so every thread kept by [`thread_version`] is written again once.
-const THREAD_FORMAT: u32 = 2;
+const THREAD_FORMAT: u32 = 3;
 
 /// The version of a listing entry's file: Ed's `updated_at` with the reply
 /// count and answered state (cheap guards in case a reply leaves
@@ -171,10 +171,15 @@ pub fn thread_md(listing: &serde_json::Value, detail: &serde_json::Value, board:
         names.learn(&listing["user"]);
     }
 
-    let title = thread["title"]
-        .as_str()
-        .or(listing["title"].as_str())
-        .unwrap_or("Thread");
+    // Named first, so the thread's author is `Student 1` whoever the title
+    // and the posts go on to mention.
+    let author = names.author(thread);
+    let title = names.scrub(
+        thread["title"]
+            .as_str()
+            .or(listing["title"].as_str())
+            .unwrap_or("Thread"),
+    );
     let mut md = format!("# {title}\n\n");
 
     let mut meta = Vec::new();
@@ -211,7 +216,7 @@ pub fn thread_md(listing: &serde_json::Value, detail: &serde_json::Value, board:
     md.push_str(&format!("**{}**  \n", meta.join(" · ")));
     md.push_str(&format!(
         "**By:** {} · {}",
-        names.author(thread),
+        author,
         fmt_ts(thread["created_at"].as_str().unwrap_or(""))
     ));
     let id = thread["id"].as_i64().or(listing["id"].as_i64());
@@ -223,7 +228,7 @@ pub fn thread_md(listing: &serde_json::Value, detail: &serde_json::Value, board:
     }
     md.push_str("\n\n---\n\n");
 
-    md.push_str(&content_md(thread));
+    md.push_str(&names.scrub(&content_md(thread)));
     md.push('\n');
 
     let mut replies = String::new();

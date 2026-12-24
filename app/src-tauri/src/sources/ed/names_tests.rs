@@ -134,3 +134,60 @@ fn the_version_moves_with_what_the_file_shows() {
     undated["updated_at"] = Value::Null;
     assert_eq!(thread_version(&undated, &board(None)), None);
 }
+
+fn render_with(thread: Value, me: Option<i64>) -> String {
+    let cats = vec!["General".to_string()];
+    let board = Board {
+        region: Some("au"),
+        course_id: 1,
+        categories: &cats,
+        me,
+    };
+    thread_md(&json!({"id": 77}), &thread, &board)
+}
+
+fn mentioning() -> Value {
+    json!({"thread": {
+        "id": 77, "number": 3, "type": "post", "title": "Ask Ada Lovelace",
+        "category": "General", "subcategory": "", "subsubcategory": "",
+        "created_at": "2026-10-01T09:30:00+10:00",
+        "document": "Cy Classmate and ada  lovelace had this, and Bo Tutor said so. Di Me too.",
+        "user_id": 3, "is_anonymous": false,
+        "answers": [],
+        "comments": [
+            {"user_id": 9, "is_anonymous": true, "document": "thanks CY CLASSMATE, and Eve Mentor!",
+             "created_at": "2026-10-01T10:00:00+10:00"}
+        ]
+    }, "users": roster()})
+}
+
+#[test]
+fn a_classmate_named_in_a_title_or_body_is_replaced() {
+    let md = render_with(mentioning(), Some(4));
+    for name in ["Ada", "Lovelace", "Cy Classmate", "CY CLASSMATE"] {
+        assert!(!md.contains(name), "{name} leaked:\n{md}");
+    }
+    // The author is numbered first, then whoever the text names next.
+    assert!(md.contains("# Ask Student 2"), "{md}");
+    assert!(md.contains("**By:** Student 1"), "{md}");
+    assert!(md.contains("Student 1 and Student 2 had this"), "{md}");
+    assert!(md.contains("thanks Student 1, and"), "{md}");
+}
+
+#[test]
+fn staff_and_the_student_keep_their_names_in_a_body() {
+    let md = render_with(mentioning(), Some(4));
+    assert!(md.contains("Bo Tutor said so"), "{md}");
+    assert!(md.contains("Eve Mentor!"), "{md}");
+    assert!(md.contains("Di Me too"), "{md}");
+}
+
+#[test]
+fn a_name_inside_a_longer_word_is_left_alone() {
+    let mut thread = mentioning();
+    thread["thread"]["document"] =
+        json!("Ada Lovelaces and xAda Lovelace stay; (Ada Lovelace) goes.");
+    let md = render_with(thread, Some(4));
+    assert!(md.contains("Ada Lovelaces and xAda Lovelace stay"), "{md}");
+    assert!(md.contains("(Student 2) goes"), "{md}");
+}
