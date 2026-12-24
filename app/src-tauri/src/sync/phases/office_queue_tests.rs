@@ -1035,9 +1035,19 @@ fn same_named_files_from_two_courses_in_one_batch_each_get_their_own_pdf() {
         ..FakeState::default()
     });
     let (served_one, served_two) = (one.clone(), two.clone());
+    let fake_keyd = Arc::clone(&fake);
     let _keyd = FakeKeyd::start(&dir, move |header, _| {
-        if header["path"].as_str() == Some("/api/v1/files/94/public_url") {
-            open(&held);
+        match header["path"].as_str() {
+            // Course one's notes are not downloaded until `first` is being
+            // converted, or the two could start as one batch.
+            Some("/api/v1/files/92/public_url") => {
+                let deadline = Instant::now() + Duration::from_secs(10);
+                while fake_keyd.calls.lock().unwrap().is_empty() && Instant::now() < deadline {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+            }
+            Some("/api/v1/files/94/public_url") => open(&held),
+            _ => {}
         }
         serve_two(&served_one, &served_two, header)
     });
