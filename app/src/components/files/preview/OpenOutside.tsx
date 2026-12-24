@@ -19,21 +19,30 @@ export interface DefaultApp {
   name: string;
 }
 
-/** `default_app` for the data-dir file at `path`: `undefined` while it is
- *  asked, `null` for none (or a refusal, which the page states itself). */
-export function useDefaultApp(path: string): DefaultApp | null | undefined {
-  const [state, setState] = useState<{ path: string; app: DefaultApp | null } | null>(null);
+/** What `default_app` answered. */
+export interface OutsideApp {
+  /** `undefined` while it is asked, `null` for none. */
+  app: DefaultApp | null | undefined;
+  /** Why Rust will not open the file at all (a program, a file that is gone):
+   *  the page says this and offers no button. */
+  refusal: string | null;
+}
+
+/** `default_app` for the data-dir file at `path`; a null `path` asks nothing. */
+export function useDefaultApp(path: string | null): OutsideApp {
+  const [state, setState] = useState<({ path: string } & OutsideApp) | null>(null);
   useEffect(() => {
+    if (path == null) return;
     let live = true;
     invoke<DefaultApp | null>("default_app", { relativePath: path }).then(
-      (app) => live && setState({ path, app: app?.name ? app : null }),
-      () => live && setState({ path, app: null }),
+      (app) => live && setState({ path, app: app?.name ? app : null, refusal: null }),
+      (e) => live && setState({ path, app: null, refusal: fileViewProblem(String(e)) }),
     );
     return () => {
       live = false;
     };
   }, [path]);
-  return state?.path === path ? state.app : undefined;
+  return state != null && state.path === path ? state : { app: undefined, refusal: null };
 }
 
 /** The button's words: the app by name, else where the file goes. */

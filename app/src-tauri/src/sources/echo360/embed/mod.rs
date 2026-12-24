@@ -24,5 +24,5 @@ pub use launch::{agent, launch, Launch};
 pub use link::{is_safe_id, region_of, retrieve_url};
 pub use playlist::UNSUPPORTED;
 pub use properties::{fetch as properties, EmbedInfo, PropertiesError, QueryString};
-pub use region::in_region;
+pub use region::{in_region, is_region};
 pub use sign::sign;

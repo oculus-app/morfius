@@ -272,6 +272,7 @@ pub fn update(data_dir: &Path, name: &str, candidate: &Path, commit: &str) -> Re
         return Err(format!("Could not update {name}: {e}"));
     }
     let _ = std::fs::remove_dir_all(&outgoing);
+    super::seal::set(data_dir, name)?;
     relink_copies(data_dir, name)
 }
 

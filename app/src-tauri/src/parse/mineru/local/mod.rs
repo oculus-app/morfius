@@ -77,10 +77,13 @@ pub struct MinerULocal {
 }
 
 impl MinerULocal {
-    /// The client the app uses: the API root from the settings row. Infallible:
-    /// a server that is not running is the first request's `Offline`.
-    pub fn from_config() -> Self {
-        Self::new(&parse_config().base_url)
+    /// The client the app uses: the API root the student confirmed. A server
+    /// that is not running is the first request's `Offline`; an address that
+    /// was never confirmed is refused here.
+    pub fn from_config() -> Result<Self, ParseError> {
+        let config = parse_config();
+        config.ensure_url()?;
+        Ok(Self::new(&config.base_url))
     }
 
     pub fn new(base_url: &str) -> Self {

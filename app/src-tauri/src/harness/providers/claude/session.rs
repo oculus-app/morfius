@@ -163,6 +163,9 @@ impl ClaudeSession {
             );
         }
         let base = cfg.base;
+        // Its cwd is the agents' workspace, which a sandboxed Codex thread can
+        // write: no project settings or hooks the app did not write run here.
+        crate::agents::verify_workspace(&base.cwd, crate::agents::WorkspaceReader::Claude)?;
         let mut cmd = crate::runtime::platform::cli_command(&base.bin)?;
         cmd.args(launch_args(
             &base,
@@ -179,12 +182,13 @@ impl ClaudeSession {
         if !dirs.is_empty() {
             cmd.arg("--add-dir").args(dirs);
         }
-        // The TTS server, so `oculus studio narrate` can reach it; a one-off
-        // turn has no tools to use it with.
+        // The TTS server the student saved in Settings, so `oculus studio
+        // narrate` can reach it; never the `voice` row, which an agent can
+        // edit. A one-off turn has no tools to use it with.
         let hosts: Vec<String> = if cfg.one_off {
             Vec::new()
         } else {
-            crate::studio::voice::server_host(&crate::studio::voice::settings())
+            crate::studio::voice::granted_host(&base.library)
                 .map(|(host, port)| format!("{host}:{port}"))
                 .into_iter()
                 .collect()

@@ -1,8 +1,10 @@
-//! Which backend embeds, read from the `embed` settings row.
+//! Which backend embeds: the engine the student chose in Settings, kept where
+//! an agent cannot change it (`crate::providers::engine_url`).
 
 use serde::{Deserialize, Serialize};
 
 use super::{voyage, EmbedError, Embedder};
+use crate::providers::engine_url::{self, Problem, Which};
 
 /// Which backend is the embedder. An unknown value is treated as absent (so
 /// `Cloud`), never guessed at. `Local` names a backend that does not ship yet;
@@ -58,9 +60,25 @@ impl CredentialSource {
 #[derive(Debug, Clone)]
 pub struct EmbedConfig {
     pub engine: Engine,
-    /// API root for the chosen engine, overridable from the settings blob.
+    /// API root for the chosen engine: the address the student confirmed in
+    /// Settings, else the default. Never the settings blob's `engineUrl`,
+    /// which an agent can edit (`crate::providers::engine_url`).
     pub base_url: String,
+    /// Set when `base_url` must not be used yet; `ensure_url` refuses then.
+    pub(crate) url_problem: Option<Problem>,
     pub credentials: CredentialSource,
+}
+
+impl EmbedConfig {
+    /// A client is built only from a config whose address is settled: the
+    /// student confirmed it, or it is the default. Checked where a client
+    /// takes a key, so no path skips it.
+    pub fn ensure_url(&self) -> Result<(), EmbedError> {
+        match &self.url_problem {
+            None => Ok(()),
+            Some(problem) => Err(EmbedError::EngineAddress(problem.describe("Voyage"))),
+        }
+    }
 }
 
 /// Voyage's published API root.
@@ -74,38 +92,46 @@ pub const LOCAL_BASE_URL: &str = "http://127.0.0.1:9548";
 /// the blob holds other settings too.
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-struct StoredEmbedSettings {
-    /// A string, not `Engine`, so a stale value costs this field, not the row.
-    engine: Option<String>,
-    engine_url: Option<String>,
+pub(super) struct StoredEmbedSettings {
+    /// Judged, never used (`engine_url::resolve_with`). The row's own `engine`
+    /// is not read: the choice is the confirmed record's.
+    pub(super) engine_url: Option<String>,
 }
 
-/// Read the backend selection from the `embed` settings row. Anything
-/// unreadable resolves to the cloud default.
+/// The backend selection: the student's confirmed engine and address. Nothing
+/// chosen, or anything unreadable, resolves to the cloud default.
 pub fn embed_config() -> EmbedConfig {
     let stored = stored_settings().unwrap_or_default();
-    let engine = stored
-        .engine
-        .as_deref()
+    config_from(stored, engine_url::confirmed(Which::Embed))
+}
+
+/// `embed_config` with its two inputs given: the `embed` row, and the record
+/// of what the student chose.
+pub(super) fn config_from(
+    stored: StoredEmbedSettings,
+    confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
+) -> EmbedConfig {
+    let engine = engine_url::chosen(&confirmed)
         .and_then(Engine::parse)
         .unwrap_or(Engine::Cloud);
-    let base_url = stored
-        .engine_url
-        .filter(|u| !u.trim().is_empty())
-        .unwrap_or_else(|| {
-            match engine {
-                Engine::Cloud => CLOUD_BASE_URL,
-                Engine::Local => LOCAL_BASE_URL,
-            }
-            .to_string()
-        });
+    let default = match engine {
+        Engine::Cloud => CLOUD_BASE_URL,
+        Engine::Local => LOCAL_BASE_URL,
+    };
+    let resolved = engine_url::resolve_with(
+        confirmed,
+        engine.as_str(),
+        default,
+        stored.engine_url.as_deref(),
+    );
     let credentials = match engine {
         Engine::Cloud => CredentialSource::Keychain,
         Engine::Local => CredentialSource::None,
     };
     EmbedConfig {
         engine,
-        base_url,
+        base_url: resolved.base_url,
+        url_problem: resolved.problem,
         credentials,
     }
 }
@@ -114,6 +140,7 @@ pub fn embed_config() -> EmbedConfig {
 /// goes through here rather than naming a client.
 pub fn backend() -> Result<Box<dyn Embedder>, EmbedError> {
     let config = embed_config();
+    config.ensure_url()?;
     match config.engine {
         Engine::Cloud => Ok(Box::new(voyage::client::VoyageCloud::with_config(&config)?)),
         // No local client exists in this process. `NotReady`, never a fallback
