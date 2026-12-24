@@ -49,10 +49,11 @@ export function tokenish(kind: string | undefined, message: string): boolean {
   return /token/i.test(message);
 }
 
-/** Can Settings → Parsing fix this latching cause: a token, or no parser
- *  chosen yet (`ParseError::NoEngineChosen`)? */
+/** Is Settings → Library where this latching cause is fixed: a token
+ *  (`tokenish`), no parser chosen yet (`ParseError::NoEngineChosen`), or an
+ *  engine address nobody confirmed (`ParseError::EngineAddress`)? */
 export function fixableInSettings(kind: string | undefined, message: string): boolean {
-  return kind === "no_engine_chosen" || tokenish(kind, message);
+  return kind === "no_engine_chosen" || kind === "engine_address" || tokenish(kind, message);
 }
 
 /** The row tooltip's line for a failure, by `ParseError::kind` in
@@ -70,6 +71,7 @@ export function summaryOf(kind: string | undefined): string {
     case "rejected_credentials": return "MinerU rejected the token.";
     case "unreadable_credentials": return "The credential store refused the MinerU token.";
     case "credential_broker": return "oculus-keyd couldn't send the request.";
+    case "engine_address": return "The server address in Settings isn't confirmed.";
     case "version_mismatch": return "Parser version mismatch.";
     case "no_libreoffice": return "Needs LibreOffice to become a PDF.";
     default: return "";

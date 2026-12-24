@@ -13,9 +13,9 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::mineru::local::{self, LocalHealth};
-use super::mineru::result_tls::{self, CertState};
 use super::{parse_config, Engine, LOCAL_BASE_URL, PARSER_VERSION};
 use crate::db::store::{db_path, edit_setting, pool};
+use crate::providers::engine_url::{self, Problem, Which};
 
 /// The `settings` row this module writes; `parse::parse_config` reads it.
 const SETTINGS_KEY: &str = "parse";
@@ -23,7 +23,7 @@ const SETTINGS_KEY: &str = "parse";
 /// One selectable backend, with everything the row needs to draw itself.
 #[derive(Serialize)]
 pub struct EngineOption {
-    /// The value `parse_set_engine` takes, and what lands in the settings row.
+    /// The value `parse_set_engine` takes, and what the confirmed record keeps.
     pub id: &'static str,
     pub label: &'static str,
     /// Where the parsing happens, in one line. Always shown.
@@ -44,8 +44,13 @@ pub struct ParseSettings {
     /// What `base_url` would be with no override — the field's placeholder.
     /// Empty while no engine is chosen.
     pub default_base_url: &'static str,
-    /// Is `base_url` an `engineUrl` override rather than the default?
+    /// Is `base_url` an address the student confirmed rather than the default?
     pub overridden: bool,
+    /// An address the settings row holds that nobody confirmed. It is not
+    /// used: every parse is refused until it is confirmed or cleared.
+    pub url_unconfirmed: Option<String>,
+    /// The confirmed address could not be read, so none is assumed.
+    pub url_error: Option<String>,
     /// The artifact version both backends write.
     pub parser_version: u32,
     /// Cloud: a token is saved, in keyd's vault or the keychain. Local:
@@ -54,9 +59,6 @@ pub struct ParseSettings {
     /// Cloud: the keychain or oculus-keyd refused to say whether a token is
     /// saved, so `credentials_ready` is false without the token being missing.
     pub credentials_error: Option<String>,
-    /// Download results through MinerU's expired CDN certificate (on unless
-    /// turned off); see `mineru::result_tls`.
-    pub accept_expired_result_cert: bool,
     pub engines: Vec<EngineOption>,
 }
 
@@ -102,18 +104,21 @@ fn view() -> ParseSettings {
         Some(Engine::Local) => (true, None),
         None => (false, None),
     };
-    let overridden = super::config::stored_settings()
-        .and_then(|stored| stored.engine_url)
-        .is_some_and(|url| !url.trim().is_empty());
+    let default_base_url = config.engine.map_or("", Engine::default_base_url);
+    let overridden = config.base_url != default_base_url;
     ParseSettings {
         engine: config.engine.map_or("", Engine::as_str),
         base_url: config.base_url,
-        default_base_url: config.engine.map_or("", Engine::default_base_url),
+        default_base_url,
         overridden,
+        url_unconfirmed: Problem::unconfirmed(&config.url_problem),
+        url_error: match &config.url_problem {
+            Some(Problem::Unreadable(detail)) => Some(detail.clone()),
+            _ => None,
+        },
         parser_version: PARSER_VERSION,
         credentials_ready,
         credentials_error,
-        accept_expired_result_cert: config.accept_expired_result_cert,
         engines: engines(),
     }
 }
@@ -136,10 +141,12 @@ pub async fn parse_set_engine(engine: String) -> Result<ParseSettings, String> {
         return Ok(view());
     }
 
+    // An address belongs to one engine's API: the confirmed one goes first, so
+    // a failure leaves the old engine with its own address.
+    engine_url::confirm(Which::Parse, chosen.as_str(), "", None)?;
     let db = pool(&db_path()).await?;
     let result = edit_setting(&db, SETTINGS_KEY, |object| {
         object.insert("engine".into(), Value::String(chosen.as_str().into()));
-        // An override belongs to one engine's API.
         object.remove("engineUrl");
     })
     .await;
@@ -151,30 +158,30 @@ pub async fn parse_set_engine(engine: String) -> Result<ParseSettings, String> {
 }
 
 /// Point the selected engine at a different address. An empty `url` clears
-/// the override rather than storing a copy of the default.
+/// it. The Settings page calls this after it has shown `engine_url_review`'s
+/// host and the student confirmed: an address away from this computer is
+/// refused unless `confirmed_host` names its host, because the MinerU token
+/// and every PDF go to it. Nothing but this command and keyd's app-only op
+/// can set one; the settings row's `engineUrl` is never read.
 #[tauri::command]
-pub async fn parse_set_engine_url(url: String) -> Result<ParseSettings, String> {
-    let override_url = url.trim().trim_end_matches('/').to_string();
-    if !override_url.is_empty() {
-        // Checked now: a typo found at the first parse looks like a broken parser.
-        let parsed = url::Url::parse(&override_url)
-            .map_err(|_| "That is not an address — it needs to look like http://127.0.0.1:8000.")?;
-        if !matches!(parsed.scheme(), "http" | "https")
-            || parsed.host_str().unwrap_or_default().is_empty()
-        {
-            return Err(
-                "That is not an address — it needs to look like http://127.0.0.1:8000.".to_string(),
-            );
-        }
-    }
-
+pub async fn parse_set_engine_url(
+    url: String,
+    confirmed_host: Option<String>,
+) -> Result<ParseSettings, String> {
+    let engine = parse_config()
+        .engine
+        .ok_or_else(|| super::ParseError::NoEngineChosen.to_string())?;
+    engine_url::confirm(
+        Which::Parse,
+        engine.as_str(),
+        &url,
+        confirmed_host.as_deref(),
+    )?;
+    // The row's own `engineUrl` is a leftover or an agent's edit; either way
+    // it goes, so the page stops reporting it.
     let db = pool(&db_path()).await?;
     let result = edit_setting(&db, SETTINGS_KEY, |object| {
-        if override_url.is_empty() {
-            object.remove("engineUrl");
-        } else {
-            object.insert("engineUrl".into(), Value::String(override_url));
-        }
+        object.remove("engineUrl");
     })
     .await;
     db.close().await;
@@ -182,33 +189,6 @@ pub async fn parse_set_engine_url(url: String) -> Result<ParseSettings, String> 
     super::config::invalidate_config_cache();
 
     Ok(view())
-}
-
-/// Allow or refuse result downloads through the CDN's expired certificate.
-#[tauri::command]
-pub async fn parse_set_accept_expired_result_cert(accept: bool) -> Result<ParseSettings, String> {
-    let db = pool(&db_path()).await?;
-    let result = edit_setting(&db, SETTINGS_KEY, |object| {
-        object.insert("acceptExpiredResultCert".into(), Value::Bool(accept));
-    })
-    .await;
-    db.close().await;
-    result?;
-    super::config::invalidate_config_cache();
-    Ok(view())
-}
-
-/// What the result CDN's certificate looked like at the last download. With
-/// `probe`, a bare TLS handshake first — no API call, so nothing is billed.
-#[tauri::command]
-pub async fn parse_result_cert(probe: Option<bool>) -> Result<CertState, String> {
-    let accept = parse_config().accept_expired_result_cert;
-    if !probe.unwrap_or(false) {
-        return Ok(result_tls::state(accept));
-    }
-    tokio::task::spawn_blocking(move || result_tls::probe(accept))
-        .await
-        .map_err(|e| e.to_string())
 }
 
 /// Ask what is listening, at `url` (so the field is testable before it is

@@ -1,14 +1,18 @@
-//! Which backend parses, read from the `parse` settings row.
+//! Which backend parses: the engine the student chose in Settings, kept where
+//! an agent cannot change it (`crate::providers::engine_url`).
 
 use super::{ParseError, Parser};
+use crate::providers::engine_url::{self, Problem, Which};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// Which backend *is* the parser. Only the `engine` key selects one; the
-/// blob's legacy `backend` key (`local | cloud | auto`, a fallback policy) is
-/// ignored, because its "local" named a different program. Absent means none
-/// is chosen and nothing parses (`ParseConfig::engine` is `None`).
+/// Which backend *is* the parser. Only the student's confirmed choice selects
+/// one, never the `parse` row's `engine` (an agent can edit that file, and
+/// `Local` keeps PDFs on this Mac where `Cloud` uploads them) nor its legacy
+/// `backend` key (`local | cloud | auto`, a fallback policy whose "local"
+/// named a different program). Until one is chosen nothing parses
+/// (`ParseConfig::engine` is `None`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
@@ -74,13 +78,14 @@ pub struct ParseConfig {
     /// The student's choice. `None` until they make one: uploading every PDF
     /// to a service in the PRC is never a default.
     pub engine: Option<Engine>,
-    /// API root for the chosen engine, overridable from the settings blob.
-    /// Empty while no engine is chosen.
+    /// API root for the chosen engine: the address the student confirmed in
+    /// Settings, else the default, and empty while no engine is chosen. Never
+    /// the settings blob's `engineUrl`, which an agent can edit
+    /// (`crate::providers::engine_url`).
     pub base_url: String,
+    /// Set when `base_url` must not be used yet; `ensure_url` refuses then.
+    pub(crate) url_problem: Option<Problem>,
     pub credentials: CredentialSource,
-    /// Download results through the CDN's expired certificate (see
-    /// `super::mineru::result_tls`). Off unless the student turns it on.
-    pub accept_expired_result_cert: bool,
 }
 
 /// MinerU's published API root.
@@ -96,36 +101,53 @@ pub const LOCAL_BASE_URL: &str = "http://127.0.0.1:8000";
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct StoredParseSettings {
     /// A string, not `Engine`: a stale value costs this field, not the row.
+    /// What an earlier build kept the choice in: read once, to carry a
+    /// `local` choice over to the confirmed record ([`adopt_chosen_engine`]),
+    /// and never to decide a parse.
     pub(super) engine: Option<String>,
     pub(super) engine_url: Option<String>,
-    pub(super) accept_expired_result_cert: Option<bool>,
 }
 
-impl StoredParseSettings {
-    /// Only an explicit opt-in excuses an expired certificate: missing or
-    /// unreadable is off, so a result download is checked like any other.
-    pub(super) fn accepts_expired_result_cert(&self) -> bool {
-        self.accept_expired_result_cert == Some(true)
+impl ParseConfig {
+    /// A client is built only from a config whose address is settled: the
+    /// student confirmed it, or it is the default. Checked where a client
+    /// takes a token or a PDF, so no path skips it.
+    pub fn ensure_url(&self) -> Result<(), ParseError> {
+        match &self.url_problem {
+            None => Ok(()),
+            Some(problem) => Err(ParseError::EngineAddress(
+                problem.describe("the MinerU server"),
+            )),
+        }
     }
 }
 
-/// The backend selection from the `parse` settings row. Unreadable, missing
-/// or nonsense settings resolve to no engine, not to a default one.
+/// The backend selection: the student's confirmed engine and address. Nothing
+/// chosen resolves to no engine, not to a default one; a record that cannot be
+/// read does too, and says so (`ParseConfig::ensure_url`).
 pub fn parse_config() -> ParseConfig {
-    resolve(stored_settings().unwrap_or_default())
+    let stored = stored_settings().unwrap_or_default();
+    config_from(stored, engine_url::confirmed(Which::Parse))
 }
 
-/// `parse_config` over a decoded row, so the defaults are testable without a
-/// database.
-pub(super) fn resolve(stored: StoredParseSettings) -> ParseConfig {
-    let accept_expired_result_cert = stored.accepts_expired_result_cert();
-    let engine = stored.engine.as_deref().and_then(Engine::parse);
-    let base_url = match engine {
-        None => String::new(),
-        Some(engine) => stored
-            .engine_url
-            .filter(|u| !u.trim().is_empty())
-            .unwrap_or_else(|| engine.default_base_url().to_string()),
+/// `parse_config` with its two inputs given: the `parse` row, and the record
+/// of what the student chose.
+pub(super) fn config_from(
+    stored: StoredParseSettings,
+    confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
+) -> ParseConfig {
+    let engine = engine_url::chosen(&confirmed).and_then(Engine::parse);
+    let resolved = match engine {
+        Some(engine) => engine_url::resolve_with(
+            confirmed,
+            engine.as_str(),
+            engine.default_base_url(),
+            stored.engine_url.as_deref(),
+        ),
+        None => engine_url::Resolved {
+            base_url: String::new(),
+            problem: confirmed.err().map(Problem::Unreadable),
+        },
     };
     let credentials = match engine {
         Some(Engine::Cloud) => CredentialSource::Keychain,
@@ -133,9 +155,9 @@ pub(super) fn resolve(stored: StoredParseSettings) -> ParseConfig {
     };
     ParseConfig {
         engine,
-        base_url,
+        base_url: resolved.base_url,
+        url_problem: resolved.problem,
         credentials,
-        accept_expired_result_cert,
     }
 }
 
@@ -147,6 +169,7 @@ pub(super) fn resolve(stored: StoredParseSettings) -> ParseConfig {
 /// construction error.
 pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
     let config = parse_config();
+    config.ensure_url()?;
     match config.engine {
         None => Err(ParseError::NoEngineChosen),
         Some(Engine::Cloud) => Ok(Box::new(super::mineru::client::MinerUCloud::with_config(
@@ -158,12 +181,39 @@ pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
     }
 }
 
+/// Carries a `local` choice an earlier build kept only in the `parse` row over
+/// to the confirmed record, once, at launch: without it that student's next
+/// parse would be refused as if they had chosen nothing. Only while nothing is
+/// chosen; after that the row is never consulted. A `cloud` there is not
+/// carried over: an agent can write it, and it would upload every PDF.
+pub fn adopt_chosen_engine() {
+    let stored = stored_settings().unwrap_or_default();
+    if !adopts_local(&stored, &engine_url::confirmed(Which::Parse)) {
+        return;
+    }
+    match engine_url::confirm(Which::Parse, Engine::Local.as_str(), "", None) {
+        Ok(()) => invalidate_config_cache(),
+        Err(e) => elog!("[oculus] could not keep the local parse engine as chosen: {e}"),
+    }
+}
+
+/// Whether the row's `local` is to be kept as the student's choice: only while
+/// nothing is chosen. A record that cannot be read adopts nothing.
+pub(super) fn adopts_local(
+    stored: &StoredParseSettings,
+    confirmed: &Result<Option<keyd_core::engine_url::Record>, String>,
+) -> bool {
+    stored.engine.as_deref().and_then(Engine::parse) == Some(Engine::Local)
+        && matches!(confirmed, Ok(None))
+}
+
 /// Process-wide cache of the `parse` settings row, keyed by the database path.
 /// Avoids spawning a blocking DB reader thread per PDF during a parallel sync.
 static CACHED: Mutex<Option<(PathBuf, Option<StoredParseSettings>)>> = Mutex::new(None);
 
 /// Drop the cached `parse` settings row after a settings command updates it.
 pub(super) fn invalidate_config_cache() {
+    engine_url::invalidate();
     *CACHED.lock().unwrap_or_else(|p| p.into_inner()) = None;
 }
 

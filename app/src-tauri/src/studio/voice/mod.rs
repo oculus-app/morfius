@@ -5,6 +5,7 @@
 //! runs in the app (`studio::tts::kokoro`).
 
 pub mod g2p;
+mod grant;
 pub mod lint;
 pub mod review;
 #[cfg(test)]
@@ -14,6 +15,8 @@ use serde_json::Value;
 use sqlx::SqlitePool;
 
 use crate::db::store::{edit_setting, setting_blocking};
+pub(crate) use grant::set as set_granted_host;
+pub use grant::{adopt as adopt_granted_host, granted_host};
 pub use studio_core::VoiceEngine as Engine;
 
 /// The settings row's key.
@@ -288,10 +291,10 @@ fn valid_kokoro_voice(voice: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
-/// The `voice` row's server as `(host, port)`: the one network destination
-/// an agent thread is granted, so `oculus studio narrate` reaches it from
-/// inside the sandbox (docs/harness.md). `None` with no row, no URL or no
-/// host, so no grant; never a wildcard.
+/// The `voice` row's server as `(host, port)`, which Settings keeps as the one
+/// network destination an agent thread is granted (`grant.rs`), so `oculus
+/// studio narrate` reaches it from inside the sandbox (docs/harness.md).
+/// `None` with no row, no URL or no host, so no grant; never a wildcard.
 pub fn server_host(settings: &VoiceSettings) -> Option<(String, u16)> {
     let url = url::Url::parse(settings.base_url.as_deref()?).ok()?;
     let host = url

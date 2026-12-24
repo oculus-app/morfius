@@ -14,6 +14,8 @@ afterAll(() => {
 const { useInstitutionStore } = await import("@/stores/sync/institutionStore");
 
 test("a failed read keeps its reason until a retry succeeds", async () => {
+  // The store is a module singleton: an earlier file may already have read a profile.
+  useInstitutionStore.setState({ institution: undefined, loadError: null });
   const { load } = useInstitutionStore.getState();
   await expect(load()).rejects.toBe("institution.json is unreadable");
   expect(useInstitutionStore.getState().loadError).toBe("institution.json is unreadable");

@@ -18,13 +18,12 @@ const flow = (service: RegExp) => {
 // The statements here were once broader than the code (a legal review found
 // them); each test pins the exception the code has.
 describe("what the acknowledgment claims", () => {
-  test("names only the Ed author labels as anonymised", () => {
+  test("says where classmates' names are replaced, and where they are not", () => {
     const agent = flow(/agent/i).what;
     expect(agent).toContain("Student 1");
-    expect(agent).toMatch(/inside posts/);
-    expect(agent).toMatch(/files/);
-    expect(agent).toMatch(/Canvas pages and announcements/);
-    expect(agent).not.toMatch(/names in Ed threads are replaced/i);
+    expect(agent).toMatch(/Ed threads .*and Canvas announcements/);
+    expect(agent).toMatch(/PDFs, slides, other pages and lecture transcripts are not scrubbed/);
+    expect(agent).toMatch(/a first name on its own, or a name the course does not list, can remain/);
   });
 
   test("does not say the library stays on this computer, or that everything is opt-in", () => {

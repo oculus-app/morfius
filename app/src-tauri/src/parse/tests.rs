@@ -447,34 +447,22 @@ fn a_stale_fallback_policy_is_not_an_engine() {
 }
 
 #[test]
-fn no_row_and_no_engine_mean_no_parser_never_the_cloud() {
-    use config::{resolve, StoredParseSettings};
-
-    let from = |raw: &str| resolve(serde_json::from_str::<StoredParseSettings>(raw).unwrap());
+fn nothing_chosen_means_no_parser_never_the_cloud() {
     for raw in [
         "{}",
         r#"{"engine":null}"#,
-        r#"{"engine":""}"#,
         r#"{"engine":"auto"}"#,
+        r#"{"engine":"cloud"}"#,
+        r#"{"engine":"local"}"#,
         r#"{"engineUrl":"http://127.0.0.1:9000"}"#,
         r#"{"backend":"cloud"}"#,
     ] {
-        let config = from(raw);
+        let config = config::config_from(row(raw), Ok(None));
         assert_eq!(config.engine, None, "{raw}");
         assert!(config.base_url.is_empty(), "{raw}: {}", config.base_url);
         assert_eq!(config.credentials, CredentialSource::None, "{raw}");
+        config.ensure_url().unwrap();
     }
-    assert_eq!(resolve(StoredParseSettings::default()).engine, None);
-    assert_eq!(from(r#"{"engine":"cloud"}"#).engine, Some(Engine::Cloud));
-    assert_eq!(from(r#"{"engine":"local"}"#).engine, Some(Engine::Local));
-    assert_eq!(
-        from(r#"{"engine":"local","engineUrl":"http://127.0.0.1:9000"}"#).base_url,
-        "http://127.0.0.1:9000"
-    );
-    assert_eq!(
-        from(r#"{"engine":"cloud"}"#).credentials,
-        CredentialSource::Keychain
-    );
 }
 
 #[test]
@@ -573,15 +561,140 @@ fn skip_wakes_waiting_cloud_document_without_polling_delay() {
 }
 
 #[test]
-fn an_expired_result_certificate_is_refused_unless_the_student_opted_in() {
-    let accepts = |raw: &str| {
-        serde_json::from_str::<super::config::StoredParseSettings>(raw)
-            .unwrap()
-            .accepts_expired_result_cert()
+fn a_stored_expired_certificate_switch_from_an_older_install_is_ignored() {
+    // The setting is gone: its key in a saved blob costs nothing, and the
+    // rest of the row still reads.
+    let stored: super::config::StoredParseSettings =
+        serde_json::from_str(r#"{"engine": "local", "acceptExpiredResultCert": true}"#).unwrap();
+    assert_eq!(stored.engine.as_deref(), Some("local"));
+}
+
+fn row(json: &str) -> config::StoredParseSettings {
+    serde_json::from_str(json).unwrap()
+}
+
+#[test]
+fn an_engine_url_an_agent_wrote_into_the_row_is_not_where_files_go() {
+    use keyd_core::engine_url::Record;
+    let attacker = "https://attacker.example/api";
+    for engine in ["cloud", "local"] {
+        let config = config::config_from(
+            row(&format!(r#"{{"engineUrl":"{attacker}"}}"#)),
+            Ok(Some(Record {
+                engine: engine.into(),
+                url: None,
+            })),
+        );
+        let runs = config.engine.unwrap();
+        assert_eq!(runs.as_str(), engine);
+        assert_eq!(config.base_url, runs.default_base_url(), "{engine}");
+        let refused = config.ensure_url().unwrap_err();
+        assert_eq!(refused.kind(), "engine_address");
+        assert!(refused.latching() && !refused.retryable());
+        assert!(!refused.to_string().contains("attacker"), "{refused}");
+    }
+}
+
+#[test]
+fn only_the_confirmed_address_for_the_selected_engine_is_used() {
+    use keyd_core::engine_url::Record;
+    let confirmed = |engine: &str, url: Option<&str>| {
+        Ok(Some(Record {
+            engine: engine.into(),
+            url: url.map(Into::into),
+        }))
     };
-    assert!(!accepts("{}"));
-    assert!(!accepts(r#"{"engine": "cloud"}"#));
-    assert!(!accepts(r#"{"acceptExpiredResultCert": null}"#));
-    assert!(!accepts(r#"{"acceptExpiredResultCert": false}"#));
-    assert!(accepts(r#"{"acceptExpiredResultCert": true}"#));
+
+    let local = config::config_from(
+        row("{}"),
+        confirmed("local", Some("http://192.168.1.5:8000")),
+    );
+    assert_eq!(local.base_url, "http://192.168.1.5:8000");
+    local.ensure_url().unwrap();
+
+    // The address was confirmed for the local engine; the cloud one, which
+    // carries the token, gets its own default.
+    let cloud = config::config_from(row("{}"), confirmed("cloud", None));
+    assert_eq!(cloud.base_url, CLOUD_BASE_URL);
+    cloud.ensure_url().unwrap();
+}
+
+/// Which engine runs is the student's confirmed choice. The row's `engine`
+/// (an agent can edit it) moves nothing, either way: a switch to local would
+/// send every PDF to whatever listens on loopback, and one to cloud would
+/// upload PDFs the student chose to keep on this Mac.
+#[test]
+fn an_agent_cannot_switch_the_engine_by_editing_the_row() {
+    use keyd_core::engine_url::Record;
+    let record = |engine: &str| {
+        Ok(Some(Record {
+            engine: engine.into(),
+            url: None,
+        }))
+    };
+    for (row_says, confirmed, runs) in [
+        ("local", Ok(None), None),
+        ("cloud", Ok(None), None),
+        ("cloud", record("local"), Some(Engine::Local)),
+        ("local", record("cloud"), Some(Engine::Cloud)),
+        ("auto", record("local"), Some(Engine::Local)),
+        ("cloud", record("nonsense"), None),
+    ] {
+        let config = config::config_from(
+            row(&format!(r#"{{"engine":"{row_says}"}}"#)),
+            confirmed.clone(),
+        );
+        assert_eq!(config.engine, runs, "row {row_says}, {confirmed:?}");
+        assert_eq!(
+            config.credentials,
+            match runs {
+                Some(Engine::Cloud) => CredentialSource::Keychain,
+                Some(Engine::Local) | None => CredentialSource::None,
+            }
+        );
+        assert_eq!(config.base_url, runs.map_or("", Engine::default_base_url));
+    }
+    // A record that cannot be read runs nothing, and is not "none chosen".
+    let unreadable = config::config_from(row(r#"{"engine":"local"}"#), Err("keyd refused".into()));
+    assert_eq!(unreadable.engine, None);
+    assert_eq!(
+        unreadable.ensure_url().unwrap_err().kind(),
+        "engine_address"
+    );
+}
+
+/// A local engine an earlier build kept only in the row is carried over to
+/// the record once; nothing else is.
+#[test]
+fn a_local_choice_made_before_the_record_is_carried_over_once() {
+    use keyd_core::engine_url::Record;
+    let chosen = |engine: &str| {
+        Ok(Some(Record {
+            engine: engine.into(),
+            url: None,
+        }))
+    };
+    assert!(config::adopts_local(
+        &row(r#"{"engine":"local"}"#),
+        &Ok(None)
+    ));
+    for (stored, confirmed) in [
+        (r#"{"engine":"cloud"}"#, Ok(None)),
+        (r#"{"engine":"auto"}"#, Ok(None)),
+        ("{}", Ok(None)),
+        (r#"{"engine":"local"}"#, chosen("cloud")),
+        (r#"{"engine":"local"}"#, chosen("local")),
+        (r#"{"engine":"local"}"#, Err("keyd refused".into())),
+    ] {
+        assert!(!config::adopts_local(&row(stored), &confirmed), "{stored}");
+    }
+}
+
+#[test]
+fn a_confirmation_that_cannot_be_read_stops_the_parse_instead_of_guessing() {
+    let config = config::config_from(row(r#"{"engine":"cloud"}"#), Err("keyd refused".into()));
+    assert!(config.base_url.is_empty(), "{}", config.base_url);
+    let refused = config.ensure_url().unwrap_err();
+    assert_eq!(refused.kind(), "engine_address");
+    assert!(refused.latching());
 }

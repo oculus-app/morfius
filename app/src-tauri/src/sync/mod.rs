@@ -114,9 +114,15 @@ pub struct FileEvent {
     #[serde(flatten)]
     pub source_dates: SourceDates,
     /// `"new"`, `"updated"` or `"unchanged"`, which feed the per-run sync
-    /// history; or `"removed"`, a file the sync deleted from disk (only an Ed
-    /// challenge folder's prune), whose row goes.
+    /// history; `"removed"`, a file the sync deleted from disk (only an Ed
+    /// challenge folder's prune), whose row goes; or `"moved"`, a file renamed
+    /// from `moved_from` to `relative_path`, whose row follows (keeping its
+    /// id, so what hangs off it stays) before a later event writes its new
+    /// bytes.
     pub action: &'static str,
+    /// The path a `"moved"` file had.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub moved_from: Option<String>,
 }
 
 /// Announced before a download, under the same `relative_path` the eventual

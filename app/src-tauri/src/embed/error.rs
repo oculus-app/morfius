@@ -21,6 +21,9 @@ pub enum EmbedError {
     /// `oculus-keyd`, which holds the key, refused this process or could not
     /// use its vault. Latching: every request goes through it.
     Broker(String),
+    /// The API root is not one the student confirmed, or the confirmation
+    /// could not be read. Nothing was sent. Latching: every file would hit it.
+    EngineAddress(String),
     /// The backend refused the key. Latching: every file would hit it.
     RejectedCredentials { code: Option<String>, expired: bool },
     /// Throttled per minute. On the free tier this is the steady state of a
@@ -63,6 +66,7 @@ impl EmbedError {
             EmbedError::MissingCredentials => "missing_credentials",
             EmbedError::UnreadableCredentials(_) => "unreadable_credentials",
             EmbedError::Broker(_) => "credential_broker",
+            EmbedError::EngineAddress(_) => "engine_address",
             EmbedError::RejectedCredentials { .. } => "rejected_credentials",
             EmbedError::RateLimited { .. } => "rate_limited",
             EmbedError::QuotaExhausted => "quota_exhausted",
@@ -88,6 +92,7 @@ impl EmbedError {
             | EmbedError::Broker(_) => true,
             EmbedError::OptOutUnconfirmed
             | EmbedError::MissingCredentials
+            | EmbedError::EngineAddress(_)
             | EmbedError::RejectedCredentials { .. }
             | EmbedError::Document { .. }
             | EmbedError::BudgetReached { .. }
@@ -105,6 +110,7 @@ impl EmbedError {
                 | EmbedError::MissingCredentials
                 | EmbedError::UnreadableCredentials(_)
                 | EmbedError::Broker(_)
+                | EmbedError::EngineAddress(_)
                 | EmbedError::RejectedCredentials { .. }
                 | EmbedError::QuotaExhausted
                 | EmbedError::BudgetReached { .. }
@@ -139,6 +145,7 @@ impl fmt::Display for EmbedError {
                 "oculus-keyd, which holds the Voyage API key, could not send this request: \
                  {detail}"
             ),
+            EmbedError::EngineAddress(why) => f.write_str(why),
             EmbedError::RejectedCredentials { code, expired } => {
                 let code = code
                     .as_deref()

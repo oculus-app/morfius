@@ -18,7 +18,7 @@ over the same pages sits beside it.
 | Request packing and per-image ceilings | `app/src-tauri/src/embed/voyage/batch/` |
 | Token bucket, semaphore, retry ladder (shared with MinerU) | `app/src-tauri/src/providers/ratelimit/` |
 | Cost of an outstanding run, before it runs | `app/src-tauri/src/embed/estimate.rs` |
-| Engine selection, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs` |
+| Engine selection, the confirmed address, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs`, `app/src-tauri/src/providers/engine_url/` |
 | The `embed-status` event and shared wire payload | `app/src-tauri/src/embed/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
 | API key: through `oculus-keyd` when installed, else the keychain | `app/src-tauri/src/providers/voyage.rs`, `app/keyd/core/src/client.rs` |
 | The key field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useVoyageKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
@@ -178,6 +178,14 @@ discipline as `mineru-usage.json`.
   layered design export can reach 65, which the estimate cannot see; the
   render ceiling below and the viewer's 16M-pixel cap bound what one such
   page can take (~1 GB at the viewer's cap).
+- **A page whose images declare too many pixels is refused, not rendered.**
+  hayro reserves an image's decode buffer from its declared width and height
+  before reading its data, outside the budget above, and an allocation that
+  fails aborts the app. `pdf_render::images::check` reads every image a page
+  reaches (XObjects and their masks, forms, patterns, soft-mask groups, Type 3
+  glyphs, inline images) and refuses the page when one declares over 64M
+  pixels or all together over 256M, as `RenderError::ImageTooLarge`, so the
+  file fails with that page's error like any other render failure.
 - **A page over 4.2M pixels is rendered smaller, not refused.**
   `dpi_for_page` (`raster/dpi.rs`) clamps DPI only for such pages (posters,
   design exports, A0 sheets) to `batch::MAX_RENDER_PIXELS`
@@ -196,8 +204,9 @@ is Voyage's own and keyd answers `has voyage`, every request is a keyd
 `forward` and the key stays in keyd's vault
 ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
 Only an absent keyd (no socket, or nothing listening) means today's direct
-path: the keychain's key, sent by ureq. A hand-edited `engineUrl` always takes
-the direct path, because keyd talks only to Voyage's fixed origin.
+path: the keychain's key, sent by ureq. A confirmed address of the student's
+own always takes the direct path, because keyd talks only to Voyage's fixed
+origin.
 
 - Both routes hand `send` the same status, headers and body, so 429 learning,
   credit detection and `usage.total_tokens` read one way.
@@ -234,6 +243,20 @@ Voyage; it records that the student said so.
   and the tick independent, since the refusal is in Rust. An install with a key
   saved before this rule embeds nothing until its student ticks.
 - **Un-ticking takes it back**: the next embed refuses again.
+
+## An embedding address is confirmed the same way
+
+The Voyage key and a rendering of every page go to the API root, so it changes
+only as the MinerU address does ([parsing.md](./parsing.md#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)):
+keyd's `keyd.engine.embed` record, written by `embed_set_engine_url` after the
+dialog in Settings → Library's *API address* row, never the `embed` row's
+`engineUrl`. `embed_config()` resolves the root from it, and
+`EmbedConfig::ensure_url` stops `VoyageCloud::with_config` — before the key is
+read or keyd asked — with `EmbedError::EngineAddress` (kind `engine_address`,
+latching, not retryable) when the row holds an address nobody confirmed or the
+confirmation cannot be read. The record holds the engine too, so the `embed`
+row's `engine` never picks the embedder; `embed_set_engine` rewrites the record
+for the engine chosen, with no address, with the index it discards.
 
 ## Ingest follows a parse, through one queue
 
@@ -355,7 +378,7 @@ migration 81).
 - **Nothing else is cut by itself.** The queue lives in memory, and the app
   never sweeps the library for uncut lectures at startup: a lecture whose
   cut was still waiting when the app quit, or one the queue never saw (from
-  `oculus run -l --videos` or an older install), waits for Settings →
+  an older install), waits for Settings →
   Embeddings' **Cut N older lectures** (`LectureCutRow`, beside the
   estimate). It counts lectures with a slide file on record and on disk, no
   spans and no status (`uncut_downloads`, `spans::auto::uncut`), queues them

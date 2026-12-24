@@ -860,8 +860,8 @@ fn cloud() -> ParseConfig {
     ParseConfig {
         engine: Some(crate::parse::Engine::Cloud),
         base_url: CLOUD_BASE_URL.to_string(),
+        url_problem: None,
         credentials: CredentialSource::Keychain,
-        accept_expired_result_cert: true,
     }
 }
 
@@ -1117,6 +1117,36 @@ fn without_keyd_or_off_minerus_root_the_token_is_read_directly() {
 }
 
 #[test]
+fn a_token_is_never_sent_to_an_address_the_student_did_not_confirm() {
+    use crate::providers::engine_url::Problem;
+
+    // An address an agent wrote into the settings row: the config names the
+    // default, not it, and builds no client even when a token is at hand.
+    let attacker = FakeServer::start(|_| Reply::json(json!({ "code": 0, "data": {} })));
+    let scratch = Scratch::new("mk-unconfirmed");
+    let keyd = FakeKeyd::start(&scratch, |_, _| (json!({ "has": true }), vec![]));
+    for problem in [
+        Problem::Unconfirmed(attacker.origin()),
+        Problem::Unreadable("keyd refused".into()),
+    ] {
+        let config = ParseConfig {
+            url_problem: Some(problem),
+            ..cloud()
+        };
+        let error = MinerUCloud::with_config_in(&config, &scratch, || {
+            panic!("the token must not be read for an address nobody confirmed")
+        })
+        .err()
+        .expect("no client");
+        assert_eq!(error.kind(), "engine_address");
+        assert!(error.latching() && !error.retryable());
+        assert!(!error.to_string().contains(&attacker.origin()), "{error}");
+    }
+    assert!(keyd.requests().is_empty(), "keyd was not even asked");
+    assert!(attacker.hits().is_empty());
+}
+
+#[test]
 fn clients_through_keyd_share_a_batch_and_direct_ones_go_by_token() {
     let scratch = Scratch::new("mk-batch");
     let _keyd = keyd_with(&scratch, |_| forwarded(500, json!([]), &json!({})));
@@ -1171,58 +1201,4 @@ fn page_count_permits_cap_concurrent_pdf_reads() {
         peak.load(Ordering::SeqCst)
     );
     assert_eq!(active.load(Ordering::SeqCst), 0);
-}
-
-fn transport_of(error: std::io::Error) -> ureq::Transport {
-    match ureq::Error::from(error) {
-        ureq::Error::Transport(transport) => transport,
-        ureq::Error::Status(..) => unreachable!("an io error is a transport error"),
-    }
-}
-
-fn is_refused(error: &ParseError) -> bool {
-    matches!(error, ParseError::Offline(detail) if detail == protocol::EXPIRED_REFUSED)
-}
-
-fn expired_handshake() -> ureq::Transport {
-    let tls = rustls::Error::InvalidCertificate(rustls::CertificateError::Expired);
-    transport_of(std::io::Error::new(std::io::ErrorKind::InvalidData, tls))
-}
-
-#[test]
-fn a_refused_expired_result_certificate_says_what_to_do_and_stops_retrying() {
-    let (error, retry) = protocol::result_transport_failure(&expired_handshake(), false);
-    assert!(is_refused(&error), "{error:?}");
-    assert!(!retry);
-}
-
-#[test]
-fn an_accepted_expired_certificate_keeps_the_real_transport_error() {
-    crate::parse::mineru::result_tls::record_expired_for_test(1_700_000_000);
-    for transport in [
-        expired_handshake(),
-        transport_of(std::io::Error::new(
-            std::io::ErrorKind::ConnectionReset,
-            "reset",
-        )),
-    ] {
-        let (error, retry) = protocol::result_transport_failure(&transport, true);
-        assert!(!is_refused(&error), "{error:?}");
-        assert!(retry);
-    }
-}
-
-#[test]
-fn a_non_tls_failure_after_an_expired_handshake_is_not_called_the_certificate() {
-    crate::parse::mineru::result_tls::record_expired_for_test(1_700_000_000);
-    for kind in [
-        std::io::ErrorKind::ConnectionReset,
-        std::io::ErrorKind::TimedOut,
-        std::io::ErrorKind::NotFound,
-    ] {
-        let transport = transport_of(std::io::Error::new(kind, "no route"));
-        let (error, retry) = protocol::result_transport_failure(&transport, false);
-        assert!(!is_refused(&error), "{error:?}");
-        assert!(retry, "{kind:?} is retried");
-    }
 }

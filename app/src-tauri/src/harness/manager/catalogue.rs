@@ -12,7 +12,7 @@ use crate::harness::claude;
 use crate::harness::codex::{CodexServer, CodexSpawn, ModelInfo};
 use crate::harness::discover;
 use crate::harness::opencode::{self, OpencodeServer, OpencodeSpawn, ProviderList};
-use crate::harness::{HarnessEvent, Provider, Sink};
+use crate::harness::{HarnessEvent, Provider};
 
 use super::instructions::thread_cwd;
 use super::raw_log::RawLog;
@@ -99,12 +99,6 @@ impl Harness {
         slot.as_ref().filter(|s| s.is_alive()).cloned()
     }
 
-    pub fn refresh_antigravity_rate_limits(&self) {
-        if let Some(sink) = self.antigravity_account_sink.lock().unwrap().clone() {
-            antigravity::limits::refresh(sink);
-        }
-    }
-
     /// Claude's windows between turns, from a throwaway CLI's `get_usage`
     /// (`claude::read_usage`), off the caller's thread and one at a time. No
     /// CLI installed, or no sink (headless), reads nothing.
@@ -138,19 +132,6 @@ impl Harness {
             CLAUDE_USAGE_READING.store(false, Ordering::Release);
             elog!("[oculus] claude usage worker: {e}");
         }
-    }
-
-    pub(super) fn with_antigravity_rate_limits(&self, sink: Sink) -> Sink {
-        let Some(account) = self.antigravity_account_sink.lock().unwrap().clone() else {
-            return sink;
-        };
-        Arc::new(move |ev| {
-            let finished = matches!(ev, HarnessEvent::TurnFinished { .. });
-            sink(ev);
-            if finished {
-                antigravity::limits::refresh(account.clone());
-            }
-        })
     }
 
     pub fn codex_models(&self) -> Result<Vec<ModelInfo>, String> {
@@ -208,11 +189,16 @@ impl Harness {
     /// before every start so neither is stale.
     pub(super) fn opencode_server(&self) -> Result<Arc<OpencodeServer>, String> {
         let mut slot = self.opencode.lock().unwrap();
+        let directory = thread_cwd(&self.data_dir);
+        // Its project config is loaded unsandboxed, from a folder a sandboxed
+        // Codex thread can write: nothing the app did not write is let in,
+        // whether the server is up already or not.
+        crate::agents::verify_workspace(&directory, crate::agents::WorkspaceReader::Opencode)?;
+        crate::agents::installed::seal::verify(&self.data_dir)?;
         if let Some(s) = slot.as_ref().filter(|s| s.is_alive()) {
             return Ok(s.clone());
         }
         let bin = discover::binary(Provider::Opencode)?;
-        let directory = thread_cwd(&self.data_dir);
         super::opencode_config::write_opencode_config(&self.data_dir)?;
         let server = OpencodeServer::spawn(OpencodeSpawn {
             bin,

@@ -120,6 +120,7 @@ impl Engine {
                 source_url: None,
                 source_dates: SourceDates::file(info),
                 action: "unchanged",
+                moved_from: None,
             });
         };
 

@@ -65,7 +65,10 @@ pub async fn studio_set_voice_settings(settings: VoiceRow) -> Result<VoiceRow, S
     let pool = open_pool().await?;
     let saved = voice::save(&pool, &settings).await;
     pool.close().await;
-    saved.map(|()| settings.into())
+    saved?;
+    // The sandbox grant follows what the student saved, here and nowhere else.
+    voice::set_granted_host(&crate::library::paths::data_dir(), &settings)?;
+    Ok(settings.into())
 }
 
 /// The model ids the server at `base_url` lists (`GET /v1/models`). Free;

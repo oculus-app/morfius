@@ -2551,7 +2551,9 @@ the `Slide` starter animates it in. Rendering never opens a PDF.
   height, blocks: [{index, kind, bbox, text}]}]}`.
 - **Rendering.** `slides::make` runs hayro on a thread with the
   renderer's stack (`RENDER_STACK`), every call guarded, each raster under
-  a render-budget reservation (the viewer's lane). Only the region is
+  a render-budget reservation (the viewer's lane), after
+  `pdf_render::images::check` refuses a page whose images declare too many
+  pixels ([retrieval.md](./retrieval.md#rendering-has-two-guards-that-look-removable)). Only the region is
   interpreted, into a context its size (`hayro::render_into` with a
   translate and scale before the page's own transform), so a small figure
   at 2x never rasterises the whole page at that scale. The crop's default

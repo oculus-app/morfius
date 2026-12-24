@@ -69,7 +69,8 @@ pub fn write(installed: &Path, lock: &Lock) -> Result<(), String> {
 }
 
 /// sha256 over the folder's files: each relative path (`/`-separated) and
-/// its bytes, in path order.
+/// its bytes, in path order. Finder's `.DS_Store` is left out: opening the
+/// folder is not a change to the skill.
 pub fn folder_hash(dir: &Path) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     let mut files = Vec::new();
@@ -80,7 +81,7 @@ pub fn folder_hash(dir: &Path) -> Result<String, String> {
             let meta = std::fs::symlink_metadata(&p).map_err(|e| e.to_string())?;
             if meta.is_dir() {
                 stack.push(p);
-            } else if meta.is_file() {
+            } else if meta.is_file() && e.file_name() != ".DS_Store" {
                 let rel = p
                     .strip_prefix(dir)
                     .map(|r| r.to_string_lossy().replace('\\', "/"))

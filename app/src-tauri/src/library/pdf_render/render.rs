@@ -7,7 +7,8 @@ use hayro::vello_cpu::color::palette::css::WHITE;
 use hayro::vello_cpu::peniko::ImageAlphaType;
 use hayro::{PixmapSettings, RenderCache, RenderSettings};
 
-use super::documents::guarded;
+use super::documents::{guarded, Panicked};
+use super::images::{self, Refused};
 
 /// The stack every hayro page interpretation runs on. hayro recurses through
 /// forms, patterns and Type 3 glyphs, and a stack overflow aborts the process,
@@ -41,6 +42,9 @@ pub enum RenderError {
     /// A side is zero or past [`MAX_RENDER_SIDE`].
     BadSize,
     Panicked,
+    /// An image on the page declares more pixels than can be decoded safely
+    /// ([`super::images`]); nothing was rendered.
+    ImageTooLarge,
 }
 
 /// `page` as RGBA8, exactly `width` × `height`, opaque on white. The caller
@@ -48,6 +52,11 @@ pub enum RenderError {
 pub fn render_rgba(page: &Page<'_>, width: u32, height: u32) -> Result<Vec<u8>, RenderError> {
     if width == 0 || height == 0 || width > MAX_RENDER_SIDE || height > MAX_RENDER_SIDE {
         return Err(RenderError::BadSize);
+    }
+    match guarded(|| images::check(page)) {
+        Ok(Ok(())) => {}
+        Ok(Err(Refused)) => return Err(RenderError::ImageTooLarge),
+        Err(Panicked) => return Err(RenderError::Panicked),
     }
     let pixmap = guarded(|| {
         let (page_width, page_height) = page.render_dimensions();

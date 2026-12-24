@@ -106,9 +106,10 @@ only once a key is added or a choice made. *See what each receives* unfolds
 `DataFlowList`: the hosts, what each gets and when. Both read `DATA_FLOWS`
 (`app/src/lib/privacy/dataFlows.ts`), which Settings → About & Licenses and the
 README's "Where your data goes" also list. Every statement there is checked
-against the code and names its exceptions: only Ed's author labels are made
-anonymous (`Student N`), not names inside posts, files or Canvas pages and
-announcements; MinerU cloud and Voyage receive nothing until the student chooses
+against the code and names its exceptions: classmates' full names and
+@mentions become `Student N` in Ed threads and Canvas announcements
+([sync.md](./sync.md#classmates-named-inside-the-text)), not in PDFs, slides,
+other pages or transcripts; MinerU cloud and Voyage receive nothing until the student chooses
 or confirms ([parsing.md](./parsing.md#no-parser-is-the-default),
 [retrieval.md](./retrieval.md#voyages-terms-and-the-opt-out-the-student-confirms)).
 Below sit the academic-integrity rules (`ACADEMIC_INTEGRITY`), the warning that
