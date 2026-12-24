@@ -25,3 +25,13 @@ mod render;
 mod tests;
 mod text;
 mod wire;
+
+/// The first page's text as the viewer reads it, a line per line, for tests
+/// elsewhere that judge a PDF the app made.
+#[cfg(test)]
+pub(crate) fn first_page_text(pdf: Vec<u8>) -> String {
+    let pdf = hayro::hayro_syntax::Pdf::new(pdf).expect("a readable PDF");
+    let text = text::page_text(&pdf, 1).unwrap();
+    let lines: Vec<String> = text.lines.into_iter().map(|line| line.text).collect();
+    lines.join("\n")
+}

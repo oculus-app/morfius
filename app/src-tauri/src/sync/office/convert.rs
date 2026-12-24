@@ -117,7 +117,10 @@ fn run(soffice: &Path, dir: &Path, inputs: &[PathBuf]) -> Result<(), String> {
     // A private UserInstallation lets this run while the LibreOffice GUI is
     // open (soffice otherwise refuses a second instance), and keeps any
     // copy, the managed one included, from writing a profile into the home.
-    let profile = url::Url::from_file_path(dir.join("profile"))
+    // It is the hardened one (`profile.rs`); failing to write it fails the run.
+    let profile_dir = dir.join("profile");
+    super::profile::write(&profile_dir)?;
+    let profile = url::Url::from_file_path(&profile_dir)
         .map_err(|_| "profile path not absolute".to_string())?;
     let mut child = crate::runtime::platform::command(soffice)
         .arg(format!("-env:UserInstallation={profile}"))
