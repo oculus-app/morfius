@@ -1,11 +1,6 @@
 //! A CLI is not started beside project config the app did not write
 //! (`agents::workspace`): C-06 and N-03.
 
-use std::sync::Arc;
-
-use crate::harness::child::ThreadSpawn;
-use crate::harness::claude::{ClaudeSession, ClaudeSpawn};
-use crate::harness::requests::PermissionMode;
 use crate::test_support::Scratch;
 
 use super::instructions::thread_cwd;
@@ -32,9 +27,17 @@ fn opencode_does_not_start_on_a_project_config_an_agent_planted() {
     assert!(error.contains(".opencode"), "{error}");
 }
 
-/// Claude Code's project settings carry hooks it runs outside its sandbox.
+/// Claude Code's project settings carry hooks it runs outside its sandbox. On
+/// Windows it has no sandbox, so it is refused before this check.
+#[cfg(not(windows))]
 #[test]
 fn claude_does_not_start_on_settings_an_agent_planted() {
+    use std::sync::Arc;
+
+    use crate::harness::child::ThreadSpawn;
+    use crate::harness::claude::{ClaudeSession, ClaudeSpawn};
+    use crate::harness::requests::PermissionMode;
+
     let data = planted("launch-claude-planted", ".claude/settings.local.json");
     let spawn = |one_off| ClaudeSpawn {
         base: ThreadSpawn {
