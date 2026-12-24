@@ -4,7 +4,8 @@
 //! else). The path is model output, so both check it as `file_view` does:
 //! the library and the agents' `outputs/` and `attachments/`, judged again
 //! once links are resolved, and never a program: a `.command`, an `.app`'s
-//! contents or an executable file is refused (`program`). See docs/viewers.md.
+//! contents or an executable with no extension is refused (`program`). See
+//! docs/viewers.md.
 
 #[cfg(target_os = "macos")]
 mod macos;

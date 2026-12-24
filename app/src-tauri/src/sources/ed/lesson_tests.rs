@@ -701,6 +701,34 @@ fn a_workspace_that_unpacks_past_the_budget_is_refused_before_anything_is_kept()
     assert_eq!(ok.read(&last).unwrap().len(), each);
 }
 
+/// `zip` with every entry's header claiming one byte (the uncompressed size
+/// in its central directory record).
+fn claiming_one_byte(mut zip: Vec<u8>) -> Vec<u8> {
+    let records: Vec<usize> = zip
+        .windows(4)
+        .enumerate()
+        .filter(|(_, w)| *w == b"PK\x01\x02")
+        .map(|(at, _)| at)
+        .collect();
+    for at in records {
+        zip[at + 24..at + 28].copy_from_slice(&1u32.to_le_bytes());
+    }
+    zip
+}
+
+#[test]
+fn a_file_skipped_for_its_real_size_still_counts_towards_the_budget() {
+    let each = MAX_ENTRY_BYTES as usize + 2;
+    let one = claiming_one_byte(zeros_zip(1, each));
+    let opened = Workspace::open(std::io::Cursor::new(one)).unwrap();
+    assert!(opened.files.is_empty());
+    assert_eq!(opened.skipped.len(), 1, "{:?}", opened.skipped);
+
+    let many = claiming_one_byte(zeros_zip(14, each));
+    let refused = Workspace::open(std::io::Cursor::new(many)).err().unwrap();
+    assert!(refused.contains("unpacked"), "{refused}");
+}
+
 #[test]
 fn a_workspace_with_too_many_entries_is_refused() {
     let names: Vec<String> = (0..=MAX_ENTRIES).map(|i| format!("f/{i}.txt")).collect();

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { externalTarget } from "@/lib/browser/target";
+import { externalTarget, systemTarget } from "@/lib/browser/target";
 
 const RELEASE = "tauri://localhost/";
 const DEV = "http://localhost:1420/";
@@ -63,5 +63,19 @@ describe("externalTarget", () => {
     expect(externalTarget("https://[::1", RELEASE)).toBeNull();
     expect(externalTarget(null, RELEASE)).toBeNull();
     expect(externalTarget(undefined, RELEASE)).toBeNull();
+  });
+});
+
+describe("systemTarget", () => {
+  test("an email or phone link goes to the system", () => {
+    expect(systemTarget("mailto:tutor@uni.example?subject=Lab 3")).toBe("mailto:tutor@uni.example?subject=Lab%203");
+    expect(systemTarget(" MAILTO:tutor@uni.example")).toBe("mailto:tutor@uni.example");
+    expect(systemTarget("tel:+61390000000")).toBe("tel:+61390000000");
+  });
+
+  test("nothing else does", () => {
+    for (const href of ["https://evil.example/", "file:///etc/passwd", "javascript:alert(1)", "zoommtg://x", "/subject/1", "#top", "", null, undefined]) {
+      expect(systemTarget(href)).toBeNull();
+    }
   });
 });

@@ -7,7 +7,7 @@
  * the net misses navigates the whole window (`docs/shell.md`).
  *
  * Returns the absolute http(s) address of a link that leaves the app, or null
- * for one that stays in it (a route, a hash, `mailto:`).
+ * for any other (a route, a hash, `mailto:`: `systemTarget`).
  */
 export function externalTarget(
   href: string | null | undefined,
@@ -25,4 +25,19 @@ export function externalTarget(
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   if (page.protocol === url.protocol && page.host === url.host) return null;
   return url.href;
+}
+
+/**
+ * The address of a link another app handles, a `mailto:` or a `tel:`, or null.
+ * The window's native guard refuses both, so the click net hands them to the
+ * system.
+ */
+export function systemTarget(href: string | null | undefined): string | null {
+  if (!href) return null;
+  try {
+    const url = new URL(href);
+    return url.protocol === "mailto:" || url.protocol === "tel:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }

@@ -14,7 +14,8 @@ import { OpenOutsideButton, useDefaultApp } from "./OpenOutside";
  * file's name, its kind and size, then **Open in *App*** (the one click that
  * leaves Oculus) and Show in Finder. A skill's file has no Open: the
  * commands take data-dir paths only; nor has an archive's entry in the view
- * cache, which Rust never hands to another app. The buttons sit either
+ * cache, which Rust never hands to another app; nor has a file Rust refuses
+ * to open (a program), whose reason is on the page. The buttons sit either
  * side of the centre, so the app's name arriving moves nothing else.
  * `reason` says why a file of a kind that has a viewer can't be shown (an
  * e-book with DRM).
@@ -25,6 +26,7 @@ export function NoViewer({ name, source, reason }: { name: string; source: Previ
   const library = source.kind === "library";
   const opens = library && !inViewCache(source.path);
   const [problem, setProblem] = useState<string | null>(null);
+  const { app, refusal } = useDefaultApp(opens ? source.path : null);
   const size = useSize(library ? source.path : null, setProblem);
 
   const reveal = (
@@ -54,29 +56,23 @@ export function NoViewer({ name, source, reason }: { name: string; source: Previ
         </p>
       </div>
       {reason && <p className="max-w-96 text-[12.5px] text-muted-foreground">{reason}</p>}
-      {opens ? (
+      {opens && !refusal ? (
         <div className="grid w-full max-w-[480px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
           <div className="flex min-w-0 justify-end">
-            <OpenOutsideBy path={source.path} onProblem={setProblem} />
+            <OpenOutsideButton path={source.path} app={app} onProblem={setProblem} />
           </div>
           <div className="flex min-w-0 justify-start">{reveal}</div>
         </div>
       ) : (
         reveal
       )}
-      {problem && (
+      {(problem ?? refusal) && (
         <p role="alert" className="max-w-96 text-[12.5px] text-destructive">
-          {problem}
+          {problem ?? refusal}
         </p>
       )}
     </div>
   );
-}
-
-/** The button, with `default_app` asked once for this page. */
-function OpenOutsideBy({ path, onProblem }: { path: string; onProblem: (problem: string | null) => void }) {
-  const app = useDefaultApp(path);
-  return <OpenOutsideButton path={path} app={app} onProblem={onProblem} />;
 }
 
 /** The file's size from `file_view`, once per page; a refusal (gone, outside

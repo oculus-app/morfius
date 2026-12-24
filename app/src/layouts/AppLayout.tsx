@@ -9,9 +9,10 @@ import { EventDialog } from "@/components/calendar/EventDialog";
 import {
   browser,
   browseId,
+  openExternal,
   stepZoom,
 } from "@/lib/browser";
-import { externalTarget } from "@/lib/browser/target";
+import { externalTarget, systemTarget } from "@/lib/browser/target";
 import { useActivityPing } from "@/hooks/backend/useActivityPing";
 import { useCalendarAutoSync } from "@/hooks/backend/useCalendarAutoSync";
 import { useJobAudit } from "@/hooks/agents/useJobAudit";
@@ -85,17 +86,21 @@ export default function AppLayout() {
   // in-app page in the side panel; ⌘-click opens it as a tab of its own
   // (`openLink`). The href is resolved the way WebKit resolves it, so a
   // spelling a prefix test misses (`https:host`, ` https://host`) cannot
-  // navigate the window.
+  // navigate the window. A `mailto:` or `tel:` goes to the system's own app.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0) return;
       const anchor = (e.target as HTMLElement | null)?.closest?.("a[href]") as
         | HTMLAnchorElement
         | null;
-      const target = externalTarget(
-        anchor?.getAttribute("href"),
-        document.baseURI,
-      );
+      const href = anchor?.getAttribute("href");
+      const system = systemTarget(href);
+      if (system) {
+        e.preventDefault();
+        void openExternal(system, true);
+        return;
+      }
+      const target = externalTarget(href, document.baseURI);
       if (!target) return;
       e.preventDefault();
       void openLink(target, e.metaKey || e.ctrlKey);

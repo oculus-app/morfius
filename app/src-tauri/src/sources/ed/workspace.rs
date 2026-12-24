@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 /// A file bigger than this is left out of the library and named in the log.
 pub const MAX_ENTRY_BYTES: u64 = 20 * 1024 * 1024;
 
-/// What a workspace may hold in all: the zip as downloaded, and the kept
-/// files once unpacked. A student's code is far under it; a zip that is not
+/// What a workspace may hold in all: the zip as downloaded, and what is
+/// unpacked from it. A student's code is far under it; a zip that is not
 /// is refused whole, so a hostile or runaway tree cannot fill the disk.
 pub const MAX_WORKSPACE_BYTES: u64 = 256 * 1024 * 1024;
 
@@ -56,8 +56,8 @@ pub struct Workspace<R: Read + Seek> {
 
 impl<R: Read + Seek> Workspace<R> {
     /// Refused, with a sentence for the log: not a zip, more than
-    /// [`MAX_ENTRIES`] entries, or more than [`MAX_WORKSPACE_BYTES`] of kept
-    /// files once unpacked.
+    /// [`MAX_ENTRIES`] entries, or more than [`MAX_WORKSPACE_BYTES`] once
+    /// unpacked.
     pub fn open(zip: R) -> Result<Self, String> {
         let mut archive = zip::ZipArchive::new(zip)
             .map_err(|e| format!("the workspace download is not a zip: {e}"))?;
@@ -74,7 +74,7 @@ impl<R: Read + Seek> Workspace<R> {
             )
         };
         let (mut files, mut skipped) = (Vec::new(), Vec::new());
-        let (mut declared, mut total) = (0u64, 0u64);
+        let (mut declared, mut inflated) = (0u64, 0u64);
         for index in 0..archive.len() {
             let entry = archive
                 .by_index(index)
@@ -115,16 +115,18 @@ impl<R: Read + Seek> Workspace<R> {
             }
             let held = std::io::copy(&mut entry.take(MAX_ENTRY_BYTES + 1), &mut std::io::sink())
                 .map_err(|e| format!("{path}: unreadable in the zip: {e}"))?;
+            // Before the skip below: a file left out was still unpacked to
+            // here, and a zip of those must not unpack without end.
+            inflated += held;
+            if inflated > MAX_WORKSPACE_BYTES {
+                return Err(too_big());
+            }
             if held > MAX_ENTRY_BYTES {
                 skipped.push(Skipped {
                     path,
                     reason: "over 20 MB",
                 });
                 continue;
-            }
-            total += held;
-            if total > MAX_WORKSPACE_BYTES {
-                return Err(too_big());
             }
             files.push(WorkspaceFile { path, index });
         }

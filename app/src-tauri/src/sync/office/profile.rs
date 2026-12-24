@@ -10,18 +10,20 @@ use std::path::Path;
 /// `registrymodifications.xcu`: each `<item>` is one setting, as LibreOffice's
 /// own Options dialog would write it.
 ///
-/// - macros and active content (OLE, DDE) off, whatever the document claims;
+/// - macros and OLE automation off, whatever the document claims;
 /// - links updated never when a document opens (Writer, Calc);
 /// - no link whose document is not in a trusted location is followed, which
 ///   is what stops a linked picture from reading a local file;
 /// - every HTTP and HTTPS request goes to a proxy on a closed port (`9`,
 ///   the discard service), so a URL in a document, or a linked picture, has
 ///   nowhere to be fetched from.
+///
+/// `DisableActiveContent` stays unset: an equation and a chart are embedded
+/// objects to LibreOffice, and it drops them from the PDF without an error.
 const SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>true</value></prop></item>
-<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableActiveContent" oor:op="fuse"><value>true</value></prop></item>
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableOLEAutomation" oor:op="fuse"><value>true</value></prop></item>
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true</value></prop></item>
 <item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>2</value></prop></item>
@@ -59,7 +61,7 @@ mod tests {
         for setting in [
             r#"oor:name="MacroSecurityLevel" oor:op="fuse"><value>3<"#,
             r#"oor:name="DisableMacrosExecution" oor:op="fuse"><value>true<"#,
-            r#"oor:name="DisableActiveContent" oor:op="fuse"><value>true<"#,
+            r#"oor:name="DisableOLEAutomation" oor:op="fuse"><value>true<"#,
             r#"oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true<"#,
             r#"oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>2<"#,
             r#"oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>2<"#,

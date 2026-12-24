@@ -771,9 +771,9 @@ leaves the last whole lesson.
 - Zip entries are read with `enclosed_name` (an escaping path is refused and
   logged); directories, dotfiles, dot-directories and `__MACOSX` are dropped,
   and a file over 20 MB is skipped with a log line. A zip is refused whole
-  when it has more than 10,000 entries or its kept files total over 256 MB
-  unpacked (`Workspace::open`, which counts what each entry really inflates
-  to, not what its header claims, before anything is written); the Resync
+  when it has more than 10,000 entries or unpacks to over 256 MB
+  (`Workspace::open`, which counts what each entry really inflates to, kept
+  or skipped, not what its header claims, before anything is written); the Resync
   fails with that sentence as a `warning` and the folder is left as it was.
   The kept files are then read out of the zip one at a time, so no more than
   one file (20 MB) is in memory. Each file is stored at

@@ -189,11 +189,12 @@ without one, and the sync converts each such file again alone
   another person's file, and under a stock profile a linked picture at a
   `file://` path is drawn into the PDF that is stored and parsed. Each run's
   fresh `UserInstallation` is seeded with a `registrymodifications.xcu`
-  that turns macros and active content off, never updates links on open
+  that turns macros and OLE automation off, never updates links on open
   (Writer, Calc), blocks links from untrusted locations
   (`BlockUntrustedRefererLinks`, which stops that picture) and points every
   HTTP(S) request at a proxy on a closed port, so a URL a document names is
-  never fetched. If the profile cannot be written the run fails, as any
+  never fetched. `DisableActiveContent` stays unset: it drops equations and
+  charts from the PDF. If the profile cannot be written the run fails, as any
   failed conversion does; there is no second, unhardened attempt.
 - **One run at a time.** Each call waits its turn on one process-wide
   lock (`convert::in_turn`); `soffice` holds several hundred MB, which

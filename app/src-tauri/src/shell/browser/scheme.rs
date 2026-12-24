@@ -39,7 +39,9 @@ pub fn may_navigate(url: &url::Url) -> bool {
 /// (`tauri://localhost`, WebView2's `tauri.localhost`, the dev server in a
 /// debug build) and the frames its CSP names (`frame-src` in
 /// `tauri.conf.json`: the loopback media server and Vimeo's player), plus the
-/// empty frames the markdown viewers build.
+/// empty frames the markdown viewers build. The hook does not say which frame
+/// asks, so the window itself may go to those addresses too. `mailto:` and
+/// `tel:` never get here: `AppLayout`'s click net hands them to the system.
 pub fn may_navigate_app(url: &url::Url) -> bool {
     let host = url
         .host_str()

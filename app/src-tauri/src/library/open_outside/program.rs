@@ -6,8 +6,8 @@
 
 use std::path::{Component, Path};
 
-/// Extensions that start a program, an installer or a script host, on any of
-/// the three systems. Compared lower-case, after trailing dots and spaces
+/// Extensions that start a program, an installer or a script host, mount a
+/// disk image or follow a link to one, on any of the three systems. Compared lower-case, after trailing dots and spaces
 /// (which Windows ignores) are cut.
 const PROGRAM_EXTENSIONS: &[&str] = &[
     // macOS
@@ -29,6 +29,12 @@ const PROGRAM_EXTENSIONS: &[&str] = &[
     "xpc",
     "kext",
     "fileloc",
+    "inetloc",
+    "webloc",
+    "ftploc",
+    "mobileconfig",
+    "iso",
+    "img",
     "service",
     "wflow",
     // Windows
@@ -68,6 +74,18 @@ const PROGRAM_EXTENSIONS: &[&str] = &[
     "jar",
     "jnlp",
     "cab",
+    "chm",
+    "xll",
+    "vhd",
+    "vhdx",
+    "settingcontent-ms",
+    "library-ms",
+    "search-ms",
+    // Script hosts on any system
+    "py",
+    "pyw",
+    "pyc",
+    "pyz",
     // Linux
     "desktop",
     "appimage",
@@ -116,7 +134,7 @@ pub fn refuse_program(shown: &Path, file: &Path) -> Result<(), String> {
         return refused("is a program or a script");
     }
     #[cfg(unix)]
-    {
+    if !has_type(file) {
         use std::os::unix::fs::PermissionsExt;
         let executable = std::fs::metadata(file)
             .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0);
@@ -125,6 +143,19 @@ pub fn refuse_program(shown: &Path, file: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Whether the system picks an app by `file`'s extension. Without one, macOS
+/// runs a file with an execute bit in Terminal; with one it never does, and
+/// the bit means nothing: exFAT and FAT volumes report it on every file. A
+/// space in it, or nothing after the dot, makes it no extension to macOS.
+#[cfg(unix)]
+fn has_type(file: &Path) -> bool {
+    file.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        !e.is_empty()
+            && e.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+    })
 }
 
 #[cfg(test)]
@@ -151,6 +182,13 @@ mod tests {
             "x.desktop",
             "x.AppImage",
             "x.sh",
+            "x.inetloc",
+            "x.webloc",
+            "x.mobileconfig",
+            "x.iso",
+            "x.pyw",
+            "x.chm",
+            "x.SettingContent-ms",
             "x.docx.command",
             // Windows drops trailing dots and spaces before it looks at the type.
             "x.exe.",
@@ -203,16 +241,30 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn an_executable_file_is_refused_with_or_without_an_extension() {
+    fn an_executable_file_is_refused_only_when_it_has_no_extension() {
         use std::os::unix::fs::PermissionsExt;
         let dir = Scratch::new("open-program");
-        for name in ["run", "slides.pdf"] {
+        let executable = |name: &str| {
             let file = dir.join(name);
             write_creating(&file, "#!/bin/sh\necho hi\n");
             assert!(!refused(name, &file), "{name} is not executable yet");
             std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
-            let why = refuse_program(Path::new(name), &file).unwrap_err();
-            assert!(why.contains("marked executable"), "{why}");
+            refuse_program(Path::new(name), &file)
+        };
+        // Launch Services hands each of these to Terminal.
+        for name in [
+            "run",
+            ".hidden",
+            "Week 1. Intro notes",
+            "a.b.",
+            "slides.pdf ",
+        ] {
+            let why = executable(name).unwrap_err();
+            assert!(why.contains("marked executable"), "{name}: {why}");
+        }
+        // As every file on an exFAT volume looks.
+        for name in ["slides.pdf", "notes.docx", "deck.key", "model.blend"] {
+            assert_eq!(executable(name), Ok(()), "{name}");
         }
     }
 }

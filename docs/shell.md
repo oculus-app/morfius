@@ -391,7 +391,8 @@ while Ctrl+Shift+Z is Redo.
   URL parser, as WebKit would (`externalTarget`,
   `app/src/lib/browser/target.ts`): `https:host`, ` https://host` and
   `https:\\host` are web links too, and a link in synced content (a PDF's link
-  layer) must not slip past it. The window has a native backstop
+  layer) must not slip past it. A `mailto:` or `tel:` link goes to the
+  system's app for it (`systemTarget`). The window has a native backstop
   ([viewers.md](./viewers.md#the-in-app-browser-is-a-native-page-per-tab-owned-by-rust)).
   `openLink`
   (`app/src/lib/shell/tabRouters.ts`) puts the page in the side panel, and

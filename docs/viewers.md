@@ -427,12 +427,16 @@ app's name arrives:
   `attachments/`, judged again once links resolve) and hands it to that
   app, unless the system would run it rather than show it
   (`refuse_program`, `app/src-tauri/src/library/open_outside/program.rs`): a
-  `.command`, `.terminal`, `.exe`, `.bat`, `.lnk`, `.pkg`, `.jar` or other
-  program or script type (after the trailing dots and spaces Windows ignores
-  are cut), anything inside an `.app` bundle, and on Unix any file with an
-  execute bit, which an agent can set on its own output. A file's name comes
-  from the course's author and its bytes may come from a model, so these are
-  refused with a sentence, and `default_app` says the same. A failure is said under the buttons (`role="alert"`), never a toast.
+  `.command`, `.terminal`, `.exe`, `.bat`, `.lnk`, `.pkg`, `.jar`, `.py` or
+  other program, script, disk image or link-file type (after the trailing dots
+  and spaces Windows ignores are cut), anything inside an `.app` bundle, and
+  on Unix a file with an execute bit and no extension, which macOS runs in
+  Terminal. With an extension the bit is ignored: macOS opens the file by its
+  type, and exFAT and FAT volumes report the bit on every file. A file's name
+  comes from the course's author and its bytes may come from a model, so these
+  are refused with a sentence. `default_app` refuses the same files, and the
+  page then says why and has no Open button. A failure is said under the
+  buttons (`role="alert"`), never a toast.
   `OpenOutside.tsx` is the one module in `app/src` that names
   `open_outside` (`app/tests/repo/filesStayInApp.test.ts`).
 - **Show in Finder** (`revealPreview`), which only selects the file.
@@ -1784,7 +1788,8 @@ without a dark theme retain their own colours.
   debug build), `about:blank`/`srcdoc`, `http://127.0.0.1:<port>` and
   `https://player.vimeo.com` — the frames the CSP's `frame-src` names — and
   nothing else. A link that gets past `AppLayout`'s click net therefore cannot
-  replace the window with a remote page; the refusal is logged.
+  replace the window with a remote page, Vimeo's player excepted: the hook does
+  not say which frame asks. The refusal is logged.
 
 ### Downloads wait for a destination while their bytes arrive
 
