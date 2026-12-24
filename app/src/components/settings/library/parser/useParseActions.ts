@@ -6,23 +6,16 @@ interface ParseActionsInput {
   settings: ParseSettings | null;
   applySettings: (next: ParseSettings) => void;
   setError: Dispatch<SetStateAction<string | null>>;
-  urlDraft: string;
-  runProbe: (url?: string) => Promise<void>;
 }
 
-/** The engine switch, endpoint and certificate toggle: every write on this
- *  page but the MinerU token, which is `useMineruKey`'s. */
+/** The engine switch and certificate toggle: every write on this page but the
+ *  MinerU token (`useMineruKey`'s) and the address (`useEngineUrl`'s). */
 export function useParseActions({
   settings,
   applySettings,
   setError,
-  urlDraft,
-  runProbe,
 }: ParseActionsInput) {
   const [switching, setSwitching] = useState(false);
-
-  const [urlNote, setUrlNote] = useState<string | null>(null);
-  const [savingUrl, setSavingUrl] = useState(false);
 
   const [savingCert, setSavingCert] = useState(false);
   const [certError, setCertError] = useState<string | null>(null);
@@ -38,21 +31,6 @@ export function useParseActions({
       setError(String(cause));
     } finally {
       setSwitching(false);
-    }
-  };
-
-  // Not guarded on non-empty: an empty field clears the override.
-  const saveUrl = async () => {
-    setUrlNote(null);
-    setSavingUrl(true);
-    try {
-      applySettings(await invoke<ParseSettings>("parse_set_engine_url", { url: urlDraft.trim() }));
-      await runProbe();
-    } catch (cause) {
-      console.error("parse endpoint change failed", cause);
-      setUrlNote(String(cause));
-    } finally {
-      setSavingUrl(false);
     }
   };
 
@@ -73,12 +51,9 @@ export function useParseActions({
 
   return {
     switching,
-    urlNote,
-    savingUrl,
     savingCert,
     certError,
     choose,
-    saveUrl,
     setAcceptExpired,
   };
 }

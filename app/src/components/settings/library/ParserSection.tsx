@@ -1,8 +1,10 @@
+import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
+import { EngineUrlRow } from "../shared/EngineUrlRow";
+import { useEngineUrl } from "../shared/useEngineUrl";
 import { tokenish } from "@/lib/pipeline/parseState";
 import { expiryDate } from "@/lib/pipeline/resultCert";
 import { useMineruKey } from "@/hooks/keys/useMineruKey";
@@ -10,6 +12,7 @@ import { useParseStore } from "@/stores/sync/parseStore";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { OfficeRow } from "./parser/OfficeRow";
 import { ProbeLine } from "./parser/ProbeLine";
+import type { ParseSettings } from "./parser/types";
 import { useLocalProbe } from "./parser/useLocalProbe";
 import { useParseActions } from "./parser/useParseActions";
 import { useParseSettings } from "./parser/useParseSettings";
@@ -27,13 +30,25 @@ export function ParserSection() {
     applySettings,
     error,
     setError,
-    urlDraft,
-    setUrlDraft,
     cert,
   } = useParseSettings();
   const { probe, probing, probeError, runProbe } = useLocalProbe(settings?.engine);
-  const { switching, urlNote, savingUrl, savingCert, certError, choose, saveUrl, setAcceptExpired } =
-    useParseActions({ settings, applySettings, setError, urlDraft, runProbe });
+  const { switching, savingCert, certError, choose, setAcceptExpired } = useParseActions({
+    settings,
+    applySettings,
+    setError,
+  });
+  const url = useEngineUrl({
+    scope: "parse",
+    settings,
+    onSaved: useCallback(
+      (next: ParseSettings) => {
+        applySettings(next);
+        void runProbe();
+      },
+      [applySettings, runProbe],
+    ),
+  });
   const tokenField = useMineruKey({
     onSaved: () =>
       setSettings((prev) => (prev ? { ...prev, credentials_ready: true, credentials_error: null } : prev)),
@@ -152,39 +167,13 @@ export function ParserSection() {
           </div>
         ) : null}
 
-        {isLocal ? (
-          <div className="py-2">
-            <div className="settings-row flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs text-foreground">Server address</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Empty uses {settings?.default_base_url ?? "the default"}.
-                </p>
-              </div>
-              <div className="settings-actions flex items-center gap-2">
-                <Input
-                  aria-label="MinerU server address"
-                  type="url"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={urlDraft}
-                  onChange={(event) => setUrlDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") void saveUrl();
-                  }}
-                  placeholder={settings?.default_base_url ?? ""}
-                  className="h-7 w-56 text-xs"
-                />
-                <Button size="xs" disabled={savingUrl} onClick={() => void saveUrl()}>
-                  {savingUrl ? "Saving…" : "Save"}
-                </Button>
-              </div>
-            </div>
-            {urlNote ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-destructive">{urlNote}</p>
-            ) : null}
-          </div>
-        ) : null}
+        <EngineUrlRow
+          url={url}
+          settings={settings}
+          label={isLocal ? "Server address" : "API address"}
+          ariaLabel={isLocal ? "MinerU server address" : "MinerU API address"}
+          sends={isLocal ? "every PDF" : "your MinerU token and every PDF"}
+        />
 
         {isLocal ? (
           <div className="py-2">
@@ -197,7 +186,7 @@ export function ParserSection() {
                 variant="outline"
                 size="xs"
                 disabled={probing}
-                onClick={() => void runProbe(urlDraft)}
+                onClick={() => void runProbe(url.draft)}
               >
                 {probing ? "Checking…" : "Check"}
               </Button>

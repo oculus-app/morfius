@@ -1,6 +1,7 @@
 //! Which backend parses, read from the `parse` settings row.
 
 use super::{ParseError, Parser};
+use crate::providers::engine_url::{self, Problem, Which};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -72,8 +73,12 @@ impl CredentialSource {
 #[derive(Debug, Clone)]
 pub struct ParseConfig {
     pub engine: Engine,
-    /// API root for the chosen engine, overridable from the settings blob.
+    /// API root for the chosen engine: the address the student confirmed in
+    /// Settings, else the default. Never the settings blob's `engineUrl`,
+    /// which an agent can edit (`crate::providers::engine_url`).
     pub base_url: String,
+    /// Set when `base_url` must not be used yet; `ensure_url` refuses then.
+    pub(crate) url_problem: Option<Problem>,
     pub credentials: CredentialSource,
     /// Download results through the CDN's expired certificate (see
     /// `super::mineru::result_tls`). Off unless the student turns it on.
@@ -98,6 +103,20 @@ pub(super) struct StoredParseSettings {
     pub(super) accept_expired_result_cert: Option<bool>,
 }
 
+impl ParseConfig {
+    /// A client is built only from a config whose address is settled: the
+    /// student confirmed it, or it is the default. Checked where a client
+    /// takes a token or a PDF, so no path skips it.
+    pub fn ensure_url(&self) -> Result<(), ParseError> {
+        match &self.url_problem {
+            None => Ok(()),
+            Some(problem) => Err(ParseError::EngineAddress(
+                problem.describe("the MinerU server"),
+            )),
+        }
+    }
+}
+
 impl StoredParseSettings {
     /// Only an explicit opt-in excuses an expired certificate: missing or
     /// unreadable is off, so a result download is checked like any other.
@@ -110,23 +129,35 @@ impl StoredParseSettings {
 /// or nonsense settings resolve to the cloud default.
 pub fn parse_config() -> ParseConfig {
     let stored = stored_settings().unwrap_or_default();
+    config_from(stored, engine_url::confirmed(Which::Parse))
+}
+
+/// `parse_config` with its two inputs given: the `parse` row, and the address
+/// the student confirmed.
+pub(super) fn config_from(
+    stored: StoredParseSettings,
+    confirmed: Result<Option<keyd_core::engine_url::Record>, String>,
+) -> ParseConfig {
     let accept_expired_result_cert = stored.accepts_expired_result_cert();
     let engine = stored
         .engine
         .as_deref()
         .and_then(Engine::parse)
         .unwrap_or(Engine::Cloud);
-    let base_url = stored
-        .engine_url
-        .filter(|u| !u.trim().is_empty())
-        .unwrap_or_else(|| engine.default_base_url().to_string());
+    let resolved = engine_url::resolve_with(
+        confirmed,
+        engine.as_str(),
+        engine.default_base_url(),
+        stored.engine_url.as_deref(),
+    );
     let credentials = match engine {
         Engine::Cloud => CredentialSource::Keychain,
         Engine::Local => CredentialSource::None,
     };
     ParseConfig {
         engine,
-        base_url,
+        base_url: resolved.base_url,
+        url_problem: resolved.problem,
         credentials,
         accept_expired_result_cert,
     }
@@ -138,6 +169,7 @@ pub fn parse_config() -> ParseConfig {
 /// is not running is the first parse's `Offline`, not a construction error.
 pub fn backend() -> Result<Box<dyn Parser>, ParseError> {
     let config = parse_config();
+    config.ensure_url()?;
     match config.engine {
         Engine::Cloud => Ok(Box::new(super::mineru::client::MinerUCloud::with_config(
             &config,
@@ -154,6 +186,7 @@ static CACHED: Mutex<Option<(PathBuf, Option<StoredParseSettings>)>> = Mutex::ne
 
 /// Drop the cached `parse` settings row after a settings command updates it.
 pub(super) fn invalidate_config_cache() {
+    engine_url::invalidate();
     *CACHED.lock().unwrap_or_else(|p| p.into_inner()) = None;
 }
 

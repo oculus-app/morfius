@@ -32,6 +32,9 @@ pub enum ParseError {
     /// `oculus-keyd`, which holds the token, refused this process or could not
     /// use its vault. Latching: every request goes through it.
     Broker(String),
+    /// The API root is not one the student confirmed, or the confirmation
+    /// could not be read. Nothing was sent. Latching: every file would hit it.
+    EngineAddress(String),
     /// The backend refused the token. Latching: every other file would too.
     RejectedCredentials { code: Option<String>, expired: bool },
     /// The daily allowance is spent; repairs itself at the next reset.
@@ -62,6 +65,7 @@ impl ParseError {
             ParseError::MissingCredentials => "missing_credentials",
             ParseError::UnreadableCredentials(_) => "unreadable_credentials",
             ParseError::Broker(_) => "credential_broker",
+            ParseError::EngineAddress(_) => "engine_address",
             ParseError::RejectedCredentials { .. } => "rejected_credentials",
             ParseError::QuotaExhausted => "quota_exhausted",
             ParseError::Offline(_) => "offline",
@@ -86,6 +90,7 @@ impl ParseError {
             | ParseError::UnreadableCredentials(_)
             | ParseError::Broker(_) => true,
             ParseError::MissingCredentials
+            | ParseError::EngineAddress(_)
             | ParseError::RejectedCredentials { .. }
             | ParseError::TooLarge { .. }
             | ParseError::Document { .. }
@@ -101,6 +106,7 @@ impl ParseError {
             ParseError::MissingCredentials
                 | ParseError::UnreadableCredentials(_)
                 | ParseError::Broker(_)
+                | ParseError::EngineAddress(_)
                 | ParseError::RejectedCredentials { .. }
                 | ParseError::QuotaExhausted
                 | ParseError::VersionMismatch { .. }
@@ -129,6 +135,7 @@ impl fmt::Display for ParseError {
                 "oculus-keyd, which holds the MinerU token, could not send this request: \
                  {detail}"
             ),
+            ParseError::EngineAddress(why) => f.write_str(why),
             ParseError::RejectedCredentials { code, expired } => {
                 let code = code
                     .as_deref()

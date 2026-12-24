@@ -341,6 +341,19 @@ through `oculus studio components|themes promote`, which keeps the old text
 in `.history/`; the sandbox cannot tell the CLI from a direct edit, so that
 is a skill rule, a speed bump like the `sqlite3` deny, not a wall.
 
+**An engine's address is not in the database the sandbox holds.** `oculus.db`
+stays writable, so anything an agent could aim at a server of its own must not
+be read from it: the address the MinerU token, the Voyage key and the PDFs go
+to is kept in keyd's vault, which every deny list covers (`vault.bin*`), and
+keyd takes a change to it from the app alone
+([parsing.md](./parsing.md#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)).
+The `oculus` CLI has no command that sets one and keyd refuses its attempt;
+nothing in any CLI's sandbox, rules or approvals needs to name it. An
+`engineUrl` an agent writes into the `parse` or `embed` row is not used: the
+next parse or embed stops with `engine_address` until the student clears it in
+Settings. No Tauri command an agent can reach sets one (only the main webview
+holds the commands, and the widget and generated-UI frames call none).
+
 **Database access through the CLI.** Claude merges `Edit(...)` denies into its
 sandbox's `denyWrite`, so an `oculus.db*` deny would cancel the grant; instead
 `sqlite3` is denied by name (`Bash(sqlite3:*)`) — a speed bump, not a wall.
