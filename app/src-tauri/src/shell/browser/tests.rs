@@ -154,3 +154,78 @@ fn a_cookie_that_could_break_its_header_is_never_seeded() {
         );
     }
 }
+
+fn jarred(domain: &str, name: &str, value: &str) -> super::seed::Jarred {
+    super::seed::Jarred {
+        domain: domain.into(),
+        name: name.into(),
+        value: value.into(),
+    }
+}
+
+fn wanted(name: &str, value: &str, replace: bool) -> super::seed::Wanted {
+    super::seed::Wanted {
+        host: CANVAS_HOST.into(),
+        name: name.into(),
+        value: value.into(),
+        replace,
+    }
+}
+
+/// C-04: a sibling host plants `canvas_session` on the university's parent
+/// domain. Seeding must neither delete the student's own host copy nor leave
+/// the planted cookie the only one the tab sends.
+#[test]
+fn a_parent_cookie_of_another_value_never_costs_the_student_their_host_copy() {
+    use super::seed::{plan, Plan};
+
+    let planted = [
+        jarred(CANVAS_HOST, "canvas_session", "STUDENT"),
+        jarred("unimelb.edu.au", "canvas_session", "ATTACKER"),
+    ];
+    let stored = [wanted("canvas_session", "STUDENT", true)];
+    assert_eq!(
+        plan(&planted, &stored),
+        Plan::default(),
+        "the host copy stays, and nothing is set over the parent"
+    );
+
+    // The stored session is the one the parent holds (Canvas rotated onto
+    // it): the host copy would only shadow it, as before.
+    let rotated = [
+        jarred(CANVAS_HOST, "canvas_session", "OLD"),
+        jarred("unimelb.edu.au", "canvas_session", "NEW"),
+    ];
+    let stored = [wanted("canvas_session", "NEW", true)];
+    assert_eq!(
+        plan(&rotated, &stored),
+        Plan {
+            stale: vec![0],
+            fresh: vec![]
+        }
+    );
+}
+
+#[test]
+fn a_replacing_cookie_with_no_parent_copy_is_deleted_and_set() {
+    use super::seed::{plan, Plan};
+
+    let jar = [
+        jarred(CANVAS_HOST, "canvas_session", "OLD"),
+        jarred(CANVAS_HOST, "_csrf_token", "keep"),
+        jarred("unimelb.edu.au", "_ga", "x"),
+    ];
+    let stored = [
+        wanted("canvas_session", "NEW", true),
+        wanted("_csrf_token", "NEW", false),
+        wanted("log_session_id", "NEW", false),
+    ];
+    assert_eq!(
+        plan(&jar, &stored),
+        Plan {
+            stale: vec![0],
+            fresh: vec![0, 2]
+        },
+        "a name that does not replace is only set where the jar has none"
+    );
+}

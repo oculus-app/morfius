@@ -22,6 +22,7 @@ bridge per provider, one event stream, a timeline that only sees the stream.
 | Bridges: Claude (`claude -p`), Codex (`app-server`), opencode (`serve`), Antigravity (`agy acp`) | `app/src-tauri/src/harness/providers/claude/`, `app/src-tauri/src/harness/providers/codex/`, `app/src-tauri/src/harness/providers/opencode/`, `app/src-tauri/src/harness/providers/antigravity/` (`acp/`) |
 | Antigravity's account quota probe and window mapping | `app/src-tauri/src/harness/providers/antigravity/limits/` |
 | Protected library paths and the student's own files, including Antigravity's folder guard; each CLI's rendering (Claude's settings, Codex's writable roots, opencode's ruleset, what Rust answers agy); taking back the agy rules earlier versions wrote | `app/src-tauri/src/harness/protected.rs`, `app/src-tauri/src/harness/providers/claude/settings.rs`, `writable_roots` in `app/src-tauri/src/harness/providers/codex/mod.rs`, `app/src-tauri/templates/OPENCODE.template.json`, `app/src-tauri/src/harness/providers/antigravity/acp/policy.rs`, `app/src-tauri/src/harness/providers/antigravity/cleanup.rs` |
+| Refusing to start Claude Code or opencode beside workspace config the app did not write | `app/src-tauri/src/agents/workspace.rs`, `app/src-tauri/src/harness/manager/launch_tests.rs` |
 | Finding, installing, updating and signing in the CLIs | `app/src-tauri/src/harness/cli/discover/`, `app/src-tauri/src/harness/cli/install/`, `app/src-tauri/src/harness/cli/update/`, `app/src-tauri/src/harness/cli/signin/` |
 | …their frontend | `app/src/hooks/agents/useBridgeHealth.ts`, `app/src/hooks/agents/useSignInStatus.ts`, `app/src/components/settings/agents/InstallAgentDialog.tsx`, `app/src/components/settings/agents/UpdateAgents.tsx`, `app/src/components/harness/SignInDialog.tsx`, `app/src/pages/settings/integrations/AgentsPage.tsx` |
 | Hidden native processes, Windows job ownership and npm shim resolution | `app/src-tauri/src/runtime/platform/` |
@@ -219,11 +220,18 @@ never protected whole: the database's files, `agents/` and `studio/` are in
 it, so its rules name folders and one-segment file patterns, and a Claude
 `Edit` deny on the folder would cancel `allowWrite` for all three.
 
+The workspace's folders `workspace_dir_rels` names include `.opencode/`:
+opencode's server loads `agents/.opencode/opencode.json` beside the app's own
+config, so a file there from another bridge's thread would be a config the
+unsandboxed server runs. Claude's `Edit` deny, Antigravity's guard and Rust's
+request check refuse it; Codex's `workspace-write` roots the whole workspace,
+so a Codex shell can still plant one (open).
+
 | CLI | The own zone | `Course/` and `.oculus/` |
 | --- | --- | --- |
 | Claude | `<data>/courses` and the student's own entries at the top in `sandbox.filesystem.allowWrite`, their folders, `courses/` and Studio as `--add-dir` (from one read of the top level at launch, so the three agree); never the data dir itself, which holds `.oculus/` (the CLI grants an added folder's writes, not only its reads, measured on 2.1.332), so the library is read through a `Read(//<data>/**)` allow instead. A top-level entry made later is added with an `apply_flag_settings` control request before each send and after each tool result (`providers/claude/grants.rs`), so the next command in the same turn can write it; the file tools' write to a new top-level folder comes to Rust as a prompt and is allowed unseen. The CLI keeps a grant for the session and does not follow one that later became a symlink (measured). the folders `library_dirs` names (`.library-move/**`, `.oculus/canvas-session/**`, `.oculus/bin/**`, `.oculus/derived/**`) are `Edit` denies | `Edit(//<data>/courses/*/Course)` and `…/Course/**`, the same for `.oculus` (`*` is one segment, so a subject synced mid-thread is covered), plus `Edit(//<data>/courses/<code>/Course)` and `…/.oculus` named for each subject on disk at spawn, which makes the sandbox refuse moving that subject's folder; the CLI merges `Edit` denies into `denyWrite` |
 | Codex | The own entries on disk at the top of each subject and of the data dir (`layout::own_top_level`, no symlinks), one writable root each, read again for every `turn/start`'s `sandboxPolicy`: the app-server takes a sandbox policy per turn and no other way (`turn/settings/update` has no sandbox field), so an entry made mid-turn is a root from the next turn. Within the turn, its file tool's change and a `request_permissions` grant naming only own files are allowed unseen by Rust. In "Don't ask" Codex sends no approval callbacks, so there it cannot make a new folder at the top at all, by shell or file tool: the student makes it in Drive, and it is a root from the next turn. `workspace-write`'s roots cannot leave out a folder beneath them, so neither a subject's folder nor the data dir is ever a root, and a shell `mkdir` at the top is refused. A root cannot be swapped for a symlink to widen the grant (measured on 0.170 with `command/exec` and the turn's `sandboxPolicy`, no model): the sandbox refuses removing or renaming a folder root, and a file root swapped for a link is refused as written, after which Codex refuses every command while a root is a symlink ("symlinked writable roots are not supported"), so it checks its roots for each command and fails closed. A `grantRoot` an approved file change adds is a root like any other | Never a writable root |
-| opencode | `"*": "allow"` covers the top level, matched when the edit is made, so a new folder there is writable at once; `{{LIBRARY}}/.*` and each old state folder's name are denied after it, `.assets` re-allowed; `"{{LIBRARY}}/courses/*/*": "allow"` after the denies (opencode's `*` crosses `/`); the state folder's file denies are `{{LIBRARY}}/.oculus/*.json` and the like, which a file in the cwd, matched by its relative path, never meets. `{{LIBRARY}}/.library-move/**` and `…/.oculus/bin/**` are denied | `"{{LIBRARY}}/courses/*/Course"` and `…/Course/*`, the same for `.oculus`, all `deny`, after it; `{{LIBRARY}}/courses/**` denies the rest of `courses/` first. A crossing `*` also refuses a folder named `Course` deeper in the student's own files |
+| opencode | `edit` starts on `"*": "deny"`, then `<library>/*` allowed, so a new folder at the top is writable at once and nothing outside the library is. Every rule names the library as opencode matches an edit's path, from the filesystem root with no leading `/` (`{{LIBRARY_FROM_ROOT}}`, below). `<library>/.*` and each old state folder's name are denied after the allow, `.assets` re-allowed; `<library>/courses/*/*` is allowed after the denies (opencode's `*` crosses `/`); the state folder's file denies are `<library>/.oculus/*.json` and the like. `<library>/.library-move/**` and `…/.oculus/bin/**` are denied. The workspace (`.oculus/agents/`, the cwd) is allowed after those, less its `opencode.json`, `skills/`, `skills-installed/`, `.claude/`, `.agents/` and `.opencode/` | `<library>/courses/*/Course` and `…/Course/*`, the same for `.oculus`, all `deny`, after it; `<library>/courses/**` denies the rest of `courses/` first. A crossing `*` also refuses a folder named `Course` deeper in the student's own files |
 | Antigravity | Rust allows requests naming only own files, at the top as in a subject, judged when agy asks. Native Auto can make the edit itself; the folder guard also refuses `.library-move/`, `.oculus/bin/`, any other dot-name at the top but `.oculus/` and `.assets/`, and the old state folders' names. | Rust refuses requests naming these folders, and the folder guard (`acp/guard.rs`) has macOS refuse the write itself, whoever approved it |
 
 **`courses/` itself is not held the same way everywhere.** The request
@@ -266,7 +274,27 @@ it.
   command string, allow-listing `oculus …` and `ls …` — it stops `rm -rf`, not
   a redirect. Rule shapes: a leading `"*": "deny"` beats every later allow;
   the *last* rule decides whether the tool is offered at all, so an allow comes
-  last; a path inside the session directory is written relative to it.
+  last. Two things are measured on 1.19.5 and the template depends on both:
+  - **`edit` is matched from the filesystem root, with no leading `/`.** A write to
+    `/Users/s/Library/…/Receipts/a.md` is matched as `Users/s/Library/…/Receipts/a.md`
+    when the data dir is in no git repo (opencode's project root is then `/`),
+    for a file in the cwd as for any other. So `config.rs` renders
+    `{{LIBRARY_FROM_ROOT}}` (the library without its leading `/`, and on
+    Windows without its drive, unmeasured) into every edit rule, and an
+    absolute pattern would never match. The rules start on `deny`, so a layout
+    they do not match fails closed: with the data dir inside a git repo the
+    path is relative to that repo's root, nothing matches, and opencode writes
+    nothing until the data dir is moved out. Reads are unaffected.
+  - **`external_directory` is matched as `<directory>/*`, absolute**, for any
+    file tool or `bash` path outside the cwd. It is `"*": "deny"` and
+    `{{LIBRARY}}/*` allowed, never `ask`: the bridge answers no permission
+    request. opencode's own allows for its tool-output folder come after the
+    config, so a truncated result stays readable; a skill's own files outside
+    `agents/` (a global `~/.claude/skills/x/`) are not.
+
+  The student's own `~/.zshrc`, a launch agent or a sibling folder named like
+  the library are refused by both; the tests render the template and decide
+  each path the way opencode does (`harness/providers/opencode/config.rs`).
 - **Antigravity** asks before every write and command in Ask and Don't ask.
   In native Auto, agy decides which requests to forward to Rust, and the
   folder guard refuses writes to the protected paths either way.
@@ -279,7 +307,7 @@ including one that did not exist at spawn where the rule is a glob, and a
 folder made at the top after the thread started writable while a dot-name,
 an old state folder's name, a folded name and a symlink at the top are not
 (`requests/policy.rs`, `claude/grants.rs`, `codex/tests.rs`,
-`protected.rs` for opencode's template, `acp/guard.rs` and `acp/tests.rs`).
+`protected.rs` and `opencode/config.rs` for opencode's template, `acp/guard.rs` and `acp/tests.rs`).
 
 **A file an agent writes in the own zone is on disk, not yet in the index.**
 Drive lists the disk, so it shows at once. Its `files` row comes when the
@@ -304,9 +332,9 @@ the manager creates it before a spawn, and each CLI renders it: `allowWrite`
 and `--add-dir` for Claude, so its file tools edit a scene unasked as its
 shell does; a writable root for Codex (`codex::writable_roots`, which keeps
 only paths that exist, the database's absent sidecars included);
-`"{{LIBRARY}}/studio/**": "allow"` in opencode's template, after every
+`<library>/.oculus/studio/**` allowed in opencode's template, after every
 library deny, since opencode's `*` crosses `/` and the last matching rule
-wins, so `{{LIBRARY}}/*.json` alone would refuse a video's `video.json`;
+wins, so `<library>/.oculus/*.json` alone would refuse a video's `video.json`;
 Rust's allow for agy's writes under it (`acp/policy.rs`). Each bridge's tests pin the grant and
 that no deny covers a video's files. A library file is meant to change only
 through `oculus studio components|themes promote`, which keeps the old text
@@ -346,12 +374,34 @@ refuses to nest. The `oculus` binary's directory goes first on PATH, so a
 stale dev binary shows up as `unrecognized subcommand`
 ([development.md](./development.md)). Claude's auto-memory is off. Every child also gets `OCULUS_AGENT=1`:
 student-owned writes and long jobs are refused by the CLI with the proposal
-component to use. Sign-in and keyd commands are refused outright. This applies
+component to use. Sign-in and keyd commands are refused outright, and so is
+`oculus agent`: it starts a turn of another provider with a shell and network of
+its own, which an agent's own rules never see (opencode's `bash` rules deny
+`oculus agent*` and `oculus --json agent*` too, since its `oculus *` allow would
+reach it). This applies
 to one-off jobs and catalogue/sign-in subprocesses too; they invoke provider
 CLIs, not gated Oculus write verbs. The app's native job paths do not use this
 environment. Codex's shared app-server receives the environment at spawn and
 sets `shell_environment_policy.set.OCULUS_AGENT` on each thread; opencode's
 shared server inherits it at spawn for its shell children.
+
+**A CLI does not start beside config the app did not write.** A thread's cwd
+is `agents/`, and Codex's `workspace-write` roots all of it (a root cannot
+leave a folder under it out), so a Codex thread can write files that Claude Code
+and opencode load from there and run as the student, outside any sandbox:
+Claude's `.claude/settings*.json` (hooks) and `.mcp.json`, opencode's
+`.opencode/` and `opencode.jsonc`. `agents::verify_workspace`
+(`agents/workspace.rs`) runs before every Claude Code spawn (threads and
+one-off turns) and every use of the opencode server (`Harness::opencode_server`,
+up or not). It requires that `.claude/` and `.agents/` hold only a real
+`skills/` of the app's links (relative, into `../../skills/<name>` or
+`../../skills-installed/<name>`, or its managed copy), that Claude has no
+`.mcp.json` and that opencode has neither `.opencode/` nor `opencode.jsonc`.
+Two leftovers no CLI loads are let be: Finder's `.DS_Store`, and the
+`.claude/.cc-writes/` folder Claude Code makes in its cwd.
+Anything else refuses the start with an error naming it; nothing is deleted.
+`opencode.json` is the app's own, rewritten at every server start. The skills'
+own files and instruction files are not checked.
 
 **Each sandbox lets `oculus` reach `oculus-keyd` its own way.** `oculus search`
 and the other keyed commands connect to keyd's Unix socket from inside the
@@ -448,7 +498,10 @@ running server is not stopped for it.
 `developerInstructions` (Codex) or `_meta.antigravity.systemPrompt.append` on
 `agy acp`'s `session/new` and `session/load`. opencode's agent `prompt` *replaces* the
 system prompt, so the brief is the `oculus` agent's prompt in
-`agents/opencode.json`, rewritten on every server start. Where there is no
+`agents/opencode.json`, rewritten on every server start (and every other file the
+app writes in `agents/`, through a new file renamed over the old one, so a
+link an agent planted there is replaced, never written through:
+`agents::write_unlinked`). Where there is no
 per-call append (opencode), the per-thread half rides the first user
 message.
 

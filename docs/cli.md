@@ -357,7 +357,7 @@ Chat provider children carry `OCULUS_AGENT=1`. Before opening the database,
 the CLI refuses project create/update; task add/update/move/refile/rm; tag
 add/rename/color/rm; run, index, transcribe; lecture chapters/end; and Studio
 voice/aligner downloads. Its error names the corresponding card. Auth and
-keyd commands must be run by the student. Reads, memory, tooling and Studio
+keyd commands, and `oculus agent`, must be run by the student. Reads, memory, tooling and Studio
 video work remain available. This gate is a confirmation rule, not a sandbox
 security boundary: [harness.md](./harness.md) describes the containment and
 how shared provider servers propagate it.

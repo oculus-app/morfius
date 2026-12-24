@@ -21,7 +21,7 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Token bucket, semaphore, retry ladder (shared with Voyage) | `app/src-tauri/src/providers/ratelimit/` |
 | The `parse-status` event and shared wire payload | `app/src-tauri/src/parse/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
 | Call site; one thread per PDF | `app/src-tauri/src/sync/parse.rs`, `app/src-tauri/src/sync/phases/output.rs` |
-| LibreOffice: the conversion and its queue, finding it, the managed copy, its commands | `app/src-tauri/src/sync/office/` (`convert.rs`, `find.rs`, `managed/`, `commands.rs`) |
+| LibreOffice: the conversion and its queue, finding it, the managed copy, its commands | `app/src-tauri/src/sync/office/` (`convert.rs`, `profile.rs`, `find.rs`, `managed/`, `commands.rs`) |
 | An Office file's PDF, made before its parse when missing or older than the original | `app/src-tauri/src/sync/doc_pdf.rs` |
 | Opening any file by path (`file_view`): the guard, an Office file's PDF, a spreadsheet's text, the view cache | `app/src-tauri/src/library/files/view/` |
 | Spreadsheets to text: conversion, page rows, startup reconcile | `app/src-tauri/src/pages/sheets/` |
@@ -186,6 +186,17 @@ so a missing PDF is that file's failure; a run that fails leaves every input
 without one, and the sync converts each such file again alone
 ([sync.md](./sync.md#office-documents-are-stored-as-themselves-plus-a-derived-pdf)).
 
+- **The profile is hardened** (`sync/office/profile.rs`). A document is
+  another person's file, and under a stock profile a linked picture at a
+  `file://` path is drawn into the PDF that is stored and parsed. Each run's
+  fresh `UserInstallation` is seeded with a `registrymodifications.xcu`
+  that turns macros and OLE automation off, never updates links on open
+  (Writer, Calc), blocks links from untrusted locations
+  (`BlockUntrustedRefererLinks`, which stops that picture) and points every
+  HTTP(S) request at a proxy on a closed port, so a URL a document names is
+  never fetched. `DisableActiveContent` stays unset: it drops equations and
+  charts from the PDF. If the profile cannot be written the run fails, as any
+  failed conversion does; there is no second, unhardened attempt.
 - **One run at a time.** Each call waits its turn on one process-wide
   lock (`convert::in_turn`); `soffice` holds several hundred MB, which
   levels off a few documents into a batch. A viewer is told `converting` before it waits

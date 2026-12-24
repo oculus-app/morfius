@@ -163,6 +163,9 @@ impl ClaudeSession {
             );
         }
         let base = cfg.base;
+        // Its cwd is the agents' workspace, which a sandboxed Codex thread can
+        // write: no project settings or hooks the app did not write run here.
+        crate::agents::verify_workspace(&base.cwd, crate::agents::WorkspaceReader::Claude)?;
         let mut cmd = crate::runtime::platform::cli_command(&base.bin)?;
         cmd.args(launch_args(
             &base,
