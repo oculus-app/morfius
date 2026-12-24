@@ -12,7 +12,7 @@ use crate::harness::claude;
 use crate::harness::codex::{CodexServer, CodexSpawn, ModelInfo};
 use crate::harness::discover;
 use crate::harness::opencode::{self, OpencodeServer, OpencodeSpawn, ProviderList};
-use crate::harness::{HarnessEvent, Provider, Sink};
+use crate::harness::{HarnessEvent, Provider};
 
 use super::instructions::thread_cwd;
 use super::raw_log::RawLog;
@@ -99,12 +99,6 @@ impl Harness {
         slot.as_ref().filter(|s| s.is_alive()).cloned()
     }
 
-    pub fn refresh_antigravity_rate_limits(&self) {
-        if let Some(sink) = self.antigravity_account_sink.lock().unwrap().clone() {
-            antigravity::limits::refresh(sink);
-        }
-    }
-
     /// Claude's windows between turns, from a throwaway CLI's `get_usage`
     /// (`claude::read_usage`), off the caller's thread and one at a time. No
     /// CLI installed, or no sink (headless), reads nothing.
@@ -138,19 +132,6 @@ impl Harness {
             CLAUDE_USAGE_READING.store(false, Ordering::Release);
             elog!("[oculus] claude usage worker: {e}");
         }
-    }
-
-    pub(super) fn with_antigravity_rate_limits(&self, sink: Sink) -> Sink {
-        let Some(account) = self.antigravity_account_sink.lock().unwrap().clone() else {
-            return sink;
-        };
-        Arc::new(move |ev| {
-            let finished = matches!(ev, HarnessEvent::TurnFinished { .. });
-            sink(ev);
-            if finished {
-                antigravity::limits::refresh(account.clone());
-            }
-        })
     }
 
     pub fn codex_models(&self) -> Result<Vec<ModelInfo>, String> {

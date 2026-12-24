@@ -29,8 +29,7 @@ describe("the Translation job", () => {
     expect(jobs.JOBS.map((j) => j.id)).toContain("translation");
     expect(jobs.JOBS.find((j) => j.id === "translation")?.label).toBe("Translation");
     const [first] = jobs.DEFAULT_JOB_MODELS.translation;
-    expect(first.model).toBe("claude-haiku-4-5-20251001");
-    expect(first.reasoningEffort).toBeNull();
+    expect(first).toEqual({ provider: "codex", model: "gpt-5.6-luna", reasoningEffort: "medium" });
   });
 
   test("a missing key is the default; a stored list is read as written", async () => {

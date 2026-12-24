@@ -71,23 +71,17 @@ function isJobId(value: unknown): value is JobId {
 }
 
 /** Mirrors `default_chain` in `app/src-tauri/src/harness/jobs.rs`; either
- *  side may resolve an unconfigured job, so they must agree. */
+ *  side may resolve an unconfigured job, so they must agree. No default is
+ *  Claude: a background job starts Claude Code only once the student picks it. */
 export const DEFAULT_JOB_MODELS: JobModels = {
   lectureChapters: [{ provider: "codex", model: "gpt-5.6-luna", reasoningEffort: "xhigh" }],
-  lectureEnd: [{ provider: "claude", model: "claude-haiku-4-5-20251001", reasoningEffort: null }],
-  threadNaming: [{ provider: "claude", model: "claude-haiku-4-5-20251001", reasoningEffort: null }],
+  lectureEnd: [{ provider: "codex", model: "gpt-5.6-luna", reasoningEffort: "medium" }],
+  threadNaming: [{ provider: "codex", model: "gpt-5.6-luna", reasoningEffort: "medium" }],
   revisionMarking: [{ provider: "codex", model: "gpt-6-luna", reasoningEffort: "medium" }],
   // Agent-written code spends on it, so it stays off until a model is chosen.
   widgetAsk: [],
-  translation: [{ provider: "claude", model: "claude-haiku-4-5-20251001", reasoningEffort: null }],
+  translation: [{ provider: "codex", model: "gpt-5.6-luna", reasoningEffort: "medium" }],
 };
-
-if (!providerAvailability("claude").supported) {
-  for (const job of JOBS) {
-    if (DEFAULT_JOB_MODELS[job.id].every((s) => providerAvailability(s.provider).supported)) continue;
-    DEFAULT_JOB_MODELS[job.id] = [{ provider: "codex", model: "gpt-5.6-luna", reasoningEffort: "medium" }];
-  }
-}
 
 const JOB_MODELS_KEY = "job_models";
 const JOB_NOTICES_KEY = "job_model_notices";

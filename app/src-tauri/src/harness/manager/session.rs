@@ -376,7 +376,7 @@ impl Harness {
                         ),
                         one_off: false,
                     },
-                    self.with_antigravity_rate_limits(sink),
+                    sink,
                 )
                 .map_err(|e| match e {
                     crate::harness::antigravity::acp::OpenError::Load(e) => {
