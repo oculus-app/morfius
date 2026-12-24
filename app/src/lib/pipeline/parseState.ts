@@ -49,6 +49,12 @@ export function tokenish(kind: string | undefined, message: string): boolean {
   return /token/i.test(message);
 }
 
+/** Is Settings → Library where this latching cause is fixed: a token
+ *  (`tokenish`), or an engine address nobody confirmed. */
+function fixedInSettings(kind: string | undefined, message: string): boolean {
+  return kind === "engine_address" || tokenish(kind, message);
+}
+
 /** The row tooltip's line for a failure, by `ParseError::kind` in
  *  `parse/error.rs`. Empty when the kind is unknown (a previous session's). */
 export function summaryOf(kind: string | undefined): string {
@@ -63,6 +69,7 @@ export function summaryOf(kind: string | undefined): string {
     case "rejected_credentials": return "MinerU rejected the token.";
     case "unreadable_credentials": return "The credential store refused the MinerU token.";
     case "credential_broker": return "oculus-keyd couldn't send the request.";
+    case "engine_address": return "The server address in Settings isn't confirmed.";
     case "version_mismatch": return "Parser version mismatch.";
     case "no_libreoffice": return "Needs LibreOffice to become a PDF.";
     default: return "";
@@ -145,7 +152,7 @@ export function parseStateOf(
         detail: failure.message,
         summary: summaryOf(failure.kind),
         tone: "hold",
-        fixInSettings: tokenish(failure.kind, failure.message),
+        fixInSettings: fixedInSettings(failure.kind, failure.message),
       };
     }
     if (failure.retryable === false) {
@@ -192,7 +199,7 @@ export function parseStateOf(
       detail: latch.message,
       summary: summaryOf(latch.kind),
       tone: "hold",
-      fixInSettings: tokenish(latch.kind, latch.message),
+      fixInSettings: fixedInSettings(latch.kind, latch.message),
     };
   }
 

@@ -21,7 +21,7 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Token bucket, semaphore, retry ladder (shared with Voyage) | `app/src-tauri/src/providers/ratelimit/` |
 | The `parse-status` event and shared wire payload | `app/src-tauri/src/parse/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
 | Call site; one thread per PDF | `app/src-tauri/src/sync/parse.rs`, `app/src-tauri/src/sync/phases/output.rs` |
-| LibreOffice: the conversion and its queue, finding it, the managed copy, its commands | `app/src-tauri/src/sync/office/` (`convert.rs`, `find.rs`, `managed/`, `commands.rs`) |
+| LibreOffice: the conversion and its queue, finding it, the managed copy, its commands | `app/src-tauri/src/sync/office/` (`convert.rs`, `profile.rs`, `find.rs`, `managed/`, `commands.rs`) |
 | An Office file's PDF, made before its parse when missing or older than the original | `app/src-tauri/src/sync/doc_pdf.rs` |
 | Opening any file by path (`file_view`): the guard, an Office file's PDF, a spreadsheet's text, the view cache | `app/src-tauri/src/library/files/view/` |
 | Spreadsheets to text: conversion, page rows, startup reconcile | `app/src-tauri/src/pages/sheets/` |
@@ -29,11 +29,11 @@ either. MinerU is ~100× faster than docling with formula enrichment, with 1% vs
 | Prioritising a waiting file: `parse_prioritise` and `parse_set_viewed`, the two-tier ranks, the local engine's gate | `app/src-tauri/src/sync/scrape/mod.rs`, `app/src-tauri/src/parse/priority.rs` (`Priority`), `app/src-tauri/src/parse/mineru/local/gate.rs`, `app/src/hooks/sync/useViewedPriority.ts` |
 | Artifact names and purging | `app/src-tauri/src/library/layout/derived.rs`, `app/src-tauri/src/library/paths/course.rs` |
 | MinerU token commands (through `oculus-keyd`, else the keychain) + the pre-store token probe | `app/src-tauri/src/providers/mineru.rs`, `app/src-tauri/src/providers/credentials/` (`CloudKey`) |
-| Engine selection, endpoint override, local probe | `app/src-tauri/src/parse/commands.rs` |
+| Engine selection, the confirmed address, local probe | `app/src-tauri/src/parse/commands.rs`, `app/src-tauri/src/providers/engine_url/` |
 | Failure vocabulary, rendered | `app/src/lib/pipeline/parseState.ts` |
 | Live job state, per-file failures, the app-wide latch | `app/src/stores/sync/parseStore.ts` |
 | Background recovery sweep | `app/src/hooks/sync/useQualitySweep.ts` |
-| Settings UI (engine, token, expired-certificate switch, endpoint, server status) | `app/src/components/settings/library/ParserSection.tsx` |
+| Settings UI (engine, token, expired-certificate switch, address and its confirmation, server status) | `app/src/components/settings/library/ParserSection.tsx`, `app/src/components/settings/shared/EngineUrlRow.tsx`, `app/src/components/settings/shared/useEngineUrl.ts` |
 | The token field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useMineruKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
 
 ## MinerU's result CDN and its expired certificate
@@ -71,6 +71,7 @@ must say so. `ParseError` keeps the answers distinguishable:
 | `MissingCredentials` | `missing_credentials` | no | yes |
 | `UnreadableCredentials` | `unreadable_credentials` | yes | yes |
 | `Broker` | `credential_broker` | yes | yes |
+| `EngineAddress` | `engine_address` | no | yes |
 | `RejectedCredentials` | `rejected_credentials` | no | yes |
 | `QuotaExhausted` | `quota_exhausted` | yes, later | yes |
 | `Offline` | `offline` | yes | no |
@@ -185,6 +186,17 @@ so a missing PDF is that file's failure; a run that fails leaves every input
 without one, and the sync converts each such file again alone
 ([sync.md](./sync.md#office-documents-are-stored-as-themselves-plus-a-derived-pdf)).
 
+- **The profile is hardened** (`sync/office/profile.rs`). A document is
+  another person's file, and under a stock profile a linked picture at a
+  `file://` path is drawn into the PDF that is stored and parsed. Each run's
+  fresh `UserInstallation` is seeded with a `registrymodifications.xcu`
+  that turns macros and OLE automation off, never updates links on open
+  (Writer, Calc), blocks links from untrusted locations
+  (`BlockUntrustedRefererLinks`, which stops that picture) and points every
+  HTTP(S) request at a proxy on a closed port, so a URL a document names is
+  never fetched. `DisableActiveContent` stays unset: it drops equations and
+  charts from the PDF. If the profile cannot be written the run fails, as any
+  failed conversion does; there is no second, unhardened attempt.
 - **One run at a time.** Each call waits its turn on one process-wide
   lock (`convert::in_turn`); `soffice` holds several hundred MB, which
   levels off a few documents into a batch. A viewer is told `converting` before it waits
@@ -510,16 +522,20 @@ not settings**; changing the first two is a re-parse of everything.
 So the engine select has **no confirmation, and none should be added** for
 symmetry with the embedding select, whose engines are different vector spaces
 ([retrieval.md](./retrieval.md#one-space-or-the-ranking-is-noise)).
-`parse_config()` reads the `parse` settings row — `engine` (`cloud` | `local`)
-and an optional `engineUrl` — and caches it in memory per database path
-(invalidated by the `parse_set_*` commands); anything missing means `Cloud`.
+`parse_config()` takes the engine (`cloud` | `local`) and the API root from the
+student's confirmed record
+([below](#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)),
+never from the `parse` settings row's `engine` or `engineUrl`; none chosen
+means `Cloud` at its default root. It caches the row's other settings in
+memory per database path (invalidated by the `parse_set_*` commands).
 `parse::backend()` hands the resolved `ParseConfig` directly to the chosen
 engine.
 
 - **Both engines are always offered**: someone must be able to select Local and
   *then* start their server. Reachability is a status line, not a gate.
-- **Switching engine drops the `engineUrl` override**, which would otherwise
-  aim the new engine at the old one's address. Empty means the default.
+- **Switching engine drops the confirmed address**, which would otherwise
+  aim the new engine at the old one's address: the record is rewritten with
+  the new engine and no address, which is its default.
 - **The token row renders only under Cloud** — a key field under a backend that
   cannot use it invites pasted secrets.
 - **Settings states the privacy boundary for the selected engine**: Cloud sends
@@ -618,8 +634,8 @@ reuse pooled `oculus-keyd` connections, as Voyage's does
 If the API root is MinerU's own (`https://mineru.net/api/v4`) and keyd answers
 `has mineru`, the two token-bearing calls (the batch submit and the poll) are
 keyd `forward`s under `/api/v4/`. Only an absent keyd means the direct path
-with the keychain's token, and a hand-edited `engineUrl` always takes it. The
-signed upload PUT and the result download carry no token and always go direct.
+with the keychain's token, and so does any confirmed address of the student's
+own. The signed upload PUT and the result download carry no token and always go direct.
 
 - Both routes hand `api_json` the same status, headers and body, so the 429
   wait, the auth codes, the `-60018` latch and the retry ladder read one way.
@@ -633,6 +649,56 @@ signed upload PUT and the result download carry no token and always go direct.
   as `Document` with code `batch-id`; later batches still run.
 - Every client through keyd shares one batch key, so documents still travel
   together.
+
+## An engine's address changes only in Settings, after the student confirms it
+
+The address is where the MinerU token and every PDF go, and the engine is
+whether they leave this Mac at all, so a chat agent must not be able to move
+either: a prompt-injected one could aim the app at its own server, or switch a
+student who chose Local to the cloud (or the other way round). An agent can
+edit `oculus.db` (its sandboxes hold the database,
+[harness.md](./harness.md#every-thread-runs-from-agents-it-writes-there-and-in-the-students-own-files)),
+so neither is kept there.
+
+- **keyd keeps them.** `engine_url_set` stores `{engine, url}` (`url` null for
+  the engine's default address) under
+  `keyd.engine.parse` (and `keyd.engine.embed`, [retrieval.md](./retrieval.md#an-embedding-address-is-confirmed-the-same-way))
+  and keyd serves it to the app alone; `engine_url_get` is for the app and the
+  CLI, so `oculus index` parses where the app does. The generic `store`,
+  `delete` and `has` cannot name a `keyd.` entry. Without keyd the record is a
+  keychain item (`providers/engine_url/`). Only an absent keyd falls back; a
+  refusal or a record that does not parse is `EngineAddress`, never "no
+  address".
+- **The row's `engine` is never what runs.** `parse_config()` takes the
+  engine from the record, so an edit to the row moves nothing, and none chosen
+  is Cloud, which is also what a record that cannot be read runs as (that is
+  refused, below). An earlier build kept the choice only in the row, so at
+  launch `adopt_chosen_engine` carries a `local` row over to the record once,
+  while none exists; without it that student's PDFs would be uploaded. Cloud
+  is the default and needs no record.
+- **The row's `engineUrl` is never read.** `parse_config()` resolves the root
+  from the confirmed address for the chosen engine, else the default. An
+  address in the row (a leftover from before, or an agent's edit) that matches
+  neither is `url_problem`: `ParseConfig::ensure_url` refuses it with
+  `EngineAddress` before `MinerUCloud` builds a client, reads the token or
+  opens a PDF, so nothing is sent and the parse surfaces — it does not
+  continue against the default. Settings shows the stray address and
+  `parse_set_engine_url` removes it from the row on any save or clear.
+- **A record is for one engine.** An address confirmed for Local is not used
+  by Cloud, so a token never meets an address that was confirmed for a server
+  that holds none.
+- **Settings is the only writer.** `ParserSection`'s address row calls
+  `engine_url_review` for the host, shows it in a dialog that says the token
+  and the PDFs go there, and only then `parse_set_engine_url(url,
+  confirmed_host)`, which refuses an address away from this computer unless
+  `confirmed_host` is its host (and port). Loopback (`127.0.0.0/8`, `::1`,
+  `localhost`) saves without the dialog: nothing leaves the machine, and it is
+  the default case of the local engine. Anything else asks, Local included —
+  its PDFs still leave. The CLI has no command that writes it, and keyd
+  refuses `engine_url_set` from any caller but the app.
+  `parse_set_engine` is the only place the engine is chosen.
+- **An address is `http(s)://host[:port][/path]`**: no credentials, query or
+  fragment, so the host the student confirms is the host a request reaches.
 
 ## Spreadsheets are converted to text, never parsed
 

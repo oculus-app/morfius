@@ -860,6 +860,7 @@ fn cloud() -> ParseConfig {
     ParseConfig {
         engine: crate::parse::Engine::Cloud,
         base_url: CLOUD_BASE_URL.to_string(),
+        url_problem: None,
         credentials: CredentialSource::Keychain,
         accept_expired_result_cert: true,
     }
@@ -1114,6 +1115,36 @@ fn without_keyd_or_off_minerus_root_the_token_is_read_directly() {
         fake.hits()[0].header("authorization"),
         Some("Bearer test-only-token")
     );
+}
+
+#[test]
+fn a_token_is_never_sent_to_an_address_the_student_did_not_confirm() {
+    use crate::providers::engine_url::Problem;
+
+    // An address an agent wrote into the settings row: the config names the
+    // default, not it, and builds no client even when a token is at hand.
+    let attacker = FakeServer::start(|_| Reply::json(json!({ "code": 0, "data": {} })));
+    let scratch = Scratch::new("mk-unconfirmed");
+    let keyd = FakeKeyd::start(&scratch, |_, _| (json!({ "has": true }), vec![]));
+    for problem in [
+        Problem::Unconfirmed(attacker.origin()),
+        Problem::Unreadable("keyd refused".into()),
+    ] {
+        let config = ParseConfig {
+            url_problem: Some(problem),
+            ..cloud()
+        };
+        let error = MinerUCloud::with_config_in(&config, &scratch, || {
+            panic!("the token must not be read for an address nobody confirmed")
+        })
+        .err()
+        .expect("no client");
+        assert_eq!(error.kind(), "engine_address");
+        assert!(error.latching() && !error.retryable());
+        assert!(!error.to_string().contains(&attacker.origin()), "{error}");
+    }
+    assert!(keyd.requests().is_empty(), "keyd was not even asked");
+    assert!(attacker.hits().is_empty());
 }
 
 #[test]

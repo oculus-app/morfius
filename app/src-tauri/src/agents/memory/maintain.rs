@@ -26,7 +26,8 @@ pub fn relocate(data_dir: &Path, entry: &Entry, to: Option<&str>) -> Result<Writ
     }
     ensure_room(data_dir, to)?;
     let dir = bucket_dir(data_dir, to);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    crate::agents::real_dir(data_dir, &dir)
+        .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     let path = dir.join(format!("{}.md", entry.front.name));
     if path.exists() {
         return Err(format!(
@@ -98,7 +99,8 @@ pub(super) fn refresh_index(
         }
     }
     if out != old {
-        std::fs::write(&path, out).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        crate::agents::write_unlinked(&path, out)
+            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
     }
     Ok(entries.len())
 }
@@ -167,7 +169,7 @@ fn backfill(path: &str, title: Option<&str>) {
     }
     if touched {
         order_meta(&mut front);
-        let _ = std::fs::write(path, render_front(&front) + body_suffix);
+        let _ = crate::agents::write_unlinked(file, render_front(&front) + body_suffix);
     }
 }
 

@@ -219,7 +219,13 @@ rewriting itself in place is how a long run is told from a stuck one.
 - `grep` covers both halves of the library: markdown on disk, and PDF page
   text that exists only in `pages`. Ripgrep over `courses/` misses every slide
   deck. It scans in subject-then-path order and stops at its limit, so a
-  truncated result is biased; `-c` narrows before the limit applies.
+  truncated result is biased; `-c` narrows before the limit applies. Under
+  `-l` the limit counts files, as grep's does.
+- No list command cuts a result short silently, since a caller reads a short
+  list as everything there is: `grep` prints `stopped at N` and `files`
+  prints `listed N of M`, on stderr under `--json` or `grep -l` so stdout
+  stays a bare list. `files` and `search` print whole library paths, the
+  spelling `read` and attachments take.
 - `--in <path>` (repeatable) narrows `search` and `grep` to named files, and to
   folders when the path ends in `/` (`commands/query/within.rs`). A path may be
   spelt `courses/…`, `../courses/…` or absolute, in any case if nothing matches
@@ -353,7 +359,7 @@ Chat provider children carry `OCULUS_AGENT=1`. Before opening the database,
 the CLI refuses project create/update; task add/update/move/refile/rm; tag
 add/rename/color/rm; run, index, transcribe; lecture chapters/end; and Studio
 voice/aligner downloads. Its error names the corresponding card. Auth and
-keyd commands must be run by the student. Reads, memory, tooling and Studio
+keyd commands, and `oculus agent`, must be run by the student. Reads, memory, tooling and Studio
 video work remain available. This gate is a confirmation rule, not a sandbox
 security boundary: [harness.md](./harness.md) describes the containment and
 how shared provider servers propagate it.

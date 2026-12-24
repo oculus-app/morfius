@@ -118,18 +118,19 @@ impl Ed {
         })
     }
 
-    /// The student's current workspace for a challenge, as a zip. Ed only
+    /// The student's current workspace for a challenge, as a zip (whatever
+    /// `download` made of it: bytes, or a file it streamed to). Ed only
     /// hands out a download for a live workspace, so: connect, hand the
     /// connect ticket to `open_live` (the session stays open while its guard
     /// lives), ask for a download ticket for the whole tree, then hand the
     /// ticket URL to `download`, which fetches it once with no credentials.
     /// Both tickets are credentials and must never reach a log or an error.
-    pub fn workspace_zip<G>(
+    pub fn workspace_zip<G, Z>(
         &self,
         challenge_id: i64,
         open_live: impl FnOnce(&str, &str) -> Result<G, String>,
-        download: impl FnOnce(&str) -> Result<Vec<u8>, String>,
-    ) -> Result<Vec<u8>, String> {
+        download: impl FnOnce(&str) -> Result<Z, String>,
+    ) -> Result<Z, String> {
         let host = self.workspace_host()?;
         let connected = self.connect(challenge_id)?;
         let _live = open_live(&host, connected.ticket.expose())?;

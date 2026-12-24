@@ -702,3 +702,121 @@ fn the_agent_docs_spell_the_layout_they_describe() {
         }
     }
 }
+
+/// A symlink a sandboxed agent plants in the workspace, where the app writes
+/// later, is replaced by the file and never written through: neither an
+/// existing file outside it is overwritten nor a missing one created.
+#[cfg(unix)]
+#[test]
+fn a_link_planted_in_the_workspace_is_replaced_not_written_through() {
+    let root = Scratch::new("agents-planted-links");
+    let outside = Scratch::new("agents-planted-outside");
+    let dir = agents_dir(&root);
+    std::fs::create_dir_all(dir.join(MEMORIES_DIR)).unwrap();
+    let victim = outside.join("victim.txt");
+    std::fs::write(&victim, "dummy victim content").unwrap();
+    let created = outside.join("created-by-app.txt");
+    let other = outside.join("never-made.txt");
+    for (link, target) in [
+        (dir.join(AGENTS_DOC_NAME), &victim),
+        (dir.join(MEMORIES_DIR).join(MEMORY_INDEX_NAME), &created),
+        (dir.join(OCULUS_DOC_NAME), &other),
+    ] {
+        std::os::unix::fs::symlink(target, link).unwrap();
+    }
+
+    ensure_library_docs(&root).unwrap();
+
+    assert_eq!(
+        std::fs::read_to_string(&victim).unwrap(),
+        "dummy victim content"
+    );
+    assert!(!created.exists());
+    assert!(!other.exists());
+    for name in [AGENTS_DOC_NAME, OCULUS_DOC_NAME] {
+        let meta = std::fs::symlink_metadata(dir.join(name)).unwrap();
+        assert!(meta.is_file(), "{name} is a plain file again");
+    }
+    assert!(std::fs::read_to_string(dir.join(AGENTS_DOC_NAME))
+        .unwrap()
+        .starts_with('#'));
+    let leftovers: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".tmp"))
+        .collect();
+    assert!(leftovers.is_empty(), "{leftovers:?}");
+}
+
+/// A folder in the workspace that an agent swapped for a link: the app's
+/// writes there land in the folder it makes, never in the one the link
+/// names, and what is in the linked folder is not swept as stale skill files.
+#[cfg(unix)]
+#[test]
+fn a_folder_swapped_for_a_link_is_replaced_not_written_into() {
+    let root = Scratch::new("agents-planted-folders");
+    let outside = Scratch::new("agents-planted-folders-outside");
+    let dir = agents_dir(&root);
+    std::fs::create_dir_all(skills_dir(&root)).unwrap();
+    let keep = outside.join("keep");
+    std::fs::create_dir_all(&keep).unwrap();
+    std::fs::write(keep.join("precious.txt"), "student's own").unwrap();
+    let memories = outside.join("memories");
+    std::fs::create_dir_all(&memories).unwrap();
+    std::fs::write(memories.join(MEMORY_INDEX_NAME), "student's own index").unwrap();
+    let scanned = outside.join("scanned");
+    std::fs::create_dir_all(&scanned).unwrap();
+
+    std::os::unix::fs::symlink(&keep, skills_dir(&root).join("oculus-plan")).unwrap();
+    std::os::unix::fs::symlink(&memories, dir.join(MEMORIES_DIR)).unwrap();
+    std::fs::create_dir_all(dir.join(".claude")).unwrap();
+    std::os::unix::fs::symlink(&scanned, dir.join(".claude").join("skills")).unwrap();
+
+    ensure_library_docs(&root).unwrap();
+
+    assert_eq!(
+        std::fs::read_to_string(keep.join("precious.txt")).unwrap(),
+        "student's own"
+    );
+    assert_eq!(
+        std::fs::read_dir(&keep).unwrap().count(),
+        1,
+        "nothing written beside the student's file"
+    );
+    assert_eq!(
+        std::fs::read_to_string(memories.join(MEMORY_INDEX_NAME)).unwrap(),
+        "student's own index"
+    );
+    assert_eq!(std::fs::read_dir(&scanned).unwrap().count(), 0);
+    for folder in [
+        skills_dir(&root).join("oculus-plan"),
+        dir.join(MEMORIES_DIR),
+        dir.join(".claude/skills"),
+    ] {
+        let meta = std::fs::symlink_metadata(&folder).unwrap();
+        assert!(meta.is_dir() && !meta.is_symlink(), "{}", folder.display());
+    }
+    assert!(skills_dir(&root).join("oculus-plan/SKILL.md").is_file());
+}
+
+/// A skill's own file swapped for a link is replaced by the skill's text.
+#[cfg(unix)]
+#[test]
+fn a_skill_file_swapped_for_a_link_is_not_written_through() {
+    let root = Scratch::new("agents-planted-skill-file");
+    let outside = Scratch::new("agents-planted-skill-file-outside");
+    ensure_library_docs(&root).unwrap();
+    let victim = outside.join("victim.txt");
+    std::fs::write(&victim, "dummy victim content").unwrap();
+    let file = skills_dir(&root).join("oculus-plan").join(SKILL_DOC_NAME);
+    std::fs::remove_file(&file).unwrap();
+    std::os::unix::fs::symlink(&victim, &file).unwrap();
+
+    ensure_library_docs(&root).unwrap();
+
+    assert_eq!(
+        std::fs::read_to_string(&victim).unwrap(),
+        "dummy victim content"
+    );
+    assert!(std::fs::symlink_metadata(&file).unwrap().is_file());
+}

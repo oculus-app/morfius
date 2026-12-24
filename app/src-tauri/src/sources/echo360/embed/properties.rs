@@ -101,7 +101,8 @@ pub(super) fn parse(json: &serde_json::Value) -> Result<EmbedInfo, String> {
             serde_json::Value::String(s) => iso_duration(s),
             other => other.as_f64(),
         },
-        restrict_download: raw.copyright_data.restrict_download,
+        // Only a video that says `false` may be downloaded.
+        restrict_download: raw.copyright_data.restrict_download != Some(false),
         captions_url: uri_in(&raw.captions),
         poster_url: raw
             .poster_media
@@ -252,8 +253,7 @@ struct RawMedia {
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 struct RawCopyright {
-    #[serde(deserialize_with = "nullable")]
-    restrict_download: bool,
+    restrict_download: Option<bool>,
 }
 
 #[derive(Deserialize, Default)]
