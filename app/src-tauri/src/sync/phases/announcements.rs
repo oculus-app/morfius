@@ -95,9 +95,11 @@ pub(super) struct Shown {
 }
 
 /// `a` (a discussion topic with its `author`) with its classmates replaced.
-/// The author is labelled first, so a student who posts and is also named in
-/// the text keeps one number.
+/// Numbers start again in each announcement, so a newer one does not renumber
+/// the rest. The author is labelled first, so a student who posts and is also
+/// named in the text keeps one number.
 pub(super) fn shown(roster: &mut Roster, a: &Value) -> Shown {
+    roster.restart_numbers();
     let author = author_label(roster, &a["author"]);
     Shown {
         title: roster.scrub(a["title"].as_str().unwrap_or("Announcement")),

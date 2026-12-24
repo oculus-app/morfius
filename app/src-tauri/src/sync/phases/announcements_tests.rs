@@ -30,24 +30,36 @@ fn staff_keep_their_names() {
     assert_eq!(shown.author.as_deref(), Some("Dr Who"));
 }
 
+/// The author, title and message share one count, and a classmate named twice
+/// keeps their number.
 #[test]
-fn a_classmate_is_numbered_by_first_sight_and_keeps_the_number() {
+fn a_classmate_is_numbered_by_first_sight_within_an_announcement() {
     let mut roster = roster(true);
-    let by = |id: i64, name: &str| json!({"id": id, "display_name": name});
-    let author =
-        |roster: &mut Roster, id, name| shown(roster, &announcement(by(id, name), "t", "m")).author;
-    assert_eq!(
-        author(&mut roster, 1, "Ada Lovelace").as_deref(),
-        Some("Student 1")
+    let author = json!({"id": 2, "display_name": "Cy Classmate"});
+    let shown = shown(
+        &mut roster,
+        &announcement(
+            author,
+            "Ada Lovelace won",
+            "<p>Cy Classmate and Ada Lovelace</p>",
+        ),
     );
-    assert_eq!(
-        author(&mut roster, 2, "Cy Classmate").as_deref(),
-        Some("Student 2")
-    );
-    assert_eq!(
-        author(&mut roster, 1, "Ada Lovelace").as_deref(),
-        Some("Student 1")
-    );
+    assert_eq!(shown.author.as_deref(), Some("Student 1"));
+    assert_eq!(shown.title, "Student 2 won");
+    assert_eq!(shown.message, "<p>Student 1 and Student 2</p>");
+}
+
+/// The list is newest first, so a carried count would rename every older file.
+#[test]
+fn an_announcement_reads_the_same_whatever_came_before_it() {
+    let old = announcement(staff(), "Well done Ada Lovelace", "m");
+    let mut alone = roster(true);
+    let title = shown(&mut alone, &old).title;
+    assert_eq!(title, "Well done Student 1");
+
+    let mut roster = roster(true);
+    shown(&mut roster, &announcement(staff(), "Hi Cy Classmate", "m"));
+    assert_eq!(shown(&mut roster, &old).title, title);
 }
 
 #[test]

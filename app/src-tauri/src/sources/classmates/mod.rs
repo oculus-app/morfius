@@ -89,6 +89,13 @@ impl Roster {
         }
     }
 
+    /// Numbers again from 1, keeping the names. One roster serves many
+    /// documents, and a number carried over would change whenever a document
+    /// is added before another, rewriting it.
+    pub(crate) fn restart_numbers(&mut self) {
+        self.numbered.clear();
+    }
+
     pub(crate) fn label(&mut self, id: i64) -> String {
         format!("Student {}", self.number(id))
     }

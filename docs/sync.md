@@ -772,7 +772,8 @@ the first announcement with a message needs it, from
 `/courses/<id>/users`: the teacher, TA and designer enrolments keep their
 names, the student enrolments (name and sortable name) are the classmates,
 and `/users/self` is the student, who keeps theirs. A non-staff author is
-`Student N` on the **From:** line and is added to the roster by name. The
+`Student N` on the **From:** line and is added to the roster by name; numbers
+start again in each announcement, so a newer one never rewrites the rest. The
 title, the message HTML (`classmates::scrub_fragment`) and the file name
 (`<date>-<slug>.md`, from the scrubbed title) follow the rules above, and the
 body is converted from the scrubbed HTML; crawl links are still read from the
