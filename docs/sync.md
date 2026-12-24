@@ -618,7 +618,9 @@ emits its marker and still recurses. The token is in [auth.md](./auth.md).
   (`ed_region`, `ed_api`), and the login token is exchanged on that API only
   once the profile and oculus-keyd have taken it. A launch that lands off
   Ed's hosts — a tab labelled like Ed that runs another tool — fails, and its
-  token goes nowhere. A profile with an `ed_api` and no `ed_region` reads the
+  token goes nowhere. So does a launch whose `_logintoken` redirect comes from
+  a host that is not Ed's, even one that points at an Ed URL: only an Ed host
+  mints the token the app exchanges (`walk_lti_chain`). A profile with an `ed_api` and no `ed_region` reads the
   region from the API host; with neither, lessons carry no Ed link and a
   workspace fetch fails saying why.
 
@@ -762,14 +764,23 @@ leaves the last whole lesson.
      the web app's `Origin`, and waits up to 30 s for the `init` frame.
   3. `POST /workspaces/<w>/download {"path": "."}` returns a one-shot ticket,
      and the zip comes from `sahara.<region>.edstem.org/download/<ticket>` with no
-     credentials, through the same no-cookie fetch as a Canvas file CDN.
+     credentials, through the same no-cookie fetch as a Canvas file CDN. It is
+     streamed to a scratch file (`.oculus/tmp/`, deleted when the mirror ends),
+     never held in memory, and a body past 256 MB, announced or not, is refused
+     (`Canvas::download_capped`).
   4. The socket closes once the zip is in.
 
   Both tickets are credentials: neither goes through keyd, and no URL that
   carries one reaches a log.
 - Zip entries are read with `enclosed_name` (an escaping path is refused and
   logged); directories, dotfiles, dot-directories and `__MACOSX` are dropped,
-  and a file over 20 MB is skipped with a log line. Each file is stored at
+  and a file over 20 MB is skipped with a log line. A zip is refused whole
+  when it has more than 10,000 entries or unpacks to over 256 MB
+  (`Workspace::open`, which counts what each entry really inflates to, kept
+  or skipped, not what its header claims, before anything is written); the Resync
+  fails with that sentence as a `warning` and the folder is left as it was.
+  The kept files are then read out of the zip one at a time, so no more than
+  one file (20 MB) is in memory. Each file is stored at
   Ed's own workspace-relative path (no renaming, unlike other library files),
   through one guard (`workspace::resolve`: no empty, absolute, `.`/`..`,
   hidden, `\`, `:` or NUL component, and nothing a symlink takes outside the
@@ -859,7 +870,10 @@ works while a scrape runs.
   any other failure surfaces.
 - The launch lands on the university's Echo360 region (`echo360.org`,
   `echo360.net.au`, …); `Session::base` keeps it for the syllabus,
-  transcripts and downloads.
+  transcripts and downloads. The form posts, and the launch lands, only on
+  one of those regions over `https` (`embed::is_region`, as an embed's launch
+  does): a course tool on a lookalike host never gets the Canvas-signed form
+  and never becomes the base.
 - A capture is one media id with the Presenter screen at `hd1.mp4` and the room
   camera at `hd2.mp4`. They land in the lecture's recording folder,
   `courses/<code>/Course/Recordings/<date>-<slug>/`, chosen once and kept on
