@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { SkeletonRows } from "@/components/ui/layout/PageParts";
@@ -34,5 +36,15 @@ export function SubjectEmpty({ icon, title, children }: {
       <p className="text-sm text-muted-foreground">{title}</p>
       {children}
     </div>
+  );
+}
+
+/** The one way out of an empty section that only a sync can fill. */
+export function RunSyncButton() {
+  const navigate = useNavigate();
+  return (
+    <Button size="sm" variant="outline" className="mt-1" onClick={() => navigate("/sync")}>
+      Run a sync
+    </Button>
   );
 }

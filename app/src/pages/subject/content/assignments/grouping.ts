@@ -28,7 +28,7 @@ function parseTs(md: string, label: string): Date | null {
 
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const GROUPS = ["due-soon", "overdue", "upcoming", "closed", "done"] as const;
+export const GROUPS = ["overdue", "due-soon", "upcoming", "closed", "done"] as const;
 export type Group = (typeof GROUPS)[number];
 
 export const GROUP_LABELS: Record<Group, string> = {

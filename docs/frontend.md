@@ -928,6 +928,12 @@ its own focusable, `data-selectable` scroller, so the keyboard can scroll it and
   transferring the parsed text. `app/src/components/files/FileMarkdown.tsx`
   renders the markdown (a parsed PDF's from its `.pages.json` record,
   [viewers.md](./viewers.md)) and discards obsolete read responses.
+- **The Assignments tab puts Overdue first**, its heading and dates in the
+  warning colour; handed-in rows never say New.
+- **Weeks without recordings fold** on the Lectures tab: a run of two or more is
+  one muted line that opens (`foldEmptyWeeks`).
+- **An empty subject section says to sync** and, unless the page already has a
+  sync control, offers `RunSyncButton`.
 - **Scraped header metadata loads through `useCourseFileData`**: assignments,
   discussion threads and module TOCs supply a stable parser, while the hook
   owns parallel reads and cancellation of stale answers. Unchanged file rows

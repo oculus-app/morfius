@@ -1,8 +1,7 @@
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { BookOpen } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
 import { SUBJECT_NAV_PANEL, SubjectNavSkeleton } from "@/components/subjects/SubjectNav";
-import { SubjectEmpty } from "@/components/subjects/SubjectPage";
+import { SubjectEmpty, RunSyncButton } from "@/components/subjects/SubjectPage";
 import { useSubjects } from "@/hooks/data/useSubjects";
 import { useSideNavPanel } from "@/hooks/ui/useSideNavPanel";
 import { SideNavShell } from "@/components/ui/layout/SideNavShell";
@@ -15,7 +14,6 @@ import { lastSubjectId } from "@/layouts/SubjectLayout";
  */
 export default function SubjectsRedirect() {
   const { subjects, current, past, loading } = useSubjects();
-  const navigate = useNavigate();
   const panel = useSideNavPanel(SUBJECT_NAV_PANEL);
 
   // The shape SubjectLayout loads with, so the hand-off doesn't flash.
@@ -30,14 +28,8 @@ export default function SubjectsRedirect() {
   if (target) return <Navigate to={`/subjects/${target.id}`} replace />;
 
   return (
-    <SubjectEmpty icon={<BookOpen size={24} className="text-muted-foreground/40" />} title="No subjects synced yet.">
-      <Button
-        variant="link"
-        className="h-auto p-0 text-xs font-normal"
-        onClick={() => navigate("/sync")}
-      >
-        Run a sync →
-      </Button>
+    <SubjectEmpty icon={<BookOpen size={24} className="text-muted-foreground/40" />} title="No subjects yet. Run a sync to bring them in.">
+      <RunSyncButton />
     </SubjectEmpty>
   );
 }

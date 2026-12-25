@@ -201,7 +201,7 @@ test("with a selection S opens the bar's Status picker, and a pick moves each ta
   await press("s");
   expect(field()?.getAttribute("placeholder")).toBe("Change status…");
   expect(document.body.textContent).toContain("set for 2 tasks");
-  await fire(option("Done")!, "click");
+  await fire(option("Completed")!, "click");
   await settle();
   // Each task appends after the one moved into Done before it.
   expect(moves).toEqual([[801, "done", null], [803, "done", 801]]);

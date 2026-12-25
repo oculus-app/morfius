@@ -3,7 +3,7 @@ import { LectureSyncControl } from "@/components/lectures/LectureSyncControl";
 import { Fold } from "@/components/ui/Fold";
 import { cn } from "@/lib/utils";
 import { SubjectPage } from "@/components/subjects/SubjectPage";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   CaretRight,
   Play,
@@ -32,9 +32,28 @@ import {
   lecturePageId,
   lecturePagePath,
 } from "@/lib/lectures";
-import { groupLecturesByWeek } from "@/lib/lectures/weeks";
+import { foldEmptyWeeks, groupLecturesByWeek } from "@/lib/lectures/weeks";
 import { recordingStatus } from "@/lib/weeks";
 import { useSubjectWeeks } from "@/hooks/data/useSubjectWeeks";
+
+/** A run of weeks with nothing recorded, as one muted line. */
+function EmptyWeeks({ count, children }: { count: number; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="mb-5 last:mb-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center gap-2 py-2 text-left text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <CaretRight size={12} className={cn("shrink-0 transition-transform will-change-transform", open && "rotate-90")} />
+        {count} weeks without recordings
+      </button>
+      <Fold open={open} className="pl-5">{children}</Fold>
+    </section>
+  );
+}
 
 /** The subject's lectures. Selecting one opens its page in the side panel. */
 export default function SubjectLecturesPage() {
@@ -103,30 +122,7 @@ export default function SubjectLecturesPage() {
     recordRecent(subject.id, { kind: "lecture", ref: lec.id, title: lec.title });
   }, [subject.id]);
 
-  return (
-    <>
-      <SubjectPage>
-        <div className="mb-3 flex items-center justify-end">
-          <LectureSyncControl subjectId={subject.id} onError={setSyncError} />
-        </div>
-
-        {(syncError || weeksError) && (
-          <Alert variant="destructive" className="mb-3 w-auto px-2.5 py-2">
-            <WarningCircle />
-            <AlertDescription className="text-[11px] break-words">
-              {syncError || `Could not load teaching weeks: ${weeksError}`}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {lectures.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-2 text-center">
-            <Play size={24} className="text-muted-foreground/40" />
-            <p className="text-sm text-muted-foreground">No lectures synced yet.</p>
-          </div>
-        ) : (
-          <div>
-            {weeks.map(({ key, label, isBreak, lectures: weekLectures, start, end }) => {
+  const renderWeek = ({ key, label, isBreak, lectures: weekLectures, start, end }: (typeof weeks)[number]) => {
               const open = !collapsedWeeks.has(key);
               return (
                 <section key={key} className={`mb-5 last:mb-0 ${isBreak ? "rounded-lg bg-muted/40 px-2" : ""}`}>
@@ -167,7 +163,40 @@ export default function SubjectLecturesPage() {
                   </Fold>
                 </section>
               );
-            })}
+  };
+
+  return (
+    <>
+      <SubjectPage>
+        <div className="mb-3 flex items-center justify-end">
+          <LectureSyncControl subjectId={subject.id} onError={setSyncError} />
+        </div>
+
+        {(syncError || weeksError) && (
+          <Alert variant="destructive" className="mb-3 w-auto px-2.5 py-2">
+            <WarningCircle />
+            <AlertDescription className="text-[11px] break-words">
+              {syncError || `Could not load teaching weeks: ${weeksError}`}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {lectures.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 gap-2 text-center">
+            <Play size={24} className="text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">No lectures yet. Sync this subject to bring them in.</p>
+          </div>
+        ) : (
+          <div>
+            {foldEmptyWeeks(weeks).map((entry) =>
+              "week" in entry ? (
+                renderWeek(entry.week)
+              ) : (
+                <EmptyWeeks key={entry.empty[0].key} count={entry.empty.length}>
+                  {entry.empty.map(renderWeek)}
+                </EmptyWeeks>
+              ),
+            )}
           </div>
         )}
       </SubjectPage>

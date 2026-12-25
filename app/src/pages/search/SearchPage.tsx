@@ -331,7 +331,14 @@ export default function SearchPage() {
                   Nothing in your library matches.
                 </p>
               ) : (
-                <ResultsView sections={sections} onPick={pick} />
+                <>
+                  {sections.every((s) => s.heading === "Web") && (
+                    <p className="px-2.5 pt-3 pb-1 text-[12.5px] text-muted-foreground">
+                      Nothing in your files or lectures matches “{found.query.trim()}”.
+                    </p>
+                  )}
+                  <ResultsView sections={sections} onPick={pick} />
+                </>
               )}
             </>
           ) : (

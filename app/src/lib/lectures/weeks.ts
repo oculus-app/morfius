@@ -50,3 +50,24 @@ export function groupLecturesByWeek(
   }
   return result;
 }
+
+/** Folds each run of two or more weeks without recordings into one entry, in
+ *  place, so the list keeps its order. */
+export function foldEmptyWeeks<W extends { lectures: readonly unknown[] }>(weeks: readonly W[]) {
+  const out: ({ week: W } | { empty: W[] })[] = [];
+  let run: W[] = [];
+  const flush = () => {
+    if (run.length > 1) out.push({ empty: run });
+    else if (run.length === 1) out.push({ week: run[0] });
+    run = [];
+  };
+  for (const week of weeks) {
+    if (week.lectures.length === 0) run.push(week);
+    else {
+      flush();
+      out.push({ week });
+    }
+  }
+  flush();
+  return out;
+}

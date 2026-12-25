@@ -18,6 +18,8 @@ export {
   type TimelineZoom,
 } from "./zoom";
 
+const NOTHING_DATED = "No dated tasks yet.";
+
 /**
  * The roadmap: one row per top-level task on a horizontal time axis.
  * Read-only by design — tasks move on the board and table, through `moveTask`.
@@ -50,8 +52,6 @@ export function ProjectTimeline({
     () => nodes.filter((n) => columnOf(project, n.task.column_id)?.kind !== "backlog"),
     [nodes, project],
   );
-  const parked = nodes.length - onBoard.length;
-
   const [rangeStart, rangeEnd] = useMemo(() => {
     const points: number[] = [];
     for (const n of onBoard) {
@@ -136,15 +136,19 @@ export function ProjectTimeline({
   if (rows.length === 0 && unscheduled.length === 0) {
     return (
       <p className="px-6 py-16 text-center text-xs text-muted-foreground">
-        {parked > 0
-          ? "Every task is still in the backlog. Commit one to a column and give it dates, and it will take a row here."
-          : "No tasks yet. Break the project up on the board first — a task lands here once it has a start or a due date."}
+        {NOTHING_DATED}
       </p>
     );
   }
 
   return (
     <div className="flex h-full flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      {rows.length === 0 && (
+        <p className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-xs text-muted-foreground">
+          {NOTHING_DATED}
+        </p>
+      )}
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
         <div style={{ width: NAME_PX + total, minWidth: "100%" }}>
           <div className="sticky top-0 z-30 flex bg-card">
@@ -249,6 +253,7 @@ export function ProjectTimeline({
             ))}
           </div>
         </div>
+      </div>
       </div>
 
       {unscheduled.length > 0 && (
