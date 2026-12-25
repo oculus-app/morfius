@@ -3,6 +3,7 @@ import { SubjectLoading, SubjectPage } from "@/components/subjects/SubjectPage";
 import { useSubjectFiles } from "@/hooks/data/useSubjectFiles";
 import { useSubject } from "@/layouts/SubjectLayout";
 import { useCourseFileData } from "@/hooks/data/useCourseFileData";
+import { cn } from "@/lib/utils";
 import { ListCard } from "@/components/ui/layout/PageParts";
 import { GROUPS, GROUP_LABELS, groupOf, parseTaskDoc, type Group, type TaskDoc } from "./assignments/grouping";
 import { TaskRow } from "./assignments/TaskRow";
@@ -55,12 +56,12 @@ export default function SubjectAssignmentsPage() {
         if (!tasks || tasks.length === 0) return null;
         return (
           <section key={group}>
-            <h2 className="mb-2 px-0.5 text-[13px] font-semibold text-foreground">
+            <h2 className={cn("mb-2 px-0.5 text-[13px] font-semibold", group === "overdue" ? "text-warning" : "text-foreground")}>
               {GROUP_LABELS[group]}
             </h2>
             <ListCard>
               {tasks.map((t) => (
-                <TaskRow key={t.file.id} task={t} muted={group === "closed" || group === "done"} />
+                <TaskRow key={t.file.id} task={t} group={group} />
               ))}
             </ListCard>
           </section>

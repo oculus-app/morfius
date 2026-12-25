@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ArrowSquareOut, PencilLine, Rocket } from "@phosphor-icons/react";
-import { SubjectEmpty, SubjectPage } from "@/components/subjects/SubjectPage";
+import { SubjectEmpty, SubjectPage, RunSyncButton } from "@/components/subjects/SubjectPage";
 import { useSubjectFiles } from "@/hooks/data/useSubjectFiles";
 import { useModuleTocs } from "@/hooks/data/useModuleTocs";
 import { useSubject } from "@/layouts/SubjectLayout";
@@ -42,7 +42,9 @@ export function TocFallback() {
 
   if (tasks.length === 0) {
     return (
-      <SubjectEmpty icon={<PencilLine size={24} className="text-muted-foreground/40" />} title="No quizzes or assignments scraped yet — run a sync." />
+      <SubjectEmpty icon={<PencilLine size={24} className="text-muted-foreground/40" />} title="No quizzes or assignments yet. Sync this subject to bring them in.">
+        <RunSyncButton />
+      </SubjectEmpty>
     );
   }
 

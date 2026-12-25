@@ -6,8 +6,10 @@ import type { SendControl, StopControl } from "@/lib/harness";
 
 /**
  * The composer's Stop and main button, as `runControls` decides them (Chat,
- * Studio and the lecture dock share it). Stop is an icon while it can be
- * pressed and says "Stopping" in words, inert, once it has been. The main
+ * Studio and the lecture dock share it). While a turn runs with an empty box,
+ * Stop is the one filled round button, in the main button's place; with words
+ * in the box it is a plain icon beside it. It says "Stopping", inert, once
+ * pressed. The main
  * button sends or steers as an arrow, queues as a list-plus, or resumes a
  * held queue as a pill that says so. While a turn runs its tooltip names
  * the action (and a restart says so), and the icon follows ⌘ as it is held,
@@ -24,6 +26,11 @@ export function SendControls({ stop, send, onStop, onSend, onResume, large = fal
   onResume: () => void;
   large?: boolean;
 }) {
+  // A send the box's state offers for itself (answering a question with an
+  // option picked) keeps its button; a queue or a steer of nothing does not.
+  if (stop?.alone && (!send || send.kind === "queue" || send.kind === "steer")) {
+    return <StopAlone label={stop.label} onStop={onStop} large={large} />;
+  }
   return (
     <>
       {stop &&
@@ -45,6 +52,29 @@ export function SendControls({ stop, send, onStop, onSend, onResume, large = fal
       )}
       {send && send.kind !== "resume" && <SendButton send={send} onSend={onSend} large={large} />}
     </>
+  );
+}
+
+/** A double click on Send lands its second press here, where Send was: only
+ *  a first press (or a key, which counts none) stops. */
+function StopAlone({ label, onStop, large }: { label: string; onStop: () => void; large: boolean }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          key="stop"
+          size={large ? "icon-sm" : "icon-xs"}
+          className="shrink-0 will-change-[opacity]"
+          aria-label={label}
+          onClick={(e) => {
+            if (e.detail <= 1) onStop();
+          }}
+        >
+          <Stop weight="fill" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Stop</TooltipContent>
+    </Tooltip>
   );
 }
 

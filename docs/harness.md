@@ -663,7 +663,12 @@ are in the table under [Four dialects](#four-dialects-become-one-event-stream).
 
 **Sign-in.** `signin::is_auth_failure` (via `HarnessEvent::error_for`) matches
 whole clauses only — a false positive sends a student to re-authenticate over
-an unrelated error — and marks the error row's `meta` for a sign-in card.
+an unrelated error — and marks the error row's `meta` for a sign-in card. A
+signed-out, missing or modelless agent says the same short line with one
+button wherever it shows (`AGENT_STATE` in `app/src/lib/harness/agentState.ts`):
+the card, the line over the composer (left out while the latest turn has the
+card), the model menu and Settings → Agents. The card leaves out the CLI's own
+words, which name a terminal command.
 `ProviderInfo.signIn` is `"code"` (`claude auth login` and `agy` block on a
 pasted code), `"callback"` (`codex login` finishes on its own listener) or
 `null` (opencode signs in [per provider](#opencode-providers-go-through-its-own-server)).
@@ -676,9 +681,13 @@ limit message, and none is recorded yet, so every list is empty and no error
 is marked; a phrase goes in with the recording it came from. A thread whose
 latest turn ended at a marked error shows "Usage limit reached" in
 `BannerLane` (`app/src/components/harness/composer/`): "Resets in 2 hr" from
-the fullest rate window when one is known, else "Reset time unavailable;
-retry manually". There is no resume or snooze, since nothing schedules a
-send. Closing it hides that run's notice for the session.
+the fullest rate window when one is known, else the CLI's own words under
+Details ("Reset time not known." when it left none) with a Retry that sends the
+latest question again. While that notice shows (`bannerDismissals.showing`),
+`buildRows` draws no row for that run's limit error; a dismissed notice, or an
+earlier limit, is a failure card titled the same. There is no resume or snooze,
+since nothing schedules a send. Closing it hides that run's notice for the
+session.
 
 `agy` has no login subcommand and refuses a pipe, so `signin/agy/` runs bare
 `agy` on a pseudo-terminal (`signin/pty.rs`: `openpty`, a 1000-column window
@@ -736,6 +745,17 @@ When the turn is running with neither text nor reasoning, `LiveTail` in
 "Working for 8s" (`Working.tsx`, timed from the running run's start, or
 "Working" for a turn the agent started itself); chat, lecture and Studio
 timelines share it.
+
+**Two signs cover the wait before the first content**, both only while the
+latest turn has no row, streamed text or thought (`useAwaitingReply`,
+`noRowYet`). `ComposerBeam` draws a `border-beam` light round the message box
+from send, then fades. It is an overlay beside the box, never a wrapper: the
+library clips what it wraps, which would cut the focus ring, and wrapping would
+remount the editor. After two seconds `WaitingOrb` puts a `thinking-orbs` orb
+before "Working for"; it holds still while a beam runs on the thread
+(`beamStore`), so one thing moves. Each subscribes itself, neither runs in a
+hidden tab or window, and under reduced motion the beam is a still tint and
+the orb a still frame.
 
 **Only the live step shimmers.** A running fold's header, the tail's
 "Working for" and a waiting tool row (its spinner) are steady; the shimmer is
@@ -1815,8 +1835,11 @@ rather than failed.
 **What the composer shows** (`runControls` in `lib/harness/runControls.ts`,
 drawn by `SendControls` in every composer):
 
-- **Stop** shows while a turn is open, an icon labelled "Stop generation".
-  It sends the run the composer showed (`liveRunId`), or null for a turn
+- **Stop** shows while a turn is open, labelled "Stop generation". With the
+  box empty it is the one filled round button, where the main button was
+  (`StopControl.alone`), with a "Stop" tooltip; it ignores the second press of
+  a double click, which lands there after Send. With words in the box it is a
+  plain icon beside the main button. It sends the run the composer showed (`liveRunId`), or null for a turn
   the CLI started itself. Once the run is marked (`stopping`, from
   `stop_requested` or a snapshot's `stop_requested_at`), or while the
   command is out, it reads "Stopping" in words beside a spinner and takes
@@ -1824,9 +1847,9 @@ drawn by `SendControls` in every composer):
   until the turn ends.
 - **Steer or queue.** While a turn is open the main button is what a send
   will do ([Steering from the composer](#steering-from-the-composer)): "Steer message" (the
-  arrow) or "Queue message" (a list-plus), its tooltip naming it. With the
-  box empty it stays in its slot, disabled, and Stop sits to its left, so
-  a second click on Send, once the box has cleared, never lands on Stop.
+  arrow) or "Queue message" (a list-plus), its tooltip naming it. A send the
+  box offers with nothing typed (an answer with its option picked) keeps its
+  button beside Stop.
 - **Resume.** With the chat idle, a held queue and an empty box, the main
   button is a "Resume thread" pill sending `harness_resume`. With words in
   the box it stays the send arrow, labelled "Send after the waiting
@@ -2359,14 +2382,25 @@ then its answer and its outcome rows (delivery notice,
 stop, error, refusal, compaction) in their stored order. The answer is the
 run's `answer_item_id`, so a reply startup recovery left without a role
 still folds. A run with no work (a plain reply) has no fold. The answer row
-carries its run's question (`asked`), which Retry sends again.
+carries its run's question (`asked`), which Retry sends again. An error row is
+a card (`FailedCard`) with the CLI's words under Details. `turnFailure` picks
+its sentence: "The answer was cut off" only for a failed run that had replied,
+"No answer came back" for a failed run that had not, else "Something went
+wrong". Try again is on the latest turn's last error alone, since asking again
+rewinds to the question; it goes through Retry's own path.
+
+Retry and Try again send `again`, and Rust resends with what the question's run
+stored: the lecture moment and its context, the picked skills and the Studio
+choices (`core/decide/rewind.rs`), under the model the composer names. A lecture
+question whose context was not stored offers neither (`canAskAgain`). An edit
+sends only what the composer gives it.
 
 | Run | Fold | Answer |
 | --- | --- | --- |
 | Working (the thread's last run, live) | "Working for 8s", steady, open; a running step stays unbundled; the tail's "Working for" defers to it | the latest committed reply while it is the newest thing the run did, without Copy or Retry; none once a tool, reasoning or streaming text follows it, when it folds as narration |
 | Completed | "Worked for 23s", closed | Copy and Retry |
 | Stopped | "You stopped after 23s", open | headed "Partial response", then the divider "Run interrupted · Stopped by you" |
-| Failed | "Failed after 23s", open | "Partial response", then the error or sign-in card; a reply that only repeats the error's words (a spent usage limit arrives as both) is not drawn, so the error shows once |
+| Failed | "Failed after 23s", open | "Partial response", then the failure or sign-in card; a reply that only repeats the error's words (a spent usage limit arrives as both) is not drawn, so the error shows once |
 | Ended with no stored interval | "Work details" | as its status says |
 
 An answer's row of time, model, Copy and Retry is always shown; a
@@ -3873,7 +3907,10 @@ composers share it through `useComposerTools`.
 - **Skills** come from `harness_skills`, read when a composer mounts and on
   each `/` (`skillStore`); "Searching skills…" shows until the first read,
   "No matching command." when nothing matches. Each row is the name, its
-  description and an Oculus or Personal badge. A pick puts a skill chip in
+  description and a Morfius, Installed or Personal badge. A built-in skill reads
+  by a short name ("Tutor") with its typed `/oculus-tutor` small beside it, and
+  Settings' rows show the same (`builtInSkill`); ids and what is typed do not
+  change. A pick puts a skill chip in
   the sentence (`SkillChip`, `contenteditable="false"`), which the draft
   stores as `/name`; a stored `/name` becomes a chip again on load only if
   the catalogue holds that name (`splitSkillTokens`). Picked chips are
@@ -3933,7 +3970,7 @@ visit shows rows at once and reads again behind them; Refresh reads again on
 demand. The page is full-bleed: its header, tabs and toolbar stay put and
 `GridTable` scrolls the rows.
 
-- **Skills** lists every skill, grouped as Oculus, Installed, Personal and
+- **Skills** lists every skill, grouped as Morfius, Installed, Personal and
   Plugins (what plugins bring, `skillPlugins`); a pill and a group appear
   only when that group has rows. Search matches a name or a description, and
   a plugin's name matches all its skills. The header over the switches says

@@ -1300,6 +1300,7 @@ source-qualified download progress and active state.
 `UpNextCard` (`app/src/components/lectures/UpNext.tsx`) is the card the
 lecture player shows bottom-right in the frame once the lecture is over.
 
+- **The speed menu hides the card** while it is open, so they never overlap.
 - **Next** is `getNextLecture`: the same subject's earliest strictly later
   `date`, ties by title then id, Done or not. None, no card.
 - **It shows** while the playhead is at or past `upNextFrom` — the found end,

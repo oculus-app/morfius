@@ -154,7 +154,7 @@ describe("Skills tab", () => {
 
   test("groups with rows, each with its count, and the total in the toolbar", () => {
     expect(html).toContain("Search 4 skills");
-    expect(html).toContain('aria-label="Oculus"');
+    expect(html).toContain('aria-label="Morfius"');
     expect(html).toContain('aria-label="Personal"');
     expect(html).toContain('aria-label="Plugins"');
     expect(html).not.toContain('aria-label="Installed"');
@@ -167,7 +167,7 @@ describe("Skills tab", () => {
     expect(html).toContain('tabular-nums">2 skills<');
     expect(html).not.toContain("Builds with the AI SDK.");
     expect(html.split('aria-label="View the Vercel plugin"').length - 1).toBe(1);
-    expect(html).not.toContain('aria-label="Use Vercel in Oculus chats"');
+    expect(html).not.toContain('aria-label="Use Vercel in Morfius chats"');
     expect(html).toMatch(/aria-label="View the Vercel plugin"[^>]*>View plugin<svg/);
     expect(html).not.toContain("2 skills · 1 MCP server · hooks");
     expect(html).not.toContain('aria-label="Turn every switchable row in Plugins');
@@ -277,10 +277,10 @@ describe("switches", () => {
   const html = render("skills");
 
   test("every row has a switch named for it, outside the row's own button", () => {
-    expect(html).toContain('aria-label="Use oculus-library in Oculus chats"');
+    expect(html).toContain('aria-label="Use oculus-library in Morfius chats"');
     expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
     const plugins = render("plugins");
-    expect(plugins).toContain('aria-label="Use Vercel in Oculus chats"');
+    expect(plugins).toContain('aria-label="Use Vercel in Morfius chats"');
     expect(plugins).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
   });
 
@@ -298,7 +298,7 @@ describe("switches", () => {
       ...EXTRAS,
       skills: [{ ...EXTRAS.skills[0], locked: "Every chat's brief names it." }],
     });
-    expect(locked).toMatch(/aria-label="Use oculus-library in Oculus chats: on\. Every chat&#x27;s brief names it\."/);
+    expect(locked).toMatch(/aria-label="Use oculus-library in Morfius chats: on\. Every chat&#x27;s brief names it\."/);
     expect(locked).toMatch(/<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*disabled=""/);
     expect(locked).toMatch(/Every chat&#x27;s brief names it\."[^>]*><svg/);
   });
@@ -326,7 +326,7 @@ describe("switches", () => {
   test("a plugin's server has no switch of its own: its row ends in a button to its plugin", () => {
     const mcp = render("mcp");
     expect(mcp).toContain("Vercel plugin");
-    expect(mcp).not.toContain('aria-label="Use Vercel in Oculus chats');
+    expect(mcp).not.toContain('aria-label="Use Vercel in Morfius chats');
     expect(mcp.split('aria-label="View the Vercel plugin"').length - 1).toBe(1);
     expect(mcp).not.toContain('aria-label="Turn every switchable row in From plugins');
     expect(mcp).toContain('tabular-nums">3 of 3 on<');
@@ -438,7 +438,7 @@ describe("installed skills", () => {
   test("an installed row has a remove action beside its switch; others do not", () => {
     expect(html).toContain('aria-label="Remove pptx"');
     expect(html).not.toContain('aria-label="Remove oculus-library"');
-    expect(html).toContain('aria-label="Use pptx in Oculus chats"');
+    expect(html).toContain('aria-label="Use pptx in Morfius chats"');
   });
 
   test("the toolbar has no Add skill button", () => {

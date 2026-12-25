@@ -1,3 +1,4 @@
+import { columnName } from "@/lib/planning/projects/columns";
 import { displayCode, sqliteUtcToMs, startOfDay } from "@/lib/format/format";
 import { addDays, startOfWeek } from "@/lib/planning/calendar/dates";
 import { DEFAULT_TIME } from "@/components/ui/picker/datePicks";
@@ -161,7 +162,7 @@ export function groupTasks(tasks: readonly DbTaskWithProject[], by: GroupBy, ctx
   const subjectById = new Map((ctx.subjects ?? []).map((s) => [s.id, s]));
 
   const statusGroup = (column: ProjectColumn) =>
-    open(column.id, column.name, { kind: "status", variant: columnVariant(columns, column.id) }, { columnId: column.id });
+    open(column.id, columnName(column), { kind: "status", variant: columnVariant(columns, column.id) }, { columnId: column.id });
   const projectGroup = (id: number | null, label: string, subjectCode: string | null) =>
     id == null
       ? open("unfiled", "No project", { kind: "unfiled" }, { projectId: null })

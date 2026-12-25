@@ -265,6 +265,16 @@ fn list_reads_every_video_and_filters_by_subject() {
     assert!(b.modified.is_some());
     assert!(!rows[0].narrated && rows[0].renders.is_empty());
     assert!(rows[2].problem.is_some() && rows[2].scenes.is_none());
+    assert_eq!(rows[2].problem_scene, None);
+    // A fault in one scene names it.
+    let mut video: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("a-video/video.json")).unwrap())
+            .unwrap();
+    let scenes = video["scenes"].as_array_mut().unwrap();
+    scenes.push(serde_json::json!({ "props": 3 }));
+    let at = scenes.len();
+    std::fs::write(root.join("broken/video.json"), video.to_string()).unwrap();
+    assert_eq!(list_in(&root, None).unwrap()[2].problem_scene, Some(at));
 
     let only = list_in(&root, Some("MAST20004")).unwrap();
     assert_eq!(only.len(), 1);

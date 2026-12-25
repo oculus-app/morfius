@@ -46,6 +46,7 @@ export function VoyageRow() {
       }
     >
       <VoyageOptOut
+        folded
         confirmed={optOut.confirmed}
         busy={optOut.busy}
         error={optOut.error}

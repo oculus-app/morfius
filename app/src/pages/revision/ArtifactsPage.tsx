@@ -61,7 +61,10 @@ function Artifact({
             }).catch((e) => setError(String(e)));
         }}
       />
-      <ArtifactBody artifact={artifact} onPersistState={save} />
+      {/* The card is the one box: the block inside drops its own. */}
+      <div className="[&_.openui-block_section]:my-0 [&_.openui-block_section]:border-0 [&_.openui-block_section]:bg-transparent [&_.openui-block_section]:p-0 [&_.widget-card]:my-0 [&_.widget-card]:border-0 [&_.widget-card]:bg-transparent">
+        <ArtifactBody artifact={artifact} onPersistState={save} />
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <TopicPicker
           subjectId={artifact.subject_id}

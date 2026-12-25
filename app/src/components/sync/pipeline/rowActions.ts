@@ -33,7 +33,7 @@ export function actionsOf(
   // Already queued: the embed queue dedups, so ▶ would do nothing.
   if (canRun && item.embed !== "queued") {
     if (s.phase === "skipped") run = { label: "Parse now", hint: "Parse this file now" };
-    else if (retryable) run = { label: "Retry", hint: "Try this file again" };
+    else if (retryable) run = { label: "Try again", hint: "Try this file again" };
     else if (s.phase === "paused") run = { label: "Resume", hint: "Resume where it left off" };
     else if (embedNow) run = { label: "Embed", hint: "Embed this file now" };
   }

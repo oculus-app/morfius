@@ -1,3 +1,4 @@
+import { columnName } from "@/lib/planning/projects/columns";
 import { cn } from "@/lib/utils";
 import { PropertyMenu, type PropertyMenuPlacement } from "@/components/ui/picker/PropertyMenu";
 import type { PickerItem } from "@/components/ui/picker/usePickerList";
@@ -24,7 +25,7 @@ function columnPillClass(columns: ProjectColumn[], columnId: string): string {
 export function statusItems(columns: readonly ProjectColumn[]): PickerItem[] {
   return columns.map((c) => ({
     id: c.id,
-    label: c.name,
+    label: columnName(c),
     icon: <TaskGlyph variant={columnVariant(columns, c.id)} size={14} />,
   }));
 }
@@ -63,7 +64,7 @@ export function StatusPill({
         <button
           type="button"
           aria-label="Change status"
-          title={column?.name ?? columnId}
+          title={column ? columnName(column) : columnId}
           className={cn(
             "inline-flex max-w-full shrink-0 cursor-pointer items-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
             glyphOnly
@@ -78,7 +79,7 @@ export function StatusPill({
           ) : (
             <>
               {dot && <span aria-hidden className="mr-1.5 size-2 shrink-0 rounded-full bg-current" />}
-              <span className="truncate">{column?.name ?? columnId}</span>
+              <span className="truncate">{column ? columnName(column) : columnId}</span>
             </>
           )}
         </button>

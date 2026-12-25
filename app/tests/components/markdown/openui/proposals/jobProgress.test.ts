@@ -33,7 +33,7 @@ describe("job progress follows the confirmed target", () => {
     const value = jobProgress("Reparse", { files: ["a", "b", "c"], job: { started_at: new Date(1000).toISOString() } }, source);
     expect(value.done).toBe(1);
     expect(value.total).toBe(3);
-    expect(value.label).toBe("Parsing b");
+    expect(value.label).toBe("Reading b");
     expect(value.error).toBe("Parser rejected this PDF");
     expect(value.cancel).toBeUndefined();
     expect(jobProgress("Reparse", { files: ["c"], job: { started_at: new Date(3000).toISOString() } }, source).error).toBeUndefined();

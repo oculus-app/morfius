@@ -1,3 +1,4 @@
+import { columnName } from "@/lib/planning/projects/columns";
 import type { ReactNode } from "react";
 import type { ProjectColumn } from "@/lib/planning/projects";
 import { createPortal } from "react-dom";
@@ -188,7 +189,7 @@ export function BoardView<T>({
             key={column.id}
             drag={drag}
             id={column.id}
-            name={column.name}
+            name={columnName(column)}
             count={cards.length}
             highlighted={live?.targetContainerId === column.id && !frozen}
             footer={footer?.(column)}

@@ -7,6 +7,8 @@ export interface StopControl {
   label: "Stop generation" | "Stopping";
   stopping: boolean;
   runId: number | null;
+  /** The box is empty, so Stop takes a send's place as the one filled button. */
+  alone: boolean;
 }
 
 /** What the composer's main button does: start, queue or steer the draft,
@@ -51,8 +53,8 @@ export function resumeLabel(draftEmpty: boolean): string {
 /**
  * The composer's Stop and main button. Stop shows while a turn is open and
  * reads "Stopping", inert, once the run is marked or a stop is on its way.
- * The main button holds its place beside it, disabled while the box is empty.
- * It queues or steers into an open turn, as `action` says,
+ * With the box empty Stop stands `alone` where the main button was. The main
+ * button queues or steers into an open turn, as `action` says,
  * resumes a held queue when the box is empty, and otherwise sends; a draft
  * sent past a held queue lifts the hold and goes out after the waiting
  * messages (`docs/harness.md`).
@@ -61,9 +63,7 @@ export function runControls(i: RunControlInputs): { stop: StopControl | null; se
   if (i.running) {
     const stopping = i.stopSent || !!i.liveRun?.stopping;
     return {
-      stop: { label: stopping ? "Stopping" : "Stop generation", stopping, runId: i.liveRun?.id ?? null },
-      // The main button keeps its slot with nothing to send (disabled), so a
-      // second click on Send never lands on Stop, which sits to its left.
+      stop: { label: stopping ? "Stopping" : "Stop generation", stopping, runId: i.liveRun?.id ?? null, alone: !stopping && !i.hasDraft },
       send: intoTurn(i.action ?? { kind: "queue" }, i.writing || !i.ready),
     };
   }

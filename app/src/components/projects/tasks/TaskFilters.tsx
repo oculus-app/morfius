@@ -1,3 +1,4 @@
+import { columnName } from "@/lib/planning/projects/columns";
 import { useState, type ReactNode } from "react";
 import { ArrowLeft } from "@phosphor-icons/react";
 import { FilterButton } from "@/components/ui/filter/FilterMenu";
@@ -124,7 +125,7 @@ function ChipValues({ field, filter, scope }: { field: FilterField; filter: Task
   if (field === "status") {
     for (const id of filter.status) {
       const column = scope.columns.find((c) => c.id === id);
-      if (column) parts.push({ key: id, name: column.name, node: <><TaskGlyph variant={columnVariant(scope.columns, id)} size={13} />{column.name}</> });
+      if (column) parts.push({ key: id, name: columnName(column), node: <><TaskGlyph variant={columnVariant(scope.columns, id)} size={13} />{columnName(column)}</> });
     }
   } else if (field === "tags") {
     for (const id of filter.tags) {

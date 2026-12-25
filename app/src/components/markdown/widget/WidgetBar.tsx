@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** The card a widget sits in, Frame's look: the title bar, then the body. */
 export function WidgetCard({ md, children }: { md: string; children: ReactNode }) {
   return (
-    <div data-md={md} className="group/widget my-3 overflow-hidden rounded-xl border border-border bg-card">
+    <div data-md={md} className="widget-card group/widget my-3 overflow-hidden rounded-xl border border-border bg-card">
       {children}
     </div>
   );

@@ -1,3 +1,4 @@
+import { canAskAgain } from "@/lib/harness/turnError";
 import { memo, useMemo } from "react";
 import {
   ArrowBendDownRight,
@@ -28,7 +29,7 @@ import { useWithdrawText } from "@/components/harness/tutor/useWithdrawText";
 /** Whether a question can be taken back (Edit, Rewind, Retry): Rust rewinds
  *  its own run's provider, so that bridge's `rewind` decides, not the chat's
  *  current agent. Undefined `question` (a reply with no question) cannot. */
-function useRewinds(question: HarnessItem | undefined): boolean {
+export function useRewinds(question: HarnessItem | undefined): boolean {
   const provider = useHarnessStore((s): Provider | null => {
     if (!question) return null;
     const chat = s.threads.find((t) => t.id === question.thread_id)?.provider;
@@ -97,7 +98,8 @@ export const Reply = memo(function Reply({
   // Null for every committed reply, so none re-renders per token.
   const streamed = useHarnessStore((s) => (stream ? (s.live[item.thread_id]?.streaming ?? "") : null));
   const text = streamed ?? item.content ?? "";
-  const retry = useRewinds(asked) ? actions?.retry : undefined;
+  const askable = useHarnessStore((s) => !!asked && canAskAgain(asked, s.runs[asked.thread_id]));
+  const retry = useRewinds(asked) && askable ? actions?.retry : undefined;
   const settled = role !== "provisional";
   const widgetRow = useMemo(() => (stream ? null : { thread: item.thread_id, row: item.id }), [stream, item.thread_id, item.id]);
   const widgetStream = useMemo(
@@ -123,7 +125,7 @@ export const Reply = memo(function Reply({
             <Action
               label="Retry"
               icon={ArrowClockwise}
-              onClick={() => retry(asked.id, asked.content ?? "")}
+              onClick={() => void retry(asked.id, asked.content ?? "").catch((e) => console.error("harness retry failed", e))}
             />
           )}
         </MessageActions>

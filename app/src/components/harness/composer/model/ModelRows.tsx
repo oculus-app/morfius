@@ -3,7 +3,7 @@ import { Check, LockSimple, Star } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ProviderMark } from "@/components/icons/ProviderMark";
-import { providerLabel, SWITCH_LOCKED, type PickerProvider, type Provider } from "@/lib/harness";
+import { AGENT_STATE, providerLabel, SWITCH_LOCKED, type PickerProvider, type Provider } from "@/lib/harness";
 import type { ModelStar } from "@/stores/chat/modelStars";
 import { settingsPage, type SettingsPageId } from "@/lib/search/settings";
 import { cn } from "@/lib/utils";
@@ -22,37 +22,30 @@ export function SwitchLocked({ label }: { label: string }) {
 
 /** Shown in place of the catalogue when the CLI wasn't found. Navigates via
  *  `navigateActive`, since a portalled popover has no router to `useNavigate`. */
-export function NotInstalled({ label, onSettings }: { label: string; onSettings: () => void }) {
-  return (
-    <div className="px-2 py-3">
-      <div className="text-xs text-foreground">{label} is not installed</div>
-      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-        Chat runs the CLI from this machine, so there is nothing to send to until it is
-        on your PATH.
-      </p>
-      <Button variant="outline" size="xs" className="mt-2.5" onClick={onSettings}>
-        Open Settings → Agents
-      </Button>
-    </div>
-  );
+export function NotInstalled({ action, onSettings }: { action: string; onSettings: () => void }) {
+  return <StateRow line={AGENT_STATE.missing.line} action={action} onClick={onSettings} />;
 }
 
-/** An empty catalogue with the provider's own reason and a way into the
+/** An empty catalogue: the CLI's state in one line and a way into the
  *  Settings page that fixes it. */
 export function EmptyNote({
-  note,
+  note = `${AGENT_STATE.noModels.line}.`,
   page,
   onSettings,
 }: {
-  note: string;
+  note?: string;
   page: SettingsPageId;
   onSettings: (page: SettingsPageId) => void;
 }) {
+  return <StateRow line={note} action={`Open ${settingsPage(page).label}`} onClick={() => onSettings(page)} />;
+}
+
+function StateRow({ line, action, onClick }: { line: string; action: string; onClick: () => void }) {
   return (
-    <div className="px-2 py-3">
-      <p className="text-[11px] leading-relaxed text-muted-foreground">{note}</p>
-      <Button variant="outline" size="xs" className="mt-2.5" onClick={() => onSettings(page)}>
-        Open Settings → {settingsPage(page).label}
+    <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5">
+      <span className="min-w-0 text-xs text-foreground">{line}</span>
+      <Button size="xs" className="shrink-0" onClick={onClick}>
+        {action}
       </Button>
     </div>
   );

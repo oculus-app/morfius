@@ -1,3 +1,4 @@
+import { ShareWarnings } from "@/components/settings/sharing/ShareWarnings";
 import { Button } from "@/components/ui/button";
 import type { WhiteboardAuthorityPhase } from "@/lib/whiteboard/authority";
 import type { ShareView } from "@/lib/sharing/controller";
@@ -89,15 +90,19 @@ export function ShareDialogBody({ view, authority, confirmingStop, kind, ...acti
   );
 }
 
-/** What sharing can and cannot do, said once here and in Settings. */
+/** What sharing can and cannot do, in the dialog's words. */
 export function ShareLimits({ kind }: { kind: DrawingKind }) {
+  const noun = kindNoun(kind);
   return (
-    <ul className="flex list-disc flex-col gap-1 pl-4 text-[11px] leading-relaxed text-muted-foreground">
-      <li>Works on the same network or over your VPN, over unencrypted HTTP and WebSocket: others on that network could see the {kindNoun(kind)} and its link.</li>
-      <li>Campus, public and guest Wi‑Fi often keep devices apart, so a device there may not open the link.</li>
-      <li>Anyone with the link can edit this {kindNoun(kind)} until you stop sharing.</li>
-      <li>If this Mac’s address changes, the link and code here update; a device that only has the old link has to open the new one.</li>
-    </ul>
+    <ShareWarnings
+      lead={`Anyone with the link can edit this ${noun} until you stop sharing.`}
+      unencrypted={`Not encrypted: others on the same network could see the ${noun} and its link.`}
+      details={[
+        "Works on the same network or over your VPN, over unencrypted HTTP and WebSocket.",
+        "Campus, public and guest Wi‑Fi often keep devices apart, so a device there may not open the link.",
+        "If this Mac’s address changes, the link and code here update; a device that only has the old link has to open the new one.",
+      ]}
+    />
   );
 }
 

@@ -1,3 +1,4 @@
+import { builtInSkill } from "@/lib/harness/skills";
 import { useEffect, useState } from "react";
 import { FolderOpen } from "@phosphor-icons/react";
 import { FilePreview } from "@/components/files/preview/FilePreview";
@@ -46,17 +47,20 @@ export function SkillDialog({
 function SkillBody({ skill }: { skill: SkillDialogSkill }) {
   const [picked, setPicked] = useState(skill.path);
   const [problem, setProblem] = useState<string | null>(null);
+  const builtIn = builtInSkill(skill.name, skill.description);
+  const description = builtIn?.description ?? skill.description;
 
   return (
     <>
       <header className="flex items-start gap-3 border-b border-border-subtle py-4 pr-12 pl-5">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <DialogTitle className="truncate">{skill.name}</DialogTitle>
+            <DialogTitle className="truncate">{builtIn?.title ?? skill.name}</DialogTitle>
+            {builtIn && <span className="text-xs text-muted-foreground">/{skill.name}</span>}
             <Badge variant="secondary">{skill.source}</Badge>
             {skill.userInvocable === false && <Badge variant="secondary">Hidden from /</Badge>}
           </div>
-          <DialogDescription className="mt-1 line-clamp-3">{skill.description || "No description."}</DialogDescription>
+          <DialogDescription className="mt-1 line-clamp-3">{description || "No description."}</DialogDescription>
           {problem && (
             <p role="alert" className="mt-1 text-[13px] text-destructive">
               {problem}

@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { ChatsCircle } from "@phosphor-icons/react";
-import { SubjectLoading, SubjectEmpty } from "@/components/subjects/SubjectPage";
+import { SubjectLoading, SubjectEmpty, RunSyncButton } from "@/components/subjects/SubjectPage";
 import { useSubjectFiles } from "@/hooks/data/useSubjectFiles";
 import { useSubject } from "@/layouts/SubjectLayout";
 import { useCourseFileData } from "@/hooks/data/useCourseFileData";
@@ -49,11 +49,9 @@ export default function SubjectDiscussionPage() {
 
   if (loading && files.length === 0) return <SubjectLoading count={5} />;
   if (files.length === 0) return (
-    <SubjectEmpty icon={<ChatsCircle size={24} className="text-muted-foreground/40" />} title="No Ed threads scraped.">
-      <p className="max-w-sm text-center text-xs text-muted-foreground/70">
-        Run a sync — Ed connects automatically through your Canvas session
-        when the subject has an Ed Discussion board.
-      </p>
+    <SubjectEmpty icon={<ChatsCircle size={24} className="text-muted-foreground/40" />} title="No Ed threads yet. Sync this subject to bring them in.">
+      <p className="text-xs text-muted-foreground/70">Only subjects with an Ed Discussion board have them.</p>
+      <RunSyncButton />
     </SubjectEmpty>
   );
 

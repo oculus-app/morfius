@@ -239,6 +239,7 @@ export function DockPanel({
           onStop={onStop}
           onResume={onResume}
           onForceStop={onForceStop}
+          onRetry={questions.retry}
           threadId={threadId}
           placeholder={placeholder}
         />

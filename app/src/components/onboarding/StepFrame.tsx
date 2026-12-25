@@ -16,6 +16,7 @@ export function StepFrame({
   nextLabel = "Next",
   nextDisabled = false,
   onSkip,
+  footerStart,
 }: {
   title: string;
   description: ReactNode;
@@ -30,11 +31,14 @@ export function StepFrame({
   nextDisabled?: boolean;
   /** Omitted on a step that can't be skipped (Welcome, Done). */
   onSkip?: () => void;
+  /** Sits in the footer before the buttons (Welcome's acknowledgment). */
+  footerStart?: ReactNode;
 }) {
   const { back } = useStepNav();
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-col gap-7 px-8 pt-8 pb-8">
+    // The body scrolls, so the footer's buttons are always on screen.
+    <div className="flex min-h-0 flex-col">
+      <div className="flex min-h-0 flex-col gap-7 overflow-y-auto px-8 pt-8 pb-8 [&>*]:shrink-0">
         {hero ? (
           <div className="flex flex-col items-center text-center">
             {hero}
@@ -58,13 +62,14 @@ export function StepFrame({
         )}
         {children}
       </div>
-      <div className="flex items-center gap-2 border-t border-border-subtle bg-surface/50 px-8 py-4">
+      <div className="flex shrink-0 items-center gap-4 border-t border-border-subtle bg-surface/50 px-8 py-4">
         {back && (
           <Button variant="ghost" size="sm" onClick={back}>
             <ArrowLeft /> Back
           </Button>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        {footerStart}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           {onSkip && (
             <Button variant="ghost" size="sm" onClick={onSkip}>
               Skip for now

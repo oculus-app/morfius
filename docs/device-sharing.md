@@ -45,6 +45,10 @@ Conflict and recovery notices remain visible, and an unsaved or reconnecting
 state stays visible with Retry. Browser-owned tabs and address bars can only
 be hidden when the browser grants fullscreen.
 
+On a phone (600px and under) the whiteboard's top bar wraps so every button
+shows, Help included, and the expand button sits beside the status in the
+header (`app/src/companion/companion.css`).
+
 ## The server runs only while something is shared
 
 `companion_share_start(fileId)` needs the drawing's authority session to be
@@ -354,12 +358,10 @@ runs. `app/src/lib/sharing/` is desktop-only (it calls Tauri), and
   skips without swift.
 - **Stop asks inline**, in the dialog and in Settings; Escape cancels the
   question before it closes the dialog.
-- **The dialog and Settings say the connection is not encrypted.** The share
-  dialog's limits (`ShareLimits` in `ShareDialogBody.tsx`) and Settings →
-  Device sharing (`SharingSettingsView.tsx`) both say sharing works on the same
-  network or a VPN over unencrypted HTTP and WebSocket, so others on that
-  network could see the drawing and its link, and that campus, public and
-  guest Wi‑Fi often keep devices apart.
+- **The dialog and Settings say who can edit and that nothing is encrypted.**
+  Both draw `ShareWarnings`: that anyone with the link can edit until sharing
+  stops leads, "Not encrypted" stays in view, and *Network details* folds the
+  HTTP/WebSocket, VPN, campus Wi‑Fi and address notes.
 - **Settings → Device sharing** says what sharing is and is not, and lists the
   live shares from the event: the drawing's title from its open session, the
   device count, the addresses folded (the event's bare endpoints, so no link

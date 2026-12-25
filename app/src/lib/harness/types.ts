@@ -452,6 +452,8 @@ export interface HarnessRun {
   resolved_model?: string | null;
   /** Its context handoff, when its prompt carried one. */
   handoff?: RunHandoff;
+  /** A lecture question whose moment was not kept (`canAskAgain`). */
+  moment_lost?: boolean;
 }
 
 export interface BridgeHealth {

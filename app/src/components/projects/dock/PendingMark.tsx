@@ -1,3 +1,4 @@
+import { columnName } from "@/lib/planning/projects/columns";
 import type { ReactNode } from "react";
 import { ArrowRight, Check, Trash } from "@phosphor-icons/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,6 +17,11 @@ function instant(value: string): number | null {
   return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime() : sqliteUtcToMs(value) ?? null;
 }
 
+function columnLabel(columns: readonly { id: string; name: string }[], id: string): string {
+  const column = columns.find((c) => c.id === id);
+  return column ? columnName(column) : id;
+}
+
 /** The mark's words: "16 Dec", "Done", "+Assignment", a struck removed tag,
  *  a field's name for anything else. */
 export function markParts(change: PendingChange, columns: { id: string; name: string }[], now: Date): ReactNode[] {
@@ -24,7 +30,7 @@ export function markParts(change: PendingChange, columns: { id: string; name: st
   const ms = typeof change.due === "string" ? instant(change.due) : null;
   return [
     change.due !== undefined && (ms != null ? dueLabel(ms, now, { time: false }).text : "No due date"),
-    change.column != null && (columns.find((c) => c.id === change.column)?.name ?? change.column),
+    change.column != null && columnLabel(columns, change.column),
     ...change.added.map((t) => `+${t}`),
     ...change.removed.map((t) => <span key={`-${t}`} className="line-through decoration-current/60">{t}</span>),
     ...change.other.map(fieldLabel),

@@ -69,10 +69,11 @@ The order is `welcome`, `canvas`, `library`, `agent`, `done`. Every step takes
 `StepProps` (`types.ts`): `{ onNext, onSkip }`. A step renders only its body
 inside `StepFrame`, which draws the header, the body and a footer band with
 Back / Skip for now / Next; the step passes `nextDisabled` to decide when Next
-is enabled. Back and the skipped list come from the shell through
+is enabled. The card fits the window: a long body scrolls inside it and the
+footer stays on screen. Back and the skipped list come from the shell through
 `stepNav.ts`, not props.
 
-`Onboarding` draws a `max-w-2xl` card over `Backdrop` (a dot grid fading out
+`Onboarding` draws a card (wider on Welcome) over `Backdrop` (a dot grid fading out
 toward the window's edges under a soft indigo glow, both mixed from the theme
 tokens, so dark mode needs no second set). On the three setup steps
 `StepRail` heads the card: Canvas, Library and Agent joined by a line, each a
@@ -82,10 +83,9 @@ step fades in once on arrival, not under `prefers-reduced-motion`.
 `StepFrame` takes either an `icon` (a Phosphor glyph, drawn in an indigo tile
 beside the title — the setup steps pass theirs from `stepMeta.ts`) or a `hero`
 (art centred above a larger title, ringed by `HeroHalo`). The bookends use
-`hero`: Welcome shows the Oculus mark (`app/public/oculus-mark.svg`), tiles
-previewing the three steps (`SetupOverview`) and the four agents as
-`ProviderMark` chips; Done shows a check and the same tiles marked set up or
-skipped.
+`hero`: Welcome shows a small app mark (`app/public/oculus-mark.svg`), the
+data summary and a line for each of the three steps; Done shows a check and
+`SetupOverview`'s tiles, each marked set up or skipped.
 
 A step body lists its choices — agents, parse engines, keys — as
 `OptionCard`s: a logo tile, a title with a status chip, a muted detail line,
@@ -98,13 +98,15 @@ Skip adds the step to `skipped`; Next removes it. Next on Done writes
 ## Welcome asks for one acknowledgment before setup starts
 
 Welcome's *Get started* stays disabled until the student ticks
-`DataFlowConsent`. It states that Morfius has no server, account or telemetry
+`DataFlowAcknowledgment`, which sits beside it in the pinned footer
+(`footerStart`). The summary above (`DataFlowSummary`) states that Morfius has no server, account or telemetry
 of its own, that the library is stored on this computer and parts of it go to
 the services below when used (`NO_OCULUS_SERVER`), and names every service the
 library can reach; `WHEN_USED` says which are reached on every sync and which
 only once a key is added or a choice made. *See what each receives* unfolds
 `DataFlowList`: the hosts, what each gets and when. Both read `DATA_FLOWS`
-(`app/src/lib/privacy/dataFlows.ts`), which Settings → About & Licenses and the
+(`app/src/lib/privacy/dataFlows.ts`), which Settings → About & Licenses (one row per service from each flow's `brief`,
+which must stay true against the full wording) and the
 README's "Where your data goes" also list. Every statement there is checked
 against the code and names its exceptions: classmates' full names and
 @mentions become `Student N` in Ed threads and Canvas announcements
@@ -162,10 +164,12 @@ setup again* clears it, so it is asked each time setup runs.
   chosen ([parsing.md](./parsing.md#no-parser-is-the-default)). Picking one
   calls `chooseParser` (`parse_set_engine`), the path Settings → Parsing uses,
   which also lifts the parse latch for files held for want of a choice. Each
-  card says where PDFs go before it is picked: the cloud card that MinerU's
-  service is hosted in the PRC, receives every PDF and Office document with its
-  file name, and gives no guarantee or published terms for deleting them
-  (`CLOUD_PARSER_WARNING`); the local card that PDFs stay on this computer.
+  card says in one line where PDFs go before it is picked
+  (`CLOUD_PARSER_LINE`, `LOCAL_PARSER_LINE`), with the whole note under *Full
+  note* (`FullNote`): that MinerU's service is hosted in the PRC, receives
+  every PDF and Office document with its file name, and gives no guarantee or
+  published terms for deleting them (`CLOUD_PARSER_WARNING`), and
+  `LOCAL_PARSER_NOTE`. A line must stay true against its note.
   Chosen, cloud shows the token field (free for 5,000 files a day, `DAILY_FILES`
   in `parse/mineru/ledger.rs`; *Get a key* opens `mineru.net/apiManage/token`;
   tokens last 90 days, and an expired one surfaces as the parse latch's
@@ -173,9 +177,9 @@ setup again* clears it, so it is asked each time setup runs.
   start MinerU's server and its *Check*, Settings' `ProbeLine`. A line under the
   cards says that with no choice PDFs stay unparsed. There is no fallback from
   one to the other.
-  **Voyage is a quieter dashed row**, optional: without it the agent still
-  searches the library by text. It states what Voyage's terms do with what is
-  sent, and its key can't be saved until the student ticks that they opted out
+  **Voyage is a quieter dashed row** under *Optional*: without it the agent
+  still searches the library by text. It states what Voyage's terms do with
+  what is sent, in one line with the whole disclosure folded, and its key can't be saved until the student ticks that they opted out
   at Voyage (`VoyageOptOut`); nothing is embedded without the tick
   ([retrieval.md](./retrieval.md#voyages-terms-and-the-opt-out-the-student-confirms)).
   Both key fields are Settings' own (`useMineruKey`, `useVoyageKey` on

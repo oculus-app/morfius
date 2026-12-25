@@ -67,6 +67,7 @@ export function LecturePlayer({ lecture, onRefresh, startAt, mark, onClearMark }
   });
   const onScreen = useTabActive();
   const owner = useSyncExternalStore(subscribePlaybackOwner, playbackOwner);
+  const [speedOpen, setSpeedOpen] = useState(false);
   const transcriptVisible = usePlayerPrefs((s) => s.transcriptVisible);
   const [markTab, setMarkTab] = useState(mark != null);
   const savedDockTab = usePlayerPrefs((s) => s.dockTab);
@@ -310,6 +311,7 @@ export function LecturePlayer({ lecture, onRefresh, startAt, mark, onClearMark }
           )}
         </>
       }
+      onSpeedOpenChange={setSpeedOpen}
       overlay={
         <>
           {elsewhere && (
@@ -327,6 +329,7 @@ export function LecturePlayer({ lecture, onRefresh, startAt, mark, onClearMark }
             />
           )}
           <UpNextPanel
+            hidden={speedOpen}
             lecture={lecture}
             element={player.element}
             currentTime={currentTime}

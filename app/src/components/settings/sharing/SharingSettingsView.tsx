@@ -2,6 +2,7 @@ import { Section } from "@/components/settings/shared/section";
 import { Button } from "@/components/ui/button";
 import type { ShareEndpoint, ShareSummary } from "@/lib/sharing/types";
 import { ActiveShare } from "./ActiveShare";
+import { ShareWarnings } from "./ShareWarnings";
 
 export interface SharingSettingsProps {
   shares: readonly { share: ShareSummary; title: string }[];
@@ -21,14 +22,20 @@ export function SharingSettingsView(props: SharingSettingsProps) {
   return (
     <div className="flex flex-col gap-8">
       <Section title="Device sharing" description="Draw on a whiteboard or notebook from an iPad or phone on your network.">
-        <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs leading-relaxed text-muted-foreground">
+        <ul className="mb-3 flex list-disc flex-col gap-1.5 pl-4 text-xs leading-relaxed text-muted-foreground">
           <li>Share a whiteboard or notebook from its header. A browser on the same network, or on your VPN, opens it from the link or QR code and edits it with you.</li>
-          <li>Oculus answers only on this Mac’s network addresses, with no relay and no name on the network.</li>
-          <li>The connection is unencrypted HTTP and WebSocket: others on the same network could see a shared drawing and its link. Share on a network you trust.</li>
-          <li>Campus, public and guest Wi‑Fi often keep devices apart, so sharing may not work there.</li>
-          <li>A link holds the share’s key: anyone with it can edit that whiteboard or notebook until you stop sharing. Stopping makes it useless.</li>
-          <li>Sharing is off whenever Oculus starts, and stops when Oculus quits.</li>
+          <li>Morfius answers only on this Mac’s network addresses, with no relay and no name on the network.</li>
+          <li>Sharing is off whenever Morfius starts, and stops when Morfius quits.</li>
         </ul>
+        <ShareWarnings
+          lead="Anyone with the link can edit a shared whiteboard or notebook until you stop sharing."
+          unencrypted="Not encrypted: others on the same network could see a shared drawing and its link. Share on a network you trust."
+          details={[
+            "The connection is unencrypted HTTP and WebSocket.",
+            "Campus, public and guest Wi‑Fi often keep devices apart, so sharing may not work there.",
+            "A link holds the share’s key. Stopping makes it useless.",
+          ]}
+        />
       </Section>
 
       <Section title="Active shares">

@@ -269,7 +269,7 @@ export type SkillSectionId = ExtraSkillGroup;
  *  order. A plugin's skills follow them in a group of their own
  *  (`skillPlugins`). */
 export const SKILL_SECTIONS: readonly { id: SkillSectionId; label: string; note: string; source: string }[] = [
-  { id: "oculus", label: "Oculus", note: "Built in", source: "Oculus" },
+  { id: "oculus", label: "Morfius", note: "Built in", source: "Morfius" },
   { id: "installed", label: "Installed", note: "Added here", source: "Installed" },
   { id: "personal", label: "Personal", note: "From your own agent folders", source: "Personal" },
 ];

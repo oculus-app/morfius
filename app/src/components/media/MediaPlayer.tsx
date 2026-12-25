@@ -44,6 +44,8 @@ interface MediaPlayerProps {
   /** Over the picture and the (then inert) control bar — a lecture's
    *  "Playing in the other pane" still. */
   overlay?: ReactNode;
+  /** Lets an overlay step aside while the speed menu is open. */
+  onSpeedOpenChange?: (open: boolean) => void;
   /** The dock panel, usually a `MediaDock`. A player with none has no dock
    *  button either. */
   dock?: ReactNode;
@@ -78,6 +80,7 @@ export function MediaPlayer({
   player,
   children,
   overlay,
+  onSpeedOpenChange,
   dock: dockPanel,
   canPlay,
   previewSrc,
@@ -236,7 +239,10 @@ export function MediaPlayer({
                 <SpeedControl
                   speed={speed}
                   onChange={(s) => setPrefs({ speed: s })}
-                  onOpenChange={player.onPanelOpenChange}
+                  onOpenChange={(open) => {
+                    player.onPanelOpenChange(open);
+                    onSpeedOpenChange?.(open);
+                  }}
                 />
 
                 {controls}

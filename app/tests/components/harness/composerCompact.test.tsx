@@ -66,14 +66,10 @@ test("a compact box is one bar: +, hint, the settings button, mic and send", () 
   expect(html.indexOf("data-composer-editor")).toBeLessThan(html.indexOf("aria-label=\"Settings"));
 });
 
-test("a running compact bar keeps Send's slot beside Stop, disabled while the box is empty", () => {
+test("a running compact bar with an empty box offers Stop alone, at Send's size", () => {
   const html = render(true, true);
-  const stop = html.indexOf('aria-label="Stop generation"');
-  const main = html.search(/<button[^>]*aria-label="Queue message"/);
-  expect(stop).toBeGreaterThan(-1);
-  expect(main).toBeGreaterThan(stop);
   expect(html).toMatch(/data-size="icon-sm"[^>]*aria-label="Stop generation"/);
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Queue message"/);
+  expect(html).not.toContain('aria-label="Queue message"');
 });
 
 test("a box without compact is unchanged: always the full composer", () => {

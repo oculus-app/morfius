@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { ArrowCircleUp, ArrowsClockwise, CircleNotch } from "@phosphor-icons/react";
-import { providerAvailability, type Provider } from "@/lib/harness";
+import { AGENT_STATE, providerAvailability, type Provider } from "@/lib/harness";
 import { useBridgeHealth } from "@/hooks/agents/useBridgeHealth";
 import { signInAccount, signInState, useSignInStatus } from "@/hooks/agents/useSignInStatus";
 import { SignInDialog, useSignIn } from "@/components/harness/SignInDialog";
@@ -74,6 +74,9 @@ function CliAgentsSection() {
           const updating = updates.stateOf(h.provider);
           const liveLines = run && !run.result && !run.error ? run.lines : undefined;
           const failed = !!run && (run.error !== null || run.result?.ok === false);
+          const missing = availability.supported && !h.path;
+          // With no route to install it by, the way in is the override.
+          const byHand = missing && !!offer && offer.routes.length === 0;
           return (
             <div key={h.provider} className="settings-row flex items-start justify-between gap-4 py-2.5">
               <div className="min-w-0">
@@ -82,19 +85,19 @@ function CliAgentsSection() {
                   {h.label}
                 </div>
                 <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {!availability.supported ? availability.note : h.path ?? (
-                    <>
-                      Not found. {offer?.routes.length ? "Install it, or set " : "Set "}
-                      <span className="text-foreground">{h.overrideEnv}</span> to the binary.
-                    </>
-                  )}
+                  {!availability.supported ? availability.note : (h.path ?? AGENT_STATE.missing.line)}
                 </div>
+                {byHand && (
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    Set <span className="text-foreground">{h.overrideEnv}</span> to the binary.
+                  </div>
+                )}
                 {availability.supported && availability.note && (
                   <div className="mt-0.5 text-xs text-muted-foreground">{availability.note}</div>
                 )}
                 {state !== "unknown" && (
                   <div className="mt-0.5 text-xs text-muted-foreground">
-                    {state === "in" ? (account ? `Signed in — ${account}` : "Signed in") : "Signed out"}
+                    {state === "in" ? (account ? `Signed in — ${account}` : "Signed in") : AGENT_STATE.signedOut.line}
                   </div>
                 )}
                 {availability.supported && h.error && h.path && <div className="mt-0.5 text-xs text-destructive">{h.error}</div>}
@@ -139,9 +142,11 @@ function CliAgentsSection() {
                     )}
                   </Button>
                 )}
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {!availability.supported ? "Unavailable" : h.version ? `v${h.version}` : h.path ? "—" : "missing"}
-                </span>
+                {!missing && (
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {!availability.supported ? "Unavailable" : h.version ? `v${h.version}` : "—"}
+                  </span>
+                )}
                 {state === "out" && (
                   <Button variant="outline" size="xs" onClick={() => setSignInFor(h.provider)}>
                     {signIn.run?.provider === h.provider && !signIn.run.result ? (
@@ -150,7 +155,7 @@ function CliAgentsSection() {
                         Signing in…
                       </>
                     ) : (
-                      "Sign in"
+                      AGENT_STATE.signedOut.action
                     )}
                   </Button>
                 )}
@@ -166,7 +171,7 @@ function CliAgentsSection() {
                         Installing…
                       </>
                     ) : (
-                      "Install"
+                      AGENT_STATE.missing.action
                     )}
                   </Button>
                 )}

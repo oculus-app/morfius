@@ -42,6 +42,7 @@ export function LibraryStep({ onNext, onSkip }: StepProps) {
     >
       <div className="flex flex-col gap-3">
         <ParserChoice />
+        <h2 className="mt-2 px-1 text-xs font-medium text-muted-foreground">Optional</h2>
         <VoyageRow />
       </div>
       {canvas === true && (

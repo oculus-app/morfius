@@ -20,10 +20,22 @@ export interface Skill {
 
 /** The badge a menu row shows for a source. */
 export const SKILL_SOURCE_LABEL: Record<SkillSource, string> = {
-  oculus: "Oculus",
+  oculus: "Morfius",
   installed: "Installed",
   personal: "Personal",
 };
+
+/** How a built-in skill is shown: a short name ("Tutor" for `oculus-tutor`)
+ *  beside which the typed `/name` still stands, and the product's name in its
+ *  description. Ids, folders and what is typed are unchanged. */
+export function builtInSkill(name: string, description: string): { title: string; description: string } | null {
+  if (!name.startsWith("oculus-")) return null;
+  const rest = name.slice("oculus-".length);
+  return {
+    title: rest === "ui" ? "UI" : rest.charAt(0).toUpperCase() + rest.slice(1),
+    description: description.replace(/\bOculus\b(?!-)/g, "Morfius"),
+  };
+}
 
 /** Every skill the composer can offer, Oculus's first, one per name. Scans
  *  four folders on disk; no network, no model. */
