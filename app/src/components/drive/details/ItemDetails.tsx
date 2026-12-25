@@ -70,7 +70,7 @@ function FileFacts({ item, row }: { item: Extract<DriveItem, { type: "file" }>; 
     <>
       <Fact label="Kind">{KIND_LABEL[kindOf(entry.name, row?.category)]}</Fact>
       <Fact label="From">{SOURCE_LABEL[sourceOf(entry.zone, row?.category)]}</Fact>
-      {parse && <Fact label="Parse">{parse.title}</Fact>}
+      {parse && <Fact label="Status">{parse.title}</Fact>}
       {parse && <Fact label="Search">{row?.embed_status === "done" ? "Indexed" : "Not indexed"}</Fact>}
       <Fact label="Size">{fmtSize(entry.size)}</Fact>
       {entry.modified != null && <Fact label={entry.zone === "own" ? "Modified" : "Synced"}>{fmtFullStamp(entry.modified)}</Fact>}

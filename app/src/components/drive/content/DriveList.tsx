@@ -5,7 +5,7 @@ import { DriveRow } from "./DriveRow";
 import { GroupHeading } from "./GroupHeading";
 import { isFolded, type DriveGroup, type GroupFolds } from "./groups";
 
-const COLS = "grid grid-cols-[minmax(0,1fr)_128px_96px_72px] items-center gap-3 px-5";
+const COLS = "grid grid-cols-[minmax(0,1fr)_180px_96px_72px] items-center gap-3 px-5";
 const NARROW_COLS = "grid grid-cols-[minmax(0,1fr)_80px] items-center gap-3 px-5";
 
 /**

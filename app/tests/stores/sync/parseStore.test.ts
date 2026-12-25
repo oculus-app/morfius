@@ -66,7 +66,7 @@ describe("libreOfficeArrived", () => {
     update(failed("a.docx", { kind: "no_libreoffice", retryable: false, latching: false }));
     update(failed("b.pdf", { kind: "document", retryable: false, latching: false }));
     const waiting = parseStateOf("error", useParseStore.getState().failures["a.docx"], null);
-    expect(waiting).toMatchObject({ title: "Needs LibreOffice", tone: "hold", fixInSettings: true });
+    expect(waiting).toMatchObject({ title: "Not ready for chat · needs LibreOffice", tone: "hold", fixInSettings: true });
     expect(waiting.summary).toBe("Needs LibreOffice to become a PDF.");
 
     useParseStore.getState().libreOfficeArrived();

@@ -1,3 +1,4 @@
+import { STATUS_WORDS, withReason } from "@/lib/pipeline/statusWords";
 import type { ParseFailure, ParseLatch } from "@/stores/sync/parseStore";
 
 /**
@@ -21,7 +22,7 @@ type ParseStateKind =
 
 export interface ParseState {
   kind: ParseStateKind;
-  /** One word for the state; a file row's icon is labelled with it. */
+  /** The shared status words (`statusWords`), as a list's cell prints them. */
   label: string;
   title: string;
   /** The backend's own sentence, or empty: the title says the rest. */
@@ -89,8 +90,8 @@ export function parseStateOf(
   if (status === "quality") {
     return {
       kind: "parsed",
-      label: "parsed",
-      title: "Parsed",
+      label: STATUS_WORDS.ready,
+      title: STATUS_WORDS.ready,
       detail: "",
       summary: "",
       tone: "good",
@@ -100,8 +101,8 @@ export function parseStateOf(
   if (status === "running") {
     return {
       kind: "running",
-      label: "parsing",
-      title: "Parsing",
+      label: STATUS_WORDS.reading,
+      title: STATUS_WORDS.reading,
       detail: "",
       summary: "",
       tone: "progress",
@@ -111,8 +112,8 @@ export function parseStateOf(
   if (status === "queued") {
     return {
       kind: "queued",
-      label: "queued",
-      title: "Queued",
+      label: withReason(STATUS_WORDS.notReady, "queued"),
+      title: withReason(STATUS_WORDS.notReady, "queued"),
       detail: "",
       summary: "",
       tone: "progress",
@@ -123,8 +124,8 @@ export function parseStateOf(
   if (status === "skipped") {
     return {
       kind: "skipped",
-      label: "skipped",
-      title: "Skipped",
+      label: withReason(STATUS_WORDS.notReady, "skipped"),
+      title: withReason(STATUS_WORDS.notReady, "skipped"),
       detail: "",
       summary: "Not parsed until you ask.",
       tone: "quiet",
@@ -138,8 +139,8 @@ export function parseStateOf(
     if (failure.kind === "no_libreoffice") {
       return {
         kind: "blocked",
-        label: "on hold",
-        title: "Needs LibreOffice",
+        label: withReason(STATUS_WORDS.notReady, "on hold"),
+        title: withReason(STATUS_WORDS.notReady, "needs LibreOffice"),
         detail: failure.message,
         summary: summaryOf(failure.kind),
         tone: "hold",
@@ -149,8 +150,8 @@ export function parseStateOf(
     if (failure.latching) {
       return {
         kind: "blocked",
-        label: "on hold",
-        title: "Parsing unavailable",
+        label: withReason(STATUS_WORDS.notReady, "on hold"),
+        title: withReason(STATUS_WORDS.notReady, "parsing unavailable"),
         detail: failure.message,
         summary: summaryOf(failure.kind),
         tone: "hold",
@@ -160,8 +161,8 @@ export function parseStateOf(
     if (failure.retryable === false) {
       return {
         kind: "permanent",
-        label: "can't parse",
-        title: "Can't parse this file",
+        label: STATUS_WORDS.unreadable,
+        title: STATUS_WORDS.unreadable,
         detail: failure.message,
         summary: summaryOf(failure.kind),
         tone: "bad",
@@ -170,8 +171,8 @@ export function parseStateOf(
     }
     return {
       kind: "failed",
-      label: "failed",
-      title: "Parse failed",
+      label: STATUS_WORDS.unreadable,
+      title: STATUS_WORDS.unreadable,
       detail: failure.message,
       summary: summaryOf(failure.kind),
       tone: "bad",
@@ -183,8 +184,8 @@ export function parseStateOf(
   if (status === "error") {
     return {
       kind: "failed",
-      label: "failed",
-      title: "Parse failed",
+      label: STATUS_WORDS.unreadable,
+      title: STATUS_WORDS.unreadable,
       detail: "",
       summary: "",
       tone: "bad",
@@ -196,8 +197,8 @@ export function parseStateOf(
   if (latch) {
     return {
       kind: "blocked",
-      label: "on hold",
-      title: "Parsing unavailable",
+      label: withReason(STATUS_WORDS.notReady, "on hold"),
+      title: withReason(STATUS_WORDS.notReady, "parsing unavailable"),
       detail: latch.message,
       summary: summaryOf(latch.kind),
       tone: "hold",
@@ -207,8 +208,8 @@ export function parseStateOf(
 
   return {
     kind: "unparsed",
-    label: "not parsed",
-    title: "Not parsed yet",
+    label: STATUS_WORDS.notReady,
+    title: STATUS_WORDS.notReady,
     detail: "",
     summary: "",
     tone: "quiet",
@@ -221,6 +222,6 @@ export const PARSE_TONE_CLASS: Record<ParseState["tone"], string> = {
   quiet: "text-muted-foreground/70",
   progress: "text-brand",
   good: "text-success",
-  bad: "text-destructive",
+  bad: "text-warning",
   hold: "text-warning",
 };

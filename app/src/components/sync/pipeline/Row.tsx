@@ -9,7 +9,7 @@ import { filePagePath } from "@/lib/files/openFile";
 import { embedsIn, statusOf, type PipelineItem } from "@/stores/sync/pipelineStore";
 import { openItem } from "@/components/sync/pipeline/actions";
 import { actionsOf } from "@/components/sync/pipeline/rowActions";
-import { CaptionText, RateLimitedCaption, captionOf } from "@/components/sync/pipeline/captions";
+import { CaptionText, RateLimitedCaption, captionOf, toneOf } from "@/components/sync/pipeline/captions";
 import { COLS, PRIORITISE_HINT, SKIP_HINT } from "@/components/sync/pipeline/constants";
 import { Detail } from "@/components/sync/pipeline/Detail";
 import { IconAction } from "@/components/sync/pipeline/IconAction";
@@ -97,7 +97,7 @@ export const Row = memo(function Row({
           {isRateLimited(item) ? (
             <RateLimitedCaption item={item} embedStage={stages} />
           ) : (
-            <CaptionText text={captionOf(item, s)} tone={s.phase === "failed" ? "bad" : undefined} />
+            <CaptionText text={captionOf(item, s)} tone={toneOf(item, s)} />
           )}
         </div>
 

@@ -64,7 +64,7 @@ describe("a prioritised row", () => {
     touch(path, 1, { download: "done", parse: "queued" });
     touch(path, 1, { prioritisedAt: 10 });
     const waiting = usePipelineStore.getState().items[path]!;
-    expect(statusOf(waiting, true).label).toBe("Queued to parse — prioritised");
+    expect(statusOf(waiting, true).label).toBe("Not ready for chat · prioritised");
 
     touch(path, 1, { parse: "active", parsePhase: "uploading" });
     const started = usePipelineStore.getState().items[path]!;
@@ -72,7 +72,7 @@ describe("a prioritised row", () => {
 
     touch(path, 1, { parse: "queued", parsePhase: undefined });
     expect(statusOf(usePipelineStore.getState().items[path]!, true).label).toBe(
-      "Queued to parse",
+      "Not ready for chat · queued",
     );
   });
 

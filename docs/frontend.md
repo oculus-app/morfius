@@ -698,7 +698,9 @@ and read errors are exposed; metadata read failures retain filename fallbacks.
   among available rows rather than the stored column, which a course fetch
   stamps only for the courses it returned. Terms sort by `term_sort`
   ([sync.md](./sync.md)), never by name — `Su` > `Se` would file Summer last.
-- **Errors**: `errorElement` takes down one pane, `ErrorBoundary` the shell, and
+- **Errors**: `errorElement` takes down one pane (Go home, Back, Reload),
+  `ErrorBoundary` the shell (Reload only: it sits above the router), both with
+  the error folded under Details with Copy (`app/src/components/ErrorBoundary.tsx`), and
   `app/src/main.tsx`'s overlay paints handler throws (no console in release).
 
 ## Sync progress is a row per subject
@@ -794,21 +796,28 @@ its own focusable, `data-selectable` scroller, so the keyboard can scroll it and
 ## Every surface shows parse state from one function
 
 - **`app/src/lib/pipeline/parseState.ts` maps a status and the failure discriminants
-  (`kind`, `retryable`, `latching`) to eight states**: `parsed`, `parsing`,
+  (`kind`, `retryable`, `latching`) to eight states**: `parsed`, `running`,
   `queued`, `skipped` (the user's choice — quiet, never a failure),
-  `not parsed` (quiet — not a failure), `failed`, `can't parse`
-  (`retryable: false`) and `on hold` (a latching cause that condemns the whole
-  library). A missing LibreOffice (`no_libreoffice`) is `on hold` for its
-  file alone, titled "Needs LibreOffice". Unknown discriminants stay their
+  `unparsed` (quiet — not a failure), `failed`, `permanent`
+  (`retryable: false`) and `blocked` (a latching cause that condemns the whole
+  library). A missing LibreOffice (`no_libreoffice`) is `blocked` for its
+  file alone, titled with "needs LibreOffice". Unknown discriminants stay their
   own case.
+- **The words are shared** (`app/src/lib/pipeline/statusWords.ts`): "Ready for
+  chat", "Not ready for chat", "Reading text…" and "Couldn't read this file",
+  with what a file waits on after a `·`. The folder list, the reader's toolbar
+  and the Sync page's captions all print them. A parsed file is ready whether
+  or not its search index is built; a failure to read is drawn in the warning
+  colour.
 - **A file row shows the state as an icon** (`app/src/components/files/ParseState.tsx`),
   its title and a few words by failure `kind` on hover — never the backend's
-  message, which can run to a TLS chain. Clicking `failed` or `can't parse`
+  message, which can run to a TLS chain. Clicking `failed` or `permanent`
   opens the file with its PDF toolbar's parse popover open: the whole message and,
-  for `failed`, Retry. `not parsed` re-kicks `parse_file`; `skipped` lifts
+  for `failed`, Try again, which reruns the same engine. `unparsed` re-kicks
+  `parse_file`; `skipped` lifts
   the mark (`parse_skip` with `skip: false`) and then parses, and its file
   page's popover offers the same as Parse now; a token cause opens
-  Settings → Parsing, as does a missing LibreOffice; any other `on hold` has
+  Settings → Parsing, as does a missing LibreOffice; any other `blocked` has
   nothing to do.
 - **`"quality"` is the terminal parse success, not a tier** — every parsed row
   stores it and Rust's skip check reads it. `embed-status` uses `"done"`.
@@ -844,7 +853,7 @@ its own focusable, `data-selectable` scroller, so the keyboard can scroll it and
   filled green, the moving one filled to its percent in brand (pulsing when no
   percent is known), a held one (waiting for its upload turn, rate-limited)
   in amber and unanimated, a paused file's next stage amber, skipped hatched,
-  failed red — with one caption beside it (`statusOf`'s label — "Indexed" once
+  failed red — with one caption beside it (`statusOf`'s label — "Ready for chat" once
   done — an upload's time left, or a failure's short cause), and when the file
   last moved. The track's tooltip is the whole caption, plus a finished file's
   page count. The table sizes by its own width (`@container`): narrow, the
@@ -879,7 +888,7 @@ its own focusable, `data-selectable` scroller, so the keyboard can scroll it and
   skip as settled) and remembers them, so a re-seed doesn't bring them back.
 - **Rows sort by their latest stage completion, never `updatedAt`**, which
   every progress tick bumps — live rows would swap places and jump pages.
-  Phases rank active, waiting, paused, failed, skipped, done. Retry is offered
+  Phases rank active, waiting, paused, failed, skipped, done. Try again is offered
   only where it can work: not on a failed download (the next sync fetches it),
   a non-retryable error, or a latching one.
 - **`useQualitySweep` is the recovery path, with two gates** (and it never
