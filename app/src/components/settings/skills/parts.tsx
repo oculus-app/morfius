@@ -194,7 +194,7 @@ export function RowSwitch({
   onChange?: (on: boolean) => void;
   reason?: string | null;
 }) {
-  const label = `Use ${name} in Oculus chats`;
+  const label = `Use ${name} in Morfius chats`;
   if (!onChange) {
     return (
       <Tooltip>

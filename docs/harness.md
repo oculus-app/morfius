@@ -3899,7 +3899,10 @@ composers share it through `useComposerTools`.
 - **Skills** come from `harness_skills`, read when a composer mounts and on
   each `/` (`skillStore`); "Searching skills…" shows until the first read,
   "No matching command." when nothing matches. Each row is the name, its
-  description and an Oculus or Personal badge. A pick puts a skill chip in
+  description and a Morfius, Installed or Personal badge. A built-in skill reads
+  by a short name ("Tutor") with its typed `/oculus-tutor` small beside it, and
+  Settings' rows show the same (`builtInSkill`); ids and what is typed do not
+  change. A pick puts a skill chip in
   the sentence (`SkillChip`, `contenteditable="false"`), which the draft
   stores as `/name`; a stored `/name` becomes a chip again on load only if
   the catalogue holds that name (`splitSkillTokens`). Picked chips are
@@ -3959,7 +3962,7 @@ visit shows rows at once and reads again behind them; Refresh reads again on
 demand. The page is full-bleed: its header, tabs and toolbar stay put and
 `GridTable` scrolls the rows.
 
-- **Skills** lists every skill, grouped as Oculus, Installed, Personal and
+- **Skills** lists every skill, grouped as Morfius, Installed, Personal and
   Plugins (what plugins bring, `skillPlugins`); a pill and a group appear
   only when that group has rows. Search matches a name or a description, and
   a plugin's name matches all its skills. The header over the switches says

@@ -6,7 +6,7 @@ import { fileReferenceAppearance } from "@/lib/files/referenceAppearance";
 import { fileTitle, folderTitle } from "@/lib/files/openFile";
 import { displayCode } from "@/lib/format/format";
 import type { ComposerCommandId } from "@/lib/harness/composerCommands";
-import { SKILL_SOURCE_LABEL } from "@/lib/harness/skills";
+import { SKILL_SOURCE_LABEL, builtInSkill } from "@/lib/harness/skills";
 import { PARSE_SWEEP_NOTE } from "@/lib/pipeline/parseState";
 import { useParseStore } from "@/stores/sync/parseStore";
 import { useScrollFade } from "@/hooks/ui/useScrollFade";
@@ -123,11 +123,19 @@ function Row({
     );
   }
   const { skill } = item;
+  const builtIn = skill.source === "oculus" ? builtInSkill(skill.name, skill.description) : null;
   return (
     <>
       <Lightning size={12} weight="fill" className="shrink-0 text-brand" />
-      <span className="shrink-0 text-foreground">/{skill.name}</span>
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">{skill.description}</span>
+      {builtIn ? (
+        <>
+          <span className="shrink-0 text-foreground">{builtIn.title}</span>
+          <span className="shrink-0 text-[11px] text-muted-foreground/80">/{skill.name}</span>
+        </>
+      ) : (
+        <span className="shrink-0 text-foreground">/{skill.name}</span>
+      )}
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">{builtIn?.description ?? skill.description}</span>
       <span className="ml-auto shrink-0 rounded-full border border-border px-1.5 text-[10px] leading-4 text-muted-foreground">
         {SKILL_SOURCE_LABEL[skill.source]}
       </span>
