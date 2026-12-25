@@ -681,11 +681,13 @@ limit message, and none is recorded yet, so every list is empty and no error
 is marked; a phrase goes in with the recording it came from. A thread whose
 latest turn ended at a marked error shows "Usage limit reached" in
 `BannerLane` (`app/src/components/harness/composer/`): "Resets in 2 hr" from
-the fullest rate window when one is known, else "Reset time not known." with a
-Retry that sends the latest question again. That notice is the only place the
-limit is said: `buildRows` draws no row for a limit error. There is no resume
-or snooze, since nothing schedules a send. Closing it hides that run's notice
-for the session.
+the fullest rate window when one is known, else the CLI's own words under
+Details ("Reset time not known." when it left none) with a Retry that sends the
+latest question again. While that notice shows (`bannerDismissals.showing`),
+`buildRows` draws no row for that run's limit error; a dismissed notice, or an
+earlier limit, is a failure card titled the same. There is no resume or snooze,
+since nothing schedules a send. Closing it hides that run's notice for the
+session.
 
 `agy` has no login subcommand and refuses a pipe, so `signin/agy/` runs bare
 `agy` on a pseudo-terminal (`signin/pty.rs`: `openpty`, a 1000-column window
@@ -2386,6 +2388,12 @@ its sentence: "The answer was cut off" only for a failed run that had replied,
 "No answer came back" for a failed run that had not, else "Something went
 wrong". Try again is on the latest turn's last error alone, since asking again
 rewinds to the question; it goes through Retry's own path.
+
+Retry and Try again send `again`, and Rust resends with what the question's run
+stored: the lecture moment and its context, the picked skills and the Studio
+choices (`core/decide/rewind.rs`), under the model the composer names. A lecture
+question whose context was not stored offers neither (`canAskAgain`). An edit
+sends only what the composer gives it.
 
 | Run | Fold | Answer |
 | --- | --- | --- |

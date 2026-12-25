@@ -12,12 +12,15 @@ export const ORB_AFTER_MS = 2000;
  *  step or word. Still while the composer's beam runs, while its tab or the
  *  window is hidden, and under reduced motion (the library's own). */
 export function WaitingOrb({ threadId, since }: { threadId: number; since: number | null }) {
-  const [due, setDue] = useState(false);
+  // Held per wait, so another thread's or run's starts its own two seconds.
+  const wait = `${threadId}:${since}`;
+  const [dueFor, setDueFor] = useState<string | null>(null);
+  const due = dueFor === wait;
   useEffect(() => {
     const left = since == null ? ORB_AFTER_MS : Math.max(0, since + ORB_AFTER_MS - Date.now());
-    const timer = setTimeout(() => setDue(true), left);
+    const timer = setTimeout(() => setDueFor(wait), left);
     return () => clearTimeout(timer);
-  }, [since]);
+  }, [since, wait]);
   const dark = useIsDark();
   const { shown } = useMotionGate();
   const beaming = useBeamStore((s) => (s.running[threadId] ?? 0) > 0);

@@ -72,6 +72,8 @@ pub struct Run {
     pub resolved_model: Option<String>,
     /// The earlier conversation its first prompt carried, if any.
     pub handoff: Option<HandoffView>,
+    /// A lecture question whose context was not kept: it cannot be asked again.
+    pub moment_lost: bool,
 }
 
 pub async fn read(pool: &SqlitePool, thread_id: i64) -> Result<Snapshot, String> {
@@ -109,8 +111,11 @@ pub async fn read(pool: &SqlitePool, thread_id: i64) -> Result<Snapshot, String>
     let runs = sqlx::query(
         "SELECT r.id, r.active_attempt_id, r.execution_status, r.delivery_state, r.answer_item_id,
                 COALESCE(r.started_at, r.requested_at) AS started_at, r.ended_at,
-                r.stop_requested_at, b.provider, r.model, r.effort, r.resolved_model
+                r.stop_requested_at, b.provider, r.model, r.effort, r.resolved_model,
+                (json_extract(i.meta, '$.at') IS NOT NULL
+                 AND json_extract(r.queued_options, '$.send.context') IS NULL) AS moment_lost
            FROM harness_runs r JOIN harness_bindings b ON b.id = r.binding_id
+           LEFT JOIN harness_items i ON i.id = r.initiating_item_id
           WHERE r.thread_id = ?1 AND r.execution_status NOT IN ('queued', 'cancelled', 'steered')
             AND r.initiating_item_id IS NOT NULL
           ORDER BY r.id",
@@ -134,6 +139,7 @@ pub async fn read(pool: &SqlitePool, thread_id: i64) -> Result<Snapshot, String>
         effort: r.get("effort"),
         resolved_model: r.get("resolved_model"),
         handoff: handoffs.remove(&r.get::<i64, _>("id")),
+        moment_lost: r.get("moment_lost"),
     })
     .collect();
     let queued = queue::list(&mut *tx, thread_id).await?;

@@ -28,6 +28,8 @@ export interface SendOptions {
   /** Studio's Ask for a change: the scratch videos its thread makes are
    *  never linked to it (user-row `meta.libraryChange`). */
   libraryChange?: boolean;
+  /** Try again: Rust resends the question with what its first send carried. */
+  again?: boolean;
   /** Video choices saved as user-row meta.studio and carried through queued sends. */
   studioStyle?: import("@/components/studio/style/style").StudioStyle;
   /** Only read on creation: the permission mode the new chat starts with,

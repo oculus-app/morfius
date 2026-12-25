@@ -1,4 +1,4 @@
-import { parseErrorMeta } from "./meta";
+import { messageAt, parseErrorMeta } from "./meta";
 import type { Provider } from "./providers";
 import type { HarnessItem, HarnessRun } from "./types";
 
@@ -6,10 +6,17 @@ const HEADS = new Set<HarnessItem["kind"]>(["user", "continuation", "unprompted"
 
 export interface TurnFailure {
   /** A plain sentence that is true of what happened. */
-  title: "The answer was cut off" | "No answer came back" | "Something went wrong";
+  title: "Usage limit reached" | "The answer was cut off" | "No answer came back" | "Something went wrong";
   /** The question Try again sends once more; null where asking it again would
    *  drop later turns or a finished answer. */
   question: HarnessItem | null;
+}
+
+/** Whether a question can be sent once more as it was: a lecture question
+ *  only while its moment is kept with its run. */
+export function canAskAgain(question: HarnessItem, runs: Record<number, HarnessRun> | undefined): boolean {
+  if (messageAt(question) == null) return true;
+  return question.run_id != null && !runs?.[question.run_id]?.moment_lost;
 }
 
 /**
@@ -35,10 +42,10 @@ export function turnFailure(
     return !!text && text !== words;
   });
   const failed = run?.status === "failed";
-  const title = !failed ? "Something went wrong" : replied ? "The answer was cut off" : "No answer came back";
+  const title = parseErrorMeta(error).limit ? "Usage limit reached" : !failed ? "Something went wrong" : replied ? "The answer was cut off" : "No answer came back";
   const latest = items.slice(at + 1).every((i) => !HEADS.has(i.kind) && i.kind !== "error");
   const head = start >= 0 ? items[start] : null;
-  const question = latest && head?.kind === "user" && (failed || error.run_id == null) ? head : null;
+  const question = latest && head?.kind === "user" && (failed || error.run_id == null) && canAskAgain(head, runs) ? head : null;
   return { title, question };
 }
 

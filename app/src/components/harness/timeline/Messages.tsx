@@ -1,3 +1,4 @@
+import { canAskAgain } from "@/lib/harness/turnError";
 import { memo, useMemo } from "react";
 import {
   ArrowBendDownRight,
@@ -97,7 +98,8 @@ export const Reply = memo(function Reply({
   // Null for every committed reply, so none re-renders per token.
   const streamed = useHarnessStore((s) => (stream ? (s.live[item.thread_id]?.streaming ?? "") : null));
   const text = streamed ?? item.content ?? "";
-  const retry = useRewinds(asked) ? actions?.retry : undefined;
+  const askable = useHarnessStore((s) => !!asked && canAskAgain(asked, s.runs[asked.thread_id]));
+  const retry = useRewinds(asked) && askable ? actions?.retry : undefined;
   const settled = role !== "provisional";
   const widgetRow = useMemo(() => (stream ? null : { thread: item.thread_id, row: item.id }), [stream, item.thread_id, item.id]);
   const widgetStream = useMemo(

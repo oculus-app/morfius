@@ -1,6 +1,7 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Hourglass, Pause, Warning } from "@phosphor-icons/react";
 import {
+  canAskAgain,
   forceStopLabel,
   latestQuestion,
   lastRunStatus,
@@ -122,7 +123,9 @@ export function threadBannerItems(i: ThreadBannerInputs): BannerItem[] {
         icon: Hourglass,
         title: "Usage limit reached",
         // Retry only where no time says when it would work.
-        description: retry?.error ? `Couldn't retry: ${retry.error}` : (limit.resets ?? "Reset time not known."),
+        // With no window, the CLI's words may still name a time: no claim then.
+        description: retry?.error ? `Couldn't retry: ${retry.error}` : (limit.resets ?? (limit.text ? undefined : "Reset time not known.")),
+        ...(!limit.resets && limit.text && { details: limit.text }),
         ...(!limit.resets && retry && {
           actions: [{ label: "Retry", primary: true, disabled: retry.pending, onClick: retry.onClick }],
         }),
@@ -184,6 +187,7 @@ export const ThreadBanners = memo(function ThreadBanners({
   const { clear: clearAgain } = again;
   const question = useMemo(() => latestQuestion(items), [items]);
   const rewinds = useRewinds(question ?? undefined);
+  const askable = useHarnessStore((s) => !!question && canAskAgain(question, s.runs[question.thread_id]));
   // Off once sent: the notice goes when the rewind lands.
   const [retried, setRetried] = useState<number | null>(null);
   useEffect(() => {
@@ -212,7 +216,7 @@ export const ThreadBanners = memo(function ThreadBanners({
   );
   const retryCommand = useMemo(
     (): BannerCommand | null =>
-      onRetry && question && rewinds && !running
+      onRetry && question && askable && rewinds && !running
         ? {
             onClick: () =>
               void again.run(async () => {
@@ -223,7 +227,7 @@ export const ThreadBanners = memo(function ThreadBanners({
             error: again.error,
           }
         : null,
-    [onRetry, question, rewinds, running, again.run, again.pending, again.error, retried],
+    [onRetry, question, askable, rewinds, running, again.run, again.pending, again.error, retried],
   );
   // A stop read from a snapshot turns overdue on the clock, with no event
   // to say so: look again at that moment.
@@ -256,5 +260,14 @@ export const ThreadBanners = memo(function ThreadBanners({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [threadId, items, rateLimits, dismissed, dismiss, queued, running, lastRun, resumeCommand, liveRun, sharedProcess, forceCommand, retryCommand, tick],
   );
+  // The timeline drops a limit's failure row only while its notice is here.
+  const noticed = banners.find((b) => b.id.startsWith("limit:"))?.id;
+  const show = useBannerDismissals((s) => s.show);
+  const hide = useBannerDismissals((s) => s.hide);
+  useLayoutEffect(() => {
+    if (threadId == null || !noticed) return;
+    show(threadId, noticed);
+    return () => hide(threadId, noticed);
+  }, [threadId, noticed, show, hide]);
   return <BannerLane items={banners} />;
 });

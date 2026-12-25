@@ -21,6 +21,8 @@ export interface BannerItem {
   icon: Icon;
   title: string;
   description?: string;
+  /** Text as a program wrote it, folded under Details. */
+  details?: string;
   actions?: BannerAction[];
   /** Shows a close button; the owner forgets the notice. */
   onDismiss?: () => void;
@@ -64,6 +66,12 @@ function Banner({ item }: { item: BannerItem }) {
         <div className="text-xs text-foreground">{item.title}</div>
         {item.description && (
           <p className="mt-0.5 break-words text-[11.5px] leading-relaxed text-muted-foreground">{item.description}</p>
+        )}
+        {item.details && (
+          <details className="mt-0.5 text-[11.5px] text-muted-foreground">
+            <summary className="cursor-pointer hover:text-foreground">Details</summary>
+            <p data-selectable className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words">{item.details}</p>
+          </details>
         )}
       </div>
       {item.actions?.map((a) => (

@@ -385,7 +385,9 @@ whose parent is missing rather than dropping it.
   `/subjects/:subjectId/tasks` redirect there outside `SubjectLayout`.
 - **Rename has two doors** — `ProjectMenu`'s dialog (a list row is a `Link`)
   and the Overview title's in-place edit — both through `useProjectActions`.
-- **With nothing dated the timeline says only "No dated tasks yet."**, and the
+- **With nothing dated the timeline says only "No dated tasks yet."**, or "Only
+  Planning tasks have dates." when that column, which it leaves out, holds the
+  only ones. The
   Unscheduled rail leaves the right of its row to the floating ask button.
 - **The timeline** packs overlapping bars with `packLanes`
   (`app/src/lib/planning/lanes.ts`), generic over how a span is measured. Range and axis geometry follow the calendar day rather than each

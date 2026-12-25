@@ -51,7 +51,12 @@ export interface UsageLimitHit {
   key: string;
   /** "Resets in 2 hr", or null when no window says. */
   resets: string | null;
+  /** The CLI's own words, which may name a time no window does. */
+  text: string | null;
 }
+
+/** What one limit's notice and its failure row share. */
+export const limitKey = (item: HarnessItem) => (item.run_id != null ? `run:${item.run_id}` : `row:${item.id}`);
 
 /**
  * Whether the thread's latest turn ended at a usage limit: an error row
@@ -66,7 +71,8 @@ export function usageLimitHit(items: HarnessItem[], windows: RateWindow[], now =
     if (item.kind !== "error" || !parseErrorMeta(item).limit) continue;
     const fullest = nearestLimit(windows);
     return {
-      key: item.run_id != null ? `run:${item.run_id}` : `row:${item.id}`,
+      key: limitKey(item),
+      text: item.content?.trim() || null,
       resets: fullest ? fmtResets(fullest.resets_at, now) : null,
     };
   }

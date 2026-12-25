@@ -1,3 +1,4 @@
+import { limitKey } from "@/lib/harness/usageLimit";
 import { mayHoldWidget } from "@/components/markdown/openui/remarkWidgets";
 import { sqliteUtcToMs } from "@/lib/format/format";
 import { scanMarkdownFences } from "@/lib/markdown/fences";
@@ -107,6 +108,8 @@ function stepRows(items: HarnessItem[], running: boolean, out: ViewRow[]): void 
 }
 
 export interface RowContext {
+  /** The limit notices on screen (`bannerDismissals.showing`). */
+  noticed?: string[];
   /** The thread's runs (`harnessStore.runs`). */
   runs?: Record<number, HarnessRun>;
   /** Text is streaming: it, not the latest committed reply, is the run's
@@ -295,9 +298,10 @@ export function buildRows(items: HarnessItem[], running: boolean, ctx: RowContex
     }
     i = j;
   }
-  // A spent usage limit is said once, by the composer's notice. Filtered last,
-  // so the reply that echoes it is still recognised and dropped.
-  return out.filter((r) => !(r.kind === "item" && r.item.kind === "error" && parseErrorMeta(r.item).limit));
+  // A spent usage limit is said once: by the composer's notice while it shows
+  // that run's, else by the failure row. Filtered last, so the reply that
+  // echoes it is still recognised and dropped.
+  return out.filter((r) => !(r.kind === "item" && r.item.kind === "error" && parseErrorMeta(r.item).limit && ctx.noticed?.includes(`limit:${limitKey(r.item)}`)));
 }
 
 const mayBeStudio = (item: HarnessItem) =>

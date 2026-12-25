@@ -29,7 +29,7 @@ describe("usage limit", () => {
 
   test("the latest run ending at a limit is a hit, keyed by its run", () => {
     const items = [row("user"), row("tool"), row("error", { limit: true })];
-    expect(usageLimitHit(items, [], NOW)).toEqual({ key: "run:7", resets: null });
+    expect(usageLimitHit(items, [], NOW)).toEqual({ key: "run:7", resets: null, text: "x" });
   });
 
   test("a new question clears it", () => {
@@ -75,10 +75,15 @@ describe("threadBannerItems", () => {
     let asked = 0;
     const retry = { onClick: () => void asked++, pending: false, error: null };
     const [b] = threadBannerItems({ items: limited, windows: [], dismissed: [], onDismiss: () => {}, now: NOW, retry });
-    expect(b.description).toBe("Reset time not known.");
+    expect(b.details).toBe("x");
     expect(b.actions?.map((a) => a.label)).toEqual(["Retry"]);
     b.actions?.[0].onClick();
     expect(asked).toBe(1);
+  });
+  test("with no window and no words, it says the time is not known", () => {
+    const bare = [limited[0], { ...limited[1], content: "" }];
+    const [b] = threadBannerItems({ items: bare, windows: [], dismissed: [], onDismiss: () => {}, now: NOW });
+    expect(b.description).toBe("Reset time not known.");
   });
   test("with a reset time there is no Retry", () => {
     const retry = { onClick: () => {}, pending: false, error: null };

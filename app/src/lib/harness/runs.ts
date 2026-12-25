@@ -19,6 +19,7 @@ export interface RunRow {
   effort?: string | null;
   resolved_model?: string | null;
   handoff?: RunHandoff | null;
+  moment_lost?: boolean;
 }
 
 /** The statuses of a run with a timeline row. `starting` is saved and not
@@ -42,6 +43,7 @@ export function runFromRow(row: RunRow): HarnessRun {
     ...(row.provider ? { provider: row.provider, model: row.model ?? null, effort: row.effort ?? null } : {}),
     ...(row.resolved_model ? { resolved_model: row.resolved_model } : {}),
     ...(row.handoff ? { handoff: row.handoff } : {}),
+    ...(row.moment_lost ? { moment_lost: true } : {}),
   };
 }
 
