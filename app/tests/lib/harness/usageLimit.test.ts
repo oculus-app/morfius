@@ -71,9 +71,19 @@ describe("threadBannerItems", () => {
     expect(b.description).toBe("Resets in 30 min");
     expect(b.id).toBe("limit:run:9");
   });
-  test("without a window it says to retry by hand", () => {
-    const [b] = threadBannerItems({ items: limited, windows: [], dismissed: [], onDismiss: () => {}, now: NOW });
-    expect(b.description).toBe("Reset time unavailable; retry manually");
+  test("without a window it offers Retry", () => {
+    let asked = 0;
+    const retry = { onClick: () => void asked++, pending: false, error: null };
+    const [b] = threadBannerItems({ items: limited, windows: [], dismissed: [], onDismiss: () => {}, now: NOW, retry });
+    expect(b.description).toBe("Reset time not known.");
+    expect(b.actions?.map((a) => a.label)).toEqual(["Retry"]);
+    b.actions?.[0].onClick();
+    expect(asked).toBe(1);
+  });
+  test("with a reset time there is no Retry", () => {
+    const retry = { onClick: () => {}, pending: false, error: null };
+    const [b] = threadBannerItems({ items: limited, windows: [window(100, 30)], dismissed: [], onDismiss: () => {}, now: NOW, retry });
+    expect(b.actions).toBeUndefined();
   });
   test("dismissed per run", () => {
     expect(threadBannerItems({ items: limited, windows: [], dismissed: ["limit:run:9"], onDismiss: () => {}, now: NOW })).toEqual([]);

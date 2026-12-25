@@ -186,19 +186,21 @@ export function useThreadActions(opts: ThreadActionsOptions) {
     };
     // The new text goes under what the composer names, which may be another
     // provider's: Rust rewinds the question's session and switches in one commit.
-    const resend = (itemId: number, text: string) => {
+    const retry = async (itemId: number, text: string) => {
       const { threadId, selection } = ref.current;
       const id = threadId();
       if (id == null) return;
       // A Continue asked again still ends the pause.
       const options = { model: selection.model, reasoningEffort: selection.effort, ...(isContinueMessage(text) && { liftPause: true }) };
-      harnessEditResend(id, itemId, text, options, selection.provider)
-        .then(() => usePickStore.getState().sent(id))
-        .catch((e) => console.error("harness edit failed", e));
+      await harnessEditResend(id, itemId, text, options, selection.provider);
+      usePickStore.getState().sent(id);
+    };
+    const edit = (itemId: number, text: string) => {
+      retry(itemId, text).catch((e) => console.error("harness edit failed", e));
     };
     return {
-      edit: resend,
-      retry: resend,
+      edit,
+      retry,
       // Rewind sends nothing; the words land in the composer.
       rewind: (itemId: number) => {
         const id = ref.current.threadId();

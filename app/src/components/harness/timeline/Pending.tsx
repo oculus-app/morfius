@@ -7,6 +7,8 @@ import { useHarnessStore } from "@/stores/chat/harnessStore";
 import { cn } from "@/lib/utils";
 import { LiveThinkingRow } from "./WorkRow";
 import { Working } from "./Working";
+import { WaitingOrb } from "./WaitingOrb";
+import { useAwaitingReply } from "@/hooks/agents/useAwaitingReply";
 import {
   commandError,
   isSlashCommand,
@@ -35,7 +37,8 @@ import type { PendingActions } from "./types";
 const NO_ROW = { row: null, streaming: true };
 
 /** The turn in flight: reasoning and text with no row yet, or a steady
- *  "Working for 8s" (`quiet`; off while the run's fold shows its own clock).
+ *  "Working for 8s" (`quiet`; off while the run's fold shows its own clock),
+ *  behind `WaitingOrb` after two seconds with nothing shown.
  *  One anchor row, never `skip-offscreen`: it changes size every fold and is
  *  on screen whenever it is read. `text` off: the streaming reply holds a
  *  widget and `Timeline` draws it as the row it will become. */
@@ -57,6 +60,7 @@ export function LiveTail({
   const since = useHarnessStore((s) => runningSince(s.runs[threadId]));
   const waiting = useHarnessStore((s) => runWaitingOn(s.requests[threadId]));
   const quiet = allowQuiet && running && !streaming && !thinking;
+  const awaiting = useAwaitingReply(threadId);
   const shown = text ? streaming : "";
   if (!thinking && !shown && !quiet) return null;
   return (
@@ -68,7 +72,8 @@ export function LiveTail({
         </TutorRow.Provider>
       )}
       {quiet && (
-        <div className="mt-1 px-2 text-xs leading-5 tabular-nums text-muted-foreground">
+        <div className="mt-1 flex items-center gap-2 px-2 text-xs leading-5 tabular-nums text-muted-foreground">
+          {awaiting && !waiting && <WaitingOrb threadId={threadId} since={since} />}
           {waiting ? WAITING_LABEL[waiting] : <Working since={since} />}
         </div>
       )}

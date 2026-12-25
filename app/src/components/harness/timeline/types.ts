@@ -7,8 +7,8 @@ export interface QuestionActions {
   /** Take the thread back to just before this question and hand its words to
    *  the composer. */
   rewind?: (itemId: number) => void;
-  /** Ask the same question again, unchanged. */
-  retry?: (itemId: number, text: string) => void;
+  /** Ask the same question again, unchanged. Rejects with Rust's reason. */
+  retry?: (itemId: number, text: string) => Promise<void>;
   /** Send a new message on the open thread — what an approved permission
    *  carries on with. */
   followUp: (text: string) => Promise<void>;

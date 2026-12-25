@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import { Hourglass, Pause, Warning } from "@phosphor-icons/react";
 import {
   forceStopLabel,
+  latestQuestion,
   lastRunStatus,
   liveRunId,
   stopDueAt,
@@ -19,6 +20,7 @@ import { useHarnessStore } from "@/stores/chat/harnessStore";
 import { useBannerDismissals } from "@/stores/chat/bannerDismissals";
 import { BannerLane, type BannerItem } from "./BannerLane";
 import { useRunCommand } from "./useRunCommand";
+import { useRewinds } from "../timeline/Messages";
 
 const NONE: HarnessItem[] = [];
 const NOTHING: string[] = [];
@@ -52,6 +54,8 @@ export interface ThreadBannerInputs {
   sharedProcess?: boolean;
   /** Kills what answers the run; without it no unresponsive notice. */
   forceStop?: Omit<BannerCommand, "onClick"> & { onClick: (runId: number) => void };
+  /** Sends the latest question again; without it the limit offers no Retry. */
+  retry?: BannerCommand | null;
 }
 
 const RESUME_HINT = "Resume sends them in order; a new message also resumes them and goes after them.";
@@ -109,6 +113,7 @@ export function threadBannerItems(i: ThreadBannerInputs): BannerItem[] {
   }
   const limit = usageLimitHit(i.items, i.windows, now);
   if (limit) {
+    const { retry } = i;
     const id = `limit:${limit.key}`;
     if (!i.dismissed.includes(id)) {
       out.push({
@@ -116,7 +121,11 @@ export function threadBannerItems(i: ThreadBannerInputs): BannerItem[] {
         tone: "warning",
         icon: Hourglass,
         title: "Usage limit reached",
-        description: limit.resets ?? "Reset time unavailable; retry manually",
+        // Retry only where no time says when it would work.
+        description: retry?.error ? `Couldn't retry: ${retry.error}` : (limit.resets ?? "Reset time not known."),
+        ...(!limit.resets && retry && {
+          actions: [{ label: "Retry", primary: true, disabled: retry.pending, onClick: retry.onClick }],
+        }),
         onDismiss: () => i.onDismiss(id),
       });
     }
@@ -146,12 +155,15 @@ export const ThreadBanners = memo(function ThreadBanners({
   rateLimits,
   onResume,
   onForceStop,
+  onRetry,
 }: {
   threadId: number | null;
   provider: Provider;
   rateLimits: RateWindow[];
   onResume?: () => Promise<void>;
   onForceStop?: (runId: number) => Promise<void>;
+  /** `QuestionActions.retry`. */
+  onRetry?: (itemId: number, text: string) => Promise<void>;
 }) {
   const items = useHarnessStore((s) => (threadId == null ? NONE : (s.items[threadId] ?? NONE)));
   const queued = useHarnessStore((s) => (threadId == null ? NO_QUEUE : (s.queued[threadId] ?? NO_QUEUE)));
@@ -168,10 +180,17 @@ export const ThreadBanners = memo(function ThreadBanners({
   const { run, pending, error, clear } = useRunCommand();
   const force = useRunCommand();
   const { clear: clearForce } = force;
+  const again = useRunCommand();
+  const { clear: clearAgain } = again;
+  const question = useMemo(() => latestQuestion(items), [items]);
+  const rewinds = useRewinds(question ?? undefined);
+  // Off once sent: the notice goes when the rewind lands.
+  const [retried, setRetried] = useState<number | null>(null);
   useEffect(() => {
     clear();
     clearForce();
-  }, [threadId, clear, clearForce]);
+    clearAgain();
+  }, [threadId, clear, clearForce, clearAgain]);
   // A failure belongs to the notice it was said in: a later run's stop, or
   // a later hold, starts without it.
   const liveId = liveRun?.id ?? null;
@@ -190,6 +209,21 @@ export const ThreadBanners = memo(function ThreadBanners({
         ? { onClick: (runId: number) => void force.run(() => onForceStop(runId)), pending: force.pending, error: force.error }
         : undefined,
     [onForceStop, force.run, force.pending, force.error],
+  );
+  const retryCommand = useMemo(
+    (): BannerCommand | null =>
+      onRetry && question && rewinds && !running
+        ? {
+            onClick: () =>
+              void again.run(async () => {
+                await onRetry(question.id, question.content ?? "");
+                setRetried(question.id);
+              }),
+            pending: again.pending || retried === question.id,
+            error: again.error,
+          }
+        : null,
+    [onRetry, question, rewinds, running, again.run, again.pending, again.error, retried],
   );
   // A stop read from a snapshot turns overdue on the clock, with no event
   // to say so: look again at that moment.
@@ -216,10 +250,11 @@ export const ThreadBanners = memo(function ThreadBanners({
             liveRun,
             sharedProcess,
             forceStop: forceCommand,
+            retry: retryCommand,
           }),
     // `tick` is the clock: a stop becoming overdue changes nothing else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [threadId, items, rateLimits, dismissed, dismiss, queued, running, lastRun, resumeCommand, liveRun, sharedProcess, forceCommand, tick],
+    [threadId, items, rateLimits, dismissed, dismiss, queued, running, lastRun, resumeCommand, liveRun, sharedProcess, forceCommand, retryCommand, tick],
   );
   return <BannerLane items={banners} />;
 });

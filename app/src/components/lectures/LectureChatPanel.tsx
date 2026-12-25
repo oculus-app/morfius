@@ -301,6 +301,7 @@ export const LectureChatPanel = memo(function LectureChatPanel({
           onStop={onStop}
           onResume={onResume}
           onForceStop={onForceStop}
+          onRetry={questions.retry}
           dropRef={panelRef}
           onDropping={setDropping}
           threadId={threadId}

@@ -28,7 +28,7 @@ import { useWithdrawText } from "@/components/harness/tutor/useWithdrawText";
 /** Whether a question can be taken back (Edit, Rewind, Retry): Rust rewinds
  *  its own run's provider, so that bridge's `rewind` decides, not the chat's
  *  current agent. Undefined `question` (a reply with no question) cannot. */
-function useRewinds(question: HarnessItem | undefined): boolean {
+export function useRewinds(question: HarnessItem | undefined): boolean {
   const provider = useHarnessStore((s): Provider | null => {
     if (!question) return null;
     const chat = s.threads.find((t) => t.id === question.thread_id)?.provider;
@@ -123,7 +123,7 @@ export const Reply = memo(function Reply({
             <Action
               label="Retry"
               icon={ArrowClockwise}
-              onClick={() => retry(asked.id, asked.content ?? "")}
+              onClick={() => void retry(asked.id, asked.content ?? "").catch((e) => console.error("harness retry failed", e))}
             />
           )}
         </MessageActions>

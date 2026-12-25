@@ -18,6 +18,7 @@ import {
   mayHoldTutorBlock,
   type ToolKind,
   type TutorFold,
+  parseErrorMeta
 } from "@/lib/harness";
 
 /** How an answer row draws: the run's settled answer, the latest reply of a
@@ -294,7 +295,9 @@ export function buildRows(items: HarnessItem[], running: boolean, ctx: RowContex
     }
     i = j;
   }
-  return out;
+  // A spent usage limit is said once, by the composer's notice. Filtered last,
+  // so the reply that echoes it is still recognised and dropped.
+  return out.filter((r) => !(r.kind === "item" && r.item.kind === "error" && parseErrorMeta(r.item).limit));
 }
 
 const mayBeStudio = (item: HarnessItem) =>

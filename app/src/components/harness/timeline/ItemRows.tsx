@@ -1,7 +1,8 @@
 import { memo, useMemo } from "react";
 import { parseErrorMeta, parseToolMeta, thoughtMs, type HarnessItem, type Provider } from "@/lib/harness";
 import { useHarnessStore } from "@/stores/chat/harnessStore";
-import { CLI_ICON, ErrorRow, RowShell, ThinkingRow, ToolRow, TOOL_ICON } from "./WorkRow";
+import { CLI_ICON, RowShell, SignedOutCard, ThinkingRow, ToolRow, TOOL_ICON } from "./WorkRow";
+import { FailedCard } from "./FailedCard";
 import { Compacted, Continued, DeliveryNotice, FoldedReply, Reply, Stopped, Unprompted, User } from "./Messages";
 import { PermissionCard } from "./PermissionCard";
 import { RequestRow } from "./request/RequestRow";
@@ -56,10 +57,10 @@ export const Item = memo(function Item({
       return <ThinkingRow text={item.content ?? ""} ms={thoughtMs(item)} dim={dim} />;
     case "tool":
       return <Tool item={item} dim={dim} running={running} />;
-    case "error":
-      return (
-        <ErrorRow text={item.content ?? ""} auth={parseErrorMeta(item).auth} onSignIn={onSignIn} />
-      );
+    case "error": {
+      const { auth } = parseErrorMeta(item);
+      return auth ? <SignedOutCard provider={auth} onSignIn={onSignIn} /> : <FailedCard item={item} actions={actions} />;
+    }
     case "interrupted":
       return <Stopped />;
     case "unprompted":
