@@ -65,6 +65,7 @@ pub fn run() {
         // ⌘T / ⌘W reach the app as menu events, not key events — see shell/menu.rs.
         .menu(shell::menu::build)
         .on_menu_event(shell::menu::handle)
+        .manage(shell::updates::Updates::default())
         .manage(AuthState(Arc::new(Mutex::new(false))))
         .manage(SubjectsState(Arc::new(Mutex::new(vec![]))))
         .manage(Echo360Cache(Arc::new(Mutex::new(
@@ -150,10 +151,22 @@ pub fn run() {
                 auth::keyd::ensure_installed();
                 // keyd sends the session only to the profile's university.
                 sources::institution::tell_keyd();
+                // An earlier build kept a local parse engine in the database,
+                // which an agent can edit: keyd keeps the choice now.
+                parse::adopt_chosen_engine();
+                // The TTS server Claude's sandbox may reach: Settings' record,
+                // not the row an agent can edit.
+                studio::voice::adopt_granted_host(
+                    &library::paths::data_dir(),
+                    &studio::voice::settings(),
+                );
                 // An install that played Spotify: its keyd login and settings rows.
                 shell::spotify_cleanup::run();
                 // Replay the stored session with a server-side ping.
                 auth::restore_session(&restore);
+                // After the restore, which has its own thread: a keychain
+                // prompt here holds nothing up.
+                auth::retired::run();
             });
 
             Ok(())
@@ -166,8 +179,31 @@ pub fn run() {
                 .open_js_links_on_click(false)
                 .build(),
         )
+        // The app's own webview holds the library and the Tauri bridge: a link
+        // in synced content that slips past `AppLayout`'s click net must not
+        // replace it with a remote page. Browser pages have their own guard.
+        .plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("main-navigation")
+                .on_navigation(|webview, url| {
+                    if webview.label() != shell::browser::MAIN
+                        || shell::browser::scheme::may_navigate_app(url)
+                    {
+                        return true;
+                    }
+                    elog!(
+                        "[oculus] main window: refused a navigation to {}://{}",
+                        url.scheme(),
+                        url.host_str().unwrap_or("")
+                    );
+                    false
+                })
+                .build(),
+        )
         // Native open panel: returns paths, so file bytes never cross IPC.
         .plugin(tauri_plugin_dialog::init())
+        // Read from `plugins.updater`; the check and install are our own
+        // commands (`shell::updates`), so the plugin's are granted to no one.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_sql::Builder::new()
                 .add_migrations(
@@ -188,6 +224,8 @@ pub fn run() {
             harness::app::proposal_jobs::metadata::proposal_job_info,
             harness::app::proposal_jobs::lifecycle::proposal_job_start,
             harness::app::proposal_jobs::subagent::proposal_subagent_stop,
+            shell::updates::update_check,
+            shell::updates::update_install,
             auth::commands::get_auth_status,
             auth::commands::check_canvas_session,
             auth::commands::canvas_short_name,
@@ -402,22 +440,25 @@ pub fn run() {
             widgets::commands::widget_transpile,
             widgets::ask::command::widget_ask,
             widgets::ask::command::widget_ask_cancel,
+            translate::command::translate_selection,
+            translate::command::translate_cancel,
             pages::retrieval::commands::embed_file,
             pages::retrieval::commands::search_pages,
             pages::retrieval::commands::embedding_stats,
+            providers::engine_url::engine_url_review,
             providers::mineru::mineru_set_api_key,
             providers::mineru::mineru_has_api_key,
             providers::mineru::mineru_delete_api_key,
             embed::commands::embed_settings,
             embed::commands::embed_set_engine,
+            embed::commands::embed_set_engine_url,
             embed::commands::embed_set_budget,
+            embed::commands::embed_set_voyage_opt_out,
             embed::commands::embed_blocked,
             embed::commands::embed_estimate,
             parse::commands::parse_settings,
             parse::commands::parse_set_engine,
             parse::commands::parse_set_engine_url,
-            parse::commands::parse_set_accept_expired_result_cert,
-            parse::commands::parse_result_cert,
             parse::commands::parse_probe_local,
             providers::voyage::voyage_set_api_key,
             providers::voyage::voyage_has_api_key,
@@ -544,12 +585,18 @@ pub fn run() {
             }
             // Don't let a CLI agent, a whiteboard share or S1-mini's server outlive the app.
             if matches!(event, tauri::RunEvent::Exit) {
-                harness::app::shutdown(app_handle);
-                companion::commands::shutdown(app_handle);
-                transcribe::cleanup::commands::shutdown();
-                library::files::whiteboards::authority::global().close_all();
-                // A delete whose Undo toast was still up is final.
-                library::drive::ops::delete::commands::finish_all_at_exit();
+                shutdown_children(app_handle);
             }
         });
+}
+
+/// What must not outlive the app: its agents, a whiteboard share, S1-mini's
+/// server, and a delete whose Undo toast was still up. `RunEvent::Exit` runs
+/// it; an update that ends the process another way (`shell::updates`) calls it.
+pub(crate) fn shutdown_children(app_handle: &tauri::AppHandle) {
+    harness::app::shutdown(app_handle);
+    companion::commands::shutdown(app_handle);
+    transcribe::cleanup::commands::shutdown();
+    library::files::whiteboards::authority::global().close_all();
+    library::drive::ops::delete::commands::finish_all_at_exit();
 }

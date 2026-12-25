@@ -28,6 +28,7 @@ mod taste;
 #[cfg(test)]
 #[cfg(unix)]
 mod tests;
+mod workspace;
 
 pub use docs::{ensure_library_docs, ensure_library_docs_with, LibraryDocs, AGENTS_DOC};
 pub use frontmatter::frontmatter;
@@ -36,6 +37,7 @@ pub use switches::{
     builtin_skills, locked_skills, off_skills, skills_in_row, switchable_off, EXTRAS_KEY, USED_BY,
 };
 pub use taste::{refresh_taste, Refresh};
+pub use workspace::{verify as verify_workspace, Reader as WorkspaceReader};
 
 use std::path::{Path, PathBuf};
 
@@ -94,6 +96,62 @@ pub fn readable(relative: &Path) -> bool {
         .to_str()
         .is_some_and(crate::library::layout::in_library);
     plain && (in_library || relative.starts_with(agents_rel()))
+}
+
+/// Writes `body` to `path` without ever writing through a link at `path`: a
+/// new file beside it, then a rename over it, which replaces a symlink an
+/// agent planted there rather than following it to a file outside the
+/// workspace. A link in a folder above `path` is not seen; the workspace's
+/// own folders are made by the app.
+pub fn write_unlinked(path: &Path, body: impl AsRef<[u8]>) -> std::io::Result<()> {
+    use std::io::Write;
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let temp = path.with_file_name(format!(".{name}.{}.{unique}.tmp", std::process::id()));
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)
+        .and_then(|mut file| file.write_all(body.as_ref()))
+        .and_then(|()| std::fs::rename(&temp, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+    written
+}
+
+/// Makes `dir`, a folder in the workspace the app writes into, a real folder
+/// at every step below `agents/`: a link an agent swapped for one is removed
+/// (the link, never what it names) and the folder made in its place, so no
+/// write the app makes under it lands outside the workspace. [`write_unlinked`]
+/// covers the file itself; this covers the folders above it.
+pub fn real_dir(data_dir: &Path, dir: &Path) -> std::io::Result<()> {
+    let root = agents_dir(data_dir);
+    let below = dir.strip_prefix(&root).map_err(|_| {
+        std::io::Error::other(format!("{} is not in the agents' workspace", dir.display()))
+    })?;
+    std::fs::create_dir_all(&root)?;
+    let mut at = root;
+    for part in below.components() {
+        at.push(part);
+        match std::fs::symlink_metadata(&at) {
+            Ok(meta) if meta.is_dir() && !meta.is_symlink() => continue,
+            Ok(meta) => {
+                elog!("[oculus] {} is not a folder — replaced", at.display());
+                if meta.is_dir() {
+                    std::fs::remove_dir(&at)?;
+                } else {
+                    std::fs::remove_file(&at)?;
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
+        std::fs::create_dir(&at)?;
+    }
+    Ok(())
 }
 
 /// The one copy of the skills. Everything else about them is a route to here.

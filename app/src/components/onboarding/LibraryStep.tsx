@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { startFirstSync } from "./library/firstSync";
-import { MineruCard } from "./library/MineruCard";
+import { ParserChoice } from "./library/ParserChoice";
 import { SubjectChecklist } from "./library/SubjectChecklist";
 import { SyncProgressLine } from "./library/SyncProgressLine";
 import { useCanvasSubjects } from "./library/useCanvasSubjects";
@@ -10,10 +10,11 @@ import { StepFrame } from "./StepFrame";
 import type { StepProps } from "./types";
 
 /**
- * The library's two keys and the subjects to sync (docs/onboarding.md).
- * Both keys are optional, so Next is always enabled. Next starts the first
+ * The parser choice, the optional Voyage key and the subjects to sync
+ * (docs/onboarding.md). Both are optional, so Next is always enabled. Next starts the first
  * sync when Canvas is connected and a subject is selected — after the key,
- * so PDFs don't fail for a missing token. Skip starts nothing.
+ * so PDFs don't fail for a missing token (a parser not chosen parses nothing,
+ * and sends nothing). Skip starts nothing.
  */
 export function LibraryStep({ onNext, onSkip }: StepProps) {
   const { canvas, subjects, fetching, error, toggle, selectedCount } = useCanvasSubjects();
@@ -30,7 +31,7 @@ export function LibraryStep({ onNext, onSkip }: StepProps) {
   return (
     <StepFrame
       title="Set up your library"
-      description="Add the keys that turn your PDFs into text and let the agent search pages, then pick the subjects to sync."
+      description="Choose how your PDFs are read, optionally add a key so the agent can search page images, then pick the subjects to sync."
       icon={STEP_META.library.icon}
       onNext={() => void next()}
       onSkip={() => {
@@ -40,7 +41,7 @@ export function LibraryStep({ onNext, onSkip }: StepProps) {
       nextDisabled={leaving}
     >
       <div className="flex flex-col gap-3">
-        <MineruCard />
+        <ParserChoice />
         <VoyageRow />
       </div>
       {canvas === true && (

@@ -206,6 +206,7 @@ fn office_conversions_run_off_thread_in_order_without_blocking_canvas_requests()
         Vec::<(Vec<u8>, Instant, Instant, ThreadId)>::new(),
     ));
     let conv_records = Arc::clone(&conv_log);
+    let conv_requests = Arc::clone(&req_times);
     let scrape_thread = std::thread::current().id();
 
     let guard = Trace::to(&trace_dir, false);
@@ -216,6 +217,14 @@ fn office_conversions_run_off_thread_in_order_without_blocking_canvas_requests()
         .with_options(modules_only())
         .with_office_converter(move |bytes, ext| {
             let started = Instant::now();
+            // The last download is asked for while the first file converts.
+            let asked = || {
+                let requests = conv_requests.lock().unwrap();
+                requests.iter().any(|(path, _)| path == "/download/13")
+            };
+            while !asked() && started.elapsed() < Duration::from_secs(30) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
             std::thread::sleep(Duration::from_millis(300));
             let finished = Instant::now();
             conv_records.lock().unwrap().push((
@@ -473,11 +482,22 @@ fn cancellation_drops_unstarted_conversions_and_keeps_manifest_consistent() {
 
     // Hold file 1 inside the converter until file 2 is downloaded and queued,
     // then cancel right as file 3 is requested so file 2 is dropped unstarted.
+    // File 2 waits for file 1's conversion to start: a worker that woke late
+    // would otherwise find the cancel, or file 2 in the same batch.
     let gate = Arc::new((Mutex::new(false), Condvar::new()));
+    let started = Arc::new((Mutex::new(false), Condvar::new()));
     let gate_keyd = Arc::clone(&gate);
+    let started_keyd = Arc::clone(&started);
     let spy_keyd = Arc::clone(&spy);
     let served = files.clone();
     let keyd = FakeKeyd::start(&dir, move |header, _| {
+        if header["op"] == "forward"
+            && header["path"].as_str() == Some("/api/v1/files/52/public_url")
+        {
+            let (lock, cv) = &*started_keyd;
+            let wait = Duration::from_secs(30);
+            drop(cv.wait_timeout_while(lock.lock().unwrap(), wait, |s| !*s));
+        }
         if header["op"] == "forward"
             && header["path"].as_str() == Some("/api/v1/files/53/public_url")
         {
@@ -492,12 +512,16 @@ fn cancellation_drops_unstarted_conversions_and_keeps_manifest_consistent() {
     let converted = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
     let conv_ref = Arc::clone(&converted);
     let gate_conv = Arc::clone(&gate);
+    let started_conv = Arc::clone(&started);
     Engine::new(&dir, Box::new(Spy(Arc::clone(&spy))))
         .with_download_workers(0)
         .with_pdf_parsing(false)
         .with_options(modules_only())
         .with_office_converter(move |bytes, _| {
             if bytes == b"doc-1" {
+                let (flag, ready) = &*started_conv;
+                *flag.lock().unwrap() = true;
+                ready.notify_all();
                 let (lock, cv) = &*gate_conv;
                 let mut open = lock.lock().unwrap();
                 while !*open {
@@ -553,10 +577,20 @@ fn expired_canvas_session_stops_queuing_and_drops_unstarted_conversions() {
     let dir = setup_data_dir("oq-expire");
     let spy = Arc::new(SpyState::default());
 
+    // File b waits for file a's conversion to start, as in the cancel test.
     let gate = Arc::new((Mutex::new(false), Condvar::new()));
+    let started = Arc::new((Mutex::new(false), Condvar::new()));
     *spy.on_expired.lock().unwrap() = Some(Arc::clone(&gate));
+    let started_keyd = Arc::clone(&started);
     let served = files.clone();
     let _keyd = FakeKeyd::start(&dir, move |header, _| {
+        if header["op"] == "forward"
+            && header["path"].as_str() == Some("/api/v1/files/62/public_url")
+        {
+            let (lock, cv) = &*started_keyd;
+            let wait = Duration::from_secs(30);
+            drop(cv.wait_timeout_while(lock.lock().unwrap(), wait, |s| !*s));
+        }
         if header["op"] == "forward"
             && header["path"].as_str() == Some("/api/v1/files/63/public_url")
         {
@@ -568,12 +602,16 @@ fn expired_canvas_session_stops_queuing_and_drops_unstarted_conversions() {
     let converted = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
     let conv_ref = Arc::clone(&converted);
     let gate_conv = Arc::clone(&gate);
+    let started_conv = Arc::clone(&started);
     Engine::new(&dir, Box::new(Spy(Arc::clone(&spy))))
         .with_pdf_parsing(false)
         .with_download_workers(0)
         .with_options(modules_only())
         .with_office_converter(move |bytes, _| {
             if bytes == b"doc-a" {
+                let (flag, ready) = &*started_conv;
+                *flag.lock().unwrap() = true;
+                ready.notify_all();
                 let (lock, cv) = &*gate_conv;
                 let mut open = lock.lock().unwrap();
                 while !*open {
@@ -613,6 +651,17 @@ struct FakeState {
     batch_fails: Vec<String>,
     alone_fails: HashMap<String, String>,
     not_installed: bool,
+}
+
+impl FakeState {
+    /// Waits until `n` conversions have started. A file served only then is in
+    /// a later batch, however late the worker woke.
+    fn await_calls(&self, n: usize) {
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while self.calls.lock().unwrap().len() < n && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
 }
 
 struct FakeOffice(Arc<FakeState>);
@@ -693,8 +742,9 @@ fn call(kind: &'static str, inputs: &[&str]) -> Call {
     (kind, inputs.iter().map(|s| s.to_string()).collect())
 }
 
-/// Six Office files and a PDF after them; the first conversion is held until
-/// the PDF is requested, so the other five are queued by then.
+/// Six Office files and a PDF after them; the second is served once the first
+/// is converting, and that conversion is held until the PDF is requested, so
+/// the other five are queued by then.
 const SIX: [Remote; 7] = [
     (71, "f1.docx", DOCX_CT, b"d1"),
     (72, "f2.pptx", PPTX_CT, b"d2"),
@@ -725,11 +775,12 @@ fn sync_six(name: &str, fake: FakeState) -> SixRun {
         .unwrap()
         .push(("d1".into(), Arc::clone(&held)));
     let fake = Arc::new(fake);
+    let fake_keyd = Arc::clone(&fake);
     let _keyd = FakeKeyd::start(&dir, move |header, _| {
-        if header["op"] == "forward"
-            && header["path"].as_str() == Some("/api/v1/files/77/public_url")
-        {
-            open(&held);
+        match header["path"].as_str() {
+            Some("/api/v1/files/72/public_url") => fake_keyd.await_calls(1),
+            Some("/api/v1/files/77/public_url") => open(&held),
+            _ => {}
         }
         serve_course(&SIX, header, None)
     });
@@ -928,13 +979,11 @@ fn cancelling_during_a_batch_finishes_it_and_drops_the_rest() {
     let served = files.clone();
     let keyd = FakeKeyd::start(&dir, move |header, _| {
         match header["path"].as_str() {
+            Some("/api/v1/files/82/public_url") => fake_keyd.await_calls(1),
             // c4 is not downloaded until the batch [c2, c3] has started.
             Some("/api/v1/files/84/public_url") => {
                 open(&first);
-                let deadline = Instant::now() + Duration::from_secs(10);
-                while fake_keyd.calls.lock().unwrap().len() < 2 && Instant::now() < deadline {
-                    std::thread::sleep(Duration::from_millis(5));
-                }
+                fake_keyd.await_calls(2);
             }
             Some("/api/v1/files/86/public_url") => {
                 spy_keyd.cancel.store(true, Ordering::SeqCst);
@@ -1003,9 +1052,14 @@ fn same_named_files_from_two_courses_in_one_batch_each_get_their_own_pdf() {
         ..FakeState::default()
     });
     let (served_one, served_two) = (one.clone(), two.clone());
+    let fake_keyd = Arc::clone(&fake);
     let _keyd = FakeKeyd::start(&dir, move |header, _| {
-        if header["path"].as_str() == Some("/api/v1/files/94/public_url") {
-            open(&held);
+        match header["path"].as_str() {
+            // Course one's notes are not downloaded until `first` is being
+            // converted, or the two could start as one batch.
+            Some("/api/v1/files/92/public_url") => fake_keyd.await_calls(1),
+            Some("/api/v1/files/94/public_url") => open(&held),
+            _ => {}
         }
         serve_two(&served_one, &served_two, header)
     });
@@ -1056,7 +1110,13 @@ fn office_queue_skips_file_already_converted_on_demand_while_queued() {
         ..FakeState::default()
     });
     let served = files.clone();
-    let _keyd = FakeKeyd::start(&dir, move |header, _| serve_course(&served, header, None));
+    let fake_keyd = Arc::clone(&fake);
+    let _keyd = FakeKeyd::start(&dir, move |header, _| {
+        if header["path"].as_str() == Some("/api/v1/files/102/public_url") {
+            fake_keyd.await_calls(1);
+        }
+        serve_course(&served, header, None)
+    });
 
     let dir_watch = dir.to_path_buf();
     let held_watch = Arc::clone(&held);
@@ -1064,7 +1124,7 @@ fn office_queue_skips_file_already_converted_on_demand_while_queued() {
         // Wait until the sync has written the second file while file 1 is held.
         let rel = "courses/SUBJ/Course/Files/opened.docx";
         let orig = dir_watch.join(rel);
-        for _ in 0..200 {
+        for _ in 0..3000 {
             if orig.is_file() {
                 break;
             }

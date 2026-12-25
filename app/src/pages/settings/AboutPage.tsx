@@ -2,16 +2,23 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowsClockwise, WarningCircle } from "@phosphor-icons/react";
 
 import { DataFlowList } from "@/components/privacy/DataFlowList";
+import { UpdateRow } from "@/components/settings/about/UpdateRow";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAbout, type About } from "@/lib/about/about";
-import { ACADEMIC_INTEGRITY, NO_OCULUS_SERVER } from "@/lib/privacy/dataFlows";
+import {
+  ACADEMIC_INTEGRITY,
+  AGE_REQUIREMENT,
+  COURSE_MATERIALS,
+  NO_OCULUS_SERVER,
+  WHEN_USED,
+} from "@/lib/privacy/dataFlows";
 
-/** Settings → About & Licenses: the version, Oculus's license, where data
- *  goes, and the third-party notices bundled beside the app. */
+/** Settings → About & Licenses: the version and its updates, Oculus's license,
+ *  where data goes, and the third-party notices bundled beside the app. */
 export default function SettingsAboutPage() {
   const [about, setAbout] = useState<About | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +36,7 @@ export default function SettingsAboutPage() {
     <>
       <Section title="Version">
         <StatRow label="Oculus" value={about?.version ?? (error ? "—" : "…")} />
+        <UpdateRow />
       </Section>
 
       {error && (
@@ -47,9 +55,11 @@ export default function SettingsAboutPage() {
 
       <Separator className="my-7" />
 
-      <Section title="Where your data goes" description={NO_OCULUS_SERVER}>
+      <Section title="Where your data goes" description={`${NO_OCULUS_SERVER} ${WHEN_USED}`}>
         <DataFlowList />
         <p className="mt-4 text-xs/relaxed text-muted-foreground">{ACADEMIC_INTEGRITY}</p>
+        <p className="mt-2 text-xs/relaxed text-muted-foreground">{COURSE_MATERIALS}</p>
+        <p className="mt-2 text-xs/relaxed text-muted-foreground">{AGE_REQUIREMENT}</p>
       </Section>
 
       <Separator className="my-7" />

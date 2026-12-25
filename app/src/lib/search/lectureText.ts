@@ -21,6 +21,8 @@ export interface LectureTextHit {
   text: string;
   /** `<recording folder>#t=<from>-<to>`; null before the folder is chosen. */
   reference: string | null;
+  /** Where the text is from and that copyright conditions may apply. */
+  source: string;
   /** Higher is better. */
   score: number;
 }

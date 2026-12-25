@@ -1327,6 +1327,7 @@ fn file_event(
         source_url: None,
         source_dates: Default::default(),
         action,
+        moved_from: None,
     }
 }
 
@@ -1404,6 +1405,82 @@ async fn upsert_files_batch_handles_new_updated_unchanged_removed_and_sync_run_f
         .unwrap();
     // 3 from batch 1 + 2 non-removed from batch 2.
     assert_eq!(run_rows, 5);
+}
+
+fn moved(subject_id: i64, from: &str, to: &str) -> crate::sync::FileEvent {
+    crate::sync::FileEvent {
+        moved_from: Some(from.to_string()),
+        ..file_event(subject_id, to, "moved", 60)
+    }
+}
+
+#[tokio::test]
+async fn a_moved_file_keeps_its_row_and_what_hangs_off_it() {
+    let pool = migrated_pool().await;
+    sqlx::query("INSERT INTO subjects (id, code, name) VALUES (1, 'SUBJ', 'Subject')")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let old = "courses/SUBJ/Course/Discussion/0005-ask-ada-lovelace.md";
+    let new = "courses/SUBJ/Course/Discussion/0005-ask-student-1.md";
+    upsert_files_batch(&pool, None, &[file_event(1, old, "new", 40)])
+        .await
+        .unwrap();
+    let id = file_id(&pool, 1, old).await.unwrap().unwrap();
+
+    let removed = upsert_files_batch(
+        &pool,
+        None,
+        &[moved(1, old, new), file_event(1, new, "updated", 60)],
+    )
+    .await
+    .unwrap();
+
+    assert!(removed.is_empty());
+    assert_eq!(file_id(&pool, 1, old).await.unwrap(), None);
+    assert_eq!(file_id(&pool, 1, new).await.unwrap(), Some(id));
+    let name: String = sqlx::query_scalar("SELECT filename FROM files WHERE id = ?1")
+        .bind(id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(name, "0005-ask-student-1.md");
+}
+
+#[tokio::test]
+async fn a_move_onto_an_existing_row_deletes_the_old_row_and_one_with_no_row_does_nothing() {
+    let pool = migrated_pool().await;
+    sqlx::query("INSERT INTO subjects (id, code, name) VALUES (1, 'SUBJ', 'Subject')")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (old, new) = ("courses/SUBJ/a.md", "courses/SUBJ/b.md");
+    upsert_files_batch(
+        &pool,
+        None,
+        &[file_event(1, old, "new", 1), file_event(1, new, "new", 1)],
+    )
+    .await
+    .unwrap();
+    let (old_id, new_id) = (
+        file_id(&pool, 1, old).await.unwrap().unwrap(),
+        file_id(&pool, 1, new).await.unwrap().unwrap(),
+    );
+
+    let removed = upsert_files_batch(
+        &pool,
+        None,
+        &[
+            moved(1, old, new),
+            moved(1, "courses/SUBJ/none.md", "courses/SUBJ/c.md"),
+        ],
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(removed, vec![(old.to_string(), old_id)]);
+    assert_eq!(file_id(&pool, 1, new).await.unwrap(), Some(new_id));
+    assert_eq!(file_id(&pool, 1, "courses/SUBJ/c.md").await.unwrap(), None);
 }
 
 #[tokio::test]

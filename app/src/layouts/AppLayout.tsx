@@ -9,16 +9,19 @@ import { EventDialog } from "@/components/calendar/EventDialog";
 import {
   browser,
   browseId,
-  isWebUrl,
+  openExternal,
   stepZoom,
 } from "@/lib/browser";
+import { externalTarget, systemTarget } from "@/lib/browser/target";
 import { useActivityPing } from "@/hooks/backend/useActivityPing";
 import { useCalendarAutoSync } from "@/hooks/backend/useCalendarAutoSync";
 import { useJobAudit } from "@/hooks/agents/useJobAudit";
+import { useUpdateCheck } from "@/hooks/shell/useUpdateCheck";
 import { useBrowserTabs } from "@/hooks/shell/useBrowserTabs";
 import { useBrowserDownloads } from "@/hooks/shell/useBrowserDownloads";
 import { BrowserDownloadDialog } from "@/pages/tools/browser/downloads/BrowserDownloadDialog";
 import { DrivePickerHost } from "@/components/drive/picker/DrivePickerHost";
+import { SelectionTranslate } from "@/components/translate/SelectionTranslate";
 import { DeleteToast } from "@/components/drive/toast/DeleteToast";
 import { useTauriEvent, useWindowEvent } from "@/hooks/backend/useEvents";
 import { LOCAL_EVENT_WRITTEN_EVENT } from "@/lib/db";
@@ -72,6 +75,8 @@ export default function AppLayout() {
 
   useJobAudit();
 
+  useUpdateCheck();
+
   useEffect(() => containSelection(), []);
 
   // The Oculus calendar catches up 2 s after the last note written here.
@@ -80,8 +85,11 @@ export default function AppLayout() {
   // The other calendars sync on their own while the switch is on.
   useCalendarAutoSync();
 
-  // Capture-phase net: every external `<a href>` opens as an in-app page in
-  // the side panel; ⌘-click opens it as a tab of its own (`openLink`).
+  // Capture-phase net: every `<a href>` that leaves the app opens as an
+  // in-app page in the side panel; ⌘-click opens it as a tab of its own
+  // (`openLink`). The href is resolved the way WebKit resolves it, so a
+  // spelling a prefix test misses (`https:host`, ` https://host`) cannot
+  // navigate the window. A `mailto:` or `tel:` goes to the system's own app.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0) return;
@@ -89,9 +97,16 @@ export default function AppLayout() {
         | HTMLAnchorElement
         | null;
       const href = anchor?.getAttribute("href");
-      if (!isWebUrl(href)) return;
+      const system = systemTarget(href);
+      if (system) {
+        e.preventDefault();
+        void openExternal(system, true);
+        return;
+      }
+      const target = externalTarget(href, document.baseURI);
+      if (!target) return;
       e.preventDefault();
-      void openLink(href, e.metaKey || e.ctrlKey);
+      void openLink(target, e.metaKey || e.ctrlKey);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -213,6 +228,7 @@ export default function AppLayout() {
         <BrowserDownloadDialog />
         <DrivePickerHost />
         <DeleteToast />
+        <SelectionTranslate />
       </div>
     </TooltipProvider>
   );

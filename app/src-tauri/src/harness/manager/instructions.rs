@@ -114,7 +114,9 @@ fn lecture_section(lec: &LectureBrief, scope: Option<&str>) -> String {
              line of recogniser confidence numbers, which is noise — skip those. Do not \
              read it from the top: find the span you want by its timestamp \
              (`grep -n \"00:14:\" {dir}/transcript.vtt` gives you the line number, then \
-             read from there).\n"
+             read from there). It is Echo360's captions of the recording and may be \
+             subject to copyright conditions; a `NOTE` at its top holds the recording's \
+             own intro notice.\n"
         ));
     }
     if let Some(code) = scope {

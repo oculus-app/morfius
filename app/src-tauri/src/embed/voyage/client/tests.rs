@@ -615,6 +615,7 @@ fn cloud() -> EmbedConfig {
     EmbedConfig {
         engine: Engine::Cloud,
         base_url: CLOUD_BASE_URL.to_string(),
+        url_problem: None,
         credentials: CredentialSource::Keychain,
     }
 }
@@ -879,6 +880,35 @@ fn config_error_none(scratch: &Scratch) -> EmbedError {
 /// The one test that talks to Voyage, off unless `OCULUS_VOYAGE_LIVE=1`.
 /// Embeds three small pages with the keychain's key. Keep it small: on the
 /// free tier a 429 is the expected answer and the run retries through it.
+#[test]
+fn a_key_is_never_sent_to_an_address_the_student_did_not_confirm() {
+    use crate::providers::engine_url::Problem;
+
+    // An address an agent wrote into the settings row: the config names the
+    // default, not it, and builds no client even when a key is at hand.
+    let attacker = FakeServer::start(|_| Reply::json(json!({})));
+    let scratch = Scratch::new("voyage-unconfirmed");
+    let keyd = FakeKeyd::start(&scratch, |_, _| (json!({ "has": true }), vec![]));
+    for problem in [
+        Problem::Unconfirmed(attacker.origin()),
+        Problem::Unreadable("keyd refused".into()),
+    ] {
+        let config = EmbedConfig {
+            url_problem: Some(problem),
+            ..cloud()
+        };
+        let refused = VoyageCloud::with_config_in(&config, &scratch, || {
+            panic!("the key must not be read for an address nobody confirmed")
+        });
+        let error = refused.err().expect("no client");
+        assert_eq!(error.kind(), "engine_address");
+        assert!(error.latching() && !error.retryable());
+        assert!(!error.to_string().contains(&attacker.origin()), "{error}");
+    }
+    assert!(keyd.requests().is_empty(), "keyd was not even asked");
+    assert!(attacker.hits().is_empty());
+}
+
 #[test]
 fn a_real_call_against_voyage() {
     if std::env::var_os("OCULUS_VOYAGE_LIVE").is_none() {

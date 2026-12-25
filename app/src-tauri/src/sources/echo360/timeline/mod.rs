@@ -6,7 +6,10 @@
 //! `app/src/lib/lectures/timeline.ts`.
 //!
 //! Saved lecture transcripts are in lecture time: a cue at t is spoken at
-//! file time t + `intro_secs`.
+//! file time t + `intro_secs`. The cues of the intro itself, which would
+//! fall before 0, stay in the file as a note (`vtt::INTRO_NOTE`): the
+//! institution's copyright notice is read out there, and no reader may lose
+//! it. A marker carries the format version (`vtt::FORMAT`).
 //!
 //! Echo360's VTTs and our own transcriptions come timed to other things, so
 //! each is converted once when it is saved, or at the next lecture sync for
@@ -25,9 +28,9 @@ mod vtt;
 #[cfg(test)]
 mod tests;
 
-pub use settle::{record_transcript, save_transcript, settle_transcripts};
+pub use settle::{record_transcript, save_transcript, settle_transcripts, stale_transcripts};
 pub use view::read_in_lecture_time;
-pub use vtt::MARKER;
+pub use vtt::{FORMAT, INTRO_NOTE, MARKER};
 
 use crate::db::store::Chapter;
 

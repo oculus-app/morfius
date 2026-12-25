@@ -24,10 +24,12 @@ pub struct Build {
     pub source_hash: &'static str,
 }
 
+mod engine_url;
 mod exclusive;
 mod forward;
 mod legacy;
 mod link;
+mod retired;
 mod session;
 mod session_import;
 mod site;
@@ -307,6 +309,9 @@ impl State {
             "session_mark" => self.session_mark(req),
             "sign_out" => self.sign_out(),
             "site_set" => self.site_set(req),
+            "engine_url_set" => self.engine_url_set(req),
+            "engine_url_get" => self.engine_url_get(req),
+            "purge_retired" => Ok(self.purge_retired()),
             _ => Err(OpError::new("request", format!("unknown op {op:?}"))),
         }
     }
@@ -359,12 +364,13 @@ impl State {
 /// The one place an op's caller is judged, so a new op cannot forget it.
 /// `ping` answers whoever the peer check admitted, for diagnostics; the rest
 /// are for the app and the CLI, except `session_get`, the one reply that
-/// carries a cookie, and `webcrypto_key`, which carries a stored key, so those
-/// two are for the app alone.
+/// carries a cookie, `webcrypto_key`, which carries a stored key, and
+/// `engine_url_set`, which decides where a key and the student's files are
+/// sent, so those three are for the app alone.
 fn require_role(op: &str, role: Role) -> Result<(), OpError> {
     let (allowed, who) = match op {
         "ping" => return Ok(()),
-        "session_get" | "webcrypto_key" => (role == Role::App, "app"),
+        "session_get" | "webcrypto_key" | "engine_url_set" => (role == Role::App, "app"),
         _ => (matches!(role, Role::App | Role::Cli), "app and CLI"),
     };
     if allowed {

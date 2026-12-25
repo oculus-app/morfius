@@ -66,13 +66,28 @@ impl Engine {
             categories: &categories,
             me: self.ed.me(),
         };
-        let paths: Vec<String> = threads.iter().map(thread_path).collect();
+        // Where each thread was last written: its file's name is made from its
+        // title with classmates replaced, which only its detail can settle.
+        let recorded: Vec<Option<String>> = threads
+            .iter()
+            .map(|t| {
+                let id = t["id"].as_i64()?;
+                Some(self.manifest().get(&thread_path_key(id))?.0.clone())
+            })
+            .collect();
         let versions: Vec<Option<String>> = threads
             .iter()
             .map(|t| ed::thread_version(t, &board))
             .collect();
         let kept: Vec<Option<u64>> = (0..threads.len())
-            .map(|i| self.kept_thread(c, &threads[i], &paths[i], versions[i].as_deref()))
+            .map(|i| {
+                self.kept_thread(
+                    c,
+                    &threads[i],
+                    recorded[i].as_deref(),
+                    versions[i].as_deref(),
+                )
+            })
             .collect();
         // A thread with no replies is all in the listing; only the rest cost
         // a request.
@@ -123,12 +138,11 @@ impl Engine {
                     label: title.to_string(),
                 });
 
-                let path = &paths[i];
                 let url = board
                     .region
                     .zip(t["id"].as_i64())
                     .map(|(region, id)| ed::thread_url(region, course_id, id));
-                if let Some(size) = kept[i] {
+                if let (Some(size), Some(path)) = (kept[i], &recorded[i]) {
                     self.reporter.file(&FileEvent {
                         subject_id: c.id,
                         code: c.code.clone(),
@@ -140,6 +154,7 @@ impl Engine {
                         // The listing has no replies: the row keeps its known date.
                         source_dates: SourceDates::thread(t, &Value::Null),
                         action: "unchanged",
+                        moved_from: None,
                     });
                     continue;
                 }
@@ -149,18 +164,31 @@ impl Engine {
                 };
                 match detail {
                     Ok(detail) => {
-                        let md = ed::thread_md(t, &detail, &board);
+                        let file = ed::thread_file(t, &detail, &board);
+                        let path = thread_path(t, &file.title);
+                        let id = t["id"].as_i64();
+                        if let Some(id) = id {
+                            // What an earlier sync wrote under this thread's
+                            // old name, which may carry a classmate's.
+                            let mine = format!("\ned_thread_id: {id}\n");
+                            let before = [recorded[i].clone(), Some(thread_path(t, title))];
+                            for old in before.iter().flatten() {
+                                self.rename_synced(c, old, &path, |text| text.contains(&mine));
+                            }
+                        }
                         self.write_from(
                             c,
-                            path,
-                            md.as_bytes(),
+                            &path,
+                            file.md.as_bytes(),
                             None,
                             url,
                             SourceDates::thread(t, &detail),
                         )?;
-                        if let (Some(id), Some(version)) = (t["id"].as_i64(), &versions[i]) {
-                            self.manifest()
-                                .insert(thread_key(id), (version.clone(), md.len() as u64));
+                        if let (Some(id), Some(version)) = (id, &versions[i]) {
+                            let mut manifest = self.manifest();
+                            manifest
+                                .insert(thread_key(id), (version.clone(), file.md.len() as u64));
+                            manifest.insert(thread_path_key(id), (path, 0));
                         }
                     }
                     Err(_) if self.stopped() => break,
@@ -177,15 +205,16 @@ impl Engine {
 
 impl Engine {
     /// The size of a thread's file when it is current: the manifest holds
-    /// the listing's version under `ed-thread-<id>` and the file is on disk.
+    /// the listing's version under `ed-thread-<id>`, where it was written under
+    /// `ed-thread-path-<id>`, and the file is on disk.
     fn kept_thread(
         &self,
         c: &Subject,
         listing: &Value,
-        path: &str,
+        path: Option<&str>,
         version: Option<&str>,
     ) -> Option<u64> {
-        let (id, version) = (listing["id"].as_i64()?, version?);
+        let (id, version, path) = (listing["id"].as_i64()?, version?, path?);
         let known = self
             .manifest()
             .get(&thread_key(id))
@@ -201,10 +230,10 @@ impl Engine {
     }
 }
 
-/// `Course/Discussion/NNNN-<slug>.md`: Ed's per-course thread number is
-/// stable across syncs.
-fn thread_path(listing: &Value) -> String {
-    let title = listing["title"].as_str().unwrap_or("Thread");
+/// `Course/Discussion/NNNN-<slug>.md` for a thread whose title reads `title`
+/// (`ed::ThreadFile::title`, never Ed's own, which may name a classmate): Ed's
+/// per-course thread number is stable across syncs.
+fn thread_path(listing: &Value, title: &str) -> String {
     let number = listing["number"].as_i64().unwrap_or(0);
     layout::synced(
         SyncedKind::Discussion,
@@ -212,9 +241,15 @@ fn thread_path(listing: &Value) -> String {
     )
 }
 
-/// A thread's entry in `file-manifest.json`.
+/// A thread's entry in `file-manifest.json`: its version and size.
 fn thread_key(id: i64) -> String {
     format!("ed-thread-{id}")
+}
+
+/// The entry beside it that holds the course-relative path the thread's file
+/// was written to.
+fn thread_path_key(id: i64) -> String {
+    format!("ed-thread-path-{id}")
 }
 
 /// Thread details fetched at once: the Ed pacer's in-flight cap, so the first

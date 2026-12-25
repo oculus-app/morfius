@@ -58,10 +58,13 @@ export async function embedReady(): Promise<boolean> {
     const settings = await invoke<{
       engine: string;
       credentials_ready: boolean;
+      voyage_opt_out_confirmed: boolean;
       engines: Array<{ id: string; available: boolean }>;
     }>("embed_settings");
     const engine = settings.engines.find((e) => e.id === settings.engine);
-    return settings.credentials_ready && (engine?.available ?? true);
+    // Cloud embedding refuses until the student confirms their Voyage opt-out.
+    const optedOut = settings.engine !== "cloud" || settings.voyage_opt_out_confirmed;
+    return settings.credentials_ready && optedOut && (engine?.available ?? true);
   } catch {
     return false;
   }

@@ -2,7 +2,7 @@
 //! in its own mechanism: Claude (`providers/claude/settings.rs`) as `Edit`
 //! denies its sandbox also takes; Codex (`providers/codex/mod.rs`) as the
 //! writable roots it is given; opencode's copy is static in
-//! `templates/OPENCODE.template.json`, held to these by the test below; Rust
+//! `templates/OPENCODE.template.json`, held to these by the tests below; Rust
 //! refuses a request naming them (`requests/policy.rs`). Antigravity's macOS
 //! folder guard denies writes to these paths even when native Auto approves them.
 //!
@@ -92,13 +92,16 @@ pub fn own_zone(rel: &str) -> bool {
 }
 
 /// App-owned folders inside the writable agents' workspace: generated
-/// skills, skills installed from a link, and the links scanning CLIs find
-/// them through (`crate::agents`).
-pub const WORKSPACE_DIRS: [&str; 4] = [
+/// skills, skills installed from a link, the links scanning CLIs find them
+/// through (`crate::agents`), and opencode's project folder, whose
+/// `opencode.json` its server loads with the app's own (no agent writes a
+/// config another bridge's server will run).
+pub const WORKSPACE_DIRS: [&str; 5] = [
     "skills",
     crate::agents::installed::INSTALLED_DIR,
     ".claude",
     ".agents",
+    ".opencode",
 ];
 
 /// The workspace's folders that are the agent's own rather than its work:
@@ -197,6 +200,24 @@ mod tests {
         }
     }
 
+    /// The installed skills' seal and the narration server's grant are the
+    /// copies an agent cannot also rewrite (`agents::installed::seal`,
+    /// `studio::voice::grant`): every bridge's deny covers them.
+    #[test]
+    fn the_records_a_sandbox_is_held_to_are_protected() {
+        let lib = Path::new("/l");
+        for name in ["installed-skills.json", "voice-server.json"] {
+            let record = crate::library::paths::state_dir(lib).join(name);
+            let path = crate::library::paths::slash_path(&record);
+            assert!(
+                state_file_globs()
+                    .iter()
+                    .any(|g| glob_covers(&format!("/l/{g}"), &path)),
+                "no state glob covers {path}"
+            );
+        }
+    }
+
     /// The state folder holds what agents write beside what they must not:
     /// no rule covers the database's files, the workspace, Studio or keyd's
     /// socket, at either place the socket may be.
@@ -241,7 +262,10 @@ mod tests {
         ));
     }
 
-    /// opencode's denies are relative to its cwd unless they name the library.
+    /// opencode matches an edit's path from the filesystem root, so every
+    /// rule names the library by `{{LIBRARY_FROM_ROOT}}`, never the cwd.
+    const ROOT: &str = "{{LIBRARY_FROM_ROOT}}";
+
     #[test]
     fn the_opencode_template_denies_the_same_paths() {
         let raw = include_str!("../../templates/OPENCODE.template.json");
@@ -258,24 +282,20 @@ mod tests {
 
         let mut want: Vec<String> = library_dirs()
             .iter()
-            .map(|d| format!("{{{{LIBRARY}}}}/{d}/**"))
+            .map(|d| format!("{ROOT}/{d}/**"))
             .collect();
-        want.extend(
-            state_file_globs()
-                .iter()
-                .map(|g| format!("{{{{LIBRARY}}}}/{g}")),
-        );
+        want.extend(state_file_globs().iter().map(|g| format!("{ROOT}/{g}")));
         for glob in subject_dir_globs() {
-            want.push(format!("{{{{LIBRARY}}}}/{glob}"));
-            want.push(format!("{{{{LIBRARY}}}}/{glob}/*"));
+            want.push(format!("{ROOT}/{glob}"));
+            want.push(format!("{ROOT}/{glob}/*"));
         }
         // Anything in `courses/` outside a subject's own zone.
-        want.push(format!("{{{{LIBRARY}}}}/{}/**", layout::COURSES_DIR));
+        want.push(format!("{ROOT}/{}/**", layout::COURSES_DIR));
         // opencode's `*` crosses `/`, so `name/*` is the folder's subtree.
         for name in top_level_denies() {
-            want.push(format!("{{{{LIBRARY}}}}/{name}"));
+            want.push(format!("{ROOT}/{name}"));
             if name != ".*" {
-                want.push(format!("{{{{LIBRARY}}}}/{name}/*"));
+                want.push(format!("{ROOT}/{name}/*"));
             }
         }
         for w in &want {
@@ -285,22 +305,35 @@ mod tests {
             );
         }
         for d in WORKSPACE_DIRS {
+            let rule = format!("{ROOT}/{}/{d}/**", crate::agents::agents_rel());
             assert!(
-                denied.iter().any(|k| k.starts_with(&format!("{d}/"))),
-                "the template denies nothing under the workspace's {d}"
+                denied.contains(&rule.as_str()),
+                "the template does not deny the workspace's {d}"
             );
         }
+        let config = format!(
+            "{ROOT}/{}/{}",
+            crate::agents::agents_rel(),
+            crate::agents::OPENCODE_CONFIG_NAME
+        );
+        assert!(denied.contains(&config.as_str()), "{config}");
         // opencode has no OS sandbox, so it alone may deny the database.
-        let database = format!("{{{{LIBRARY}}}}/{}*", state_rel("oculus.db"));
+        let database = format!("{ROOT}/{}*", state_rel("oculus.db"));
         assert!(denied.contains(&database.as_str()), "{database}");
-        for k in denied.iter().filter(|k| k.starts_with("{{LIBRARY}}/")) {
+        for k in denied.iter().filter(|k| k.starts_with(ROOT)) {
             assert!(
-                want.iter().any(|w| w == k) || *k == database,
+                want.iter().any(|w| w == k)
+                    || *k == database
+                    || *k == config
+                    || k.starts_with(&format!("{ROOT}/{}/", crate::agents::agents_rel())),
                 "the template denies {k}, which the Rust list does not"
             );
         }
-        let studio = format!("{{{{LIBRARY}}}}/{}/**", state_rel("studio"));
+        let studio = format!("{ROOT}/{}/**", state_rel("studio"));
         assert_eq!(edit[&studio], "allow", "{studio}");
+        // Everything else starts denied: only the library is writable.
+        assert_eq!(edit["*"], "deny");
+        assert_eq!(edit[&format!("{ROOT}/*")], "allow");
     }
 
     /// The template read as opencode reads it, by spelling: `*` crosses
@@ -317,7 +350,7 @@ mod tests {
             .unwrap()
             .iter()
             .map(|(pattern, verdict)| {
-                let pattern = pattern.replace("{{LIBRARY}}", "/l");
+                let pattern = pattern.replace(ROOT, "l");
                 let re = format!("^{}$", regex::escape(&pattern).replace(r"\*", ".*"));
                 (
                     regex::Regex::new(&re).unwrap(),
@@ -334,27 +367,33 @@ mod tests {
                 .unwrap()
         };
         for path in [
-            "/l/Receipts/march.pdf",
-            "/l/New folder/notes.md",
-            "/l/timetable.png",
-            "/l/.assets/p.png",
-            "/l/Receipts/agents/a.md",
-            "/l/courses/X/notes.md",
-            "/l/.oculus/studio/videos/a/video.json",
+            "l/Receipts/march.pdf",
+            "l/New folder/notes.md",
+            "l/timetable.png",
+            "l/.assets/p.png",
+            "l/Receipts/agents/a.md",
+            "l/courses/X/notes.md",
+            "l/.oculus/studio/videos/a/video.json",
+            "l/.oculus/agents/notes.md",
+            "l/.oculus/agents/outputs/data.json",
         ] {
             assert_eq!(verdict(path), "allow", "{path}");
         }
         for path in [
-            "/l/.hidden/x.md",
-            "/l/.DS_Store",
-            "/l/.oculus/notes.md",
-            "/l/.oculus/vault.bin",
-            "/l/.library-move/done",
-            "/l/agents",
-            "/l/agents/notes.md",
-            "/l/lectures/a.mp4",
-            "/l/courses/loose.pdf",
-            "/l/courses/X/Course/a.pdf",
+            "l/.hidden/x.md",
+            "l/.DS_Store",
+            "l/.oculus/notes.md",
+            "l/.oculus/vault.bin",
+            "l/.library-move/done",
+            "l/agents",
+            "l/agents/notes.md",
+            "l/lectures/a.mp4",
+            "l/courses/loose.pdf",
+            "l/courses/X/Course/a.pdf",
+            "l/.oculus/agents/opencode.json",
+            "l/.oculus/agents/skills/x/SKILL.md",
+            "outside/.zshrc",
+            "l-evil/a.md",
         ] {
             assert_eq!(verdict(path), "deny", "{path}");
         }
@@ -413,7 +452,8 @@ mod tests {
                 ".oculus/agents/skills",
                 ".oculus/agents/skills-installed",
                 ".oculus/agents/.claude",
-                ".oculus/agents/.agents"
+                ".oculus/agents/.agents",
+                ".oculus/agents/.opencode"
             ]
         );
     }

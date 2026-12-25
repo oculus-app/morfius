@@ -18,10 +18,11 @@ over the same pages sits beside it.
 | Request packing and per-image ceilings | `app/src-tauri/src/embed/voyage/batch/` |
 | Token bucket, semaphore, retry ladder (shared with MinerU) | `app/src-tauri/src/providers/ratelimit/` |
 | Cost of an outstanding run, before it runs | `app/src-tauri/src/embed/estimate.rs` |
-| Engine selection, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs` |
+| Engine selection, the confirmed address, throwing the index away, `embed_blocked` | `app/src-tauri/src/embed/commands.rs`, `app/src-tauri/src/providers/engine_url/` |
 | The `embed-status` event and shared wire payload | `app/src-tauri/src/embed/events.rs`, `app/src-tauri/src/runtime/pipeline_events.rs` |
 | API key: through `oculus-keyd` when installed, else the keychain | `app/src-tauri/src/providers/voyage.rs`, `app/keyd/core/src/client.rs` |
 | The key field, shared by Settings and onboarding's Library step | `app/src/hooks/keys/useVoyageKey.ts` (on `app/src/hooks/keys/useCloudKey.ts`) |
+| Voyage's training terms and the opt-out tick, in Settings and onboarding | `app/src/components/privacy/VoyageOptOut.tsx`, `app/src/hooks/keys/useVoyageOptOut.ts`, `app/src/lib/privacy/voyageCopy.ts`; stored by `embed_set_voyage_opt_out` in `app/src-tauri/src/embed/commands.rs`, checked in `embed::backend` (`config.rs`) |
 | Ingest, brute-force cosine search, `PAGES_FTS_SQL` + `fts_tests` | `app/src-tauri/src/pages/retrieval/` |
 | Who writes `pages.markdown` (`db::store::upsert_pages`, `db::store::replace_pages`) | `app/src-tauri/src/sync/parse.rs`, `app/src-tauri/src/pages/sheets/db.rs`, `app/src-tauri/src/db/store/files.rs` |
 | `pages` table schema | `app/src-tauri/src/db/migrations.rs` |
@@ -177,6 +178,14 @@ discipline as `mineru-usage.json`.
   layered design export can reach 65, which the estimate cannot see; the
   render ceiling below and the viewer's 16M-pixel cap bound what one such
   page can take (~1 GB at the viewer's cap).
+- **A page whose images declare too many pixels is refused, not rendered.**
+  hayro reserves an image's decode buffer from its declared width and height
+  before reading its data, outside the budget above, and an allocation that
+  fails aborts the app. `pdf_render::images::check` reads every image a page
+  reaches (XObjects and their masks, forms, patterns, soft-mask groups, Type 3
+  glyphs, inline images) and refuses the page when one declares over 64M
+  pixels or all together over 256M, as `RenderError::ImageTooLarge`, so the
+  file fails with that page's error like any other render failure.
 - **A page over 4.2M pixels is rendered smaller, not refused.**
   `dpi_for_page` (`raster/dpi.rs`) clamps DPI only for such pages (posters,
   design exports, A0 sheets) to `batch::MAX_RENDER_PIXELS`
@@ -195,8 +204,9 @@ is Voyage's own and keyd answers `has voyage`, every request is a keyd
 `forward` and the key stays in keyd's vault
 ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
 Only an absent keyd (no socket, or nothing listening) means today's direct
-path: the keychain's key, sent by ureq. A hand-edited `engineUrl` always takes
-the direct path, because keyd talks only to Voyage's fixed origin.
+path: the keychain's key, sent by ureq. A confirmed address of the student's
+own always takes the direct path, because keyd talks only to Voyage's fixed
+origin.
 
 - Both routes hand `send` the same status, headers and body, so 429 learning,
   credit detection and `usage.total_tokens` read one way.
@@ -208,6 +218,45 @@ the direct path, because keyd talks only to Voyage's fixed origin.
   through keyd when it is there. The probe still runs in the app with the key
   just typed; only the store goes to keyd. Deleting through keyd also
   deletes the old keychain item, which only the direct path reads.
+
+## Voyage's terms and the opt-out the student confirms
+
+Voyage's terms give it a worldwide, perpetual, irrevocable licence to what is
+sent, including to train its models, unless the account opts out, and opting out
+needs a payment method on file. What is sent is page images and search queries,
+so before the first embed the student must tick that they opted out
+(`VoyageOptOut`, in onboarding's Voyage row and Settings → Search index; the
+copy is `voyageCopy.ts`). The tick is `voyageOptOutConfirmedAt` in the `embed`
+settings row, written by `embed_set_voyage_opt_out` and surfaced as
+`voyage_opt_out_confirmed` in `embed_settings`. Oculus cannot check it with
+Voyage; it records that the student said so.
+
+- **Embedding refuses until it is set**: `embed::backend()` returns
+  `EmbedError::OptOutUnconfirmed` (kind `voyage_opt_out_unconfirmed`, not
+  retryable, latching) for the cloud engine before a client is built or a key
+  read. Every call that sends something goes through it: the index run, a
+  search query, a lecture's frames. Nothing is sent and nothing is billed.
+- **`embedReady` includes it**, so the queue, the parse → embed hop and a
+  restored queue don't start without it, and Settings → Search index explains
+  why Index is disabled.
+- **Onboarding holds Save for the key until the tick**; Settings keeps the key
+  and the tick independent, since the refusal is in Rust. An install with a key
+  saved before this rule embeds nothing until its student ticks.
+- **Un-ticking takes it back**: the next embed refuses again.
+
+## An embedding address is confirmed the same way
+
+The Voyage key and a rendering of every page go to the API root, so it changes
+only as the MinerU address does ([parsing.md](./parsing.md#an-engines-address-changes-only-in-settings-after-the-student-confirms-it)):
+keyd's `keyd.engine.embed` record, written by `embed_set_engine_url` after the
+dialog in Settings → Library's *API address* row, never the `embed` row's
+`engineUrl`. `embed_config()` resolves the root from it, and
+`EmbedConfig::ensure_url` stops `VoyageCloud::with_config` — before the key is
+read or keyd asked — with `EmbedError::EngineAddress` (kind `engine_address`,
+latching, not retryable) when the row holds an address nobody confirmed or the
+confirmation cannot be read. The record holds the engine too, so the `embed`
+row's `engine` never picks the embedder; `embed_set_engine` rewrites the record
+for the engine chosen, with no address, with the index it discards.
 
 ## Ingest follows a parse, through one queue
 
@@ -241,7 +290,7 @@ the direct path, because keyd talks only to Voyage's fixed origin.
   An enqueue during a stop is refused, never a new run behind the user's back;
   removing the Voyage key stops the run.
 - **A finished parse (`quality`) of a PDF-backed file enqueues that file**
-  (`hooks/backend/useBackendEvents.ts`), gated on `embedReady` — a stored key and an available engine. The backlog is
+  (`hooks/backend/useBackendEvents.ts`), gated on `embedReady` — a stored key, an available engine and the opt-out confirmed. The backlog is
   never swept up automatically: it is hours of metered work, and the Settings
   estimate exists to be read first.
 - **The queue survives a restart as `files.embed_status = 'queued'`**
@@ -329,7 +378,7 @@ migration 81).
 - **Nothing else is cut by itself.** The queue lives in memory, and the app
   never sweeps the library for uncut lectures at startup: a lecture whose
   cut was still waiting when the app quit, or one the queue never saw (from
-  `oculus run -l --videos` or an older install), waits for Settings →
+  an older install), waits for Settings →
   Embeddings' **Cut N older lectures** (`LectureCutRow`, beside the
   estimate). It counts lectures with a slide file on record and on disk, no
   spans and no status (`uncut_downloads`, `spans::auto::uncut`), queues them
@@ -400,5 +449,6 @@ word the course never uses and that sits one edit from one it does would be
 - Don't drop the `embed_model`/`embed_dim` filter from a scan — mixed spaces rank as noise, silently.
 - Don't render a PDF page outside `library/pdf_render` — a render that skips the budget can take the process past a gigabyte.
 - FTS5 is required to open the database at all (migration 35); `fts_tests` asserts the bundled `libsqlite3-sys` still enables it.
+- Don't send anything to Voyage before `voyage_opt_out_confirmed` — the gate is `embed::backend()`, so a new call site must come through it, not build a `VoyageCloud` itself.
 - The Voyage key lives only in keyd's vault or the keychain, and no `EmbedError` carries response text — an error body can echo the base64 page image.
 - Falling back to the keychain on any keyd error but "absent" would hide a refused caller or a broken vault behind a keychain prompt.

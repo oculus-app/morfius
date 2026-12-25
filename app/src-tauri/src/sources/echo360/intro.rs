@@ -42,7 +42,7 @@ pub fn course_intro(session: &Session, lesson_id: &str, ffmpeg: Option<&Path>) -
     let url = format!("{}/lesson/{lesson_id}/classroom", session.base);
     let page = {
         let _slot = slot();
-        ureq::get(&url)
+        crate::sources::http::get(&url)
             .set("Cookie", &session.cookie_header())
             .call()
             .map_err(|e| e.to_string())
@@ -126,7 +126,7 @@ fn measure_clip(ffmpeg: &Path, url: &str) -> Result<f64, String> {
         let mut bytes = Vec::new();
         {
             let _slot = slot();
-            ureq::get(url)
+            crate::sources::http::get(url)
                 .call()
                 .map_err(|e| e.to_string())?
                 .into_reader()
@@ -263,7 +263,7 @@ pub(super) fn capture_secs(start: &str, end: &str) -> Option<f64> {
             })
     }
     let ms = (at(end)? - at(start)?).num_milliseconds();
-    (ms >= 0).then(|| ms as f64 / 1000.0)
+    (ms >= 0).then_some(ms as f64 / 1000.0)
 }
 
 /// What is left of the intro in a file: its length past the capture's,

@@ -17,6 +17,8 @@ pub mod webcrypto;
 
 #[cfg(feature = "client")]
 pub mod client;
+#[cfg(any(feature = "server", feature = "client"))]
+pub mod engine_url;
 #[cfg(feature = "server")]
 pub mod forward;
 #[cfg(any(feature = "server", feature = "client"))]

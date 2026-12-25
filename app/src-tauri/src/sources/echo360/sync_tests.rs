@@ -24,13 +24,15 @@ fn session(base: &str) -> Session {
     }
 }
 
-/// A syllabus of `n` finished lessons with no file lists, so each is probed.
+/// A syllabus of `n` finished lessons that allow download and have no file
+/// lists, so each is probed.
 fn syllabus_body(n: usize) -> serde_json::Value {
     let items: Vec<_> = (0..n)
         .map(|i| {
             serde_json::json!({ "lesson": {
                 "hasVideo": true,
                 "isPast": true,
+                "copyrightData": { "restrictDownload": false },
                 "medias": [{ "id": format!("m{i}"), "isAvailable": true, "isProcessing": false }],
                 "captureStartedAt": "2026-03-02T10:00:00.000",
                 "captureEndedAt": format!("2026-03-02T10:50:{:02}.250", i),
@@ -101,6 +103,40 @@ fn probes_run_four_at_a_time_and_each_lecture_keeps_its_own_answer() {
         .filter(|h| h.url.contains("/hd2.mp4"))
         .count();
     assert_eq!(probes, 25);
+}
+
+/// A syllabus that does not say whether download is allowed is read as
+/// restricted, and a restricted lecture's camera is never probed.
+#[test]
+fn a_syllabus_silent_on_download_stores_restricted_lectures_and_probes_none() {
+    let server = FakeServer::start_concurrent(|hit: &Hit| {
+        let mut body = syllabus_body(3);
+        for item in body["data"].as_array_mut().unwrap() {
+            item["lesson"]
+                .as_object_mut()
+                .unwrap()
+                .remove("copyrightData");
+        }
+        if hit
+            .url
+            .split('?')
+            .next()
+            .unwrap_or("")
+            .ends_with("/syllabus")
+        {
+            Reply::json(body)
+        } else {
+            Reply::status(404, serde_json::json!({}))
+        }
+    });
+    let lectures = syllabus(&session(&server.origin()), "course", None).unwrap();
+
+    assert_eq!(lectures.len(), 3);
+    assert!(lectures.iter().all(|l| l.restrict_download));
+    assert!(server
+        .hits()
+        .iter()
+        .all(|h| !h.url.contains("/media/download")));
 }
 
 #[test]
@@ -247,6 +283,14 @@ fn two_courses_of_one_institution_measure_its_intro_clip_once() {
         "each course still reads its own page"
     );
     assert_eq!(count("/s0q0.mp4"), 1, "the clip is downloaded once");
+    for hit in &hits {
+        assert_eq!(
+            hit.header("user-agent"),
+            Some(keyd_core::user_agent::BROWSER),
+            "{}",
+            hit.url
+        );
+    }
 }
 
 #[test]

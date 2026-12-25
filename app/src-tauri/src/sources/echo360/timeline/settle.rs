@@ -2,14 +2,14 @@
 //! transcripts are unmarked, the institution's voice-over, and rewriting the
 //! files that move.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use sqlx::SqlitePool;
 
 use super::kind::{plan, writer_of, Action, Pending, Writer};
-use super::vtt::{is_lecture_time, to_lecture_time};
+use super::vtt::{is_lecture_time, is_stale, to_lecture_time};
 use crate::db::store::{self, TranscriptOnRecord};
 use crate::sources::institution;
 
@@ -67,6 +67,26 @@ pub async fn settle_transcripts(pool: &SqlitePool, data_dir: &Path) -> Result<()
     crate::runtime::blocking::run(move || {
         settle(&data_dir, rows);
         Ok(())
+    })
+    .await
+}
+
+/// The lectures whose `transcript.vtt` is Echo360's, in lecture time, but
+/// saved before the intro's cues were kept (`vtt::FORMAT`). Only Echo360 can
+/// give them back, so a lecture sync asks for these captions again. One of
+/// our own transcriptions is not listed: it is rebuilt by transcribing again.
+pub async fn stale_transcripts(pool: &SqlitePool) -> Result<HashSet<String>, String> {
+    let rows = store::transcripts_on_record(pool).await?;
+    crate::runtime::blocking::run(move || {
+        Ok(rows
+            .into_iter()
+            .filter(|row| {
+                let path = Path::new(&row.path);
+                writer_of(path) == Some(Writer::Echo360)
+                    && prefix(path, HEAD_BYTES).is_ok_and(|head| is_stale(&head))
+            })
+            .map(|row| row.id)
+            .collect())
     })
     .await
 }

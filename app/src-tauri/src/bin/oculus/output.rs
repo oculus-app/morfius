@@ -360,6 +360,7 @@ mod term_tests {
             source_url: None,
             source_dates: Default::default(),
             action: "new",
+            moved_from: None,
         }
     }
 

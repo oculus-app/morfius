@@ -1,4 +1,6 @@
-use super::auth::{extract_section_id, first_launch, parse_lti_form, tool_candidates, LaunchForm};
+use super::auth::{
+    extract_section_id, first_launch, is_echo360_url, parse_lti_form, tool_candidates, LaunchForm,
+};
 use super::ffmpeg::{compress_args, sibling_gap};
 use super::intro::{
     after_download, capture_secs, intro_from_classroom, iso_duration, leftover, IntroClip,
@@ -248,6 +250,24 @@ fn a_new_source_is_cut_only_to_match_a_trimmed_older_one() {
 }
 
 #[test]
+fn a_course_launch_posts_and_lands_only_on_an_echo360_region_over_https() {
+    for ok in ["https://echo360.net.au/lti", "https://echo360.org/lti"] {
+        assert!(is_echo360_url(ok), "{ok}");
+    }
+    for refused in [
+        "https://echo360.attacker.example/lti",
+        "https://echo360.org.attacker.example/lti",
+        "https://evilecho360.org/lti",
+        "http://echo360.org/lti",
+        "https://echo360.org@attacker.example/lti",
+        "https://attacker.example/echo360.org",
+        "not a url",
+    ] {
+        assert!(!is_echo360_url(refused), "{refused}");
+    }
+}
+
+#[test]
 fn no_echo360_form_means_no_launch() {
     assert!(parse_lti_form("<form action=\"https://elsewhere\"></form>").is_none());
 }
@@ -436,7 +456,7 @@ fn a_download_takes_the_stated_intro_unless_it_was_cut_to_its_sibling() {
 }
 
 #[test]
-fn a_lesson_whose_copyright_data_restricts_download_is_found_wherever_it_nests() {
+fn a_lesson_is_downloadable_only_when_it_says_so_and_never_says_otherwise() {
     let restricted = serde_json::json!({
         "medias": [{ "id": "m1", "media": { "copyrightData": { "restrictDownload": true } } }]
     });
@@ -446,14 +466,26 @@ fn a_lesson_whose_copyright_data_restricts_download_is_found_wherever_it_nests()
         "copyrightData": { "restrictDownload": false }, "medias": [{ "id": "m1" }]
     });
     assert!(!download_restricted(&allowed));
-    assert!(!download_restricted(
-        &serde_json::json!({ "medias": [{ "id": "m1" }] })
-    ));
-    assert!(!download_restricted(
-        &serde_json::json!({ "copyrightData": null })
-    ));
 
-    // Fails closed: one true anywhere wins over a false found first.
+    // Fails closed: a response that does not say is a restricted recording.
+    for silent in [
+        serde_json::json!({ "medias": [{ "id": "m1" }] }),
+        serde_json::json!({ "copyrightData": null }),
+        serde_json::json!({ "copyrightData": {} }),
+        serde_json::json!({}),
+    ] {
+        assert!(download_restricted(&silent), "{silent}");
+    }
+    // A value that is not a boolean is no permission either.
+    for odd in [
+        serde_json::json!({ "copyrightData": { "restrictDownload": null } }),
+        serde_json::json!({ "copyrightData": { "restrictDownload": "false" } }),
+        serde_json::json!({ "copyrightData": { "restrictDownload": 0 } }),
+    ] {
+        assert!(download_restricted(&odd), "{odd}");
+    }
+
+    // One true anywhere wins over a false found first.
     let mixed = serde_json::json!({
         "copyrightData": { "restrictDownload": false },
         "medias": [{ "id": "m1", "copyrightData": { "restrictDownload": true } }]

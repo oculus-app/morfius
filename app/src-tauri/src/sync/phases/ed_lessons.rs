@@ -160,6 +160,7 @@ impl Engine {
                 source_url: None,
                 source_dates: Default::default(),
                 action: "unchanged",
+                moved_from: None,
             });
             return SlideExtras {
                 pdf: Some(rel_path),

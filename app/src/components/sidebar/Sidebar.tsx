@@ -16,6 +16,7 @@ import { anyRunning, useHarnessStore } from "@/stores/chat/harnessStore";
 import { useIndexStore } from "@/stores/sync/indexStore";
 import { useSyncStore } from "@/stores/sync/syncStore";
 import { useJobAttention } from "@/stores/agents/jobAttentionStore";
+import { updateOf, useUpdateStore } from "@/stores/shell/updateStore";
 import { newCountForSubject, useNewFilesStore } from "@/stores/sync/newFilesStore";
 import { anyRendering, useRenderStore } from "@/stores/studio/renderStore";
 import { openSearchTab } from "@/lib/shell/searchTab";
@@ -52,6 +53,8 @@ export default function Sidebar({ collapsed }: SidebarProps) {
   const scraping = useSyncStore((s) => s.scraping);
   // A job's model left its agent's list or its CLI is missing (`useJobAudit`).
   const jobsNeedAttention = useJobAttention((s) => s.attention);
+  // A newer Oculus is waiting (`useUpdateCheck`): Settings → About has it.
+  const updateWaiting = useUpdateStore((s) => updateOf(s.status) !== null);
 
   return (
     <aside
@@ -86,7 +89,11 @@ export default function Sidebar({ collapsed }: SidebarProps) {
           icon={GearSix}
           label="Settings"
           indicator={
-            jobsNeedAttention ? <span className="size-1.5 rounded-full bg-destructive" /> : null
+            jobsNeedAttention ? (
+              <span className="size-1.5 rounded-full bg-destructive" />
+            ) : updateWaiting ? (
+              <span className="size-1.5 rounded-full bg-brand" />
+            ) : null
           }
         />
       </div>

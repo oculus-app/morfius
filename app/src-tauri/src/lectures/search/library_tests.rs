@@ -94,6 +94,11 @@ async fn a_hit_names_its_recording_its_lecture_time_and_its_citation() {
         hit.reference.as_deref(),
         Some("courses/MATH1/Recordings/m1#t=5-5")
     );
+    assert_eq!(
+        hit.source,
+        "Source: Echo360 lecture recording \"Fractions\" (MATH1, 2026-03-02); its transcript \
+         may be subject to copyright conditions."
+    );
 }
 
 #[tokio::test]

@@ -59,6 +59,10 @@ interface ParseState {
    *  sweep's first gate lets those files through again. Every other failure
    *  stays: a new token can't fix a file MinerU couldn't read. */
   tokenSaved: () => void;
+  /** The student chose a parser: lifts the latch and forgets the failures
+   *  only having none caused (`no_engine_chosen`), so the sweep takes those
+   *  files again. */
+  parserChosen: () => void;
   /** LibreOffice was found (downloaded or installed): forgets the failures
    *  its absence caused, so those files convert on the next sync, sweep or
    *  open. Starts nothing itself. */
@@ -72,6 +76,9 @@ interface ParseState {
 /** The frozen `kind()`s of `ParseError::MissingCredentials` and
  *  `RejectedCredentials` (parse/error.rs). */
 const TOKEN_KINDS = new Set(["missing_credentials", "rejected_credentials"]);
+
+/** The frozen `kind()` of `ParseError::NoEngineChosen`. */
+export const NO_ENGINE_KIND = "no_engine_chosen";
 
 /** The `kind()` of an Office file with no LibreOffice to convert it. */
 export const NO_LIBREOFFICE_KIND = "no_libreoffice";
@@ -140,6 +147,14 @@ export const useParseStore = create<ParseState>((set) => ({
       latch: null,
       failures: Object.fromEntries(
         Object.entries(state.failures).filter(([, f]) => !f.kind || !TOKEN_KINDS.has(f.kind)),
+      ),
+    })),
+
+  parserChosen: () =>
+    set((state) => ({
+      latch: null,
+      failures: Object.fromEntries(
+        Object.entries(state.failures).filter(([, f]) => f.kind !== NO_ENGINE_KIND),
       ),
     })),
 

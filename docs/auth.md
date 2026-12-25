@@ -13,6 +13,7 @@ keyd keeps is not: WebKit's WebCrypto master key
 | Canvas requests through keyd's `canvas` route; session probe (`Valid`/`Rejected`/`Unreachable`) | `app/src-tauri/src/sources/canvas/` |
 | Staging the CLI into the bundle | `app/scripts/stage-cli.mjs` |
 | Startup probe | `app/src-tauri/src/auth/startup.rs` |
+| Whose Canvas session a browser hands over: the identity check before a parent-domain cookie replaces the held one | `app/src-tauri/src/auth/identity.rs` |
 | Ed token minting via LTI | `app/src-tauri/src/sources/ed/lti.rs` |
 | Echo360 session via LTI, per-course cache | `app/src-tauri/src/sources/echo360/auth.rs`, `app/src-tauri/src/lectures/mod.rs` |
 | Echo360 page embeds: per-link launch, Bearer, CDN signing; the shared Bearer | `app/src-tauri/src/sources/echo360/embed/`, `app/src-tauri/src/sync/scrape/embeds/state.rs` |
@@ -23,6 +24,7 @@ keyd keeps is not: WebKit's WebCrypto master key
 | The `canvas` and `ed` routes of `forward` (cookie and `x-token` attached by keyd), its path rules and streaming; the Canvas route's judging of a rejected request | `app/keyd/core/src/forward/`, `app/keyd/core/src/ops/forward.rs` ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)) |
 | The `oculus-keyd` client, which the Voyage, MinerU and Groq keys go through when keyd is installed | `app/keyd/core/src/client.rs` (`credentials::Credentialed`), `app/src-tauri/src/providers/credentials/mod.rs` (`CloudKey`) |
 | WebKit's WebCrypto master key: the per-build names and items, the key's text form, keyd's `webcrypto_key` and its import, the client call | `app/keyd/core/src/names.rs` (`WEBCRYPTO`), `app/keyd/core/src/webcrypto.rs`, `app/keyd/core/src/ops/webcrypto.rs`, `app/keyd/core/src/client/webcrypto.rs`, the app's reader `app/src-tauri/src/shell/webcrypto/mod.rs` (`fetch`) |
+| Deleting the Okta sign-in details an earlier build saved: keyd's `purge_retired`, its client call, the app's launch step | `app/keyd/core/src/ops/retired.rs`, `app/keyd/core/src/client/retired.rs`, `app/src-tauri/src/auth/retired.rs` |
 | Calendar links (`.ics` addresses): the `calendar.link.<id>` name family, the shared HTTPS fetch policy, keyd's `fetch_link` op and client call, and the app's keychain fallback | `app/keyd/core/src/names.rs` (`is_calendar_link`), `app/keyd/core/src/link.rs`, `app/keyd/core/src/ops/link.rs`, `app/keyd/core/src/client/link.rs`, `app/src-tauri/src/sources/ics/store.rs` |
 | Handing the key to WebKit: the data-store delegate, its once-per-process cache, where it is installed | `app/src-tauri/src/shell/webcrypto/delegate.rs`, `app/src-tauri/src/shell/webcrypto/cache.rs`, `install_default` in `app/src-tauri/src/shell/webcrypto/mod.rs` (called first in `app/src-tauri/src/lib.rs`'s setup) |
 | Institution profile: the Canvas address, sign-in detection and its redirect walk, the UniMelb migration, telling keyd | `app/src-tauri/src/sources/institution/`, `app/src-tauri/src/sources/institution/probe.rs` |
@@ -176,7 +178,16 @@ does — only an admin can issue one), so every request carries a snapshotted
   when it is the university's own (`institution_domain`; never `.google.com`
   or `.instructure.com`, `shell::browser::scope`); same-named cookies prefer
   a server cookie over an unchanged host copy written by seeding, then the
-  more specific domain. Wry's macOS `cookies_for_url` only matches
+  more specific domain. A parent domain's cookie can be set by any sibling
+  host of the university, so when one is in the Canvas header and keyd holds
+  a different Canvas session, nothing is stored (the SSO header with it) until
+  Canvas says both are one user: `auth::identity` asks the held session through
+  keyd and the candidate directly (`/api/v1/users/self`, over `https`, no
+  redirect), and a different user, a candidate Canvas refuses, or a held
+  session it cannot check refuses the store. A held session Canvas has
+  already turned down is replaced by one it accepts. A header that is the held
+  one, a first sign-in and a header with only host cookies are stored
+  unasked. Wry's macOS `cookies_for_url` only matches
   the exact domain and can omit cookies the browser sends. An authenticated
   flag, which keyd owns, means "we believe we have a session".
 - The session has no cookie-side expiry: the server extends it on use. There
@@ -242,9 +253,11 @@ so a page that redirects to SSO passes straight through.
   the login window. A separate login `data_directory` would split their jars.
   WebView2's `AddOrUpdateCookie` overwrites same-scoped HttpOnly cookies;
   macOS deletes the old same-named cookie set on that host before setting its
-  replacement. A name the jar holds on a parent domain is neither deleted nor
-  seeded: a host-only copy would shadow a cookie that may be the student's
-  own.
+  replacement. A name the jar holds on a parent domain is not seeded, since a
+  host-only copy would shadow a cookie that may be the student's own, and the
+  host copy is deleted only when the parent's value is the stored one
+  (`seed::plan`): a parent cookie of another value may be one a sibling host
+  planted, and the student's own copy is then the only one worth sending.
   Windows seeding and clearing are serialized, and clearing reads back the
   jar before sign-out continues. Cookies for unrelated hosts remain intact.
 - Canvas cookies always replace the jar's; the SSO host's only fill gaps,
@@ -352,6 +365,19 @@ by `session_put` and by Canvas's own `Set-Cookie` rotation, and read by
   vault, unless it already holds that session, and deletes each file
   (`keyd.imported.session.<kind>` records it). `session_clear` and `sign_out`
   import first, so a cleared session is never brought back from an old file.
+
+## Saved Okta sign-in details are deleted at launch
+
+Morfius stores no sign-in username, password or TOTP secret, and deletes any
+that an earlier build saved. On every launch, after the session restore
+starts, `auth::retired::run` asks keyd to `purge_retired` (app or CLI). keyd
+removes every `okta.*` vault entry and the keychain items under
+`com.oculus.unimelb-sso` (`username`, `password`, `totp_secret`), and touches
+no other secret. Only when keyd is absent does the app delete those keychain
+items itself; any vault entries then wait for keyd. With nothing saved it does
+nothing and logs nothing. Otherwise it logs the names it removed, never a
+value. A failure is logged, holds nothing up and is retried on the next
+launch.
 
 ## WebKit's WebCrypto master key comes from keyd, per build
 
@@ -543,7 +569,7 @@ existing query 403s, as does the bare URL.
 
 - `setCookies:completionHandler:` must get a real block — nil segfaults the app seconds later from a WebKit-only stack.
 - WebView2 cookie reads must run on a worker thread, and queued writes/deletes must be read back before navigation or sign-out.
-- WebKit drops an API-set cookie that would replace an HttpOnly one a server set, with no error. Seeding deletes same-named cookies for the host and its parent domains before writing host copies, and records the copies so capture can prefer a server's rotation.
+- WebKit drops an API-set cookie that would replace an HttpOnly one a server set, with no error. Seeding deletes same-named cookies on the host before writing host copies, and records the copies so capture can prefer a server's rotation.
 - `/login/session_token` answers 403 to a cookie session; it wants an access token, which is disabled here.
 - The data store's delegate setter is `set_delegate:`; `_setDelegate:` does not exist and throws.
 - The navigation delegate's `_webCryptoMasterKeyForWebView:` misses service workers, which read WebKit's keychain item (and create it if absent); only the data store's delegate covers every IndexedDB.

@@ -333,7 +333,8 @@ fn the_launch_reaches_canvas_through_keyd_and_other_hosts_without_its_cookie() {
     });
     let canvas = crate::sources::canvas::Canvas::open(&dir);
 
-    let (token, destination) = walk_lti_chain(&canvas, "/courses/5/external_tools/9").unwrap();
+    let (token, destination) =
+        walk_lti_chain(&canvas, "/courses/5/external_tools/9", |_| true).unwrap();
 
     assert_eq!(token, "LT");
     assert_eq!(ed_course_in_url(&destination), Some(38809));
@@ -348,6 +349,38 @@ fn the_launch_reaches_canvas_through_keyd_and_other_hosts_without_its_cookie() {
 }
 
 #[test]
+fn a_login_token_from_a_host_that_is_not_ed_ends_the_launch() {
+    let tool = FakeServer::start(|_| {
+        Reply::from((302, Vec::new())).with_header(
+            "Location",
+            "https://edstem.org/au/courses/38809?_logintoken=PLANTED",
+        )
+    });
+    let form = format!(
+        r#"<form action="{}/lti/launch"><input name="id_token" value="jwt"/></form>"#,
+        tool.origin()
+    );
+    let dir = Scratch::new("ed-lti-planted");
+    crate::sources::institution::save(&dir, &crate::sources::institution::unimelb()).unwrap();
+    let _keyd = FakeKeyd::start(&dir, move |_, _| {
+        (
+            json!({"status": 200, "headers": []}),
+            form.clone().into_bytes(),
+        )
+    });
+    let canvas = crate::sources::canvas::Canvas::open(&dir);
+
+    let err = walk_lti_chain(
+        &canvas,
+        "/courses/5/external_tools/9",
+        super::region::is_ed_host,
+    )
+    .unwrap_err();
+
+    assert!(err.contains("is not Ed"), "{err}");
+}
+
+#[test]
 fn a_dead_canvas_session_ends_the_launch_with_the_reason() {
     let dir = Scratch::new("ed-lti-dead");
     crate::sources::institution::save(&dir, &crate::sources::institution::unimelb()).unwrap();
@@ -358,7 +391,7 @@ fn a_dead_canvas_session_ends_the_launch_with_the_reason() {
         )
     });
     let canvas = crate::sources::canvas::Canvas::open(&dir);
-    let err = walk_lti_chain(&canvas, "/courses/5/external_tools/9").unwrap_err();
+    let err = walk_lti_chain(&canvas, "/courses/5/external_tools/9", |_| true).unwrap_err();
     assert!(err.contains("sign in again from Settings"), "{err}");
     assert!(canvas.expired().is_some());
 }

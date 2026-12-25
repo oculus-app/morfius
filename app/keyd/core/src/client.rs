@@ -1,6 +1,8 @@
 //! The client side of `oculus-keyd`: `has`, `store`, `delete` and `forward`
 //! (buffered with `send`, streamed with `send_stream`), `session_*` for the login
-//! sessions (`session`), `site_set` for the university (`site`), the check
+//! sessions (`session`), `site_set` for the university (`site`),
+//! `engine_url` for the confirmed parser and embedder addresses,
+//! `purge_retired` for secrets nothing reads any more (`retired`), the check
 //! every credential call passes first (`bound`),
 //! `webcrypto_key` for WebKit's master key (`webcrypto`), pooling idle
 //! connections across calls, and the `ping` that
@@ -37,7 +39,9 @@ const PING_TIMEOUT: Duration = Duration::from_secs(10);
 pub const SESSION_TIMEOUT: Option<Duration> = Some(Duration::from_secs(600));
 
 pub mod bound;
+mod engine_url;
 mod link;
+pub mod retired;
 mod session;
 mod site;
 mod stream;
@@ -153,7 +157,7 @@ impl AttemptError {
 /// no reply, and a POST it had already sent upstream must not go twice.
 fn repeatable(header: &Value) -> bool {
     match header["op"].as_str() {
-        Some("ping" | "has" | "session_get" | "session_status") => true,
+        Some("ping" | "has" | "session_get" | "session_status" | "engine_url_get") => true,
         Some("forward") => header["method"].as_str() == Some("GET"),
         _ => false,
     }
@@ -973,7 +977,7 @@ mod tests {
         assert!(!repeatable(&json!({"op": "forward", "method": "POST"})));
         assert!(!repeatable(&json!({"op": "forward"})));
         assert!(!repeatable(&json!({"op": "store"})));
-        assert!(!repeatable(&json!({"op": "ensure_signed_in"})));
+        assert!(!repeatable(&json!({"op": "purge_retired"})));
     }
 
     #[test]

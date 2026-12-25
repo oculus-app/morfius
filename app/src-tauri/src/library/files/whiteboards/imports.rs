@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use hayro::hayro_syntax::Pdf;
 use serde::Serialize;
 
-use crate::library::pdf_render::{self, budget, OpenError};
+use crate::library::pdf_render::{self, budget, OpenError, RenderError};
 
 #[cfg(test)]
 mod tests;
@@ -161,8 +161,10 @@ fn raster(pdf: &Pdf, page: u32, width: u32, height: u32) -> Result<Vec<u8>, Stri
         .and_then(|i| pdf.pages().get(i as usize))
         .ok_or("Choose an existing PDF page")?;
     let _held = budget::global().reserve(budget::Lane::Viewer, budget::estimate(width, height));
-    let rgba = pdf_render::render_rgba(page, width, height)
-        .map_err(|_| "Could not render this PDF page")?;
+    let rgba = pdf_render::render_rgba(page, width, height).map_err(|error| match error {
+        RenderError::ImageTooLarge => "This PDF page has an image too large to import",
+        _ => "Could not render this PDF page",
+    })?;
     let image = image::RgbaImage::from_raw(width, height, rgba).ok_or("Invalid PDF image")?;
     let mut bytes = Cursor::new(Vec::new());
     image

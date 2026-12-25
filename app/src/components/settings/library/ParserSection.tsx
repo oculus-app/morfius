@@ -1,15 +1,17 @@
+import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
+import { EngineUrlRow } from "../shared/EngineUrlRow";
+import { useEngineUrl } from "../shared/useEngineUrl";
 import { tokenish } from "@/lib/pipeline/parseState";
-import { expiryDate } from "@/lib/pipeline/resultCert";
+import { CLOUD_PARSER_WARNING, LOCAL_PARSER_NOTE } from "@/lib/privacy/parserCopy";
 import { useMineruKey } from "@/hooks/keys/useMineruKey";
 import { useParseStore } from "@/stores/sync/parseStore";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { OfficeRow } from "./parser/OfficeRow";
 import { ProbeLine } from "./parser/ProbeLine";
+import type { ParseSettings } from "./parser/types";
 import { useLocalProbe } from "./parser/useLocalProbe";
 import { useParseActions } from "./parser/useParseActions";
 import { useParseSettings } from "./parser/useParseSettings";
@@ -18,7 +20,8 @@ import { useParseSettings } from "./parser/useParseSettings";
  * Which MinerU reads the library's PDFs. Engine list and unavailable reasons
  * come from Rust. Switching destroys nothing (nothing is re-parsed), so unlike
  * the embedding engine there is no confirmation. No fallback between engines —
- * see docs/parsing.md: nothing catches a failed parse.
+ * see docs/parsing.md: nothing catches a failed parse. Until the student
+ * picks one nothing parses, and the row says so.
  */
 export function ParserSection() {
   const {
@@ -27,13 +30,24 @@ export function ParserSection() {
     applySettings,
     error,
     setError,
-    urlDraft,
-    setUrlDraft,
-    cert,
   } = useParseSettings();
   const { probe, probing, probeError, runProbe } = useLocalProbe(settings?.engine);
-  const { switching, urlNote, savingUrl, savingCert, certError, choose, saveUrl, setAcceptExpired } =
-    useParseActions({ settings, applySettings, setError, urlDraft, runProbe });
+  const { switching, choose } = useParseActions({
+    settings,
+    applySettings,
+    setError,
+  });
+  const url = useEngineUrl({
+    scope: "parse",
+    settings,
+    onSaved: useCallback(
+      (next: ParseSettings) => {
+        applySettings(next);
+        void runProbe();
+      },
+      [applySettings, runProbe],
+    ),
+  });
   const tokenField = useMineruKey({
     onSaved: () =>
       setSettings((prev) => (prev ? { ...prev, credentials_ready: true, credentials_error: null } : prev)),
@@ -51,6 +65,7 @@ export function ParserSection() {
   const tokenExpired = hasToken === true && Boolean(latch && tokenish(latch.kind, latch.message));
   const isLocal = settings?.engine === "local";
   const isCloud = settings?.engine === "cloud";
+  const noneChosen = settings?.engine === "";
 
   return (
     <Section
@@ -62,7 +77,7 @@ export function ParserSection() {
           <div>
             <p className="text-xs text-foreground">Parser</p>
             <p className="text-[11px] text-muted-foreground">
-              Cloud or local processing.
+              {noneChosen ? "Not chosen: nothing is parsed or uploaded." : "Cloud or local processing."}
             </p>
           </div>
           <EngineSelect
@@ -73,6 +88,14 @@ export function ParserSection() {
             onChange={(engine) => void choose(engine)}
           />
         </div>
+
+        {noneChosen ? (
+          <div className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="font-medium text-foreground">Choose how PDFs are read</p>
+            <p className="mt-1">{CLOUD_PARSER_WARNING}</p>
+            <p className="mt-1">{LOCAL_PARSER_NOTE}</p>
+          </div>
+        ) : null}
 
         {unavailable.map((engine) => (
           <p key={engine.id} className="text-[11px] leading-relaxed text-muted-foreground">
@@ -121,69 +144,14 @@ export function ParserSection() {
           </CredentialField>
         ) : null}
 
-        {isCloud ? (
-          <div className="py-2">
-            <div className="settings-row flex items-center justify-between gap-4">
-              <label htmlFor="accept-expired-cert">
-                <p className="text-xs text-foreground">Accept an expired download certificate</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Off by default. MinerU result downloads only; the chain, signature and host are
-                  still checked.
-                </p>
-              </label>
-              <Switch
-                id="accept-expired-cert"
-                checked={settings?.accept_expired_result_cert ?? false}
-                disabled={!settings || savingCert}
-                onCheckedChange={(checked) => void setAcceptExpired(checked)}
-                className="shrink-0"
-              />
-            </div>
-            {cert?.certificate === "expired" ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-warning">
-                {cert.bypassing
-                  ? `MinerU's download server certificate expired ${expiryDate(cert)}. Parse results are downloading anyway; this stops on its own once MinerU renews it.`
-                  : `MinerU's download server certificate expired ${expiryDate(cert)}. Parse results can't download until MinerU renews it. To go on now, turn this on, or switch the parser to local MinerU.`}
-              </p>
-            ) : null}
-            {certError ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-destructive">{certError}</p>
-            ) : null}
-          </div>
-        ) : null}
-
-        {isLocal ? (
-          <div className="py-2">
-            <div className="settings-row flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs text-foreground">Server address</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Empty uses {settings?.default_base_url ?? "the default"}.
-                </p>
-              </div>
-              <div className="settings-actions flex items-center gap-2">
-                <Input
-                  aria-label="MinerU server address"
-                  type="url"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={urlDraft}
-                  onChange={(event) => setUrlDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") void saveUrl();
-                  }}
-                  placeholder={settings?.default_base_url ?? ""}
-                  className="h-7 w-56 text-xs"
-                />
-                <Button size="xs" disabled={savingUrl} onClick={() => void saveUrl()}>
-                  {savingUrl ? "Saving…" : "Save"}
-                </Button>
-              </div>
-            </div>
-            {urlNote ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-destructive">{urlNote}</p>
-            ) : null}
-          </div>
+        {isLocal || isCloud ? (
+          <EngineUrlRow
+            url={url}
+            settings={settings}
+            label={isLocal ? "Server address" : "API address"}
+            ariaLabel={isLocal ? "MinerU server address" : "MinerU API address"}
+            sends={isLocal ? "every PDF" : "your MinerU token and every PDF"}
+          />
         ) : null}
 
         {isLocal ? (
@@ -197,7 +165,7 @@ export function ParserSection() {
                 variant="outline"
                 size="xs"
                 disabled={probing}
-                onClick={() => void runProbe(urlDraft)}
+                onClick={() => void runProbe(url.draft)}
               >
                 {probing ? "Checking…" : "Check"}
               </Button>
@@ -220,9 +188,7 @@ export function ParserSection() {
 
         {isCloud ? (
           <p className="pt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Cloud MinerU is hosted in the PRC (mineru.net, cdn-mineru.openxlab.org.cn): each PDF
-            and converted Office document is uploaded there, with no guarantee that uploads or
-            results are deleted. Local MinerU keeps PDFs on this computer.
+            {CLOUD_PARSER_WARNING} {LOCAL_PARSER_NOTE}
           </p>
         ) : null}
         {isLocal ? (

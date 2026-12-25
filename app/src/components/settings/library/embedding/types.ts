@@ -55,12 +55,22 @@ export interface EmbedEstimate {
 /** Mirrors `EmbedSettings` in `app/src-tauri/src/embed/commands.rs`. */
 export interface EmbedSettings {
   engine: string;
+  /** The API root in force — the confirmed address when there is one, else the default. */
   base_url: string;
+  default_base_url: string;
+  overridden: boolean;
+  /** An address in the settings file that nobody confirmed; it is not used. */
+  url_unconfirmed: string | null;
+  /** The confirmed address could not be read. */
+  url_error: string | null;
   model: string;
   dim: number;
   credentials_ready: boolean;
   /** The keychain refused the read; the key may still be saved. */
   credentials_error: string | null;
+  /** The student confirmed they opted out of Voyage's training use; cloud
+   *  embedding refuses until they have. */
+  voyage_opt_out_confirmed: boolean;
   engines: EngineOption[];
   index: {
     files_embedded: number;

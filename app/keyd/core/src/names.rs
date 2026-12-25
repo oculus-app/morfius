@@ -62,6 +62,11 @@ pub const KEYD_PREFIX: &str = "keyd.";
 /// The university keyd serves (`crate::site`), as `site_set` stored it.
 pub const SITE: &str = "keyd.site";
 
+/// The address the student confirmed for the parser and the embedder
+/// (`crate::engine_url`), as `engine_url_set` stored it.
+pub const ENGINE_PARSE: &str = "keyd.engine.parse";
+pub const ENGINE_EMBED: &str = "keyd.engine.embed";
+
 /// Present once keyd has copied `name`'s old keychain item into the vault (or
 /// found nothing to copy), so a later delete is never undone by a re-import.
 pub fn imported(name: &str) -> String {
@@ -102,6 +107,13 @@ pub const WEBCRYPTO: &[WebCrypto] = &[
 pub fn webcrypto(app: &str) -> Option<&'static WebCrypto> {
     WEBCRYPTO.iter().find(|w| w.app == app)
 }
+
+/// Where a removed Okta auto sign-in saved its username, password and TOTP
+/// secret, kept only so they can be deleted (`purge_retired`): vault entries
+/// by this prefix, and keychain items under this service and these accounts.
+pub const RETIRED_PREFIX: &str = "okta.";
+pub const RETIRED_SERVICE: &str = "com.oculus.unimelb-sso";
+pub const RETIRED_ACCOUNTS: &[&str] = &["username", "password", "totp_secret"];
 
 /// A keychain item the app wrote before the vault existed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

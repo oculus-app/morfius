@@ -1,7 +1,7 @@
 # Onboarding
 
-First-run setup: a full-window walk through connecting Canvas, the library's
-keys and an agent, shown in place of the shell until it is finished or
+First-run setup: a full-window walk through connecting Canvas, choosing how PDFs
+are read, the library's optional key and an agent, shown in place of the shell until it is finished or
 skipped through.
 
 ## Where
@@ -20,7 +20,7 @@ skipped through.
 | One file per step | `app/src/components/onboarding/WelcomeStep.tsx`, `app/src/components/onboarding/CanvasStep.tsx`, `app/src/components/onboarding/LibraryStep.tsx`, `app/src/components/onboarding/AgentStep.tsx`, `app/src/components/onboarding/DoneStep.tsx` |
 | Welcome's data-flow, academic-integrity and terms acknowledgment; the list it shares with Settings → About & Licenses | `app/src/components/onboarding/DataFlowConsent.tsx`, `app/src/lib/privacy/dataFlows.ts`, `app/src/components/privacy/DataFlowList.tsx` |
 | The Canvas step's card and its status | `app/src/components/onboarding/canvas/`; what it shares with Settings, the address field's state `app/src/components/settings/web/useCanvasAddressForm.ts` |
-| The Library step's key cards, subject checklist and first sync | `app/src/components/onboarding/library/`; the key fields it shares with Settings, `app/src/hooks/keys/` |
+| The Library step's parser choice, Voyage row, subject checklist and first sync | `app/src/components/onboarding/library/`; the key fields it shares with Settings, `app/src/hooks/keys/`; the parser's choice and warning `app/src/components/settings/library/parser/chooseParser.ts`, `app/src/lib/privacy/parserCopy.ts`; Voyage's disclosure and tick `app/src/components/privacy/VoyageOptOut.tsx`, `app/src/hooks/keys/useVoyageOptOut.ts`, `app/src/lib/privacy/voyageCopy.ts` |
 | The Agent step's cards; prices, links and order (ordering tested) | `app/src/components/onboarding/agent/`, `app/src/lib/onboarding/agentOptions.ts`, `app/tests/lib/onboarding/agentOptions.test.ts` |
 | Settings → Canvas → Setup: *Run setup again* | `app/src/components/settings/web/SetupSection.tsx` |
 
@@ -98,13 +98,25 @@ Skip adds the step to `skipped`; Next removes it. Next on Done writes
 ## Welcome asks for one acknowledgment before setup starts
 
 Welcome's *Get started* stays disabled until the student ticks
-`DataFlowConsent`. It states that Oculus has no server, account or telemetry
-and names every service the library can reach; *See what each receives*
-unfolds `DataFlowList`: the hosts, what each gets and when. Both read
-`DATA_FLOWS` (`app/src/lib/privacy/dataFlows.ts`), which Settings → About &
-Licenses and the README's "Where your data goes" also list. Below sit the
-academic-integrity rules (`ACADEMIC_INTEGRITY`) and the licence terms
-(`TERMS`); the one checkbox covers all three. The tick is held in
+`DataFlowConsent`. It states that Morfius has no server, account or telemetry
+of its own, that the library is stored on this computer and parts of it go to
+the services below when used (`NO_OCULUS_SERVER`), and names every service the
+library can reach; `WHEN_USED` says which are reached on every sync and which
+only once a key is added or a choice made. *See what each receives* unfolds
+`DataFlowList`: the hosts, what each gets and when. Both read `DATA_FLOWS`
+(`app/src/lib/privacy/dataFlows.ts`), which Settings → About & Licenses and the
+README's "Where your data goes" also list. Every statement there is checked
+against the code and names its exceptions: classmates' full names and
+@mentions become `Student N` in Ed threads and Canvas announcements
+([sync.md](./sync.md#classmates-named-inside-the-text)), not in PDFs, slides,
+other pages or transcripts; MinerU cloud and Voyage receive nothing until the student chooses
+or confirms ([parsing.md](./parsing.md#no-parser-is-the-default),
+[retrieval.md](./retrieval.md#voyages-terms-and-the-opt-out-the-student-confirms)).
+Below sit the academic-integrity rules (`ACADEMIC_INTEGRITY`), the warning that
+many universities forbid uploading course materials to AI services and that
+checking is the student's responsibility (`COURSE_MATERIALS`), the age
+requirement of 18 (`AGE_REQUIREMENT`) and the licence terms (`TERMS`); the one
+checkbox covers all of them and says so. The tick is held in
 `onboardingStore` (`acknowledgedAt`) and saved with the row on Done; *Run
 setup again* clears it, so it is asked each time setup runs.
 
@@ -128,24 +140,35 @@ setup again* clears it, so it is asked each time setup runs.
   sign-in line.
 - **Next is enabled once Canvas is connected.** Skip is always there.
 
-## The Library step: two keys, the subjects, then the first sync
+## The Library step: the parser, an optional key, the subjects, then the first sync
 
-- **MinerU is the recommended card**: free for 5,000 files a day
-  (`DAILY_FILES` in `parse/mineru/ledger.rs`), with *Get a key* opening
-  MinerU's token page (`mineru.net/apiManage/token`) and a paste field. The
-  card says where PDFs go: MinerU's service is hosted in the PRC, gives no
-  guarantee that uploads or results are deleted, and local MinerU in
-  Settings → Parsing keeps them on the computer
-  ([parsing.md](./parsing.md#both-engines-produce-the-same-artifact-so-switching-costs-nothing)).
-  MinerU tokens last 90 days; an expired one surfaces as the parse latch's
-  *Expired* state in Settings → Parsing. **Voyage is a quieter dashed row**,
-  optional: without it the agent still searches the library by text. Both
-  fields are Settings' own (`useMineruKey`, `useVoyageKey` on `useCloudKey`):
-  Rust checks a key before storing it, and the notes — Rust's refusal, or
-  *Saved, but … was unreachable* — read the same. A MinerU key saved here
-  re-queues PDFs that failed for want of one
+- **The parser is an explicit choice** (`ParserChoice`): two equal radio cards,
+  *MinerU cloud* and *MinerU on this computer*, neither selected nor badged as
+  the pick, because nothing parses and nothing is uploaded until one is
+  chosen ([parsing.md](./parsing.md#no-parser-is-the-default)). Picking one
+  calls `chooseParser` (`parse_set_engine`), the path Settings → Parsing uses,
+  which also lifts the parse latch for files held for want of a choice. Each
+  card says where PDFs go before it is picked: the cloud card that MinerU's
+  service is hosted in the PRC, receives every PDF and Office document with its
+  file name, and gives no guarantee or published terms for deleting them
+  (`CLOUD_PARSER_WARNING`); the local card that PDFs stay on this computer.
+  Chosen, cloud shows the token field (free for 5,000 files a day, `DAILY_FILES`
+  in `parse/mineru/ledger.rs`; *Get a key* opens `mineru.net/apiManage/token`;
+  tokens last 90 days, and an expired one surfaces as the parse latch's
+  *Expired* state in Settings → Parsing), and local shows the two commands that
+  start MinerU's server and its *Check*, Settings' `ProbeLine`. A line under the
+  cards says that with no choice PDFs stay unparsed. There is no fallback from
+  one to the other.
+  **Voyage is a quieter dashed row**, optional: without it the agent still
+  searches the library by text. It states what Voyage's terms do with what is
+  sent, and its key can't be saved until the student ticks that they opted out
+  at Voyage (`VoyageOptOut`); nothing is embedded without the tick
+  ([retrieval.md](./retrieval.md#voyages-terms-and-the-opt-out-the-student-confirms)).
+  Both key fields are Settings' own (`useMineruKey`, `useVoyageKey` on
+  `useCloudKey`): Rust checks a key before storing it, and the notes — Rust's
+  refusal, or *Saved, but … was unreachable* — read the same. A MinerU key saved
+  here re-queues PDFs that failed for want of one
   ([parsing.md](./parsing.md#nothing-falls-back-so-a-failed-parse-must-surface)).
-  Without it, a line says PDFs stay unparsed.
 - **Subjects**: with Canvas connected (`get_auth_status`), the step shows the
   stored subjects and calls `sync_subjects` once. The Sync page usually
   upserts its `subjects-loaded` answer, but it isn't mounted during setup, so
@@ -155,9 +178,9 @@ setup again* clears it, so it is asked each time setup runs.
   `setSubjectSelected` at once. Without Canvas, one line says nothing syncs
   until it is connected.
 - **Next starts the sync** when Canvas is connected and a subject is
-  selected (Next then reads *Start syncing*); both keys are optional, so
-  Next is always enabled. Skip moves on without syncing. Keys come first so PDFs
-  don't fail for a missing token on the first run. `startFirstSync`
+  selected (Next then reads *Start syncing*); the choice and the key are
+  optional, so Next is always enabled. Skip moves on without syncing. The parser and key come first so
+  PDFs don't fail for a missing token on the first run. `startFirstSync`
   (`library/firstSync.ts`) leaves a sync already running alone and keeps any
   other refusal for `SyncProgressLine`, which the Agent step shows: the
   `SyncLine` (the subject running longest with its phase and count, then the
