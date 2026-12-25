@@ -530,7 +530,7 @@ engine, or answers `NoEngineChosen`.
 ## No parser is the default
 
 Cloud MinerU is hosted in the PRC, takes every PDF with its file name, and
-gives no guarantee or published terms for deleting them, so Oculus never
+gives no guarantee or published terms for deleting them, so Morfius never
 picks it for the student: with no confirmed record, or one naming an unknown
 engine, nothing parses, whatever the `parse` row says and whether or not a
 MinerU token is saved, until the student chooses in Settings → Parsing.

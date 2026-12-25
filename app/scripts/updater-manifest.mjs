@@ -17,8 +17,8 @@ import { join } from "node:path";
 /** Updater target → the asset that carries it. A macOS update is the signed
  *  `.app` tarball; a Windows one is the NSIS installer itself. */
 export const PLATFORMS = [
-  { target: "darwin-aarch64", asset: /^Oculus_.+_aarch64\.app\.tar\.gz$/ },
-  { target: "windows-x86_64", asset: /^Oculus_.+_x64-setup\.exe$/ },
+  { target: "darwin-aarch64", asset: /^Morfius_.+_aarch64\.app\.tar\.gz$/ },
+  { target: "windows-x86_64", asset: /^Morfius_.+_x64-setup\.exe$/ },
 ];
 
 /** `v0.2.0` → `0.2.0`; anything that is not a plain version is refused. */

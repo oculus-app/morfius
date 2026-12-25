@@ -150,7 +150,7 @@ describe("the no-viewer page", () => {
   });
 
   test("a file Rust will not open says why and has no Open", async () => {
-    const why = "setup.key is marked executable, so Oculus will not open it.";
+    const why = "setup.key is marked executable, so Morfius will not open it.";
     answer = async (command) => {
       if (command === "default_app") throw why;
       return { size: 1024, modified: null, face: { type: "none" } };

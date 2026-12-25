@@ -228,7 +228,7 @@ so before the first embed the student must tick that they opted out
 (`VoyageOptOut`, in onboarding's Voyage row and Settings → Search index; the
 copy is `voyageCopy.ts`). The tick is `voyageOptOutConfirmedAt` in the `embed`
 settings row, written by `embed_set_voyage_opt_out` and surfaced as
-`voyage_opt_out_confirmed` in `embed_settings`. Oculus cannot check it with
+`voyage_opt_out_confirmed` in `embed_settings`. Morfius cannot check it with
 Voyage; it records that the student said so.
 
 - **Embedding refuses until it is set**: `embed::backend()` returns

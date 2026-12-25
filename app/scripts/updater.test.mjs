@@ -91,8 +91,8 @@ test("an env entry's delimiter never appears in its value", () => {
 });
 
 const TAG = "v0.2.0";
-const mac = "Oculus_0.2.0_aarch64.app.tar.gz";
-const win = "Oculus_0.2.0_x64-setup.exe";
+const mac = "Morfius_0.2.0_aarch64.app.tar.gz";
+const win = "Morfius_0.2.0_x64-setup.exe";
 const sigs = { [mac]: "MACSIG\n", [win]: "WINSIG\n" };
 
 test("latest.json names each attached platform's artifact and signature", () => {
@@ -101,7 +101,7 @@ test("latest.json names each attached platform's artifact and signature", () => 
     repo: "oculus-app/morfius",
     notes: "  Terms updated.\n",
     publishedAt: "2026-12-23T01:02:03Z",
-    assets: [mac, `${mac}.sig`, win, `${win}.sig`, "Oculus_0.2.0_aarch64.dmg", "FFMPEG-LICENSE.txt"],
+    assets: [mac, `${mac}.sig`, win, `${win}.sig`, "Morfius_0.2.0_aarch64.dmg", "FFMPEG-LICENSE.txt"],
     signatures: sigs,
   });
   expect(manifest).toEqual({
@@ -121,13 +121,13 @@ test("a platform whose artifact is not attached is left out, and none at all is 
   expect(Object.keys(onlyMac.platforms)).toEqual(["darwin-aarch64"]);
   expect(onlyMac.notes).toBe("");
   expect(onlyMac.pub_date).toBeUndefined();
-  expect(() => buildManifest({ ...base, assets: ["Oculus_0.2.0_aarch64.dmg"], signatures: {} })).toThrow("no updater artifact");
+  expect(() => buildManifest({ ...base, assets: ["Morfius_0.2.0_aarch64.dmg"], signatures: {} })).toThrow("no updater artifact");
 });
 
 test("an artifact without its signature is refused, as is a second artifact for a platform", () => {
   const base = { tag: TAG, repo: "o/r", notes: "", publishedAt: null };
   expect(() => buildManifest({ ...base, assets: [mac], signatures: {} })).toThrow("TAURI_SIGNING_PRIVATE_KEY");
-  expect(() => buildManifest({ ...base, assets: [mac, "Oculus_0.2.1_aarch64.app.tar.gz"], signatures: sigs })).toThrow("expected one");
+  expect(() => buildManifest({ ...base, assets: [mac, "Morfius_0.2.1_aarch64.app.tar.gz"], signatures: sigs })).toThrow("expected one");
 });
 
 test("only a plain version tag is a release", () => {
@@ -138,9 +138,9 @@ test("only a plain version tag is a release", () => {
 
 test("the macOS and Windows artifacts are named as the release workflow names them", () => {
   const run = release.jobs.bundle.steps.find((s) => s.name?.startsWith("Package the .dmg")).run;
-  expect(run).toContain('"$out/Oculus_${APP_VERSION}_aarch64.app.tar.gz"');
-  expect(run).toContain('"$out/Oculus_${APP_VERSION}_aarch64.app.tar.gz.sig"');
-  expect(PLATFORMS[0].asset.test("Oculus_0.2.0_aarch64.app.tar.gz")).toBe(true);
+  expect(run).toContain('"$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz"');
+  expect(run).toContain('"$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz.sig"');
+  expect(PLATFORMS[0].asset.test("Morfius_0.2.0_aarch64.app.tar.gz")).toBe(true);
   // Tauri's NSIS name: <productName>_<version>_<arch>-setup.exe.
   expect(PLATFORMS[1].asset.test(`${conf.productName}_${conf.version}_x64-setup.exe`)).toBe(true);
 });
