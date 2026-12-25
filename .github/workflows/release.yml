@@ -4,6 +4,9 @@
 # signed and notarised from the APPLE_* secrets. See
 # docs/development.md#ci-selects-checks-by-build-inputs-releases-are-cut-by-hand
 # and docs/development.md#macos-releases-are-developer-id-signed-and-notarised.
+# Both bundles also carry a signed updater artifact (docs/updater.md): the
+# updater key is checked first, and latest.json is written when the draft is
+# published (updater-manifest.yml).
 name: Release
 
 on:
@@ -28,7 +31,7 @@ jobs:
         include:
           - name: macOS Apple Silicon
             os: macos-latest
-            args: ""
+            args: --config src-tauri/tauri.updater.conf.json
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
@@ -56,6 +59,16 @@ jobs:
       - name: Install frontend dependencies
         working-directory: app
         run: bun install --frozen-lockfile
+
+      # Updates are signed with their own key, never the Apple one. A release
+      # that cannot be verified by the copies already installed fails here, not
+      # after the build (docs/updater.md).
+      - name: Check the updater signing key
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        working-directory: app
+        run: bun scripts/updater-key.mjs --release --export
 
       # Developer ID signing and notarisation need all six secrets. With none,
       # the run fails unless `allow_unsigned` asks for an ad-hoc bundle, which
@@ -193,7 +206,7 @@ jobs:
           xcrun stapler validate "$dmg"
           spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
 
-      - name: Package the .dmg and the app
+      - name: Package the .dmg and the signed app tarball
         working-directory: app/src-tauri/target/release/bundle
         env:
           APP_VERSION: ${{ steps.tauri.outputs.appVersion }}
@@ -203,7 +216,12 @@ jobs:
           out="$RUNNER_TEMP/morfius-macos"
           mkdir -p "$out"
           cp "${dmgs[0]}" "$out/"
-          tar -czf "$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz" -C macos "$(basename "${apps[0]}")"
+          # The .app Tauri tarred for the updater, and the signature the app
+          # checks it against (createUpdaterArtifacts).
+          tarballs=(macos/*.app.tar.gz)
+          [ ${#tarballs[@]} -eq 1 ] && [ -f "${tarballs[0]}" ] && [ -f "${tarballs[0]}.sig" ] || { echo "::error::expected one signed updater tarball, found: ${tarballs[*]}"; exit 1; }
+          cp "${tarballs[0]}" "$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz"
+          cp "${tarballs[0]}.sig" "$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz.sig"
 
       - name: Retain the macOS bundle
         uses: actions/upload-artifact@v4
@@ -214,6 +232,8 @@ jobs:
 
       # The draft prerelease tagged v<version> on this commit, which the
       # Windows attachment job adds to; a rerun replaces its macOS files.
+      # Publish it as the latest release, not a pre-release: the app reads
+      # releases/latest, which skips pre-releases (docs/updater.md).
       - name: Attach the macOS bundle to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -274,6 +294,13 @@ jobs:
       - name: Install frontend dependencies
         working-directory: app
         run: bun install --frozen-lockfile
+      - name: Check the updater signing key
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        working-directory: app
+        shell: bash
+        run: bun scripts/updater-key.mjs --release --export
       - name: MSIX PowerShell script parses
         working-directory: app
         run: |
@@ -293,7 +320,7 @@ jobs:
         with:
           projectPath: app
           tauriScript: bun tauri
-          args: --config src-tauri/target/windows-release.conf.json -- --locked
+          args: --config src-tauri/target/windows-release.conf.json --config src-tauri/tauri.updater.conf.json -- --locked
       - name: Validate the renamed GUI, sidecars and NSIS installer
         working-directory: app
         run: bun scripts/package-msix.mjs --check-release
@@ -304,6 +331,7 @@ jobs:
           if-no-files-found: error
           path: |
             app/src-tauri/target/release/bundle/nsis/*.exe
+            app/src-tauri/target/release/bundle/nsis/*.exe.sig
             app/src-tauri/ffmpeg-notices/FFMPEG-*.txt
       - name: Check real Partner Center configuration
         id: store

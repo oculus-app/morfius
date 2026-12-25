@@ -9,6 +9,10 @@ use std::fmt;
 /// base64 page image) or the account's billing state. Codes only.
 #[derive(Debug, Clone)]
 pub enum EmbedError {
+    /// The student has not confirmed that they opted out of Voyage's use of
+    /// their data for training (`voyageOptOutConfirmedAt` in the `embed` row),
+    /// so no page image or query is sent.
+    OptOutUnconfirmed,
     /// No API key is stored.
     MissingCredentials,
     /// A key may be stored, but the keychain refused to hand it over (a denied
@@ -17,6 +21,9 @@ pub enum EmbedError {
     /// `oculus-keyd`, which holds the key, refused this process or could not
     /// use its vault. Latching: every request goes through it.
     Broker(String),
+    /// The API root is not one the student confirmed, or the confirmation
+    /// could not be read. Nothing was sent. Latching: every file would hit it.
+    EngineAddress(String),
     /// The backend refused the key. Latching: every file would hit it.
     RejectedCredentials { code: Option<String>, expired: bool },
     /// Throttled per minute. On the free tier this is the steady state of a
@@ -55,9 +62,11 @@ impl EmbedError {
     /// the credential kinds keep that word.
     pub fn kind(&self) -> &'static str {
         match self {
+            EmbedError::OptOutUnconfirmed => "voyage_opt_out_unconfirmed",
             EmbedError::MissingCredentials => "missing_credentials",
             EmbedError::UnreadableCredentials(_) => "unreadable_credentials",
             EmbedError::Broker(_) => "credential_broker",
+            EmbedError::EngineAddress(_) => "engine_address",
             EmbedError::RejectedCredentials { .. } => "rejected_credentials",
             EmbedError::RateLimited { .. } => "rate_limited",
             EmbedError::QuotaExhausted => "quota_exhausted",
@@ -81,7 +90,9 @@ impl EmbedError {
             | EmbedError::NotReady { .. }
             | EmbedError::UnreadableCredentials(_)
             | EmbedError::Broker(_) => true,
-            EmbedError::MissingCredentials
+            EmbedError::OptOutUnconfirmed
+            | EmbedError::MissingCredentials
+            | EmbedError::EngineAddress(_)
             | EmbedError::RejectedCredentials { .. }
             | EmbedError::Document { .. }
             | EmbedError::BudgetReached { .. }
@@ -95,9 +106,11 @@ impl EmbedError {
     pub fn latching(&self) -> bool {
         matches!(
             self,
-            EmbedError::MissingCredentials
+            EmbedError::OptOutUnconfirmed
+                | EmbedError::MissingCredentials
                 | EmbedError::UnreadableCredentials(_)
                 | EmbedError::Broker(_)
+                | EmbedError::EngineAddress(_)
                 | EmbedError::RejectedCredentials { .. }
                 | EmbedError::QuotaExhausted
                 | EmbedError::BudgetReached { .. }
@@ -111,6 +124,11 @@ impl EmbedError {
 impl fmt::Display for EmbedError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            EmbedError::OptOutUnconfirmed => write!(
+                f,
+                "Nothing has been sent to Voyage. Voyage's terms let it train on what you send \
+                 unless you opt out, so confirm in Settings → Search index that you have."
+            ),
             EmbedError::MissingCredentials => {
                 write!(
                     f,
@@ -127,6 +145,7 @@ impl fmt::Display for EmbedError {
                 "oculus-keyd, which holds the Voyage API key, could not send this request: \
                  {detail}"
             ),
+            EmbedError::EngineAddress(why) => f.write_str(why),
             EmbedError::RejectedCredentials { code, expired } => {
                 let code = code
                     .as_deref()

@@ -8,6 +8,7 @@ pub mod commands;
 mod convert;
 mod find;
 mod managed;
+mod profile;
 #[cfg(test)]
 mod tests;
 

@@ -11,8 +11,8 @@ impl Ctx {
     }
 
     /// Sync the Echo360 lecture list and the transcripts it is missing, as the
-    /// app's sync does, optionally pulling videos; one LTI launch per subject,
-    /// since the Echo360 session is per course.
+    /// app's sync does; one LTI launch per subject, since the Echo360 session
+    /// is per course. Never downloads videos: a student asks for one at a time.
     fn run_lectures(&self, args: &RunArgs) -> Result<(), String> {
         let _trace_finish = sync::trace::finish_on_drop();
         let _run_span = sync::trace::span("run", "", "oculus_run_lectures");
@@ -28,11 +28,8 @@ impl Ctx {
             return Err("no subjects to sync — pass subject codes or --all".to_string());
         }
 
-        // Also what measures the intro, so it is looked for even without --videos.
+        // What measures the institution's intro clip (`syllabus`, `save_lectures`).
         let ffmpeg = app_lib::sources::echo360::find_ffmpeg(None);
-        if args.videos && ffmpeg.is_none() {
-            return Err("ffmpeg not found — run `bun run ffmpeg` in app/".to_string());
-        }
 
         for s in &wanted {
             println!("{}", paint(&s.code, BOLD));
@@ -79,97 +76,6 @@ impl Ctx {
                 tally.not_ready,
                 tally.failed.len()
             );
-
-            for l in &lectures {
-                let date = l.date.chars().take(10).collect::<String>();
-                // The recording folder is chosen only when something is about
-                // to be written into it (`store::recording_folder`).
-                let recorded = self
-                    .rt
-                    .block_on(store::recorded_folder(&pool, &l.id))?
-                    .map(|f| app_lib::library::layout::recording_dir(&self.data_dir, &f))
-                    .transpose()?;
-                let folder = || {
-                    self.rt
-                        .block_on(store::recording_dir(&pool, &self.data_dir, &l.id))
-                };
-
-                if let Some(ffmpeg) = ffmpeg.as_ref().filter(|_| args.videos) {
-                    if l.restrict_download {
-                        eprintln!(
-                            "  {} {}: {}",
-                            paint("skip", YELLOW),
-                            l.title,
-                            app_lib::sources::echo360::DOWNLOAD_OFF
-                        );
-                        continue;
-                    }
-                    // Source 1 only (the Presenter screen); the app fetches room cameras on demand.
-                    let have = recorded
-                        .as_ref()
-                        .is_some_and(|dir| app_lib::sources::echo360::source_path(dir, 1).exists());
-                    if have {
-                        continue;
-                    }
-                    let dir = folder()?;
-                    let final_ = app_lib::sources::echo360::source_path(&dir, 1);
-                    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-                    let raw = app_lib::sources::echo360::partial_path(&dir, 1);
-                    print!("  {}       {date}  {} ", paint("video", DIM), l.title);
-                    let _ = std::io::stdout().flush();
-
-                    let sibling = app_lib::sources::echo360::source_path(&dir, 2);
-                    let mut cut = 0.0;
-                    let outcome =
-                        app_lib::sources::echo360::download_url(&session, &l.id, &l.lesson_id, 1)
-                            // Ctrl-C is the CLI's cancel; nothing here can ask to stop.
-                            .and_then(|url| {
-                                app_lib::sources::echo360::stream_to_file(
-                                    &url,
-                                    &raw,
-                                    &|_| {},
-                                    &|| false,
-                                )
-                            })
-                            .and_then(|bytes| {
-                                cut =
-                                    app_lib::sources::echo360::sibling_cut(ffmpeg, &raw, &sibling);
-                                if app_lib::sources::echo360::compress_download(
-                                    ffmpeg, &raw, &final_, cut,
-                                ) {
-                                    Ok(bytes)
-                                } else {
-                                    Err("ffmpeg could not compress the download".to_string())
-                                }
-                            });
-                    std::fs::remove_file(&raw).ok();
-
-                    match outcome {
-                        Ok(bytes) => {
-                            println!("{}", paint(&human_bytes(bytes), DIM));
-                            self.rt.block_on(store::set_lecture_path(
-                                &pool,
-                                &l.id,
-                                "video_path",
-                                &final_.to_string_lossy(),
-                            ))?;
-                            let (capture, stated) =
-                                self.rt.block_on(store::intro_facts(&pool, &l.id))?;
-                            let intro = app_lib::sources::echo360::download_intro(
-                                ffmpeg, &final_, &sibling, cut, capture, stated,
-                            );
-                            if let Some(secs) = intro {
-                                self.rt
-                                    .block_on(store::set_intro_secs(&pool, &l.id, secs))?;
-                            }
-                        }
-                        Err(e) => {
-                            std::fs::remove_file(&final_).ok();
-                            println!("{}", paint(&e, RED));
-                        }
-                    }
-                }
-            }
         }
         Ok(())
     }

@@ -50,8 +50,11 @@ pub use live::open_live_workspace;
 #[cfg(test)]
 pub(crate) use pacer::Pacer;
 pub(crate) use pacer::MAX_IN_FLIGHT;
-pub use threads::{detail_from_listing, thread_md, thread_url, thread_version, Board, ThreadList};
-pub use workspace::{unpack as unpack_workspace, WorkspaceFile};
+pub use threads::{
+    detail_from_listing, thread_file, thread_md, thread_url, thread_version, Board, ThreadFile,
+    ThreadList,
+};
+pub use workspace::Workspace;
 
 /// Ed's API base for `data_dir`: what a launch landed on (`institution.json`),
 /// else the default.

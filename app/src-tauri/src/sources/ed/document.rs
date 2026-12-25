@@ -18,12 +18,19 @@ fn attr<'a>(n: &Ref<'a>, name: &str) -> Option<&'a str> {
 }
 
 pub fn document_md(xml: &str) -> String {
+    document_md_with(xml, |_| {})
+}
+
+/// `document_md`, with `edit` given the parsed document before it renders
+/// (a thread post has its classmates replaced there).
+pub fn document_md_with(xml: &str, edit: impl FnOnce(&mut Html)) -> String {
     // `<link>` is void to an HTML parser and would strand its text; rename it.
     // (html5ever rewrites `<image>` to `<img>`, keeping `src`.)
     let xml = xml
         .replace("<link ", "<edlink ")
         .replace("</link>", "</edlink>");
-    let doc = Html::parse_fragment(&xml);
+    let mut doc = Html::parse_fragment(&xml);
+    edit(&mut doc);
     let mut out = String::new();
     render_nodes(doc.tree.root(), &mut out);
     crate::pages::md::collapse_blank_lines(&out)

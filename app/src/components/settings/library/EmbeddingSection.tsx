@@ -1,7 +1,13 @@
+import { useState } from "react";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { useVoyageKey } from "@/hooks/keys/useVoyageKey";
+import { setVoyageOptOut } from "@/hooks/keys/useVoyageOptOut";
+import { VoyageOptOut } from "@/components/privacy/VoyageOptOut";
+import type { EmbedSettings } from "./embedding/types";
 import { CredentialField } from "../shared/CredentialField";
 import { EngineSelect } from "../shared/EngineSelect";
+import { EngineUrlRow } from "../shared/EngineUrlRow";
+import { useEngineUrl } from "../shared/useEngineUrl";
 import { ReindexConfirmDialog } from "./ReindexConfirmDialog";
 import { IndexRunRow } from "./embedding/IndexRunRow";
 import { LectureCutRow } from "./embedding/LectureCutRow";
@@ -36,6 +42,7 @@ export function EmbeddingSection() {
     setError,
     loadEstimate,
   });
+  const url = useEngineUrl({ scope: "embed", settings, onSaved: setSettings });
   const keyField = useVoyageKey({
     onSaved: () =>
       setSettings((prev) => (prev ? { ...prev, credentials_ready: true, credentials_error: null } : prev)),
@@ -43,6 +50,23 @@ export function EmbeddingSection() {
       setSettings((prev) => (prev ? { ...prev, credentials_ready: false, credentials_error: null } : prev)),
   });
 
+
+  const [optOutBusy, setOptOutBusy] = useState(false);
+  const [optOutError, setOptOutError] = useState<string | null>(null);
+  const changeOptOut = async (confirmed: boolean) => {
+    setOptOutBusy(true);
+    setOptOutError(null);
+    try {
+      setSettings(await setVoyageOptOut<EmbedSettings>(confirmed));
+    } catch (cause) {
+      console.error("voyage opt-out change failed", cause);
+      setOptOutError(String(cause));
+    } finally {
+      setOptOutBusy(false);
+    }
+  };
+  const isCloud = settings?.engine === "cloud";
+  const optedOut = !isCloud || settings?.voyage_opt_out_confirmed === true;
 
   const usage = settings?.usage ?? null;
 
@@ -78,6 +102,17 @@ export function EmbeddingSection() {
           </p>
         ) : null}
 
+        {isCloud ? (
+          <div className="py-2">
+            <VoyageOptOut
+              confirmed={settings ? settings.voyage_opt_out_confirmed : null}
+              busy={optOutBusy}
+              error={optOutError}
+              onChange={(next) => void changeOptOut(next)}
+            />
+          </div>
+        ) : null}
+
         <CredentialField
           label="Voyage API key"
           value={keyField.key}
@@ -88,6 +123,14 @@ export function EmbeddingSection() {
           onSave={() => void keyField.save()}
           onRemove={() => void keyField.remove()}
           note={keyField.note}
+        />
+
+        <EngineUrlRow
+          url={url}
+          settings={settings}
+          label="API address"
+          ariaLabel="Voyage API address"
+          sends="your Voyage key and an image of every page"
         />
 
         <StatRow
@@ -132,7 +175,8 @@ export function EmbeddingSection() {
 
         <IndexRunRow
           outstanding={outstanding}
-          ready={Boolean(settings?.credentials_ready)}
+          ready={Boolean(settings?.credentials_ready) && optedOut}
+          needsOptOut={!optedOut}
         />
 
         {!runRunning && outstanding !== 0 ? (

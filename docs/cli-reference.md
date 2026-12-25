@@ -302,9 +302,6 @@ Options:
       --no-embed
           Parse PDFs but do not embed them into the retrieval index
 
-      --videos
-          With -l: also download and compress the lecture videos
-
   -h, --help
           Print help (see a summary with '-h')
 ```
@@ -456,10 +453,11 @@ Options:
           Match case exactly
 
   -l, --files-with-matches
-          Print matching file paths only, one per line
+          Print matching file paths only, one per line; `-n` then counts files
 
   -n, --limit <LIMIT>
-          Stop after this many matches
+          Stop after this many matches (files with `-l`). A cut-short list says `stopped
+          at N`, on stderr with `-l` or `--json`
 
           [default: 40]
 
@@ -538,7 +536,7 @@ Options:
           Only files with pages in the retrieval index
 
   -n, --limit <LIMIT>
-          Stop after this many files
+          Stop after this many files. A cut-short list says `listed N of M` on stderr
 
           [default: 200]
 

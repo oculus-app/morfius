@@ -14,11 +14,14 @@ export function KeyField({
   field,
   connected,
   placeholder,
+  saveDisabled = false,
 }: {
   label: string;
   field: CloudKey;
   connected: boolean;
   placeholder: string;
+  /** Holds Save back for a reason the card states (Voyage's opt-out tick). */
+  saveDisabled?: boolean;
 }) {
   return (
     <div>
@@ -46,14 +49,14 @@ export function KeyField({
             value={field.key}
             onChange={(event) => field.setKey(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") void field.save();
+              if (event.key === "Enter" && !saveDisabled) void field.save();
             }}
             placeholder={placeholder}
           />
           <Button
             size="sm"
             className="min-w-20"
-            disabled={!field.key.trim() || field.busy}
+            disabled={!field.key.trim() || field.busy || saveDisabled}
             onClick={() => void field.save()}
           >
             {field.busy ? "Checking…" : "Save"}

@@ -49,6 +49,7 @@ sees or a server receives says Morfius; code, paths and command names say
 | [studio-eval.md](./studio-eval.md) | Measuring a Studio video against reference videos: `app/scripts/studio-eval` (motion, holds, ink, words a minute, pointing words and persons, contact sheets) and the tokens Claude Code and Codex sessions spent |
 | [cli.md](./cli.md) | The `oculus` binary: what each command writes, and the agent docs it generates |
 | [cli-reference.md](./cli-reference.md) | Every command and flag — generated from the binary, not hand-kept |
+| [updater.md](./updater.md) | Updates: the quiet launch check and Settings → About's Check for updates, install and restart, the signed artifacts a release makes, `latest.json`, and the owner's key setup |
 | [windows.md](./windows.md) | Windows platform boundaries, broker security, data paths and release acceptance |
 | [development.md](./development.md) | Building, running and checking each piece |
 

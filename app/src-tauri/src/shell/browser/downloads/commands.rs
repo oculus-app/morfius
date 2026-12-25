@@ -64,11 +64,13 @@ pub fn browser_download_reveal(app: AppHandle, id: u32) -> Result<(), String> {
     tauri_plugin_opener::reveal_item_in_dir(path).map_err(|e| e.to_string())
 }
 
-/// Opens a saved download in its default app.
+/// Opens a saved download in its default app, unless the system would run it
+/// (`open_outside::refuse_program`): its name came from the page.
 #[tauri::command]
 pub fn browser_download_open(app: AppHandle, id: u32) -> Result<(), String> {
     let data_dir = crate::library::paths::data_dir();
     let path = with_state(&app, |s| s.downloads.saved_path(id, &data_dir))?;
+    crate::library::open_outside::refuse_program(&path, &path)?;
     tauri_plugin_opener::open_path(path, None::<&str>).map_err(|e| e.to_string())
 }
 

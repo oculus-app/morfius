@@ -257,7 +257,7 @@ impl CodexServer {
     pub(super) fn thread_params(opts: &CodexThreadOpts) -> Value {
         let mut config = json!({
             "features.default_mode_request_user_input": !opts.ephemeral,
-            "shell_environment_policy.set": {"OCULUS_AGENT":"1"},
+            "shell_environment_policy.set": {"OCULUS_AGENT": "1", (crate::harness::cli::discover::NO_BYTECODE): "1"},
         });
         if opts.ephemeral {
             one_off_config(&mut config);

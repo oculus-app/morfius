@@ -43,9 +43,8 @@ impl Ctx {
         let pool = self.db().ok_or("lectures live in the database")?;
         let (id, title, duration, video, transcript) = self.one_lecture(&pool, &args.id)?;
 
-        let video = video.ok_or_else(|| {
-            format!("{title} is not downloaded — `oculus run -l --videos` fetches it")
-        })?;
+        let video = video
+            .ok_or_else(|| format!("{title} is not downloaded — download it in the app first"))?;
         let video = PathBuf::from(&video);
         if !video.exists() {
             return Err(format!(

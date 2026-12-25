@@ -47,7 +47,7 @@ pub fn silence(samples: &[f32], rate: u32) -> Option<Silence> {
             best_start = i + 1 - run;
         }
     }
-    (rate > 0 && best >= rate as usize).then(|| Silence::ZeroRun {
+    (rate > 0 && best >= rate as usize).then_some(Silence::ZeroRun {
         start: best_start as f64 / rate as f64,
         seconds: best as f64 / rate as f64,
     })

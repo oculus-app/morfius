@@ -40,6 +40,26 @@ describe("tokenSaved", () => {
   });
 });
 
+describe("parserChosen", () => {
+  test("frees the files only having no parser failed, points at Settings, and lifts the latch", () => {
+    const { update } = useParseStore.getState();
+    update(failed("a.pdf", { kind: "no_engine_chosen", retryable: false, latching: true }));
+    update(failed("b.pdf", { kind: "missing_credentials", retryable: false, latching: true }));
+    update(failed("c.pdf", { kind: "document", retryable: false, latching: false }));
+
+    const held = parseStateOf("error", useParseStore.getState().failures["a.pdf"], null);
+    expect(held).toMatchObject({ kind: "blocked", tone: "hold", fixInSettings: true });
+    expect(held.summary).toBe("No parser chosen. Nothing is uploaded.");
+
+    useParseStore.getState().parserChosen();
+
+    const { failures, latch } = useParseStore.getState();
+    expect(latch).toBeNull();
+    // A missing token is a different cause: choosing cloud doesn't fix it.
+    expect(Object.keys(failures).sort()).toEqual(["b.pdf", "c.pdf"]);
+  });
+});
+
 describe("libreOfficeArrived", () => {
   test("frees only the files LibreOffice's absence failed, and reads as waiting for it", () => {
     const { update } = useParseStore.getState();

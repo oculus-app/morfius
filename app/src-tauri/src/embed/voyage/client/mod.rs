@@ -65,6 +65,7 @@ impl VoyageCloud {
         data_dir: &Path,
         direct_key: impl FnOnce() -> Result<Option<String>, EmbedError>,
     ) -> Result<Self, EmbedError> {
+        config.ensure_url()?;
         let cloud_root = config.base_url.trim_end_matches('/') == CLOUD_BASE_URL;
         if config.credentials == CredentialSource::Keychain && cloud_root {
             let broker = Credentialed::at(data_dir);

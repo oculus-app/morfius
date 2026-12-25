@@ -1,9 +1,10 @@
 /**
- * Every place Oculus sends anything, for onboarding's acknowledgment and
- * Settings → About & Licenses (docs/onboarding.md). There is no Oculus server,
- * account or telemetry; everything here is the student's own university or a
- * service they choose. `README.md` ("Where your data goes") says the same and
- * changes with this list.
+ * Every place Morfius sends anything, for onboarding's acknowledgment and
+ * Settings → About & Licenses (docs/onboarding.md). There is no Morfius
+ * server, account or telemetry; everything here is the student's own
+ * university or a service they choose. Each statement is checked against the
+ * code, so a claim with an exception names it. `README.md` ("Where your data
+ * goes") says the same and changes with this list.
  */
 export interface DataFlow {
   /** Who receives it. */
@@ -20,20 +21,20 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Your university",
     hosts: "Its Canvas, Ed Discussion, Echo360 and sign-in pages",
-    what: "Your own session and requests for your subjects' pages, files, threads and recordings, paced and named Morfius.",
-    when: "Each sync, and when you open something from them.",
+    what: "Your own session and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced. Requests Morfius makes itself carry your browser's name with “Morfius” added; pages you open in its built-in browser load as they would in any browser.",
+    when: "Each sync, and when you open something from them. This is the setup itself, not an extra you turn on.",
   },
   {
     service: "MinerU cloud (in the PRC)",
     hosts: "mineru.net, cdn-mineru.openxlab.org.cn",
-    what: "Every PDF, and each Office document as a PDF, to turn it into text. MinerU gives no guarantee that uploads or results are deleted.",
-    when: "With the cloud parser and a MinerU token. Local MinerU keeps PDFs on this computer.",
+    what: "Every PDF, and each Office document as a PDF, with its file name, to turn it into text. MinerU's service is hosted in the PRC and gives no guarantee that uploads or results are deleted, and no data-processing or retention terms.",
+    when: "Only if you choose the cloud parser in setup or Settings → Parsing and add a MinerU token. Until you choose a parser, nothing is parsed or sent. A local MinerU server keeps PDFs on this computer.",
   },
   {
     service: "Voyage AI",
     hosts: "api.voyageai.com",
-    what: "Pictures of your PDFs' pages, and your search questions, to search them.",
-    when: "Only with a Voyage key.",
+    what: "Pictures of your PDFs' pages, and your search questions, to search them. Voyage's terms give it a worldwide, perpetual, irrevocable licence to what you send, including to train its models, unless you opt out in your Voyage account (which needs a payment method on file).",
+    when: "Only with a Voyage key, and only after you confirm that you have opted out. Until you confirm, nothing is sent.",
   },
   {
     service: "Groq",
@@ -44,7 +45,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Your AI agent's provider",
     hosts: "Anthropic, OpenAI, Google, or the provider opencode uses",
-    what: "Whatever the agent reads from your library to answer you. Classmates' names in Ed threads are replaced before they are saved.",
+    what: "Whatever the agent reads from your library to answer you. In Ed threads (titles, posts, replies) and Canvas announcements, a classmate's full name that the course lists, or an @mention of them, is replaced with Student 1, Student 2, … before the file is saved. Everything else is sent as it is: PDFs, slides, other pages and lecture transcripts are not scrubbed, and a first name on its own, or a name the course does not list, can remain.",
     when: "Each chat, under that provider's own terms.",
   },
   {
@@ -72,6 +73,12 @@ export const DATA_FLOWS: readonly DataFlow[] = [
     when: "Only when you open Settings → Skills and MCP with remote servers or plugins configured.",
   },
   {
+    service: "Oculus updates",
+    hosts: "github.com, and the GitHub hosts that serve release files",
+    what: "A request for the latest release's update list. Nothing of yours is sent. An update itself is downloaded, and its signature checked, only when you press Install.",
+    when: "At launch, and when you press Check for updates in Settings → About.",
+  },
+  {
     service: "Downloads and update checks",
     hosts: "npm, Homebrew, the agents' own sites, Hugging Face, GitHub, LibreOffice",
     what: "Requests for agent CLIs, models (Whisper, narration, S1-mini) and LibreOffice. Nothing of yours is uploaded.",
@@ -79,14 +86,25 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   },
 ];
 
-/** The one line that frames the list. */
+/** The line that frames the list. */
 export const NO_OCULUS_SERVER =
-  "Morfius has no server, no account and no telemetry. Your library stays on this computer; it leaves only for the services below.";
+  "Morfius has no server, no account and no telemetry of its own. Your library is stored on this computer, and parts of it are sent to the services below when you use them.";
+
+/** When each service on the list is reached, as the list frames it. */
+export const WHEN_USED =
+  "Your university is contacted on every sync. Voyage, MinerU cloud and Groq receive anything only once you add their key or choose them, your agent's provider whenever you chat, and the rest only when you use the feature that needs them.";
 
 /** What onboarding asks the student to accept, beside the list. */
 export const ACADEMIC_INTEGRITY =
   "Use Morfius within your university's rules: its IT and acceptable-use policies, and its academic-integrity rules on AI. The agent helps you study; work you submit must be your own, and where your subject asks, say how you used AI.";
 
-/** The terms Oculus comes under, as onboarding states them. */
+/** Why the list matters for course materials, and whose call it is. */
+export const COURSE_MATERIALS =
+  "Many universities forbid uploading course materials to AI services. Morfius sends what you sync to the services above, so whether you may is your responsibility: check your university's rules before you sync.";
+
+/** The age requirement, stated where it is acknowledged. */
+export const AGE_REQUIREMENT = "You must be 18 or older to use Morfius.";
+
+/** The terms Morfius comes under, as onboarding states them. */
 export const TERMS =
   "Morfius is free software under the Apache License 2.0, provided as is, without warranty. Settings → About & Licenses has the full text and the third-party notices.";

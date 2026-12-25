@@ -2,7 +2,8 @@
 //! (buffered with `send`, streamed with `send_stream`), `okta_*` and
 //! `ensure_signed_in` for the Okta sign-in (`okta`, only in a build with the
 //! `okta` feature), `session_*` for the login
-//! sessions (`session`), `site_set` for the university (`site`), the check
+//! sessions (`session`), `site_set` for the university (`site`),
+//! `engine_url` for the confirmed parser and embedder addresses, the check
 //! every credential call passes first (`bound`),
 //! `webcrypto_key` for WebKit's master key (`webcrypto`), pooling idle
 //! connections across calls, and the `ping` that
@@ -47,6 +48,7 @@ const PING_TIMEOUT: Duration = Duration::from_secs(10);
 pub const SESSION_TIMEOUT: Option<Duration> = Some(Duration::from_secs(600));
 
 pub mod bound;
+mod engine_url;
 mod link;
 #[cfg(feature = "okta")]
 mod okta;
@@ -202,7 +204,7 @@ impl AttemptError {
 /// no reply, and a POST it had already sent upstream must not go twice.
 fn repeatable(header: &Value) -> bool {
     match header["op"].as_str() {
-        Some("ping" | "has" | "session_get" | "session_status") => true,
+        Some("ping" | "has" | "session_get" | "session_status" | "engine_url_get") => true,
         #[cfg(feature = "okta")]
         Some("okta_status") => true,
         Some("forward") => header["method"].as_str() == Some("GET"),

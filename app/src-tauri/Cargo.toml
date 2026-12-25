@@ -39,6 +39,7 @@ oculus-harness.workspace = true
 tauri.workspace = true
 tauri-plugin-opener.workspace = true
 tauri-plugin-dialog.workspace = true
+tauri-plugin-updater.workspace = true
 dirs.workspace = true
 keyd_core.workspace = true
 studio_core.workspace = true
@@ -110,6 +111,8 @@ oculus-harness = { path = "crates/oculus-harness" }
 tauri = { version = "2", features = ["protocol-asset", "unstable"] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
+# The updater reads `plugins.updater` in tauri.conf.json; docs/updater.md.
+tauri-plugin-updater = "2"
 # Tauri's own `app_data_dir()` base, so `library::paths::data_dir` is that path with no AppHandle.
 dirs = "6"
 # keyd's client, its registrar and the one definition of the data dir. Its
@@ -130,7 +133,7 @@ url = "2"
 # Codex's `config.toml`, read by Settings → Skills and MCP (`harness/app/extras/codex.rs`).
 toml = "1.1.2"
 ureq = { version = "2", features = ["cookies"] }
-# The rustls and roots ureq already uses, for `parse::mineru::result_tls`.
+# The rustls and roots ureq already uses, for the Ed socket below.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "0.26"
 # The Ed workspace socket (`sources/ed/live.rs`), over the rustls above: no

@@ -86,6 +86,7 @@ protected_rule! {
     installed_skills_are_refused_unseen: "skills-installed" => ".oculus/agents/skills-installed/pdf/SKILL.md";
     agents_claude_is_refused_unseen: ".claude" => ".oculus/agents/.claude/settings.json";
     agents_agents_is_refused_unseen: ".agents" => ".oculus/agents/.agents/skills/x/SKILL.md";
+    agents_opencode_is_refused_unseen: ".opencode" => ".oculus/agents/.opencode/opencode.json";
     cookie_files_are_refused_unseen: "*.cookie" => ".oculus/canvas.cookie";
     token_files_are_refused_unseen: "*.token" => ".oculus/ed.token";
     root_json_is_refused_unseen: "*.json" => ".oculus/settings.json";

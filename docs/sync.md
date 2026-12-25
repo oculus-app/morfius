@@ -59,7 +59,8 @@ emits Tauri events, the CLI prints. During an app sync run,
 and commits `files`, `sync_run_files` and updated-PDF pipeline resets in batched
 SQLite transactions (`db::store::upsert_files_batch`, up to 32 files or 150 ms
 per batch, flushed before spreadsheet conversion and before `scrape-complete`),
-emits `scrape-files-batch` (`{ events, removedIds }`) after commit, and spawns
+renames the row of a `moved` file in place, emits `scrape-files-batch`
+(`{ events, removedIds }`) after commit, and spawns
 that batch's PDF parses right after commit so every row exists before
 `parse-status` or `record_pages` runs. One-off downloads (`canvas_download_video`,
 `ed_resync_workspace`, `echo360_embed_download`) emit single `scrape-file`
@@ -173,7 +174,7 @@ Every `Canvas` client in the process — sync, calendar fetches, on-demand video
 
 Every Ed API request through oculus-keyd's `ed` route — `Ed::get`, `put`, `post` and the token's `renew` — waits its turn at one process-wide pacer (`app/src-tauri/src/sources/ed/pacer/`), shared by every `Ed` client: sync, the board and lesson views, and any courses syncing at once. Requests to other hosts (lesson PDFs on Ed's static host, a workspace zip) do not pass it.
 
-- **Bucket and in-flight cap.** Ed publishes no rate limit. A recorded first sync was refused after about 294 requests in about 13.7 s, then let 9 or 10 through per 2.35 s: a token bucket of about 240 refilling at about 4.0 a second, whose 429 is a 61-byte JSON body with no `Retry-After`. The pacer's bucket starts full at 220 and refills at 4.0 a second, and at most 4 Ed requests are in flight at once.
+- **Bucket and in-flight cap.** Ed publishes no rate limit. A recorded first sync was refused after about 294 requests in about 13.7 s, then let 9 or 10 through per 2.35 s: a token bucket of about 240 refilling at about 4.0 a second, whose 429 is a 61-byte JSON body with no `Retry-After`. The pacer deliberately stays well clear of that measurement rather than just under it: its bucket starts full at 100 (under half of Ed's) and refills at 2.0 a second (half Ed's rate), and at most 2 Ed requests are in flight at once. A first sync of a big board is slower for it; nothing here is a timeout.
 - **A 429 anyway.** The refused request frees its slot and pauses every Ed caller in the process for 1.5 s (`Retry-After` instead when Ed sends one, clamped to 1–60 s); the bucket then refills from empty, and the burst halves for the rest of the process (never below 20). A 429 for a request sent before that pause began is part of the same overshoot and changes nothing. A refused request is sent again up to six times, then its 429 is the answer. The first 429 a client meets is logged once, with every header whose name starts `x-ratelimit`, `ratelimit` or `retry-after`.
 - **Cancellation.** `Engine::new` hands `Ed::with_cancel` the run's stop check: cancelled, or the Canvas session dead; every pacer wait polls it at least every 100 ms, and a stopped wait fails the request with `cancelled`. A stopped Ed phase logs no warning. Nothing here is a timeout: a request waits as long as the pacing says.
 
@@ -189,7 +190,7 @@ Their sites expect a browser, and the suffix says which client it is. The
 app's direct requests take it from `app/src-tauri/src/sources/http.rs`
 (`get`, `post`, `head`, `agent`); keyd's forward sets it per route
 (`Route::user_agent`), and its cloud routes (Voyage, MinerU, Groq) send
-plain `Morfius` (`user_agent::APP`), as does the oEmbed lookup.
+plain `Morfius` (`user_agent::APP`), as does the oEmbed lookup. That includes the intro fetches: the classroom page and the intro clip a lecture sync measures (`sources/echo360/intro.rs`).
 
 ## The current term is ranked, not compared as text
 
@@ -523,7 +524,9 @@ the launch, Bearer and CDN signing are in
   writes the row. A link's media never changes, so the row is kept for good.
   Its paths are data-dir-relative, and one whose file is gone from disk comes
   back null (a deleted download is cleared from the row).
-- `echo360_embed_download` refuses a `restrict_download` video. A recording
+- `echo360_embed_download` refuses a `restrict_download` video; player
+  properties that do not say `restrictDownload` `false` make it one
+  (`embed/properties.rs`). A recording
   another link of the subject already downloaded is pointed at, not fetched
   again. Otherwise it takes fresh player properties (signed URLs expire),
   then the highest-`BANDWIDTH` variant of the video master (the lowest
@@ -616,7 +619,9 @@ emits its marker and still recurses. The token is in [auth.md](./auth.md).
   (`ed_region`, `ed_api`), and the login token is exchanged on that API only
   once the profile and oculus-keyd have taken it. A launch that lands off
   Ed's hosts — a tab labelled like Ed that runs another tool — fails, and its
-  token goes nowhere. A profile with an `ed_api` and no `ed_region` reads the
+  token goes nowhere. So does a launch whose `_logintoken` redirect comes from
+  a host that is not Ed's, even one that points at an Ed URL: only an Ed host
+  mints the token the app exchanges (`walk_lti_chain`). A profile with an `ed_api` and no `ed_region` reads the
   region from the API host; with neither, lessons carry no Ed link and a
   workspace fetch fails saying why.
 
@@ -631,7 +636,7 @@ every value is a JSON literal, which is also valid YAML. Missing data is
 `https://edstem.org/<region>/…` from the profile's Ed region, and are `null`
 (with no `source_url`) while it is unknown.
 
-A thread, `Course/Discussion/NNNN-<slug>.md` (`NNNN` is Ed's per-course number), keeps its
+A thread, `Course/Discussion/NNNN-<slug>.md` (`NNNN` is Ed's per-course number, `<slug>` its title with classmates replaced, [below](#classmates-named-inside-the-text)), keeps its
 Markdown below the front matter: `ed_thread_id`, `number`, `type`
 (question, post, announcement), `answered` (a question's resolved state, the
 same one its `**#46 · question · resolved …**` meta line shows; `null` for
@@ -690,21 +695,23 @@ page's `users`. A thread whose listing entry has `reply_count` 0, a body
 embedded `user`, or a `user_id` in the listing's `users`) is written from the
 listing alone (`detail_from_listing`, `sources/ed/threads.rs`): Ed's
 `/threads/<t>` is the same thread plus its answers and comments, so the file is
-the same bytes. Every other thread's detail is fetched by four workers that
+the same bytes. Every other thread's detail is fetched by two workers (the pacer's in-flight cap) that
 only make requests; the phase's own thread writes each file and reports
 progress (`ed`, n of the board's threads) in the listing's order as its detail
 arrives.
 
-The board is incremental. Each written thread's `file-manifest.json` entry
-`ed-thread-<id>` holds its version (`ed::thread_version`,
-`sources/ed/threads.rs`): the file format, then the listing's `updated_at`,
+The board is incremental. Each written thread's `file-manifest.json` entries
+`ed-thread-<id>` (its version) and `ed-thread-path-<id>` (where it was
+written) record it. The version (`ed::thread_version`,
+`sources/ed/threads.rs`) is the file format, then the listing's `updated_at`,
 `reply_count`, `is_answered` and `is_staff_answered`, the profile's Ed region,
 the category colour and the student's Ed user id. A thread whose version
 matches and whose file is on disk is neither fetched nor rewritten: it reports
 `unchanged` with its listing's dates, the reply date left as last recorded. A
 listing entry without `updated_at` is always fetched.
 
-A thread file never names a classmate (`sources/ed/names.rs`). Its authors are
+A thread file never shows a classmate as an author (`sources/ed/names.rs`),
+and [names inside the text](#classmates-named-inside-the-text) are replaced too. Its authors are
 read from the thread's and the listing's `users`: the student is `You` (Ed's
 `/api/user` id), staff keep their name with ` (staff)`, or read `Staff` when
 Ed sends none (a course role of admin, staff, mentor, tutor, lecturer,
@@ -712,6 +719,83 @@ instructor, teacher or ta), an
 anonymous post stays `Anonymous`, and every other author is `Student N`,
 numbered by first appearance within that thread. The same numbering covers
 the **By:** line and every answer and comment.
+
+### Classmates named inside the text
+
+`sources/classmates` (`Roster`) is the one place that finds a classmate in
+text, for Ed threads and Canvas announcements alike, and gives each the
+`Student N` of their first sight. What it finds, and nothing else:
+
+- **A full name from the course's roster**, two words or more, in any case and
+  with any whitespace between its words, only as whole words ("Ada Lovelace"
+  matches "thanks, ada  lovelace!", not "Ada Lovelaces"). A one-word roster
+  name is never matched: it is as likely to be an ordinary word as a name.
+- **A name split by markup inside its block.** A post is parsed first
+  (`classmates::scrub_tree`) and names are matched on each block's text, so
+  `Ada <link>Lovelace</link>`, `**Ada** Lovelace`, two links side by side and a
+  line break between the words are one name. The label goes where the name
+  began and keeps that piece's link; a link left with no text is dropped. A
+  name is never joined across two paragraphs or list items.
+- **Link text**, in the same pass: `[Ada Lovelace](url)` reads
+  `[Student 1](url)`. The link's target is left as it is.
+- **A mention by user id**: an element named `mention` (`user-id`), a Canvas
+  `class="mention"` or `data-mention` element, or a link to `/users/<id>`
+  becomes the label of that user unless they are staff or the student. Neither
+  Ed nor Canvas documents this markup, so these shapes are the ones the code
+  knows; a mention in another shape is not found. An id the roster does not
+  list is a classmate when the roster knows every staff member (always for Ed)
+  and is left alone when it does not.
+
+First names on their own are not matched, and neither is a classmate the
+roster does not list; both stay in the text.
+
+**Ed.** A thread's roster is its own `users` (and the listing's embedded
+`user`): the title, the post body and every answer and comment go through it,
+as the XML `content` is parsed or, without it, as the plain `document` text.
+A mention is numbered where it is first met, after the title's author; a
+person named before they reply keeps that number.
+
+**A thread's file name** is made from the title as the file shows it
+(`ed::thread_file`'s `title`), so `0005-ask-student-2.md`, never the title as
+Ed wrote it. Only the detail settles that, so the path is chosen when the
+thread is written, and the manifest entry `ed-thread-path-<id>` records it:
+a current thread is found at the recorded path without a request. The first
+sync after the format changed (`THREAD_FORMAT` is part of the version, so
+every thread is written once) renames an earlier file in place: whichever of
+the recorded path and the path the title as Ed wrote it makes holds a file
+whose front matter has this thread's `ed_thread_id` is renamed to the new
+path (`Engine::rename_synced`, `sync/phases/renamed.rs`), then written. A file
+there that is not that thread's is never touched. The rename is a `scrape-file`
+event with action `moved` and `moved_from`; the app's listener renames the
+`files` row by id (`db::store::upsert_files_batch`), so its saved chats,
+versions and pages stay attached, and the parse artifacts go with the old
+name. A name that cannot be renamed is deleted and rewritten.
+
+**Canvas announcements.** The course roster is built once per course, when
+the first announcement with a message needs it, from
+`/courses/<id>/users`: the teacher, TA and designer enrolments keep their
+names, the student enrolments (name and sortable name) are the classmates,
+and `/users/self` is the student, who keeps theirs. A non-staff author is
+`Student N` on the **From:** line and is added to the roster by name; numbers
+start again in each announcement, so a newer one never rewrites the rest. The
+title, the message HTML (`classmates::scrub_fragment`) and the file name
+(`<date>-<slug>.md`, from the scrubbed title) follow the rules above, and the
+body is converted from the scrubbed HTML; crawl links are still read from the
+original. An earlier file named after the title as Canvas has it is renamed
+the same way when its first line is `# <that title>`. When Canvas does not
+list the staff, nothing says who is a classmate: authors keep their names,
+and a mention of an unlisted user is left alone. When it lists only some
+students, or none, a name the list lacks stays; the sync logs it once per
+course. Announcements are rewritten every sync, so a body an earlier build
+saved with a name is replaced on the next one. The app saves no reply to an
+announcement, so there is no reply text to scrub.
+
+Not scrubbed, whatever the roster: Canvas pages, assignments and quizzes,
+PDFs, slides and their parsed text, lecture transcripts, a link's target
+(`href`), an image's `alt` text, the progress label and warnings a sync shows
+while it runs, and the sync history rows an earlier sync wrote under the old
+file name (`sync_run_files`, `inbox_item_entries`). The in-app data-flow text
+(`app/src/lib/privacy/dataFlows.ts`) and the README table say the same.
 
 Lessons go
 in sidebar order (module, then `index` with unset ones last, then id), each to
@@ -760,14 +844,23 @@ leaves the last whole lesson.
      the web app's `Origin`, and waits up to 30 s for the `init` frame.
   3. `POST /workspaces/<w>/download {"path": "."}` returns a one-shot ticket,
      and the zip comes from `sahara.<region>.edstem.org/download/<ticket>` with no
-     credentials, through the same no-cookie fetch as a Canvas file CDN.
+     credentials, through the same no-cookie fetch as a Canvas file CDN. It is
+     streamed to a scratch file (`.oculus/tmp/`, deleted when the mirror ends),
+     never held in memory, and a body past 256 MB, announced or not, is refused
+     (`Canvas::download_capped`).
   4. The socket closes once the zip is in.
 
   Both tickets are credentials: neither goes through keyd, and no URL that
   carries one reaches a log.
 - Zip entries are read with `enclosed_name` (an escaping path is refused and
   logged); directories, dotfiles, dot-directories and `__MACOSX` are dropped,
-  and a file over 20 MB is skipped with a log line. Each file is stored at
+  and a file over 20 MB is skipped with a log line. A zip is refused whole
+  when it has more than 10,000 entries or unpacks to over 256 MB
+  (`Workspace::open`, which counts what each entry really inflates to, kept
+  or skipped, not what its header claims, before anything is written); the Resync
+  fails with that sentence as a `warning` and the folder is left as it was.
+  The kept files are then read out of the zip one at a time, so no more than
+  one file (20 MB) is in memory. Each file is stored at
   Ed's own workspace-relative path (no renaming, unlike other library files),
   through one guard (`workspace::resolve`: no empty, absolute, `.`/`..`,
   hidden, `\`, `:` or NUL component, and nothing a symlink takes outside the
@@ -804,7 +897,8 @@ leaves the last whole lesson.
   folder (`FILE_SCRAPED_EVENT` carries the path, ten seconds at most) it
   raises `WORKSPACE_RESYNCED_EVENT`, on which `useSubjectFiles` reloads.
 - Each deleted file is also a `scrape-file` event with action `removed`, the
-  only phase that sends one, and its `files` row goes with it: the app's
+  only phase that sends one (a renamed thread or announcement sends `moved`
+  instead, [below](#classmates-named-inside-the-text)), and its `files` row goes with it: the app's
   listener (`app/src/hooks/backend/useScrapeEvents.ts`) looks the row up by
   path and deletes it with its pages and page pictures, and `oculus run`
   deletes it the same way (`db::store::delete_file_row`). A file with no row
@@ -857,7 +951,10 @@ works while a scrape runs.
   any other failure surfaces.
 - The launch lands on the university's Echo360 region (`echo360.org`,
   `echo360.net.au`, …); `Session::base` keeps it for the syllabus,
-  transcripts and downloads.
+  transcripts and downloads. The form posts, and the launch lands, only on
+  one of those regions over `https` (`embed::is_region`, as an embed's launch
+  does): a course tool on a lookalike host never gets the Canvas-signed form
+  and never becomes the base.
 - A capture is one media id with the Presenter screen at `hd1.mp4` and the room
   camera at `hd2.mp4`. They land in the lecture's recording folder,
   `courses/<code>/Course/Recordings/<date>-<slug>/`, chosen once and kept on
@@ -916,15 +1013,16 @@ works while a scrape runs.
   logged. The guards: an empty listing prunes nothing, a failed listing is never
   saved, and when the rows to delete are more than half of what the subject
   holds, none is deleted and the sync logs it (a bad listing, not a clean-up).
-- A lecture whose syllabus entry has a `restrictDownload` of `true` anywhere
-  in it, whatever else nests elsewhere (`syllabus::download_restricted`), is
-  stored with `lectures.restrict_download` 1 (migration 80), rewritten on
+- A lecture is downloadable only when its syllabus entry says `restrictDownload`
+  `false` wherever it says it, however it nests (`syllabus::download_restricted`).
+  A `true`, a value that is not a boolean, or no `restrictDownload` at all (a
+  response shape that changed) makes it restricted: it is stored with
+  `lectures.restrict_download` 1 (migration 80), rewritten on
   every lecture sync. Its download endpoint is never probed for a camera. `echo360_download_video` refuses such a lecture before any request,
   with "Download is turned off for this video: the university's Echo360
   copyright settings restrict downloading this recording. Watch it on
   Echo360 instead." (`lectures::commands::restricted_error`); the app's
-  `downloadLecture` refuses it first with the same sentence, and
-  `oculus run --videos` skips it with a line saying why.
+  `downloadLecture` refuses it first with the same sentence.
 - `cache::sync_lectures` reports its steps (`SyncStep`): connecting,
   listing, saving with the lecture count, transcripts with how many of the
   missing ones have been asked for
@@ -955,7 +1053,11 @@ through `timeline::save_transcript`, as `transcript.vtt` in lecture time. No
 video is downloaded.
 
 - A lecture with a transcript on record, Echo360's or our own
-  transcription's, is skipped.
+  transcription's, is skipped, unless its `transcript.vtt` is Echo360's and
+  its marker names an older format
+  ([below](#saved-transcripts-are-in-lecture-time)): the captions are asked
+  for once more, in the same paced one-at-a-time pass, and the new file
+  replaces it. Captions no longer published leave the older file as it is.
 - One request at a time, with no timeout beyond the HTTP client's.
 - **Not published yet is not an error.** The transcript call
   (`media::fetch_transcript`) answers 404, or an empty file. Nothing records
@@ -1064,25 +1166,53 @@ any other name is left alone.
   `echo360_intro_words` ([auth.md](./auth.md#one-institution-profile-says-which-university)).
   After that any single VTT is judged against it. With neither, a VTT is left
   unconverted, which reads as lecture time, and a later sync decides it.
-- **A VTT timed to the file** loses the cues whose midpoint is before
+- **A VTT timed to the file** has the cues whose midpoint is before
   `echo_intro_secs` (the voice-over's last cue runs a little past the intro)
-  and the rest move back by `echo_intro_secs`, clamped at 0. That is the
-  whole intro, not `intro_secs`: Echo360 timed it to the whole download,
-  whatever the file on disk holds. **A capture-timed VTT** keeps its cues.
+  moved out of the cues and the rest moved back by `echo_intro_secs`,
+  clamped at 0. That is the whole intro, not `intro_secs`: Echo360 timed it
+  to the whole download, whatever the file on disk holds. **A capture-timed
+  VTT** keeps its cues.
+- **The intro's words stay in the file.** The voice-over is the
+  institution's copyright notice (Echo360's own player skips the clip, but
+  the notice is part of the recording), so removing it from a transcript
+  would strip rights-management information (Copyright Act 1968 s 116B).
+  The cues that leave the timeline are written after the marker as one
+  `NOTE oculus: intro, spoken before lecture time 0` block, a line each: the
+  cue's start in file time, then its words on one line (`-->` in them
+  written `->`, since a note holds no timing line). WebVTT has no negative
+  time, and a cue in the file would be read as lecture speech by the
+  player, search, moments and chapters, so a note is the one place that
+  keeps the words and leaves every reader right: all of them skip a NOTE,
+  and the cues, chapters, moments and the lecture end are timed exactly as
+  before. The file-time view for chapters (`transcript_in_file_time`) keeps
+  the note too, and still no cue before the lecture. Nothing strips a note,
+  and a transcript with no intro cues (capture-timed, or no intro) has none.
 - **Our own transcription** runs on `source1.mp4`, so it is timed to that
-  file: the cues whose midpoint is before `intro_secs` go and the rest move
-  back by `intro_secs`. The player's run records it through
+  file: the cues whose midpoint is before `intro_secs` move into the same
+  note and the rest move back by `intro_secs`. The player's run records it through
   `lecture_record_transcription`, which converts it; library videos are not
   lectures and are never converted.
 - **Not known yet waits.** An Echo360 VTT whose lecture has no
   `echo_intro_secs` yet, or our own one with no `intro_secs`, stays
   unconverted until a sync has them. `echo_intro_secs` = 0 (no intro) only
   marks the file.
-- **A converted file is marked** with a `NOTE oculus: lecture time` block
+- **A converted file is marked** with a `NOTE oculus: lecture time v2` block
   after the `WEBVTT` header, which every cue parser skips as it skips any
-  NOTE, so converting never runs twice. A settle reads each file's first KB
-  to find it, and the first 64 KB only of an unmarked one. A transcript
-  fetched from Echo360 again arrives unmarked and is decided again.
+  NOTE, so converting never runs twice. The `v2` is the transcript format
+  (`timeline::FORMAT`): 2 keeps the intro's cues in a note, and 1, a marker
+  with no version, dropped them. A file of any version counts as converted,
+  so an older one is never converted again, but it is *stale*: a lecture
+  sync asks Echo360 for its captions once more
+  ([above](#a-lecture-sync-fetches-the-transcripts-it-is-missing)), and the
+  fresh file arrives unmarked and is decided as a new one, with the intro
+  kept. Only `transcript.vtt` is rebuilt this way: the captions as Echo360
+  sent them are not kept, and one of our own transcriptions, whose cues
+  went the same way, is rebuilt by transcribing again. Nothing here
+  downloads or deletes a video. A caption of a capture-timed lecture is
+  fetched again too, since the marker cannot say that nothing was cut. A
+  settle reads each file's first KB to find the marker, and the first 64 KB
+  only of an unmarked one. A transcript fetched from Echo360 again arrives
+  unmarked and is decided again.
 - **Where it runs**: `echo360::save_lectures` settles every transcript on
   record after measuring the intros; `timeline::save_transcript` writes a
   fetched VTT, records it and settles it (a lecture sync's
@@ -1102,6 +1232,14 @@ run where the library is read-only, so they read through
 is, an unmarked one as the next settle would leave it (the same `plan`, the
 voice-over learned from every transcript on record when none is saved), and
 an undecidable one as saved.
+
+Text handed to a chat agent says where it is from. `lecture read` prints, and
+its `--json` carries as `source`, a line naming the recording, its course and
+Echo360, and that the transcript may be subject to copyright conditions
+(`search::recording_notice`); `lecture search` prints one line under its hits
+naming their courses (`courses_notice`) and each `--json` hit has its own
+`source`; `oculus search` does the same for lecture moments. The recording
+folder's `transcript.vtt` carries the intro's note itself.
 
 ## Scrape and parse are decoupled
 

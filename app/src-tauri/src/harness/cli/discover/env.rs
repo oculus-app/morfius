@@ -5,6 +5,11 @@ use std::path::PathBuf;
 use super::locate::well_known_dirs;
 use super::{binary, oculus_cli, PROVIDERS};
 
+/// Set for every child, and in Codex's shell policy: Python run on a skill's
+/// script writes no `__pycache__/` into its folder, which its seal would read
+/// as a change (`agents/installed/seal.rs`).
+pub const NO_BYTECODE: &str = "PYTHONDONTWRITEBYTECODE";
+
 /// The environment a provider child gets. API keys are stripped so a key in the
 /// user's shell cannot move a subscription onto per-token billing, or grow
 /// opencode a provider nobody chose. The `oculus` binary's dir heads PATH,
@@ -54,8 +59,9 @@ pub fn child_env() -> Vec<(String, String)> {
         env.retain(|(k, _)| k != "PATH");
         env.push(("PATH".into(), joined.to_string_lossy().into_owned()));
     }
-    env.retain(|(key, _)| key != "OCULUS_AGENT");
+    env.retain(|(key, _)| key != "OCULUS_AGENT" && key != NO_BYTECODE);
     env.push(("OCULUS_AGENT".into(), "1".into()));
+    env.push((NO_BYTECODE.into(), "1".into()));
     env
 }
 
@@ -70,6 +76,7 @@ mod tests {
             .collect();
         assert_eq!(agent.len(), 1);
         assert_eq!(agent[0].1, "1");
+        assert!(env.contains(&(super::NO_BYTECODE.into(), "1".into())));
         assert!(!env.iter().any(|(key, _)| matches!(
             key.as_str(),
             "ANTHROPIC_API_KEY"

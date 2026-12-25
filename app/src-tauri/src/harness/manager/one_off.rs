@@ -153,7 +153,7 @@ impl Harness {
                         brief: instructions.to_string(),
                         one_off: true,
                     },
-                    self.with_antigravity_rate_limits(sink),
+                    sink,
                 )
                 .map_err(|e| e.to_string())?,
             ),

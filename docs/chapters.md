@@ -196,9 +196,10 @@ Q&A.
 `lectureEnd` job's model — no skills, no `AGENTS.md`, no files to open — with
 the brief in `lectures::lecture_end::INSTRUCTIONS` (opencode's `oculus-lecture-end`
 agent). The app passes its own harness; the CLI makes one per command. The
-default is Claude `claude-haiku-4-5-20251001` with no effort level. On 30
-hand-labelled recordings it and Codex `gpt-5.6-luna` at `low` each place 28
-ends within 15 s (a phrase list, 26), on a prompt of ~4k tokens.
+default is Codex `gpt-5.6-luna` at `medium` (no job defaults to Claude, see
+[Per-job models](./harness.md#per-job-models)). On 30 hand-labelled recordings
+Claude Haiku and Codex `gpt-5.6-luna` at `low` each place 28 ends within 15 s
+(a phrase list, 26), on a prompt of ~4k tokens.
 
 **The prompt carries the tail inline.** The transcript is moved onto the
 file's timeline first, as chapters' is, so the stored end and the black-tail
