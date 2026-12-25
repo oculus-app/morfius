@@ -208,7 +208,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   ...rows("jobs", "Jobs", JOBS.map((job) => [job.label] as const)),
 
   page("parsing", ["pdf", "library"]),
-  ...section("parsing", "Pipeline", ["pdf"], [["PDFs tracked"], ["Parsed"]]),
+  ...section("parsing", "Pipeline", ["pdf"], [["PDFs tracked"], ["Ready for chat"]]),
   ...section("parsing", "PDF processing", ["mineru", "parse", "pdf"], [
     ["Parser", ["engine"]],
     ["MinerU API token"],

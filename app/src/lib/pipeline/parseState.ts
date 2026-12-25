@@ -127,7 +127,7 @@ export function parseStateOf(
       label: withReason(STATUS_WORDS.notReady, "skipped"),
       title: withReason(STATUS_WORDS.notReady, "skipped"),
       detail: "",
-      summary: "Not parsed until you ask.",
+      summary: "Its text stays unread until you ask.",
       tone: "quiet",
       fixInSettings: false,
     };

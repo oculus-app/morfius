@@ -4,6 +4,7 @@ import { useNow } from "@/hooks/ui/useNow";
 import { DAY_MS } from "@/lib/planning/calendar";
 import { sqliteUtcToMs, startOfDay } from "@/lib/format/format";
 import type { DbProject, DbProjectTask } from "@/lib/planning/projects";
+import { columnName } from "@/lib/planning/projects/columns";
 import { columnOf, type TaskNode } from "../tasks/taskTree";
 import { NAME_PX, PX_PER_DAY, bandsFor, ticksFor, timelineRange } from "./geometry";
 import { place, type Placed, type Row } from "./place";
@@ -131,12 +132,21 @@ export function ProjectTimeline({
     el.scrollLeft = Math.max(0, ((Date.now() - origin) / DAY_MS) * px - NAME_PX);
   }, [origin, px, project.id]);
 
+  // Planning's dates are left out above, so "no dated tasks" would be untrue.
+  const leftOut = nodes
+    .filter((n) => !onBoard.includes(n))
+    .flatMap((n) => [n.task, ...n.children])
+    .find((t) => t.starts_at || t.due_at);
+  const planning = leftOut && columnOf(project, leftOut.column_id);
+  const boardDated = onBoard.some((n) => [n.task, ...n.children].some((t) => t.starts_at || t.due_at));
+  const nothingDated = planning && !boardDated ? `Only ${columnName(planning)} tasks have dates.` : NOTHING_DATED;
+
   const nowX = Math.min(Math.max(x(now.getTime()), 0), total);
 
   if (rows.length === 0 && unscheduled.length === 0) {
     return (
       <p className="px-6 py-16 text-center text-xs text-muted-foreground">
-        {NOTHING_DATED}
+        {nothingDated}
       </p>
     );
   }
@@ -146,7 +156,7 @@ export function ProjectTimeline({
       <div className="relative flex min-h-0 flex-1 flex-col">
       {rows.length === 0 && (
         <p className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-xs text-muted-foreground">
-          {NOTHING_DATED}
+          {nothingDated}
         </p>
       )}
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">

@@ -36,7 +36,7 @@ export default function SettingsParsingPage() {
         <div>
           <StatRow label="PDFs tracked" value={counts ? String(counts.tracked) : "—"} />
           <StatRow
-            label="Parsed"
+            label="Ready for chat"
             value={counts ? `${counts.parsed}/${counts.tracked}` : "—"}
           />
         </div>
