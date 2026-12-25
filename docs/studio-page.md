@@ -204,7 +204,8 @@ card's, else the slug spelled out:
 [studio.md](./studio.md#videos-live-in-the-data-directory)) and a fact line:
 the subject (`SubjectIcon` and display code, through `useSubjectCode`), scene count and age. A video
 that is rendering carries a badge with its percentage and a bar. One whose
-video.json will not load shows the problem in place of its facts. Pills over
+video.json will not load says "Can't render" and which scene has a problem
+(`problemScene`) in place of its facts; the technical line is on its page. Pills over
 the grid narrow by subject (shown when two or more subjects have a video or
 a series; the choice is remembered in `oculus-studio-subject`, which New
 video also reads). With no video and no series the page offers New video;

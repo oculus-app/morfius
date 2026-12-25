@@ -45,6 +45,10 @@ Conflict and recovery notices remain visible, and an unsaved or reconnecting
 state stays visible with Retry. Browser-owned tabs and address bars can only
 be hidden when the browser grants fullscreen.
 
+On a phone (600px and under) the whiteboard's top bar wraps so every button
+shows, Help included, and the expand button sits beside the status in the
+header (`app/src/companion/companion.css`).
+
 ## The server runs only while something is shared
 
 `companion_share_start(fileId)` needs the drawing's authority session to be

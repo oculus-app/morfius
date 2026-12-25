@@ -63,7 +63,7 @@ export function PdfThumb({ file, path, onFail }: { file: FileStamp; path: string
       alt=""
       draggable={false}
       onError={onFail}
-      className="h-full w-full bg-white object-cover object-top"
+      className="h-full w-full bg-white object-cover object-left-top"
     />
   );
 }

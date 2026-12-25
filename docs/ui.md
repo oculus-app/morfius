@@ -331,8 +331,8 @@ same rows with a hairline border, `ring` on hover, and the picked one with a
 muted line saying how to answer. The composer frame's tray, above any request
 tray, holds one 24px **answer row** (`AnswerPanel`): the pick as a
 `brand-muted` chip with a `ChipRemove`, or a muted hint with two `KeyCap`s; How
-sure as a `Slider` in steps of 5, resting on 50 and coloured by its number as
-a graded card's bar is (`sure.ts`), with its percent in `tabular-nums`; and at
+sure as a `Slider` in steps of 5, resting on 50 and coloured by its number
+(`sure.ts`; a graded card's bar is grey), with its percent in `tabular-nums`; and at
 the right "I don't know" (dashed) or Hint and Show solution as `xs` outline
 buttons. Under it, one muted line says why nothing can be sent, in `warning`
 when an answer came back unmarked. A written question's row starts with an

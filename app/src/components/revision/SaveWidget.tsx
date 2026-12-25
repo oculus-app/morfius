@@ -2,7 +2,7 @@ import { useState, useContext } from "react";
 import { useStateField } from "@openuidev/react-lang";
 import { WidgetIndex } from "@/components/markdown/openui/state";
 import { invoke } from "@tauri-apps/api/core";
-import { useWidgetRow } from "@/components/markdown/openui/state";
+import { HideSave, useWidgetRow } from "@/components/markdown/openui/state";
 import { widgetSubject } from "@/lib/revision/subject";
 import { artifactInput } from "@/lib/revision/artifacts";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,7 @@ export function SaveQuestions({ items }: { items: ItemInput[] }) {
   const saved = savedField.value != null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  if (useContext(HideSave)) return null;
   return (
     <span className="flex flex-wrap items-center gap-2">
       <Button

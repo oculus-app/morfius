@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUp, Sparkle } from "@phosphor-icons/react";
 import { SubjectIcon } from "@/components/subjects/SubjectIcon";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Suggestion } from "@/lib/activity/homeBrief";
 import { TUTOR_MODES } from "@/lib/harness/tutorModes";
 import type { TutorMode } from "@/lib/harness/types";
@@ -32,7 +33,7 @@ export function HomeAsk({ suggestions }: { suggestions: Suggestion[] }) {
       >
         <Sparkle size={16} className="shrink-0 text-muted-foreground" aria-hidden />
         <label htmlFor={id} className="sr-only">
-          Ask Oculus
+          Ask Morfius
         </label>
         <input
           id={id}
@@ -44,22 +45,25 @@ export function HomeAsk({ suggestions }: { suggestions: Suggestion[] }) {
         />
         <div role="group" aria-label="Tutor mode" className="flex rounded-full bg-card p-0.5">
           {TUTOR_MODES.map((m) => (
-            <button
-              key={m.mode}
-              type="button"
-              title={m.line}
-              aria-pressed={mode === m.mode}
-              onClick={() => setMode(m.mode)}
-              className={cn(
-                "h-8 rounded-full px-3 text-[13px] transition-colors",
-                FOCUS,
-                mode === m.mode
-                  ? "bg-surface-raised text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {m.label}
-            </button>
+            <Tooltip key={m.mode}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-pressed={mode === m.mode}
+                  onClick={() => setMode(m.mode)}
+                  className={cn(
+                    "h-8 rounded-full px-3 text-[13px] transition-colors",
+                    FOCUS,
+                    mode === m.mode
+                      ? "bg-surface-raised text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {m.label}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{m.line}</TooltipContent>
+            </Tooltip>
           ))}
         </div>
         <button
