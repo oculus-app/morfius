@@ -4,8 +4,10 @@ import type { Root } from "react-dom/client";
 import type { HarnessItem, HarnessRun } from "@/lib/harness";
 import type { DbProject, DbProjectTask } from "@/lib/planning/projects";
 import { clientMarkup } from "../clientMarkup";
+import { restoreGlobals } from "../restoreGlobals";
 
 const dom = clientMarkup();
+const before = Object.getOwnPropertyDescriptors(globalThis);
 let rewinds: { mockRestore(): void };
 let createRoot: typeof import("react-dom/client").createRoot;
 let store: typeof import("@/stores/chat/harnessStore").useHarnessStore;
@@ -42,11 +44,11 @@ beforeAll(async () => {
   resend = spyOn(harness, "harnessEditResend").mockImplementation(async (...[, , , options]) => void resent.push(options.again));
   rewinds = spyOn(capabilities, "of").mockReturnValue({ ...capabilities.of("claude"), rewind: "native" });
 });
-afterAll(() => {
+afterAll(async () => {
   rewinds.mockRestore();
   resend.mockRestore();
-  Reflect.deleteProperty(globalThis, "matchMedia");
-  dom.restore();
+  await dom.restore();
+  await restoreGlobals({ matchMedia: null }, before);
 });
 
 const T = 31;
