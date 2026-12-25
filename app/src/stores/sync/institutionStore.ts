@@ -7,8 +7,6 @@ export interface Institution {
   /** `https://host`, or null before the student enters an address. */
   canvas: string | null;
   host: string | null;
-  /** Okta sign-in, so automatic sign-in can be offered. */
-  okta: boolean;
   sso_host: string | null;
   /** A synced library pins the address until Start over. */
   locked: boolean;

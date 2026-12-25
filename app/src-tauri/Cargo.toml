@@ -19,11 +19,6 @@ name = "app_lib"
 crate-type = ["rlib"]
 
 [features]
-# Okta automated sign-in: the `okta_*` commands, `oculus auth
-# setup|auto|forget|diagnose` and keyd's sign-in client. Internal team builds
-# only (`bun run dev:internal`); a release never turns it on
-# (docs/auth.md#okta-automated-sign-in-is-internal-only).
-internal-okta = ["oculus-core/internal-okta", "oculus-harness/internal-okta", "keyd_core/okta"]
 # The Web Inspector in a release build, for debugging one by hand (`bun run
 # tauri build -- --features devtools`). It uses WebKit's private API, so a
 # release never turns it on (docs/development.md).
@@ -51,7 +46,6 @@ tungstenite.workspace = true
 tauri-plugin-sql.workspace = true
 sqlx.workspace = true
 base64.workspace = true
-rpassword.workspace = true
 tokio.workspace = true
 hyper.workspace = true
 hyper-util.workspace = true
@@ -115,9 +109,8 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 # Tauri's own `app_data_dir()` base, so `library::paths::data_dir` is that path with no AppHandle.
 dirs = "6"
-# keyd's client, its registrar and the one definition of the data dir. Its
-# `okta` feature comes only with `internal-okta`. Never keyd's server half
-# (docs/development.md).
+# keyd's client, its registrar and the one definition of the data dir. Never
+# keyd's server half (docs/development.md).
 keyd_core = { package = "oculus-keyd-core", path = "../keyd/core", features = ["client"] }
 # Studio's scene renderer, for `oculus studio` (docs/studio.md).
 studio_core = { package = "oculus-studio-core", path = "../studio-core" }
@@ -149,7 +142,6 @@ half = "2"
 # LLM provider API keys live in the macOS keychain, never in SQLite — the
 # platform store is an opt-in feature in keyring 3.
 keyring = "3"
-rpassword = "7"
 
 # `sync` is for the oneshots, watches and semaphores commands await (e.g.
 # src/library/pdf_render/render.rs). `time` is the usage ticker's interval

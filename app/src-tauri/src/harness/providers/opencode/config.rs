@@ -268,7 +268,6 @@ mod tests {
             ".oculus/settings.json",
             ".oculus/vault.bin",
             ".oculus/.vault.bin.42.tmp",
-            ".oculus/okta-sign-in.log",
             ".oculus/bin/Oculus Helper.app/Contents/MacOS/oculus-keyd",
             ".library-move/done",
             ".library-move/journal.json",

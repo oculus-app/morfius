@@ -3,9 +3,8 @@
 //! or is too old to be told, would send it to UniMelb's. So a process that
 //! knows its profile (the app and the CLI) registers a check with `bind`,
 //! and every call that hands keyd a credential or has it use one asks the
-//! check first: `session_put`, `session_get`, `okta_save`,
-//! `ensure_signed_in`, and `send`/`send_stream` on the `canvas` and `ed`
-//! routes. The check answers the Canvas origin keyd has taken, which
+//! check first: `session_put`, `session_get`, and `send`/`send_stream` on
+//! the `canvas` and `ed` routes. The check answers the Canvas origin keyd has taken, which
 //! `session_put` and `forward` carry for keyd to compare with its site
 //! (`ops::site::check_claim_in`), or the error that stops the call.
 

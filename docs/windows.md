@@ -81,8 +81,7 @@ error rather than a missing broker. The broker checks the client process
 identity before reading a request, pins
 its process object and confirms the PID and creation time. Release callers
 must run as the same user from the broker's installed MSIX package directory.
-The role gate still applies to each operation: only the app can receive a
-browser session or, in an internal build, resume an Okta sign-in.
+The role gate still applies to each operation: only the app can receive a browser session.
 
 The random vault master key is protected by user-scope DPAPI and held in an
 owner-only file. The vault uses authenticated encryption, file locking and
@@ -94,8 +93,7 @@ claiming protection against a compromised Windows user account.
 
 Unsigned NSIS installations have user-writable executable files and no MSIX
 package identity. Release keyd refuses that installation with a descriptive
-error. The NSIS artifact supports installation and shell testing; Canvas
-(and an internal build's headless Okta) needs the MSIX installation. The development preflight builds keyd with `--features dev`, enabling its
+error. The NSIS artifact supports installation and shell testing; Canvas needs the MSIX installation. The development preflight builds keyd with `--features dev`, enabling its
 development broker policy. Cargo's debug profile alone does not select that
 policy. Development brokers must not be distributed as release packages.
 
@@ -146,7 +144,7 @@ render tests skip, saying why, when the ffmpeg found lacks what they need
 
 Login and browser pages use the same WebView2 environment. Cookie reads run
 on worker threads because reading on WebView2's event loop can deadlock.
-Canvas and Okta cookies are seeded from keyd before navigation; the worker
+Canvas and SSO cookies are seeded from keyd before navigation; the worker
 reads them back until queued changes are visible. Sign-out deletes the
 cookies for both hosts and verifies their absence before completing.
 Failures surface instead of reporting a successful sign-out with live cookies.

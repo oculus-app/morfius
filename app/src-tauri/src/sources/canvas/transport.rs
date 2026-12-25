@@ -7,7 +7,7 @@
 use std::io::Read;
 use std::time::{Duration, Instant};
 
-use keyd_core::client::{SignInRefusal, StreamedResponse, SESSION_TIMEOUT};
+use keyd_core::client::{StreamedResponse, SESSION_TIMEOUT};
 use url::{Position, Url};
 
 use crate::sync::trace::{self, ReqRecord, StreamMeta};
@@ -163,27 +163,21 @@ impl Canvas {
             && (target.path() == "/login" || target.path().starts_with("/login/"))
     }
 
-    /// Whether an answer that oculus-keyd had already signed in again for
-    /// says the session is dead. keyd retried once, so there is nothing left
-    /// to try.
+    /// Whether an answer says the session is dead.
     fn judge(
         &self,
         status: u16,
         location: Option<&str>,
         body: &[u8],
-        signin: Option<SignInRefusal>,
         at: &Url,
     ) -> Result<(), CanvasError> {
-        if let Some(why) = signin {
-            return Err(CanvasError::Expired(Some(why)));
-        }
         let dead = match status {
             401 => !is_authorisation_failure(body),
             301 | 302 | 303 | 307 | 308 => location.is_some_and(|l| self.leads_to_sign_in(at, l)),
             _ => false,
         };
         if dead {
-            return Err(CanvasError::Expired(None));
+            return Err(CanvasError::Expired);
         }
         Ok(())
     }
@@ -263,8 +257,7 @@ enum StreamOutcome {
 
 impl Canvas {
     /// One request to Canvas through oculus-keyd, redirects not followed.
-    /// `Err(Expired)` when the session is dead after oculus-keyd's own
-    /// sign-in and retry. Waits out and retries throttles (GET and POST, up to
+    /// `Err(Expired)` when the session is dead. Waits out and retries throttles (GET and POST, up to
     /// 8 tries), and retries a GET that got no answer or a 5xx.
     pub(crate) fn hop(
         &self,
@@ -328,13 +321,7 @@ impl Canvas {
                     break Err(e);
                 }
                 Ok(r) => {
-                    let judged = self.judge(
-                        r.status,
-                        header(&r.headers, "location"),
-                        &r.body,
-                        r.signin,
-                        at,
-                    );
+                    let judged = self.judge(r.status, header(&r.headers, "location"), &r.body, at);
                     let remaining = parse_rate_header(header(&r.headers, "x-rate-limit-remaining"));
                     let throttled = judged.is_ok() && is_throttled(r.status, remaining, &r.body);
                     let exhausted = throttled && throttle_tries + 1 >= MAX_THROTTLE_TRIES;
@@ -503,7 +490,6 @@ impl Canvas {
         let StreamedResponse {
             status,
             headers,
-            signin,
             mut body,
         } = r;
         let remaining = parse_rate_header(header(&headers, "x-rate-limit-remaining"));
@@ -514,7 +500,7 @@ impl Canvas {
                 .read_to_end(&mut head)
                 .ok();
         }
-        if let Err(e) = self.judge(status, header(&headers, "location"), &head, signin, at) {
+        if let Err(e) = self.judge(status, header(&headers, "location"), &head, at) {
             drop(permit);
             if let Some((t, start_ms, started, ttfb_ms, attempt)) = stream_trace {
                 let err = e.to_string();

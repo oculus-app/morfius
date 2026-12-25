@@ -19,14 +19,9 @@ server = ["dep:url", "dep:chacha20poly1305", "dep:getrandom", "dep:ureq", "dep:c
 # calendar link when keyd is absent (`link`); on macOS the client reads the
 # serving process's signature before it sends anything.
 client = ["dep:url", "dep:ureq", "dep:core-foundation", "dep:core-foundation-sys"]
-# Fake HTTP origins and registered in-process Windows brokers, and the
-# scripted Canvas/Okta when `okta` is on too. Dev-dependency only;
-# production release builds link none of it.
+# Fake HTTP origins and registered in-process Windows brokers.
+# Dev-dependency only; production release builds link none of it.
 test-support = []
-# The headless Okta sign-in, its ops and the client calls for them. Off by
-# default: only an internal build (`internal-okta` in keyd and the app) turns
-# it on, so no published build carries it (docs/auth.md).
-okta = ["dep:ureq", "dep:scraper", "dep:url"]
 
 [dependencies]
 # The one definition of the data dir, the same base Tauri's `app_data_dir()` uses.
@@ -38,9 +33,6 @@ getrandom = { version = "=0.2.17", optional = true }
 # `gzip`, so the answer's bytes pass through as the origin sent them. Never
 # `proxy-from-env`: an environment variable must not move where a key goes.
 ureq = { version = "=2.12.1", default-features = false, features = ["tls"], optional = true }
-# The sign-in reads Okta's SAML auto-submit form (`parse_saml_form`) and joins
-# redirect targets. No `main` feature: that is scraper's own CLI.
-scraper = { version = "=0.27.0", default-features = false, optional = true }
 url = { version = "=2.5.8", optional = true }
 
 # The POSIX file helpers (`platform/unix.rs`).

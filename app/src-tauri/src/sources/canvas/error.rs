@@ -1,15 +1,12 @@
-use keyd_core::client::{KeydError, SignInRefusal};
+use keyd_core::client::KeydError;
 
 /// Why a Canvas request did not come back with an answer worth reading. An
 /// HTTP status is not an error here: a locked module's 403 is a value.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CanvasError {
-    /// Canvas stopped accepting the session and oculus-keyd could not make a
-    /// new one. `Some` is why its sign-in was refused or failed (an internal
-    /// build's); `None` is a sign-in that ran and was still rejected, or a
-    /// build in which keyd does not sign in. A run that sees this stops:
-    /// every later request would fail the same way.
-    Expired(Option<SignInRefusal>),
+    /// Canvas stopped accepting the session, or oculus-keyd holds none. A run
+    /// that sees this stops: every later request would fail the same way.
+    Expired,
     /// oculus-keyd is not installed or not running. Never an expired session:
     /// signing in again would not help.
     KeydAbsent,
@@ -33,28 +30,23 @@ impl CanvasError {
     pub(super) fn from_keyd(error: KeydError) -> CanvasError {
         match error {
             KeydError::Absent => CanvasError::KeydAbsent,
-            KeydError::NoSession(_, why) => CanvasError::Expired(Some(why)),
-            KeydError::Missing(_) => CanvasError::Expired(None),
+            KeydError::Missing(_) => CanvasError::Expired,
             KeydError::Upstream(detail) => CanvasError::Unreachable(detail),
             other => CanvasError::Keyd(other),
         }
     }
 
     pub fn is_expired(&self) -> bool {
-        matches!(self, CanvasError::Expired(_))
+        matches!(self, CanvasError::Expired)
     }
 }
 
 impl std::fmt::Display for CanvasError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            CanvasError::Expired(None) => {
+            CanvasError::Expired => {
                 f.write_str("Canvas rejected the session — sign in again from Settings → Canvas.")
             }
-            CanvasError::Expired(Some(why)) => write!(
-                f,
-                "Canvas rejected the session, and signing in again did not work: {why}"
-            ),
             CanvasError::KeydAbsent => f.write_str(
                 "oculus-keyd is not running or not installed, and Canvas is reached only \
                  through it (`oculus keyd status`).",

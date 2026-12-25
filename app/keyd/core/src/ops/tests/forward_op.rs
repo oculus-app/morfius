@@ -165,7 +165,7 @@ fn a_bad_forward_is_refused_before_the_master_key_is_read() {
         json!({"secret": "voyage", "method": "POST", "path": "/v1/x", "headers": [["Authorization", "Bearer x"]]}),
         json!({"secret": "mineru", "method": "POST", "path": "/v1/x"}),
         json!({"secret": "groq", "method": "POST", "path": "/api/v4/x"}),
-        json!({"secret": "okta.password", "method": "POST", "path": "/v1/x"}),
+        json!({"secret": "session.canvas", "method": "POST", "path": "/v1/x"}),
     ] {
         let err = state.dispatch(&cli(), "forward", &req, b"").unwrap_err();
         assert_eq!(err.kind, "request", "{req}");

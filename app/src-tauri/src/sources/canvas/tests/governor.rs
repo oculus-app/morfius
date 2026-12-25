@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use crate::sources::canvas::governor::{Governor, MAX_IN_FLIGHT};
 use crate::sources::canvas::{Canvas, CanvasError, CANCELLED};
 
-use super::{answer, read, refused, rig, signed_out};
+use super::{answer, rig};
 
 #[test]
 fn shared_governor_is_a_process_wide_singleton() {
@@ -317,19 +317,16 @@ fn cancellation_during_governor_wait_returns_promptly() {
 #[test]
 fn expiry_interrupts_a_governor_wait_with_expired() {
     let gov = Governor::with_system_clock();
-    let r = rig(|_, _| refused(401, &[], b"{}", signed_out()));
+    let r = rig(|_, _| answer(401, &[], b"{}"));
     let canvas = Canvas::open(&r.dir).with_governor(Arc::clone(&gov));
     // Latch expiry first.
-    assert_eq!(
-        canvas.get("/a").unwrap_err(),
-        CanvasError::Expired(read(signed_out()))
-    );
+    assert_eq!(canvas.get("/a").unwrap_err(), CanvasError::Expired);
     // Even under a 30s pause, a latched-expired Canvas returns immediately.
     gov.acquire(&|| false)
         .unwrap()
         .throttled(None, Some("30"), 0);
     let started = Instant::now();
     let err = canvas.get("/b").unwrap_err();
-    assert_eq!(err, CanvasError::Expired(read(signed_out())));
+    assert_eq!(err, CanvasError::Expired);
     assert!(started.elapsed() < Duration::from_secs(1));
 }

@@ -136,17 +136,7 @@ legs of Ed's LTI walk use the same hop.
 ## A dead Canvas session ends the run
 
 When Canvas rejects the cookie (a 401 that is not Canvas's own
-`"unauthorized"`, or a redirect to the IdP or `/login`), an internal build's
-keyd signs in again and retries once, so a rejection that reaches the app
-means that sign-in was refused or failed; a published keyd returns the
-rejection as it is
-([auth.md](./auth.md#okta-automated-sign-in-is-internal-only)). Either way
-`Canvas` raises `CanvasError::Expired(Option<SignInRefusal>)`, carrying the
-sign-in's refusal when keyd named one (never, in a published build, where
-`SignInRefusal` has no values). It keeps the first and fails every
-later request the same way without asking keyd again, so a run is one sign-in
-attempt, not one per file (keyd runs one sign-in at a time, so subjects
-rejected together still cost one). Each worker checks it when its subject
+`"unauthorized"`, or a redirect to the IdP or `/login`), keyd returns the rejection as it is ([auth.md](./auth.md#a-rejected-canvas-request-is-returned-as-it-is)) and `Canvas` raises `CanvasError::Expired`. It keeps the first and fails every later request the same way without asking keyd again, so a run ends at the first dead session, not one failure per file. Each worker checks it when its subject
 ends: the first to find it logs one error naming that subject and the reason
 and calls `Reporter::canvas_expired` (the app emits `canvas-auth-expired`,
 which the sync page shows as "Canvas session expired during sync"; `oculus
@@ -181,7 +171,7 @@ Every Ed API request through oculus-keyd's `ed` route — `Ed::get`, `put`, `pos
 ## Every university request carries one User-Agent
 
 Every request to the university's services — Canvas and Ed through
-oculus-keyd's session routes, the Okta sign-in, Echo360, Ed's LTI walk, file
+oculus-keyd's session routes, Echo360, Ed's LTI walk, file
 CDNs, the institution probe and Canvas-address check, and the in-app
 browser's identity-provider session check — sends one User-Agent: the platform's
 desktop browser string with ` Oculus` appended

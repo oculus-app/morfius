@@ -1,9 +1,9 @@
 //! The university keyd serves: its Canvas origin, where Canvas's sign-in
-//! starts, the Okta origin in front of it (when its IdP is Okta) and Ed's
-//! origin. The `canvas` and `ed` routes and the sign-in read it; the app sets
+//! starts, the SSO origin in front of it (when its IdP is Okta) and Ed's
+//! origin. The `canvas` and `ed` routes read it; the app sets
 //! it from its institution profile with `site_set`, which drops every
-//! credential meant for an origin it moves (`ops/site.rs`), so a session or a
-//! password only ever goes where it was made.
+//! session meant for an origin it moves (`ops/site.rs`), so a session only
+//! ever goes where it was made.
 
 use serde_json::{json, Value};
 
@@ -12,10 +12,10 @@ use serde_json::{json, Value};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Site {
     pub canvas: String,
-    /// The path on Canvas the sign-in starts at.
+    /// The path on Canvas the login window opens.
     pub login_path: String,
-    /// Okta's origin; `None` when Canvas does not sign in through Okta, and
-    /// then nothing signs in headlessly.
+    /// The SSO host's origin; `None` when Canvas does not sign in through
+    /// Okta.
     pub sso: Option<String>,
     pub ed: String,
 }
@@ -66,7 +66,7 @@ impl Site {
         check_login_path(&self.login_path)
     }
 
-    /// Okta's host, which keys the sign-in's cookie jar.
+    /// The SSO host.
     pub fn sso_host(&self) -> Option<String> {
         self.sso.as_deref().and_then(host_of)
     }

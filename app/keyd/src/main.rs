@@ -16,10 +16,7 @@
 //! and OCULUS_KEYD_GROQ_ORIGIN and OCULUS_KEYD_ED_ORIGIN (each
 //! `http://127.0.0.1:<port>`, a fake of that service), and
 //! OCULUS_KEYD_CANVAS_ORIGIN (a fake Canvas, where `forward`'s `canvas` route
-//! goes: `http://127.0.0.1:<port>` or `http://localhost:<port>`), with
-//! `internal-okta` OCULUS_KEYD_SSO_ORIGIN (a fake Okta, on a different host)
-//! and OCULUS_KEYD_NOW (Unix seconds the sign-in and its attempt guard see
-//! for good, so a test never waits on a TOTP window), and
+//! goes: `http://127.0.0.1:<port>` or `http://localhost:<port>`), and
 //! OCULUS_KEYD_TEST_ROLE (`app` or `cli`: the role
 //! every caller is given, so a test process need not be named `app` or
 //! `oculus`). Release builds have none.
@@ -103,15 +100,13 @@ fn serve(listeners: Vec<Listener>) {
     let state = state.with_routes(test_routes());
     #[cfg(debug_assertions)]
     let state = with_test_origins(state);
-    #[cfg(all(debug_assertions, feature = "internal-okta"))]
-    let state = with_test_clock(state);
     let server = Arc::new(Server::new(state, peer_check(), idle()));
     server.run(&listeners);
 }
 
 /// The compiled routes, with any whose `OCULUS_KEYD_<NAME>_ORIGIN` is set
 /// pointed at that loopback origin instead. The `canvas` route follows
-/// `OCULUS_KEYD_CANVAS_ORIGIN` with the sign-in (`with_test_origins`).
+/// `OCULUS_KEYD_CANVAS_ORIGIN` (`with_test_origins`).
 #[cfg(debug_assertions)]
 fn test_routes() -> keyd_core::forward::Routes {
     use keyd_core::forward::ED;
@@ -132,22 +127,17 @@ fn test_routes() -> keyd_core::forward::Routes {
     routes
 }
 
-/// The sign-in's Canvas and Okta, pointed at the loopback origins in
-/// `OCULUS_KEYD_CANVAS_ORIGIN` and (with `internal-okta`)
-/// `OCULUS_KEYD_SSO_ORIGIN` when they are set.
+/// Canvas, pointed at the loopback origin in `OCULUS_KEYD_CANVAS_ORIGIN`
+/// when it is set.
 #[cfg(debug_assertions)]
 fn with_test_origins(state: State) -> State {
-    let canvas = std::env::var("OCULUS_KEYD_CANVAS_ORIGIN").ok();
-    #[cfg(feature = "internal-okta")]
-    let sso = std::env::var("OCULUS_KEYD_SSO_ORIGIN").ok();
-    #[cfg(not(feature = "internal-okta"))]
-    let sso: Option<String> = None;
-    match state.with_origins(canvas.as_deref(), sso.as_deref()) {
+    let Ok(canvas) = std::env::var("OCULUS_KEYD_CANVAS_ORIGIN") else {
+        return state;
+    };
+    match state.with_canvas_origin(&canvas) {
         Ok(state) => state,
         Err(e) => {
-            log(&format!(
-                "OCULUS_KEYD_CANVAS_ORIGIN / OCULUS_KEYD_SSO_ORIGIN: {e}"
-            ));
+            log(&format!("OCULUS_KEYD_CANVAS_ORIGIN: {e}"));
             exit(64);
         }
     }
@@ -190,21 +180,6 @@ impl platform::PeerCheck for TestRole {
 
     fn admit(&self, caller: &platform::Caller) -> Result<(), String> {
         self.check.admit(caller)
-    }
-}
-
-/// The sign-in's clock, fixed at `OCULUS_KEYD_NOW` when it is set.
-#[cfg(all(debug_assertions, feature = "internal-okta"))]
-fn with_test_clock(state: State) -> State {
-    let Ok(text) = std::env::var("OCULUS_KEYD_NOW") else {
-        return state;
-    };
-    match text.parse::<u64>() {
-        Ok(secs) => state.with_clock(Arc::new(move || secs)),
-        Err(_) => {
-            log("OCULUS_KEYD_NOW is not a number of seconds");
-            exit(64);
-        }
     }
 }
 

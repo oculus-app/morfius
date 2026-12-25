@@ -97,21 +97,7 @@ which brings an existing database's schema up before rewriting its paths
 - `auth login` launches the app for the SAML browser step, because a push or
   biometric challenge needs a human, and waits for keyd to report the sign-in
   ([auth.md](./auth.md#every-sign-in-ends-in-one-place)). `auth logout` is keyd's
-  `sign_out`; `auth ed <TOKEN>` stores a checked token in keyd. `auth setup`,
-  `auth auto`, `auth forget` and `auth diagnose` exist only in an internal
-  build (`bun run dev:internal`,
-  [auth.md](./auth.md#okta-automated-sign-in-is-internal-only)), so
-  `docs/cli-reference.md`, generated from the published CLI, lists none of
-  them. `auth setup` stores what `auth auto` needs
-  to sign in headlessly, in keyd's vault (the keychain when keyd is absent),
-  then prints the code for the setup key just typed — nothing reads a stored
-  password or key back; `auth forget` clears it
-  ([auth.md](./auth.md#with-keyd-installed-keyd-holds-the-credentials-and-runs-the-sign-in)).
-  `auth auto` is a manual sign-in under the
-  [attempt guard](./auth.md#every-sign-in-attempt-goes-through-one-guard): it
-  skips the back-off between automatic attempts but not the minute between any
-  two, and it cannot lift a lockout or rejected-password pause (the app's
-  Connect or a new `auth setup` does).
+  `sign_out`; `auth ed <TOKEN>` stores a checked token in keyd.
 - `run -s` scrapes and refreshes each subject's
   [calendar](./calendar.md), then processes files written during that scrape.
   It uses `index`'s PDF-backed file list, which excludes files marked skipped.

@@ -6,7 +6,7 @@ use serde_json::Value;
 /// True for a 401 that is not Canvas saying the signed-in user may not do
 /// this (`"status": "unauthorized"`), or a redirect to the SSO host or to
 /// Canvas's own `/login`. `canvas_origin` is where the request went, and
-/// `sso_host` Okta's host when the site has one.
+/// `sso_host` the SSO host when the site has one.
 pub fn session_rejected(
     status: u16,
     location: Option<&str>,
@@ -97,7 +97,7 @@ mod tests {
     }
 
     #[test]
-    fn without_okta_only_canvas_login_is_a_dead_session() {
+    fn without_an_sso_host_only_canvas_login_is_a_dead_session() {
         let rejected = |location| session_rejected(302, Some(location), b"", CANVAS, None);
         assert!(rejected("/login/saml"));
         assert!(!rejected("https://sso.unimelb.edu.au/x"));

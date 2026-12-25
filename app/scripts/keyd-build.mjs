@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { app, buildCli, cliPath, helperProgram, internalBundle, internalOkta, keydHelperApp } from "./runtime.mjs";
+import { app, buildCli, cliPath, helperProgram, keydHelperApp } from "./runtime.mjs";
 
 export const log = (msg) => console.log(`[keyd] ${msg}`);
 
@@ -30,13 +30,8 @@ export const variants = {
   bundle: { features: [], signedDir: join(crate, "target", "bundle") },
 };
 
-/** A variant's cargo features: `dev` adds `internal-okta` for `dev:internal`;
- *  `bundle` adds it only for an ad-hoc local `build:internal` bundle. */
-export function featuresOf(variant, env = process.env) {
-  const { features } = variants[variant];
-  const okta = variant === "dev" ? internalOkta() : internalBundle(env);
-  return okta ? [...features, "internal-okta"] : features;
-}
+/** A variant's cargo features. */
+export const featuresOf = (variant) => variants[variant].features;
 
 /**
  * The identity the `bundle` variant signs with: `APPLE_SIGNING_IDENTITY`,
@@ -72,8 +67,8 @@ export function verifyArgs(variant, path, env = process.env) {
 }
 
 /** `cargo build` arguments for a variant; `rustflags` is the `--config` value. */
-export function cargoArgs(variant, rustflags, env = process.env) {
-  const features = featuresOf(variant, env);
+export function cargoArgs(variant, rustflags) {
+  const features = featuresOf(variant);
   return [
     "build", "--release", "--locked",
     ...(features.length ? ["--features", features.join(",")] : []),

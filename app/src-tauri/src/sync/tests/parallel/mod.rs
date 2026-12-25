@@ -400,10 +400,7 @@ impl Rig {
                 downloads.fetch_add(1, Ordering::SeqCst);
             }
             if expired || (course.is_some() && course == twists.refuse_course) {
-                let (mut header, body) = reply(401, &[], b"{}");
-                header["signin"] =
-                    json!({"result": "error", "code": "paused", "detail": "a bad password"});
-                return (header, body);
+                return reply(401, &[], b"{}");
             }
             if twists.throttle_once.contains(&path)
                 && throttled.lock().unwrap().insert(path.clone())

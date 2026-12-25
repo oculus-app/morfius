@@ -40,8 +40,14 @@ impl<'a> Secret<'a> {
     }
 
     pub(crate) fn delete(&self) -> Result<(), String> {
+        self.remove().map(|_| ())
+    }
+
+    /// [`Self::delete`], saying whether an item was there.
+    pub(crate) fn remove(&self) -> Result<bool, String> {
         match self.entry()?.delete_credential() {
-            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Ok(()) => Ok(true),
+            Err(keyring::Error::NoEntry) => Ok(false),
             Err(error) => Err(error.to_string()),
         }
     }

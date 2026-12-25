@@ -46,13 +46,13 @@ fn values_round_trip_through_a_fresh_handle() {
         "a missing file is an empty vault"
     );
     v.store(names::VOYAGE, "pa-123").unwrap();
-    v.store(names::OKTA_PASSWORD, "hunter2 ünïcode \"quoted\"\n")
+    v.store(names::MINERU, "hunter2 ünïcode \"quoted\"\n")
         .unwrap();
 
     let again = Vault::new(&path, key(1));
     assert_eq!(again.get(names::VOYAGE).unwrap().as_deref(), Some("pa-123"));
     assert_eq!(
-        again.get(names::OKTA_PASSWORD).unwrap().as_deref(),
+        again.get(names::MINERU).unwrap().as_deref(),
         Some("hunter2 ünïcode \"quoted\"\n")
     );
     assert!(again.has(names::VOYAGE).unwrap());
@@ -61,7 +61,7 @@ fn values_round_trip_through_a_fresh_handle() {
     assert!(again.remove(names::VOYAGE).unwrap());
     assert!(!again.remove(names::VOYAGE).unwrap());
     assert!(!v.has(names::VOYAGE).unwrap());
-    assert!(v.has(names::OKTA_PASSWORD).unwrap());
+    assert!(v.has(names::MINERU).unwrap());
 }
 
 #[test]

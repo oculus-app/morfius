@@ -60,9 +60,8 @@ fn check_is_canvas(base: &str) -> Result<(), String> {
 /// Where the sign-in flow starts and what it lands on, found by walking the
 /// redirects anonymously (`probe::walk`). Some universities put a portal page
 /// on `/login` (UniMelb), so `/login/saml` is tried after it, and the first
-/// path that reaches an identity provider is the login path. An internal
-/// build also stops at the first that reaches Okta's widget: the one IdP it
-/// signs in to headlessly. A published build calls every IdP `Other`.
+/// path that reaches an identity provider is the login path. Every IdP found
+/// is `Other`: the login window does not need to know which it is.
 pub(super) fn detect_sign_in(base: &str) -> (String, Idp, Option<String>) {
     let canvas_host = host_of(base);
     let left_canvas = |landed: &url::Url| {
@@ -75,10 +74,6 @@ pub(super) fn detect_sign_in(base: &str) -> (String, Idp, Option<String>) {
     for login_path in ["/login", "/login/saml"] {
         match super::probe::walk(&format!("{base}{login_path}")) {
             Ok((landed, _body)) => {
-                #[cfg(feature = "internal-okta")]
-                if super::probe::is_okta_page(&_body) {
-                    return (login_path.to_string(), Idp::Okta, left_canvas(&landed));
-                }
                 if found.is_none() && is_idp_request(&landed) {
                     found = left_canvas(&landed).map(|host| (login_path, host));
                 }
@@ -119,11 +114,9 @@ pub fn probe(data_dir: &Path, input: &str) -> Result<Institution, String> {
     let (login_path, idp, sso_host) = detect_sign_in(&canvas);
 
     let previous = load(data_dir).filter(|p| p.canvas == canvas);
-    // A probe that misses Okta at a university already known to use it is
-    // more likely a network blip or a changed widget than a new IdP, and
-    // keyd treats a lost Okta origin as a move, dropping every session and
-    // the saved setup key. A published build never finds Okta, so it keeps
-    // such a profile as it is too.
+    // A probe never finds Okta, so a profile that names it (UniMelb's) is
+    // kept as it is: keyd treats a lost SSO origin as a move, dropping every
+    // session.
     if let Some(p) = previous
         .as_ref()
         .filter(|p| p.names_okta() && idp != Idp::Okta)
@@ -155,18 +148,13 @@ pub fn probe(data_dir: &Path, input: &str) -> Result<Institution, String> {
 }
 
 /// Save `inst`, telling keyd first: a keyd that refuses the site leaves the
-/// session, the IdP credentials and the profile as they were. A new address
-/// then signs out and forgets the old university's IdP credentials (keyd has
-/// dropped its own; this covers the keychain's when keyd is absent), and any
+/// session and the profile as they were. A new address then signs out, and a
 /// failure there stops before the profile is saved.
 pub fn apply(data_dir: &Path, inst: Institution) -> Result<Institution, String> {
     super::keyd::holding(|told| {
         super::keyd::tell_held(told, data_dir, &inst).map_err(|e| e.to_string())?;
         if load(data_dir).is_none_or(|p| p.canvas != inst.canvas) {
             crate::auth::sign_out(data_dir)?;
-            #[cfg(feature = "internal-okta")]
-            crate::auth::okta::clear_credentials()
-                .map_err(|e| format!("Could not forget the Okta sign-in details: {e}"))?;
         }
         save(data_dir, &inst)?;
         Ok(inst)

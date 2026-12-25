@@ -54,7 +54,6 @@ fn predates_profile(data_dir: &Path) -> bool {
     paths::cookie(data_dir).exists()
         || paths::authenticated(data_dir).exists()
         || paths::signed_out(data_dir).exists()
-        || paths::sign_in_record(data_dir).exists()
         || std::fs::read_dir(&courses).is_ok_and(|mut d| d.next().is_some())
 }
 
@@ -150,10 +149,6 @@ pub fn canvas_host() -> Option<String> {
 /// The SSO host, when sign-in leaves Canvas for one.
 pub fn sso_host() -> Option<String> {
     current().and_then(|i| i.sso_host)
-}
-
-pub fn is_okta() -> bool {
-    current().is_some_and(|i| i.is_okta())
 }
 
 pub fn host_of(base: &str) -> Option<String> {

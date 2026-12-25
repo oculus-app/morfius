@@ -6,7 +6,7 @@
 
 /// In the order they move. The database and the vault lead: they cannot be
 /// rebuilt, so a later failure finds them already in place.
-pub const MOVED: [&str; 26] = [
+pub const MOVED: [&str; 25] = [
     "oculus.db",
     "oculus.db-wal",
     "oculus.db-shm",
@@ -16,7 +16,6 @@ pub const MOVED: [&str; 26] = [
     "master-key.dpapi",
     "master-key.dpapi.lock",
     "canvas-session",
-    "okta-sign-in.log",
     // Session files an earlier version kept, until keyd imports them.
     "canvas-session.cookie",
     "sso-session.cookie",

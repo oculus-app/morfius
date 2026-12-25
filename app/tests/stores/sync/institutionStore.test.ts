@@ -21,7 +21,7 @@ test("a failed read keeps its reason until a retry succeeds", async () => {
   expect(useInstitutionStore.getState().loadError).toBe("institution.json is unreadable");
   expect(useInstitutionStore.getState().institution).toBeUndefined();
 
-  const profile = { canvas: "https://canvas.example.edu", host: "canvas.example.edu", okta: false, sso_host: null, locked: false };
+  const profile = { canvas: "https://canvas.example.edu", host: "canvas.example.edu", sso_host: null, locked: false };
   answer = async () => profile;
   await load();
   expect(useInstitutionStore.getState().loadError).toBeNull();

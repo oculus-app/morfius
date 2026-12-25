@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth, type AuthStatus } from "@/hooks/sync/useAuth";
 import { useSyncStore } from "@/stores/sync/syncStore";
-import { AutoSignIn } from "@/components/settings/web/AutoSignIn";
 import { CanvasAddress } from "@/components/settings/web/CanvasAddress";
 import { useInstitution } from "@/stores/sync/institutionStore";
 import { Section } from "@/components/settings/shared/section";
@@ -99,8 +98,6 @@ export default function SettingsCanvasPage() {
           {configured && authError && (
             <p className="text-xs text-destructive pb-1">{authError}</p>
           )}
-
-          {__INTERNAL_OKTA__ && institution?.okta && <AutoSignIn />}
         </div>
       </Section>
       <Separator className="my-7" />

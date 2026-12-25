@@ -40,7 +40,6 @@ const scoped = [
   join(app, "keyd", "src"),
   join(app, "keyd", "core", "src"),
   join(app, "src-tauri", "src", "providers", "credentials"),
-  join(app, "src-tauri", "src", "auth", "okta"),
   join(app, "src-tauri", "src", "auth", "keyd"),
   join(app, "src-tauri", "src", "bin", "oculus", "commands", "keyd.rs"),
 ].flatMap(rustFiles);
@@ -52,7 +51,6 @@ test("the scope covers keyd's main, core's logic and the app's keyd code", () =>
     "keyd/core/src/server.rs",
     "keyd/core/src/client.rs",
     "src-tauri/src/auth/keyd/mod.rs",
-    "src-tauri/src/auth/okta/mod.rs",
     ...ALLOWED.keys(),
   ]) {
     expect(names).toContain(f);

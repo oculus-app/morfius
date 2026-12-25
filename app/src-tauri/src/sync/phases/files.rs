@@ -375,7 +375,7 @@ impl Engine {
                 }
             }
             Ok(_) => {}
-            Err(e @ (CanvasError::Expired(_) | CanvasError::Throttled)) => return Err(e.into()),
+            Err(e @ (CanvasError::Expired | CanvasError::Throttled)) => return Err(e.into()),
             Err(_) => {}
         }
         Ok(info["url"]

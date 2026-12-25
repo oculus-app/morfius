@@ -22,9 +22,7 @@ use serde::{Deserialize, Serialize};
 pub use configure::{accept, apply, configure, library_exists, normalise, probe};
 pub use domain::institution_domain;
 pub use keyd::{bound, tell_keyd};
-pub use profile::{
-    canvas_base, canvas_host, current, host_of, is_okta, learn, load, path, save, sso_host,
-};
+pub use profile::{canvas_base, canvas_host, current, host_of, learn, load, path, save, sso_host};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Institution {
@@ -60,10 +58,9 @@ pub struct Institution {
     pub echo360_intro_words: Vec<String>,
 }
 
-/// Okta Identity Engine is the one IdP an internal build can answer
-/// headlessly (`keyd_core::okta`); every other sign-in, and every sign-in in
-/// a published build, happens in the visible window. A published build reads
-/// and keeps `okta`, so a profile an internal build wrote stays as it is.
+/// Which identity provider fronts Canvas. Every sign-in happens in the
+/// visible window; `Okta` only says the SSO host's cookies are the
+/// university's own session (`Institution::session_sso_host`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Idp {
@@ -101,21 +98,13 @@ pub const LOCKED: &str = "Your library was synced from this Canvas. Use Start ov
 const DEFAULT_ED: &str = "https://edstem.org";
 
 impl Institution {
-    /// Whether the headless Okta sign-in applies: never in a published
-    /// build, which has none.
-    pub fn is_okta(&self) -> bool {
-        cfg!(feature = "internal-okta") && self.names_okta()
-    }
-
-    /// Whether the profile says the university signs in through Okta, in
-    /// either build. keyd's site follows this, not `is_okta`, so the origins
-    /// keyd holds are the same whichever build last told it.
+    /// Whether the profile says the university signs in through Okta.
     pub fn names_okta(&self) -> bool {
         self.idp == Idp::Okta && self.sso_host.is_some()
     }
 
-    /// The SSO host whose cookies are the university's session: Okta's,
-    /// where keyd signs in, or one inside the university's own domain. A
+    /// The SSO host whose cookies are the university's session: Okta's, or
+    /// one inside the university's own domain. A
     /// shared provider (accounts.google.com, login.microsoftonline.com) also
     /// holds the student's own accounts, so its cookies are never copied into
     /// keyd, seeded or cleared.
@@ -141,8 +130,8 @@ impl Institution {
         domain::is_southern(&self.canvas, self.sso_host.as_deref())
     }
 
-    /// The origins oculus-keyd sends the session and the sign-in to. Okta's
-    /// only when the IdP is Okta: keyd signs in to nothing else.
+    /// The origins oculus-keyd sends the session to. The SSO host's only
+    /// when the IdP is Okta.
     pub fn site(&self) -> keyd_core::site::Site {
         let ed = self
             .ed_api

@@ -20,7 +20,7 @@ pub(super) fn keyd_failure(error: KeydError) -> String {
         KeydError::Absent => "oculus-keyd is not running or not installed, and Ed is reached \
                               only through it (`oculus keyd status`)."
             .to_string(),
-        KeydError::Missing(_) | KeydError::NoSession(..) => {
+        KeydError::Missing(_) => {
             "No saved Ed token — run `oculus auth ed <TOKEN>`, or sync a course with an Ed \
              Discussion tool."
                 .to_string()

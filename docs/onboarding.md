@@ -19,7 +19,7 @@ skipped through.
 | Pieces step bodies share | `app/src/components/onboarding/OptionCard.tsx`, `app/src/components/onboarding/SetupOverview.tsx`, `app/src/components/onboarding/HeroHalo.tsx` |
 | One file per step | `app/src/components/onboarding/WelcomeStep.tsx`, `app/src/components/onboarding/CanvasStep.tsx`, `app/src/components/onboarding/LibraryStep.tsx`, `app/src/components/onboarding/AgentStep.tsx`, `app/src/components/onboarding/DoneStep.tsx` |
 | Welcome's data-flow, academic-integrity and terms acknowledgment; the list it shares with Settings → About & Licenses | `app/src/components/onboarding/DataFlowConsent.tsx`, `app/src/lib/privacy/dataFlows.ts`, `app/src/components/privacy/DataFlowList.tsx` |
-| The Canvas step's card, its status and the automated sign-in section | `app/src/components/onboarding/canvas/`; what it shares with Settings, the credential form `app/src/components/settings/web/AutoSignIn.tsx` and the address field's state `app/src/components/settings/web/useCanvasAddressForm.ts` |
+| The Canvas step's card and its status | `app/src/components/onboarding/canvas/`; what it shares with Settings, the address field's state `app/src/components/settings/web/useCanvasAddressForm.ts` |
 | The Library step's parser choice, Voyage row, subject checklist and first sync | `app/src/components/onboarding/library/`; the key fields it shares with Settings, `app/src/hooks/keys/`; the parser's choice and warning `app/src/components/settings/library/parser/chooseParser.ts`, `app/src/lib/privacy/parserCopy.ts`; Voyage's disclosure and tick `app/src/components/privacy/VoyageOptOut.tsx`, `app/src/hooks/keys/useVoyageOptOut.ts`, `app/src/lib/privacy/voyageCopy.ts` |
 | The Agent step's cards; prices, links and order (ordering tested) | `app/src/components/onboarding/agent/`, `app/src/lib/onboarding/agentOptions.ts`, `app/tests/lib/onboarding/agentOptions.test.ts` |
 | Settings → Canvas → Setup: *Run setup again* | `app/src/components/settings/web/SetupSection.tsx` |
@@ -134,24 +134,10 @@ setup again* clears it, so it is asked each time setup runs.
   *Session expired*, or *Not connected*. `useAuth` starts at "disconnected"
   before `get_auth_status` answers, so the hook asks once more itself and
   shows no chip until one of them settles it. *Connect* (or *Sign in again*,
-  or *Reconnect* once connected) is `useAuth().connect()`: in an internal
-  build the saved credentials first, then the login window; the finish arrives as
+  or *Reconnect* once connected) is `useAuth().connect()`, which opens the login window; the finish arrives as
   `canvas-auth-*` events ([auth.md](./auth.md#every-sign-in-ends-in-one-place)).
   A window that refuses to open puts its reason on the card in place of the
   sign-in line.
-- **Never sign in again** exists only in an internal build
-  ([auth.md](./auth.md#okta-automated-sign-in-is-internal-only)): a
-  published build's Vite stubs it out, so `dist/` holds none of it. There it
-  shows only at a university that signs in through Okta, the one sign-in it
-  answers. Folded by default, it says what the automated
-  sign-in does, that push-only (Okta Verify) accounts can't use it, and how
-  to get the authenticator key by re-enrolling: *Okta settings* opens
-  `<sso host>/enduser/settings` with `openUrl`, then add Google
-  Authenticator, *Can't scan?*, scan the QR with the phone too, paste the key
-  or the whole `otpauth://` link. Under the guide sits Settings' own
-  `AutoSignIn` with `embedded`, which drops its title and guide and keeps the
-  fields open until credentials are saved. Its *Save and test* signs in, so
-  it connects the card too.
 - **Next is enabled once Canvas is connected.** Skip is always there.
 
 ## The Library step: the parser, an optional key, the subjects, then the first sync

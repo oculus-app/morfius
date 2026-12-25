@@ -127,8 +127,6 @@ pub fn library(name: &str) -> Scratch {
     file(d, "vault.bin", "sealed");
     file(d, "vault.bin.lock", "");
     file(d, "canvas-session/authenticated", "");
-    file(d, "canvas-session/sign-in.json", "{}");
-    file(d, "okta-sign-in.log", "2026-11-01T00:00:00Z ok\n");
     for name in [
         "institution.json",
         "ed-courses.json",

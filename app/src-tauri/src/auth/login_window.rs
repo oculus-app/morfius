@@ -10,8 +10,7 @@ use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use super::{
-    announce_sign_in, cookies, is_authenticated_url, record_sign_in, saved_session_probe,
-    AuthProbe, Via,
+    announce_sign_in, cookies, is_authenticated_url, record_sign_in, saved_session_probe, AuthProbe,
 };
 use confirmation::Confirmation;
 
@@ -94,7 +93,7 @@ pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
                 if confirmation.lock().unwrap().closed() {
                     return;
                 }
-                if accepted && record_sign_in(&app, &dir, Via::Window) {
+                if accepted && record_sign_in(&app, &dir) {
                     if !confirmation
                         .lock()
                         .unwrap()

@@ -22,10 +22,6 @@ path = "src/main.rs"
 # keyd's own install. `bun run keyd` builds with it; a bundled release must
 # not.
 dev = []
-# The headless Okta sign-in and its ops, for internal team builds only
-# (`bun run dev:internal`). Off by default; a bundled release never has it
-# (`app/scripts/keyd-build.mjs`).
-internal-okta = ["keyd_core/okta"]
 
 [dependencies]
 # Everything but `main`: the ops, the server loop and the OS adapter.
@@ -33,7 +29,7 @@ keyd_core = { package = "oculus-keyd-core", path = "core", features = ["server"]
 
 [dev-dependencies]
 serde_json = "=1.0.151"
-# The scripted Canvas and Okta the binary-level test signs in against.
+# The scripted origins the binary-level test talks to.
 keyd_core = { package = "oculus-keyd-core", path = "core", features = ["server", "test-support"] }
 
 [build-dependencies]

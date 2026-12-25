@@ -10,10 +10,7 @@ use std::path::{Path, PathBuf};
 /// (`models/`, gigabytes) belong to no university; and oculus-keyd's vault
 /// (the cloud keys), on Windows the DPAPI key that opens it and that key's
 /// lock (`platform/windows/secret_store.rs` in keyd core), socket, installed
-/// helper and the lock it takes around the sign-in attempt record are its
-/// install. A running keyd may hold that
-/// lock: a new file at its path would let a second process take it too.
-/// Sign-out has already dropped the sessions and the Okta credentials from the
+/// helper are its install. Sign-out has already dropped the sessions from the
 /// vault. The launch moves' record stays too: it says which layout the folder
 /// is in, and is what a build from before the state folder refuses on.
 fn kept(data_dir: &Path) -> Vec<PathBuf> {
@@ -32,7 +29,6 @@ fn kept(data_dir: &Path) -> Vec<PathBuf> {
         vault,
         paths::socket(data_dir),
         paths::bin_dir(data_dir),
-        paths::sign_in_lock(data_dir),
         crate::library::migrate::record_dir(data_dir),
     ]
 }
@@ -94,11 +90,9 @@ fn clear(dir: &Path, kept: &[PathBuf]) -> bool {
     cleared
 }
 
-/// Sign out everywhere and forget the university's credentials (the Okta
-/// ones exist only in an internal build), then restart into
-/// [`finish_start_over`]. The marker is written last: a sign-out, or a
-/// forgetting of the Okta credentials, that fails leaves the library as it
-/// was, not queued for deletion. The frontend
+/// Sign out everywhere, then restart into [`finish_start_over`]. The marker
+/// is written last: a sign-out that fails leaves the library as it was, not
+/// queued for deletion. The frontend
 /// clears its own library-scoped storage first.
 #[tauri::command]
 pub async fn storage_start_over(app: tauri::AppHandle) -> Result<(), String> {
@@ -109,9 +103,6 @@ pub async fn storage_start_over(app: tauri::AppHandle) -> Result<(), String> {
     }
     (crate::runtime::upper::upper().stop_agents)(&app);
     crate::auth::commands::end_session(&app).await?;
-    #[cfg(feature = "internal-okta")]
-    crate::auth::okta::clear_credentials()
-        .map_err(|e| format!("Could not forget the Okta sign-in details: {e}"))?;
     let dir = crate::library::paths::data_dir();
     std::fs::write(start_over_marker(&dir), b"1").map_err(|e| e.to_string())?;
     app.restart()
@@ -148,9 +139,7 @@ mod tests {
         std::fs::write(state.join("master-key.dpapi.lock"), b"").unwrap();
         std::fs::create_dir_all(keyd_core::paths::bin_dir(&dir)).unwrap();
         std::fs::create_dir_all(keyd_core::paths::session_dir(&dir)).unwrap();
-        std::fs::write(keyd_core::paths::sign_in_record(&dir), b"{}").unwrap();
         std::fs::write(keyd_core::paths::signed_out(&dir), b"").unwrap();
-        std::fs::write(keyd_core::paths::sign_in_lock(&dir), b"").unwrap();
         std::fs::create_dir_all(state.join("models/whisper")).unwrap();
         std::fs::write(state.join("models/whisper/ggml-base.bin"), b"model").unwrap();
         let record = crate::library::migrate::record_dir(&dir);
@@ -173,7 +162,6 @@ mod tests {
             names(&state_dir(&dir)),
             [
                 "bin",
-                "canvas-session",
                 "master-key.dpapi",
                 "master-key.dpapi.lock",
                 "mineru-usage.json",
@@ -185,11 +173,6 @@ mod tests {
         assert!(state_dir(&dir)
             .join("models/whisper/ggml-base.bin")
             .exists());
-        assert_eq!(
-            names(&keyd_core::paths::session_dir(&dir)),
-            ["sign-in.json.lock"],
-            "keyd's lock stays put"
-        );
         // What a build from before the state folder refuses on is still there.
         assert_eq!(
             names(&crate::library::migrate::record_dir(&dir)),

@@ -195,7 +195,7 @@ const STUDIO: readonly GotoPage[] = [
 const SETTINGS_INFO: Record<SettingsPageId, { description: string; words: readonly string[] }> = {
   canvas: {
     description: "Your Canvas address and sign in",
-    words: ["login", "log in", "sign in", "session", "university", "school", "connect", "disconnect", "okta", "password", "authenticate", "setup", "onboarding", "account", "cookie"],
+    words: ["login", "log in", "sign in", "session", "university", "school", "connect", "disconnect", "password", "authenticate", "setup", "onboarding", "account", "cookie"],
   },
   calendars: {
     description: "Calendars to import or share",

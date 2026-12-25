@@ -1,4 +1,4 @@
-//! The session ops: the Canvas cookie, the Okta cookie and Ed's token, which
+//! The session ops: the Canvas cookie, the SSO host's cookie and Ed's token, which
 //! keyd holds in the vault (`crate::session`).
 //!
 //! `forward` is how a session is used. These ops are how one arrives (a
@@ -7,8 +7,7 @@
 //! one op whose reply carries a cookie, and only the app may ask: it seeds
 //! WebKit's cookie store for the in-app browser. The role check is
 //! `require_role`'s. Only `session_mark` and `sign_out` touch the
-//! authenticated flag and the signed-out marker; none touches the sign-in
-//! attempt record. The first of these ops after keyd starts imports the
+//! authenticated flag and the signed-out marker. The first of these ops after keyd starts imports the
 //! sessions an earlier version kept in files (`legacy.rs`).
 
 use serde_json::{json, Value};
@@ -262,12 +261,6 @@ mod tests {
             vault(&dir).get("session.canvas").unwrap().as_deref(),
             Some(CANVAS)
         );
-        // The Okta names stay refused too.
-        for name in names::OKTA {
-            assert!(state
-                .dispatch(&cli(), "delete", &json!({"secret": name}), b"")
-                .is_err());
-        }
     }
 
     #[test]
@@ -379,18 +372,13 @@ mod tests {
     }
 
     #[test]
-    fn sign_out_drops_every_session_and_the_flag_and_keeps_the_attempt_record() {
+    fn sign_out_drops_every_session_and_the_flag() {
         let dir = Scratch::new("session-sign-out");
         let state = state_in(&dir);
         put(&state, "canvas", CANVAS).unwrap();
         put(&state, "sso", "sid=x").unwrap();
         put(&state, "ed", "jwt").unwrap();
         call(&state, "session_mark", json!({"authenticated": true})).unwrap();
-        std::fs::write(
-            crate::paths::sign_in_record(&dir.0),
-            r#"{"paused":"locked"}"#,
-        )
-        .unwrap();
         let before = state.session_generation();
 
         assert_eq!(
@@ -414,10 +402,6 @@ mod tests {
             (json!(false), json!(true))
         );
         assert_eq!(status["generation"], before + 1);
-        assert_eq!(
-            std::fs::read_to_string(crate::paths::sign_in_record(&dir.0)).unwrap(),
-            r#"{"paused":"locked"}"#
-        );
         assert!(state.session_generation() > before);
 
         // Nothing left: the answer says so, and the marker stands.
@@ -435,19 +419,14 @@ mod tests {
     }
 
     #[test]
-    fn clearing_sessions_leaves_the_sign_in_markers_and_record_alone() {
+    fn clearing_sessions_leaves_the_markers_alone() {
         let dir = Scratch::new("session-markers");
         let state = state_in(&dir);
         put(&state, "canvas", CANVAS).unwrap();
         std::fs::create_dir_all(crate::paths::session_dir(&dir.0)).unwrap();
         std::fs::write(crate::paths::signed_out(&dir.0), "").unwrap();
-        std::fs::write(crate::paths::sign_in_record(&dir.0), "{\"x\":1}").unwrap();
         call(&state, "session_clear", json!({})).unwrap();
         assert!(crate::paths::signed_out(&dir.0).exists());
-        assert_eq!(
-            std::fs::read_to_string(crate::paths::sign_in_record(&dir.0)).unwrap(),
-            "{\"x\":1}"
-        );
     }
 
     #[test]
