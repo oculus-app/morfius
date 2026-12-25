@@ -208,6 +208,9 @@ lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] 
 # Spreadsheets (xlsx/xlsm/xls/ods) become markdown text in-process
 # (`src/pages/sheets/`); no LibreOffice, no parse service, no embedding.
 calamine = "0.36"
+# The zip calamine itself reads with, for the unpacked-size check before it
+# opens a workbook (`src/pages/sheets/archive.rs`). Move it with calamine.
+calamine_zip = { package = "zip", version = "8.6", default-features = false, features = ["deflate"] }
 # Streams the network observer's address changes (`src/runtime/network/`);
 # `sink` sends the companion's WebSocket frames.
 futures-util = { version = "0.3", default-features = false, features = ["alloc", "sink"] }

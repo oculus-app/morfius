@@ -111,6 +111,11 @@ pub(crate) fn workbook() -> Vec<u8> {
 /// An xlsx whose first sheet, "Marks", is `marks`; shared strings 0–2 are
 /// Name, Mark and Ada, and the second sheet is empty.
 fn xlsx(marks: &str) -> Vec<u8> {
+    xlsx_with(marks, &[])
+}
+
+/// [`xlsx`] plus further entries of `len` zero bytes each.
+fn xlsx_with(marks: &str, zeros: &[(String, usize)]) -> Vec<u8> {
     let files: &[(&str, &str)] = &[
         (
             "[Content_Types].xml",
@@ -167,6 +172,13 @@ fn xlsx(marks: &str) -> Vec<u8> {
         out.start_file(*name, options).unwrap();
         out.write_all(body.as_bytes()).unwrap();
     }
+    let block = vec![0u8; 1024 * 1024];
+    for (name, len) in zeros {
+        out.start_file(name.as_str(), options).unwrap();
+        for at in (0..*len).step_by(block.len()) {
+            out.write_all(&block[..block.len().min(len - at)]).unwrap();
+        }
+    }
     out.finish().unwrap().into_inner()
 }
 
@@ -187,6 +199,9 @@ fn a_workbook_becomes_one_section_per_sheet() {
     );
     assert!(super::sections(b"not a workbook").is_err());
 }
+
+const EMPTY_SHEET: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#;
 
 /// A sheet whose only cells are A1 and `far`, as a few-hundred-byte file.
 fn sparse(far: &str, body: &str) -> Vec<u8> {
@@ -227,6 +242,59 @@ fn a_sparse_sheet_is_refused_before_its_grid_is_allocated() {
         text("far.xlsx", &far),
         Err(ParseError::Document { code }) if code == parse::SHEET_UNREADABLE
     ));
+}
+
+/// Rewrites every entry's declared unpacked size, in its local and central
+/// headers, to 10 bytes.
+fn understate_sizes(zip: &mut [u8]) {
+    for at in 0..zip.len().saturating_sub(30) {
+        let field = match &zip[at..at + 4] {
+            b"PK\x03\x04" => at + 22,
+            b"PK\x01\x02" => at + 24,
+            _ => continue,
+        };
+        zip[field..field + 4].copy_from_slice(&10u32.to_le_bytes());
+    }
+}
+
+#[test]
+fn a_workbook_that_unpacks_past_the_total_is_refused_whatever_it_declares() {
+    // Each entry stays under the size the ratio is judged from, so it is the
+    // total that refuses.
+    let zeros: Vec<(String, usize)> = (0..17)
+        .map(|i| (format!("xl/media/{i}.bin"), 16 * 1024 * 1024))
+        .collect();
+    let mut bomb = xlsx_with(EMPTY_SHEET, &zeros);
+    assert!(
+        bomb.len() < 400_000,
+        "the fixture stays small: {}",
+        bomb.len()
+    );
+    let error = sections(&bomb).unwrap_err();
+    assert_eq!(
+        error,
+        "the workbook is over 256 MB unpacked, past the limit"
+    );
+    understate_sizes(&mut bomb);
+    assert_eq!(sections(&bomb).unwrap_err(), error);
+    assert!(matches!(
+        text("bomb.xlsx", &bomb),
+        Err(ParseError::Document { code }) if code == parse::SHEET_UNREADABLE
+    ));
+}
+
+#[test]
+fn an_entry_with_an_absurd_ratio_or_too_many_entries_is_refused() {
+    let dense = xlsx_with(EMPTY_SHEET, &[("xl/a.bin".into(), 17 * 1024 * 1024)]);
+    let error = sections(&dense).unwrap_err();
+    assert!(
+        error.starts_with("xl/a.bin unpacks to over 200 times"),
+        "{error}"
+    );
+
+    let many: Vec<(String, usize)> = (0..10_000).map(|i| (format!("x/{i}"), 0)).collect();
+    let error = sections(&xlsx_with(EMPTY_SHEET, &many)).unwrap_err();
+    assert!(error.contains("past the 10000-file limit"), "{error}");
 }
 
 #[test]

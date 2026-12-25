@@ -8,6 +8,7 @@
 //! nothing is embedded: a table has no page image worth ranking.
 //! See `docs/parsing.md`.
 
+mod archive;
 mod convert;
 mod csv;
 mod db;
