@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowsClockwise, WarningCircle } from "@phosphor-icons/react";
 
-import { DataFlowList } from "@/components/privacy/DataFlowList";
+import { DataFlowTable } from "@/components/privacy/DataFlowTable";
 import { UpdateRow } from "@/components/settings/about/UpdateRow";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,7 +17,7 @@ import {
   WHEN_USED,
 } from "@/lib/privacy/dataFlows";
 
-/** Settings → About & Licenses: the version and its updates, Oculus's license,
+/** Settings → About & Licenses: the version and its updates, Morfius's license,
  *  where data goes, and the third-party notices bundled beside the app. */
 export default function SettingsAboutPage() {
   const [about, setAbout] = useState<About | null>(null);
@@ -35,7 +35,7 @@ export default function SettingsAboutPage() {
   return (
     <>
       <Section title="Version">
-        <StatRow label="Oculus" value={about?.version ?? (error ? "—" : "…")} />
+        <StatRow label="Morfius" value={about?.version ?? (error ? "—" : "…")} />
         <UpdateRow />
       </Section>
 
@@ -56,7 +56,7 @@ export default function SettingsAboutPage() {
       <Separator className="my-7" />
 
       <Section title="Where your data goes" description={`${NO_OCULUS_SERVER} ${WHEN_USED}`}>
-        <DataFlowList />
+        <DataFlowTable />
         <p className="mt-4 text-xs/relaxed text-muted-foreground">{ACADEMIC_INTEGRITY}</p>
         <p className="mt-2 text-xs/relaxed text-muted-foreground">{COURSE_MATERIALS}</p>
         <p className="mt-2 text-xs/relaxed text-muted-foreground">{AGE_REQUIREMENT}</p>
@@ -64,15 +64,15 @@ export default function SettingsAboutPage() {
 
       <Separator className="my-7" />
 
-      <Section title="License" description="Oculus is licensed under the Apache License 2.0.">
-        <LicenseText label="Oculus license" text={about?.license} failed={error !== null} />
+      <Section title="License" description="Morfius is licensed under the Apache License 2.0.">
+        <LicenseText label="Morfius license" text={about?.license} failed={error !== null} />
       </Section>
 
       <Separator className="my-7" />
 
       <Section
         title="Third-party notices"
-        description="The fonts, programs and libraries bundled with Oculus, and their licenses. The same text ships beside the app as THIRD-PARTY-NOTICES.txt."
+        description="The fonts, programs and libraries bundled with Morfius, and their licenses. The same text ships beside the app as THIRD-PARTY-NOTICES.txt."
       >
         <LicenseText label="Third-party notices" text={about?.notices} failed={error !== null} />
       </Section>

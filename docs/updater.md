@@ -59,7 +59,7 @@ that needs care in Rust: stopping what the app started before the process ends.
   `install`.
 - **Nothing in Settings makes a billed call**: this is a request to GitHub for
   a small JSON file. It is listed in Settings → About's data flows (and the
-  README) as "Oculus updates": nothing of the student's is sent, and the
+  README) as "Morfius updates": nothing of the student's is sent, and the
   download starts only on Install.
 
 ## A release is signed twice, by two keys

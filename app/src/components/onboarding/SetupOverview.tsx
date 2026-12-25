@@ -3,14 +3,14 @@ import type { StepId } from "@/lib/onboarding/steps";
 import { cn } from "@/lib/utils";
 import { SETUP_STEPS, STEP_META } from "./stepMeta";
 
-/** The three setup steps as tiles: Welcome previews them; Done passes
- *  `skipped` and each tile says whether it was set up or skipped. */
-export function SetupOverview({ skipped }: { skipped?: readonly StepId[] }) {
+/** Done's three setup steps as tiles, each saying whether it was set up or
+ *  skipped. */
+export function SetupOverview({ skipped }: { skipped: readonly StepId[] }) {
   return (
     <ul className="grid grid-cols-3 gap-3">
       {SETUP_STEPS.map((step) => {
         const { label, icon: StepIcon, blurb } = STEP_META[step];
-        const status = skipped ? (skipped.includes(step) ? "skipped" : "done") : null;
+        const status = skipped.includes(step) ? "skipped" : "done";
         return (
           <li
             key={step}

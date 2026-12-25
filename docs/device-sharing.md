@@ -354,12 +354,10 @@ runs. `app/src/lib/sharing/` is desktop-only (it calls Tauri), and
   skips without swift.
 - **Stop asks inline**, in the dialog and in Settings; Escape cancels the
   question before it closes the dialog.
-- **The dialog and Settings say the connection is not encrypted.** The share
-  dialog's limits (`ShareLimits` in `ShareDialogBody.tsx`) and Settings →
-  Device sharing (`SharingSettingsView.tsx`) both say sharing works on the same
-  network or a VPN over unencrypted HTTP and WebSocket, so others on that
-  network could see the drawing and its link, and that campus, public and
-  guest Wi‑Fi often keep devices apart.
+- **The dialog and Settings say who can edit and that nothing is encrypted.**
+  Both draw `ShareWarnings`: that anyone with the link can edit until sharing
+  stops leads, "Not encrypted" stays in view, and *Network details* folds the
+  HTTP/WebSocket, VPN, campus Wi‑Fi and address notes.
 - **Settings → Device sharing** says what sharing is and is not, and lists the
   live shares from the event: the drawing's title from its open session, the
   device count, the addresses folded (the event's bare endpoints, so no link

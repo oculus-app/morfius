@@ -73,8 +73,15 @@ test("the page shows the version, the data flows and both licence texts", async 
   const text = el.textContent ?? "";
   expect(calls).toEqual(["app_about"]);
   expect(text).toContain("1.2.3");
-  expect(text).toContain("MinerU cloud (in the PRC)");
-  expect(text).toContain("Calendar links you subscribe to");
+  expect(text).toContain("MinerU cloud (PRC)");
+  expect(text).not.toContain("cdn-mineru.openxlab.org.cn");
+  // A row opens onto the full wording.
+  const row = [...el.querySelectorAll("button")].find((b) => b.textContent?.includes("MinerU cloud"));
+  await act(async () => {
+    row!.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+  });
+  expect(el.textContent).toContain("MinerU cloud (in the PRC)");
+  expect(el.textContent).toContain("cdn-mineru.openxlab.org.cn");
   const texts = [...el.querySelectorAll("pre")];
   expect(texts.map((pre) => pre.textContent)).toEqual(["Apache License TEXT", "THIRD-PARTY NOTICES TEXT"]);
   expect(texts.every((pre) => pre.hasAttribute("data-selectable") && pre.getAttribute("tabindex") === "0")).toBe(true);

@@ -225,8 +225,8 @@ Voyage's terms give it a worldwide, perpetual, irrevocable licence to what is
 sent, including to train its models, unless the account opts out, and opting out
 needs a payment method on file. What is sent is page images and search queries,
 so before the first embed the student must tick that they opted out
-(`VoyageOptOut`, in onboarding's Voyage row and Settings → Search index; the
-copy is `voyageCopy.ts`). The tick is `voyageOptOutConfirmedAt` in the `embed`
+(`VoyageOptOut`, in onboarding's Voyage row, folded under one line, and Settings
+→ Search index; the copy is `voyageCopy.ts`). The tick is `voyageOptOutConfirmedAt` in the `embed`
 settings row, written by `embed_set_voyage_opt_out` and surfaced as
 `voyage_opt_out_confirmed` in `embed_settings`. Oculus cannot check it with
 Voyage; it records that the student said so.
