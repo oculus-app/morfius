@@ -79,8 +79,10 @@ pub async fn undo(pool: &SqlitePool, id: &str) -> Result<Proposal, String> {
 pub async fn undo_in(pool: &SqlitePool, root: &Path, id: &str) -> Result<Proposal, String> {
     let (item, block) = state::key(id)?;
     let mut tx = pool.begin().await.map_err(|e| e.to_string())?;
+    // Write first: no deferred read-to-write upgrade can race another view.
+    // Undoing cheat entries returns the card to its proposal, ready to Add again.
     let kind: String = sqlx::query_scalar(
-        "SELECT kind FROM chat_proposals WHERE item_id=?1 AND block=?2 AND status='created'",
+        "UPDATE chat_proposals SET status=CASE kind WHEN 'NewCheatNotes' THEN 'pending' ELSE 'undone' END,updated_at=datetime('now') WHERE item_id=?1 AND block=?2 AND status='created' RETURNING kind",
     )
     .bind(item)
     .bind(block)
@@ -88,11 +90,7 @@ pub async fn undo_in(pool: &SqlitePool, root: &Path, id: &str) -> Result<Proposa
     .await
     .map_err(|e| e.to_string())?
     .ok_or("only a created proposal can be undone")?;
-    // Undoing cheat entries returns the card to its proposal, ready to Add again.
     let cheats = kind == "NewCheatNotes";
-    sqlx::query("UPDATE chat_proposals SET status=?3,updated_at=datetime('now') WHERE item_id=?1 AND block=?2")
-        .bind(item).bind(block).bind(if cheats { "pending" } else { "undone" })
-        .execute(&mut *tx).await.map_err(|e| e.to_string())?;
     let mut changes = journal::changes(&mut tx, id).await?;
     if changes.is_empty() {
         return Err("this proposal has no reversible changes".into());
