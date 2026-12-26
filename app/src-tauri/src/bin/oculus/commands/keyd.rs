@@ -58,7 +58,7 @@ impl Ctx {
 
         let registration = if cfg!(windows) { "broker" } else { "agent" };
         let install_advice = if cfg!(windows) {
-            "not installed — open Oculus"
+            "not installed — open Morfius"
         } else {
             "not installed — run `oculus keyd install`"
         };
@@ -71,7 +71,7 @@ impl Ctx {
             if cfg!(windows) { "resident" } else { "launchd" },
             match (cfg!(windows), s.loaded) {
                 (true, true) => paint("running", GREEN),
-                (true, false) => paint("not running — open Oculus", YELLOW),
+                (true, false) => paint("not running — open Morfius", YELLOW),
                 (false, true) => paint("loaded", GREEN),
                 (false, false) => paint("not loaded", YELLOW),
             }
@@ -87,7 +87,7 @@ impl Ctx {
                 } else {
                     paint(
                         if cfg!(windows) {
-                            "differs from installed — open Oculus to update it"
+                            "differs from installed — open Morfius to update it"
                         } else {
                             "differs from installed — `oculus keyd install` takes it"
                         },

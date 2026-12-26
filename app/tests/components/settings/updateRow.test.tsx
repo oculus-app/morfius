@@ -87,7 +87,7 @@ test("before any answer it offers Check for updates, which asks once", async () 
   expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Check for updates"]);
   await press("Check for updates");
   expect(calls).toEqual(["check"]);
-  expect(el.textContent).toContain("Oculus is up to date.");
+  expect(el.textContent).toContain("Morfius is up to date.");
   await unmount();
 });
 
@@ -98,7 +98,7 @@ test("a newer release shows its version, date and notes, and installs on request
   expect(notes?.textContent).toBe("Terms updated.");
   expect(notes?.hasAttribute("data-selectable")).toBe(true);
   expect(notes?.getAttribute("tabindex")).toBe("0");
-  expect(el.textContent).toContain("Installing restarts Oculus");
+  expect(el.textContent).toContain("Installing restarts Morfius");
   expect(buttons().map((b) => b.textContent?.trim())).toEqual(["Install and restart", "Check for updates"]);
   await press("Install and restart");
   expect(calls).toEqual(["install"]);

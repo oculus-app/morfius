@@ -53,9 +53,9 @@ export default function ThemesPage() {
   const selected = name ? (themes.themes.find((t) => t.name === name) ?? null) : null;
   const names = themes.themes.map((t) => t.name);
   useEffect(() => {
-    document.title = name ? `${name} · Oculus` : "Themes · Oculus";
+    document.title = name ? `${name} · Morfius` : "Themes · Morfius";
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [name]);
 

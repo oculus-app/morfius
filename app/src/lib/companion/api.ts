@@ -30,7 +30,7 @@ const fallback = (code: ShareErrorCode, noun: string): string | undefined => ({
   "not-found": `This ${noun} is no longer shared.`,
   gone: `This ${noun} is no longer shared.`,
   "session-ended": `This ${noun} is no longer shared.`,
-  "external-edit": `The ${noun} changed on the Mac outside Oculus. Saving resumes once it is resolved there.`,
+  "external-edit": `The ${noun} changed on the Mac outside Morfius. Saving resumes once it is resolved there.`,
   "too-large": "This change is too large to share.",
   server: "The Mac could not save this change.",
 } as Partial<Record<ShareErrorCode, string>>)[code];

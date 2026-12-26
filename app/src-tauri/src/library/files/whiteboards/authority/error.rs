@@ -57,7 +57,7 @@ impl AuthorityError {
     pub fn external(noun: &str) -> Self {
         Self::new(
             Code::ExternalEdit,
-            format!("The {noun} file changed outside Oculus. Choose which version to keep."),
+            format!("The {noun} file changed outside Morfius. Choose which version to keep."),
         )
     }
 }

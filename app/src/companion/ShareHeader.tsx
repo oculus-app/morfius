@@ -32,7 +32,7 @@ export function ShareHeader({ state, onDownloadDraft, onRetry }: { state: ShareC
   const offerRetry = status === "reconnecting" || status === "offline-unsaved" || status === "paused";
   return <header className="flex h-9 shrink-0 items-center gap-2 px-1">
     <div className="mr-auto flex min-w-0 items-center gap-2">
-      <h1 className="font-display text-[15px] font-semibold tracking-tight">Oculus</h1>
+      <h1 className="font-display text-[15px] font-semibold tracking-tight">Morfius</h1>
       <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-border-subtle bg-card px-3 py-1 text-xs" role="status" aria-live="polite">
         <span className={cn("size-2 shrink-0 rounded-full", DOT[status])} aria-hidden />
         <span className="truncate">{LABEL[status]}</span>

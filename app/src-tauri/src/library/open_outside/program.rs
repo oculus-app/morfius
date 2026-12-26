@@ -121,10 +121,10 @@ pub fn refuse_program(shown: &Path, file: &Path) -> Result<(), String> {
         }
         _ => None,
     });
-    let refused = |what: &str| Err(format!("{name} {what}, so Oculus will not open it."));
+    let refused = |what: &str| Err(format!("{name} {what}, so Morfius will not open it."));
     if let Some(bundle) = bundle {
         return Err(format!(
-            "{name} is inside the app {bundle}, so Oculus will not open it."
+            "{name} is inside the app {bundle}, so Morfius will not open it."
         ));
     }
     if extension

@@ -61,7 +61,7 @@ pub(crate) enum AuthAction {
     Logout,
     /// Whether the saved session still works
     Status,
-    /// Store the credentials that let Oculus sign in without a browser
+    /// Store the credentials that let Morfius sign in without a browser
     ///
     /// Needs a TOTP factor (Google Authenticator) enrolled and its setup key.
     /// A code cannot be derived from other codes, so the key must come from
@@ -96,15 +96,15 @@ pub(crate) enum AuthAction {
 
 #[derive(Subcommand)]
 pub(crate) enum KeydAction {
-    /// Install oculus-keyd on macOS; on Windows, open Oculus to start it
+    /// Install oculus-keyd on macOS; on Windows, open Morfius to start it
     ///
-    /// On macOS, a keyd whose signed helper app is nested in Oculus is
+    /// On macOS, a keyd whose signed helper app is nested in Morfius is
     /// registered in place; any other has its helper app copied to `bin/`
     /// in the data dir first. Its LaunchAgent never points into a build tree.
     /// Loading it reads no stored key.
     ///
     /// On Windows, only the GUI starts the resident broker. This command
-    /// cannot activate it; open Oculus instead.
+    /// cannot activate it; open Morfius instead.
     Install {
         /// The signed keyd to install on macOS: its helper app or executable
         /// inside it. Defaults to this binary's bundled keyd, or, in a debug
@@ -119,7 +119,7 @@ pub(crate) enum KeydAction {
     /// Whether keyd is registered, current and answering
     ///
     /// Sends keyd a `ping`. On macOS, this starts it if launchd has it loaded.
-    /// On Windows, it only checks the existing resident broker; open Oculus
+    /// On Windows, it only checks the existing resident broker; open Morfius
     /// to start it. Never reads or prints a stored key.
     Status,
     /// Stop keyd and remove its registration and stamp

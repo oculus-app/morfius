@@ -2,7 +2,7 @@
 //! no `dev` feature, so keyd admits only executables inside the app its helper
 //! is nested in, and only while that app's seal verifies. The test lays out
 //! `Oculus.app` the way the release does (`Contents/MacOS/{app,oculus}`, keyd
-//! in `Contents/Helpers/Oculus Helper.app`), signs it inside-out with the
+//! in `Contents/Helpers/Morfius Helper.app`), signs it inside-out with the
 //! hardened runtime, starts the bundled keyd through its debug-only
 //! `serve-local`, and connects from copies of this very test binary placed
 //! inside and outside it.
@@ -127,7 +127,7 @@ fn bundle() -> Scratch {
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>app</string>
 <key>CFBundleIdentifier</key><string>com.tchan.oculus.bundle-test</string>
-<key>CFBundleName</key><string>Oculus</string>
+<key>CFBundleName</key><string>Morfius</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 </dict></plist>"#,
     )

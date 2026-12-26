@@ -1,4 +1,4 @@
-# Oculus
+# Oculus (the product is Morfius)
 
 `docs/index.md` is the map — read the page for your area before searching
 source. This file is only the rules; the reasons behind them live in `docs/`.
@@ -35,10 +35,14 @@ source. This file is only the rules; the reasons behind them live in `docs/`.
 
 ## Rules
 
+- The product is **Morfius**: user-visible text, window and bundle names,
+  permission prompts and anything sent to a server say Morfius, never Oculus.
+  The repo, the `oculus` CLI, `com.tchan.oculus`, the data folder and
+  `oculus.db` keep the old name. (`docs/architecture.md`)
 - No work in hidden WebViews — scraping lives in Rust. (`docs/architecture.md`)
 - Canvas auth is the session cookie; API tokens are disabled by the
   university. (`docs/auth.md`)
-- Oculus works at any university. App code never names a university's host
+- Morfius works at any university. App code never names a university's host
   or one region of a regional service (Echo360, Ed): it reads the institution
   profile, and what a launch learns is saved to it. UniMelb is a test fixture
   and the profile for pre-profile installs, nothing more;

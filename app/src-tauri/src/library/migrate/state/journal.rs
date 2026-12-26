@@ -92,7 +92,7 @@ pub fn load(data_dir: &Path) -> Result<Journal, String> {
         serde_json::from_slice(&raw).map_err(|e| format!("read {}: {e}", path.display()))?;
     if journal.format != FORMAT {
         return Err(format!(
-            "{} is from another version of Oculus (format {})",
+            "{} is from another version of Morfius (format {})",
             path.display(),
             journal.format
         ));

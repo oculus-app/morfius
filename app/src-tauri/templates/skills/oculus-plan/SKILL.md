@@ -1,11 +1,11 @@
 ---
 name: oculus-plan
-description: Proposes projects, tasks, tags, calendar events and notes as editable confirmation cards in an Oculus chat. Use for planning work, breaking down an assignment, changing due dates, finishing or refiling tasks, scheduling study blocks, writing a note, or proposing sync, parse, transcription, lecture or download jobs.
+description: Proposes projects, tasks, tags, calendar events and notes as editable confirmation cards in a Morfius chat. Use for planning work, breaking down an assignment, changing due dates, finishing or refiling tasks, scheduling study blocks, writing a note, or proposing sync, parse, transcription, lecture or download jobs.
 ---
 
 # Planning with confirmation cards
 
-Follow the Oculus chat instructions for confirmation policy and output
+Follow the Morfius chat instructions for confirmation policy and output
 placement. This skill owns planning workflows and how to amend pending cards;
 `oculus-ui` owns OpenUI syntax, positional signatures and permitted fields.
 Read it before writing a card. Keep prose to a line; do not repeat its rows.

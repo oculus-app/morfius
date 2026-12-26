@@ -37,7 +37,7 @@ export function NeverSignInAgain() {
         <div className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface/40 p-4">
           <div className="flex flex-col gap-1.5 text-xs/relaxed text-muted-foreground">
             <p>
-              When your session runs out, Oculus signs in for you with your username, password
+              When your session runs out, Morfius signs in for you with your username, password
               and authenticator key, kept in the macOS keychain.
             </p>
             <p>

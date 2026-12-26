@@ -186,7 +186,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   page("skills", ["ai", "skill", "skills", "mcp", "servers", "plugins", "connectors", "SKILL.md", "slash", "commands", "instructions", "tools", "switch", "turn off", "disable", "enable", "off"]),
   // The page's tabs and groups; a result switches to its tab (and a group's pill).
   ...section("skills", "Skills", ["skill", "slash", "SKILL.md", "instructions", "commands", "turn off a skill", "disable skill", "enable skill"]),
-  ...section("skills", "Oculus skills", ["built in", "app"]),
+  ...section("skills", "Morfius skills", ["built in", "app"]),
   ...section("skills", "Personal skills", ["home", "~/.claude/skills", "~/.agents/skills", "~/.codex/skills", "your own"]),
   ...section("skills", "Plugins", ["plugin", "bundle", "marketplace", "hooks", "bundled skills", "bundled servers", "turn off a plugin", "disable plugin"]),
   ...section("skills", "MCP servers", ["mcp", "server", "model context protocol", "connector", "tools", "command", "remote", "turn off a server", "disable server", "enable server"]),

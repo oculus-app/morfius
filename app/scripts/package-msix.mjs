@@ -97,7 +97,7 @@ export function stageMsix({
   for (const file of ["FFMPEG-LICENSE.txt", "FFMPEG-README.txt"]) {
     if (!existsSync(join(distributionDir, file))) throw new Error(`Missing ffmpeg distribution notice: ${file}`);
   }
-  if (!existsSync(licensePath)) throw new Error(`Missing Oculus license: ${licensePath}`);
+  if (!existsSync(licensePath)) throw new Error(`Missing Morfius license: ${licensePath}`);
   if (!existsSync(noticesPath)) throw new Error(`Missing third-party notices: ${noticesPath}`);
   if (!existsSync(join(assetsDir, "StoreLogo.scale-100.png"))) throw new Error(`Missing MSIX logos in ${assetsDir}; run bun run icons:windows`);
   const manifest = renderManifest(template, identity);
@@ -159,7 +159,7 @@ export function main(env = process.env, args = process.argv.slice(2)) {
   const content = join(out, "content");
   stageMsix({ content, release, binaries: join(rust, "binaries"), distributionDir: distribution, assetsDir: join(rust, "windows", "Assets"),
     template: readFileSync(join(rust, "windows", "AppxManifest.xml"), "utf8"), identity });
-  const packaged = join(out, `Oculus_${identity.VERSION}_x64.msix`);
+  const packaged = join(out, `Morfius_${identity.VERSION}_x64.msix`);
   const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", join(app, "scripts", "package-msix.ps1"),
     "-ContentDir", content, "-OutputPath", packaged], { stdio: "inherit" });
   if (result.error) throw result.error;

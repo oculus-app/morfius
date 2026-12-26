@@ -22,7 +22,7 @@ impl Archive {
         let file = File::open(path).map_err(|e| format!("The book can't be opened: {e}."))?;
         zip::ZipArchive::new(BufReader::new(file))
             .map(Archive)
-            .map_err(|e| format!("This isn't an EPUB Oculus can read: {e}."))
+            .map_err(|e| format!("This isn't an EPUB Morfius can read: {e}."))
     }
 
     /// The bytes of `name`, `None` when the book has no such file or it is

@@ -29,7 +29,7 @@ export function openNotebookContext(): string | null {
   if (!notebooks.length) return null;
   const lines = notebooks.map(n => `- “${n.title}”, page ${n.page} of ${n.pages} in view: \`oculus read ${quoted(n.path)}\``);
   return [
-    notebooks.length === 1 ? 'The student has a notebook open in Oculus, where they write their working by hand:' : 'The student has these notebooks open in Oculus, where they write their working by hand (the first was used last):',
+    notebooks.length === 1 ? 'The student has a notebook open in Morfius, where they write their working by hand:' : 'The student has these notebooks open in Morfius, where they write their working by hand (the first was used last):',
     ...lines,
     'That command lists the notebook\'s page pictures, redrawn a few seconds after each stroke. Open the page you need with your image tool and respond to what is written there; if they ask about "my working", "my solution" or "the whiteboard", this is it.',
   ].join('\n');

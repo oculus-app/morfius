@@ -7,7 +7,7 @@
 and is listed once here rather than repeated in each section.
 
 ```
-Sync Canvas subjects and lectures into your local Oculus library
+Sync Canvas subjects and lectures into your local Morfius library
 
 Usage: oculus [OPTIONS] [COMMAND]
 
@@ -174,7 +174,7 @@ Install, inspect or remove oculus-keyd, the credential broker
 Usage: oculus keyd <COMMAND>
 
 Commands:
-  install    Install oculus-keyd on macOS; on Windows, open Oculus to start it
+  install    Install oculus-keyd on macOS; on Windows, open Morfius to start it
   status     Whether keyd is registered, current and answering
   uninstall  Stop keyd and remove its registration and stamp
   help       Print this message or the help of the given subcommand(s)
@@ -187,14 +187,14 @@ Options:
 ### `oculus keyd install`
 
 ```
-Install oculus-keyd on macOS; on Windows, open Oculus to start it
+Install oculus-keyd on macOS; on Windows, open Morfius to start it
 
-On macOS, a keyd whose signed helper app is nested in Oculus is registered in place; any
-other has its helper app copied to `bin/` in the data dir first. Its LaunchAgent never
-points into a build tree. Loading it reads no stored key.
+On macOS, a keyd whose signed helper app is nested in Morfius is registered in place;
+any other has its helper app copied to `bin/` in the data dir first. Its LaunchAgent
+never points into a build tree. Loading it reads no stored key.
 
 On Windows, only the GUI starts the resident broker. This command cannot activate it;
-open Oculus instead.
+open Morfius instead.
 
 Usage: oculus keyd install [OPTIONS]
 
@@ -218,8 +218,8 @@ Options:
 Whether keyd is registered, current and answering
 
 Sends keyd a `ping`. On macOS, this starts it if launchd has it loaded. On Windows, it
-only checks the existing resident broker; open Oculus to start it. Never reads or prints
-a stored key.
+only checks the existing resident broker; open Morfius to start it. Never reads or
+prints a stored key.
 
 Usage: oculus keyd status
 

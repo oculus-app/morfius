@@ -158,27 +158,30 @@ fn candidate(title: &str, writable: bool, mapped_events: usize) -> AdoptCandidat
 fn a_calendar_with_a_new_identifier_is_adopted_by_title_and_mapped_events() {
     let cands = [
         candidate("Work", true, 9),
-        candidate("Oculus", false, 7),
-        candidate("Oculus", true, 0),
-        candidate("Oculus", true, 3),
+        candidate("Morfius", false, 7),
+        candidate("Morfius", true, 0),
+        candidate("Morfius", true, 3),
     ];
-    assert_eq!(pick_adoptable(&cands, "Oculus", 5), Some(3));
-    assert_eq!(pick_adoptable(&cands, "Oculus", 0), Some(3));
+    assert_eq!(pick_adoptable(&cands, &["Morfius"], 5), Some(3));
+    assert_eq!(pick_adoptable(&cands, &["Morfius"], 0), Some(3));
     // A row with no mapped events adopts a same-titled calendar as it is.
-    assert_eq!(pick_adoptable(&cands[..3], "Oculus", 0), Some(2));
-    let ties = [candidate("Oculus", true, 0), candidate(" Oculus ", true, 0)];
-    assert_eq!(pick_adoptable(&ties, "Oculus", 0), Some(0));
-    assert_eq!(pick_adoptable(&cands[..2], "Oculus", 0), None);
+    assert_eq!(pick_adoptable(&cands[..3], &["Morfius"], 0), Some(2));
+    let ties = [
+        candidate("Morfius", true, 0),
+        candidate(" Morfius ", true, 0),
+    ];
+    assert_eq!(pick_adoptable(&ties, &["Morfius"], 0), Some(0));
+    assert_eq!(pick_adoptable(&cands[..2], &["Morfius"], 0), None);
 }
 
 #[test]
 fn a_row_with_mapped_events_never_adopts_a_same_titled_calendar_holding_none() {
     // An Oculus left in Calendar by a turn-off without access, beside the
     // one made since, which is now gone.
-    let stale = [candidate("Work", true, 4), candidate("Oculus", true, 0)];
-    assert_eq!(pick_adoptable(&stale, "Oculus", 3), None);
-    let both = [candidate("Oculus", true, 0), candidate("Oculus", true, 1)];
-    assert_eq!(pick_adoptable(&both, "Oculus", 3), Some(1));
+    let stale = [candidate("Work", true, 4), candidate("Morfius", true, 0)];
+    assert_eq!(pick_adoptable(&stale, &["Morfius"], 3), None);
+    let both = [candidate("Morfius", true, 0), candidate("Morfius", true, 1)];
+    assert_eq!(pick_adoptable(&both, &["Morfius"], 3), Some(1));
 }
 
 const SLOTS: [ExportSlot; 3] = [ExportSlot::Own, ExportSlot::Classes, ExportSlot::Deadlines];
@@ -186,7 +189,7 @@ const SLOTS: [ExportSlot; 3] = [ExportSlot::Own, ExportSlot::Classes, ExportSlot
 #[test]
 fn each_slot_has_its_title_and_tag_palette_colour() {
     let titles: Vec<_> = SLOTS.iter().map(|s| s.title()).collect();
-    assert_eq!(titles, ["Oculus", "Oculus Classes", "Oculus Deadlines"]);
+    assert_eq!(titles, ["Morfius", "Morfius Classes", "Morfius Deadlines"]);
     // indigo, teal and rose in `styles/colors.css` and `macColor.ts`.
     let hex = |s: ExportSlot| {
         let (r, g, b) = s.rgb();
@@ -201,18 +204,18 @@ fn each_slot_has_its_title_and_tag_palette_colour() {
 #[test]
 fn each_slot_adopts_only_a_calendar_with_exactly_its_title() {
     let cands = [
-        candidate("Oculus Classes", true, 5),
-        candidate("Oculus Deadlines", true, 4),
-        candidate("Oculus", true, 0),
-        candidate("Oculus Classes (old)", true, 9),
+        candidate("Morfius Classes", true, 5),
+        candidate("Morfius Deadlines", true, 4),
+        candidate("Morfius", true, 0),
+        candidate("Morfius Classes (old)", true, 9),
     ];
     let picked: Vec<_> = SLOTS
         .iter()
-        .map(|s| pick_adoptable(&cands, s.title(), 0))
+        .map(|s| pick_adoptable(&cands, &[s.title()], 0))
         .collect();
     assert_eq!(picked, [Some(2), Some(0), Some(1)]);
     assert_eq!(
-        pick_adoptable(&cands[..2], ExportSlot::Own.title(), 0),
+        pick_adoptable(&cands[..2], &[ExportSlot::Own.title()], 0),
         None
     );
 }
@@ -309,4 +312,17 @@ fn a_turn_off_matches_known_events_only_inside_its_own_calendar() {
         plan_turn_off(&shared, &refs, "cal-classes"),
         TurnOffPlan::RemoveCalendar
     );
+}
+
+#[test]
+fn a_calendar_made_under_the_old_name_is_still_adopted() {
+    let cands = [
+        candidate("Oculus Classes", true, 2),
+        candidate("Morfius Classes", true, 0),
+    ];
+    let slot = ExportSlot::Classes;
+    let titles = [slot.title(), slot.legacy_title()];
+    assert_eq!(titles, ["Morfius Classes", "Oculus Classes"]);
+    assert_eq!(pick_adoptable(&cands, &titles, 2), Some(0));
+    assert_eq!(pick_adoptable(&cands, &[slot.title()], 2), None);
 }

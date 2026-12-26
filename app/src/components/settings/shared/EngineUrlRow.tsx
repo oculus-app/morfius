@@ -80,7 +80,7 @@ export function EngineUrlRow({ url, settings, label, ariaLabel, sends }: Props) 
             <DialogDescription asChild>
               <div className="space-y-2.5">
                 <p>
-                  Oculus will send {sends} to <span className="font-medium text-foreground">{host}</span>
+                  Morfius will send {sends} to <span className="font-medium text-foreground">{host}</span>
                   . It is not on this computer.
                 </p>
                 <p>

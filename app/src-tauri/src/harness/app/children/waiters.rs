@@ -77,6 +77,6 @@ pub(in crate::harness) async fn wait_on(
         }
         woken
             .await
-            .map_err(|_| "Oculus stopped waiting for the subagent.".to_string())?;
+            .map_err(|_| "Morfius stopped waiting for the subagent.".to_string())?;
     }
 }

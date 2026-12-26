@@ -30,7 +30,7 @@ pub(crate) use widget::*;
 #[command(
     name = "oculus",
     version,
-    about = "Sync Canvas subjects and lectures into your local Oculus library"
+    about = "Sync Canvas subjects and lectures into your local Morfius library"
 )]
 pub(crate) struct Cli {
     /// Print machine-readable JSON instead of formatted text

@@ -213,22 +213,22 @@ jobs:
         run: |
           apps=(macos/*.app)
           dmgs=(dmg/*.dmg)
-          out="$RUNNER_TEMP/oculus-macos"
+          out="$RUNNER_TEMP/morfius-macos"
           mkdir -p "$out"
           cp "${dmgs[0]}" "$out/"
           # The .app Tauri tarred for the updater, and the signature the app
           # checks it against (createUpdaterArtifacts).
           tarballs=(macos/*.app.tar.gz)
           [ ${#tarballs[@]} -eq 1 ] && [ -f "${tarballs[0]}" ] && [ -f "${tarballs[0]}.sig" ] || { echo "::error::expected one signed updater tarball, found: ${tarballs[*]}"; exit 1; }
-          cp "${tarballs[0]}" "$out/Oculus_${APP_VERSION}_aarch64.app.tar.gz"
-          cp "${tarballs[0]}.sig" "$out/Oculus_${APP_VERSION}_aarch64.app.tar.gz.sig"
+          cp "${tarballs[0]}" "$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz"
+          cp "${tarballs[0]}.sig" "$out/Morfius_${APP_VERSION}_aarch64.app.tar.gz.sig"
 
       - name: Retain the macOS bundle
         uses: actions/upload-artifact@v4
         with:
-          name: oculus-macos
+          name: morfius-macos
           if-no-files-found: error
-          path: ${{ runner.temp }}/oculus-macos/*
+          path: ${{ runner.temp }}/morfius-macos/*
 
       # The draft prerelease tagged v<version> on this commit, which the
       # Windows attachment job adds to; a rerun replaces its macOS files.
@@ -241,12 +241,12 @@ jobs:
           APP_VERSION: ${{ steps.tauri.outputs.appVersion }}
         run: |
           tag="v$APP_VERSION"
-          assets=("$RUNNER_TEMP"/oculus-macos/*)
+          assets=("$RUNNER_TEMP"/morfius-macos/*)
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${assets[@]}" --clobber
           else
             gh release create "$tag" "${assets[@]}" --draft --prerelease \
-              --target "$GITHUB_SHA" --title "Oculus $tag" --generate-notes
+              --target "$GITHUB_SHA" --title "Morfius $tag" --generate-notes
           fi
 
       - name: Remove the signing keychain and API key
@@ -327,7 +327,7 @@ jobs:
       - name: Retain the Windows installer and distribution notices
         uses: actions/upload-artifact@v4
         with:
-          name: oculus-windows-x64
+          name: morfius-windows-x64
           if-no-files-found: error
           path: |
             app/src-tauri/target/release/bundle/nsis/*.exe
@@ -345,7 +345,7 @@ jobs:
         if: steps.store.outputs.msix_enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: oculus-store-x64
+          name: morfius-store-x64
           if-no-files-found: error
           path: app/src-tauri/target/release/bundle/msix/*.msix
 
@@ -361,7 +361,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
-          name: oculus-windows-x64
+          name: morfius-windows-x64
           path: windows-artifacts
       # The installer's ffmpeg comes from the release fetch-ffmpeg.mjs names;
       # its upstream source tarballs travel with the installer too.

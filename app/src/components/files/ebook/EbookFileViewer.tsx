@@ -35,10 +35,10 @@ export function EbookFileViewer({ path, name, actions }: { path: string; name: s
   }, [setMeta, book, name]);
 
   if (!read) return <LoadingFill />;
-  if ("error" in read) return <ViewerNotice title="Oculus can't open this book" reason={read.error} />;
+  if ("error" in read) return <ViewerNotice title="Morfius can't open this book" reason={read.error} />;
   if (read.book.drm) return <NoViewer name={name} source={{ kind: "library", path }} reason={DRM_REASON} />;
   if (!read.book.chapters.length) {
-    return <ViewerNotice title="This book has no chapters Oculus can show" reason={read.book.notes.join(" ") || "Its reading order is empty."} />;
+    return <ViewerNotice title="This book has no chapters Morfius can show" reason={read.book.notes.join(" ") || "Its reading order is empty."} />;
   }
   return <Reader key={path} path={path} book={read.book} actions={actions} />;
 }
@@ -110,7 +110,7 @@ function Reader({ path, book, actions }: { path: string; book: Book; actions?: R
         {!chapter ? (
           <LoadingFill />
         ) : "error" in chapter ? (
-          <ViewerNotice title={`Oculus can't show ${chapters[index].title}`} reason={chapter.error} />
+          <ViewerNotice title={`Morfius can't show ${chapters[index].title}`} reason={chapter.error} />
         ) : (
           <>
             <ChapterFrame

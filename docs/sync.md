@@ -184,13 +184,13 @@ Every request to the university's services — Canvas and Ed through
 oculus-keyd's session routes, the Okta sign-in, Echo360, Ed's LTI walk, file
 CDNs, the institution probe and Canvas-address check, and the in-app
 browser's identity-provider session check — sends one User-Agent: the platform's
-desktop browser string with ` Oculus` appended
+desktop browser string with ` Morfius` appended
 (`keyd_core::user_agent::BROWSER`, `app/keyd/core/src/user_agent.rs`).
 Their sites expect a browser, and the suffix says which client it is. The
 app's direct requests take it from `app/src-tauri/src/sources/http.rs`
 (`get`, `post`, `head`, `agent`); keyd's forward sets it per route
 (`Route::user_agent`), and its cloud routes (Voyage, MinerU, Groq) send
-plain `Oculus` (`user_agent::APP`), as does the oEmbed lookup. That includes the intro fetches: the classroom page and the intro clip a lecture sync measures (`sources/echo360/intro.rs`).
+plain `Morfius` (`user_agent::APP`), as does the oEmbed lookup. That includes the intro fetches: the classroom page and the intro clip a lecture sync measures (`sources/echo360/intro.rs`).
 
 ## The current term is ranked, not compared as text
 
@@ -350,7 +350,7 @@ the output is markdown plus this contract:
   when the class names a kind. A `div` whose inline style has both a real
   border and a background and that holds block elements is an unlabelled
   blockquote; inline styles are otherwise ignored.
-- **Videos Oculus can play become tags**, each with its open tag alone on a
+- **Videos Morfius can play become tags**, each with its open tag alone on a
   line after a blank one (a CommonMark HTML block), splitting any paragraph or
   indented under a list item; a table cell keeps one on one line. Every
   `title` is the iframe's, whitespace-collapsed, and left out when empty or a
@@ -535,7 +535,7 @@ the launch, Bearer and CDN signing are in
 - A variant is byte ranges over one fMP4 its `#EXT-X-MAP` names, so a download
   is two whole-file GETs and `ffmpeg -c copy -movflags +faststart`, no segment
   stitching. A variant whose segments name any other file is refused as a
-  packaging Oculus doesn't support, rather than half-supported.
+  packaging Morfius doesn't support, rather than half-supported.
 - Both streams go through `runtime::stream::copy_to_file` (the same loop as
   `Canvas::download_to`) into `tmp/echo-embeds/<linkId>/` in the data dir,
   which is emptied first and removed on every exit. Only the muxed video and
@@ -554,7 +554,7 @@ the launch, Bearer and CDN signing are in
 Parsing and embedding are PDF-shaped, so Office documents
 (`.pptx/.docx/.ppt/.doc/.ppsx/.pps/.odt/.odp/.rtf`, `paths::OFFICE_EXTS`) are
 kept intact and LibreOffice headless writes `deck.pptx.pdf` beside them
-(`office_to_pdf`; which LibreOffice, and the copy Oculus can download, are in
+(`office_to_pdf`; which LibreOffice, and the copy Morfius can download, are in
 [parsing.md](./parsing.md#office-documents-and-libreoffice)). During a sync,
 the download worker stores the original, reports its `scrape-file` event,
 and queues conversion on a single background FIFO worker
@@ -658,7 +658,7 @@ session (`ed_mark_viewed`, `app/src-tauri/src/sources/ed/views.rs`;
 `webpage` slide not yet `completed` is then completed with a bodyless
 `PUT /lessons/slides/<s>/complete` (`completes_on_open`); a challenge
 (`code`, `jupyter` …) completes through its attempts and a quiz through its
-answers, so neither is sent one, nor is a type Oculus does not know. The
+answers, so neither is sent one, nor is a type Morfius does not know. The
 command answers with the status Ed now holds, which the lesson view shows at
 once ([viewers.md](./viewers.md)).
 

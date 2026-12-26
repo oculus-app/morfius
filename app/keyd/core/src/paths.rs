@@ -18,7 +18,7 @@ pub const BINARY: &str = "oculus-keyd";
 /// name macOS shows for keyd in a keychain prompt, the background-activity
 /// notice and Login Items, which some read from the executable rather than the
 /// bundle. Its bundle identifier is `<IDENTIFIER>.keyd`.
-pub const HELPER: &str = "Oculus Helper";
+pub const HELPER: &str = "Morfius Helper";
 
 const STAMP: &str = "oculus-keyd.stamp";
 
@@ -289,7 +289,7 @@ mod tests {
         assert_eq!(sign_in_log(d), Path::new("/d/.oculus/okta-sign-in.log"));
         assert_eq!(
             installed_bin(d),
-            Path::new("/d/.oculus/bin/Oculus Helper.app/Contents/MacOS/Oculus Helper")
+            Path::new("/d/.oculus/bin/Morfius Helper.app/Contents/MacOS/Morfius Helper")
         );
         assert_eq!(
             bare_installed_bin(d),
@@ -321,7 +321,7 @@ mod tests {
 
     #[test]
     fn keyd_is_the_executable_of_its_helper_app() {
-        let helper = Path::new("/d/bin/Oculus Helper.app");
+        let helper = Path::new("/d/bin/Morfius Helper.app");
         assert_eq!(helper_of(&helper_program(helper)).as_deref(), Some(helper));
         assert_eq!(helper_of(Path::new("/d/bin/oculus-keyd")), None);
         assert_eq!(
@@ -330,7 +330,7 @@ mod tests {
             "another executable is not keyd"
         );
         assert_eq!(
-            helper_of(Path::new("/d/X/Contents/MacOS/Oculus Helper")),
+            helper_of(Path::new("/d/X/Contents/MacOS/Morfius Helper")),
             None
         );
     }
@@ -340,7 +340,7 @@ mod tests {
         assert_eq!(
             bundled_program(Path::new("/A/Oculus.app/Contents/MacOS/app")).unwrap(),
             Path::new(
-                "/A/Oculus.app/Contents/Helpers/Oculus Helper.app/Contents/MacOS/Oculus Helper"
+                "/A/Oculus.app/Contents/Helpers/Morfius Helper.app/Contents/MacOS/Morfius Helper"
             )
         );
         assert_eq!(bundled_program(Path::new("/x/target/release/oculus")), None);

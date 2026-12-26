@@ -82,7 +82,7 @@ step fades in once on arrival, not under `prefers-reduced-motion`.
 `StepFrame` takes either an `icon` (a Phosphor glyph, drawn in an indigo tile
 beside the title — the setup steps pass theirs from `stepMeta.ts`) or a `hero`
 (art centred above a larger title, ringed by `HeroHalo`). The bookends use
-`hero`: Welcome shows the Oculus mark (`app/public/oculus-mark.svg`), tiles
+`hero`: Welcome shows the Morfius mark (`app/public/oculus-mark.svg`), tiles
 previewing the three steps (`SetupOverview`) and the four agents as
 `ProviderMark` chips; Done shows a check and the same tiles marked set up or
 skipped.

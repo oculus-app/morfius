@@ -269,7 +269,7 @@ mod tests {
             ".oculus/vault.bin",
             ".oculus/.vault.bin.42.tmp",
             ".oculus/okta-sign-in.log",
-            ".oculus/bin/Oculus Helper.app/Contents/MacOS/oculus-keyd",
+            ".oculus/bin/Morfius Helper.app/Contents/MacOS/oculus-keyd",
             ".library-move/done",
             ".library-move/journal.json",
             ".hidden/x.md",

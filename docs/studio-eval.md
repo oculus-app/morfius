@@ -129,7 +129,7 @@ not counted.
   arrays are measured as compact JSON with inline images replaced.
 - **`antigravity`** reads Antigravity's native transcripts
   (`~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`,
-  or `$ANTIGRAVITY_APP_DATA_DIR/brain/...`) and Oculus's raw ACP thread logs
+  or `$ANTIGRAVITY_APP_DATA_DIR/brain/...`) and Morfius's raw ACP thread logs
   (`<data>/agents/threads/<id>.ndjson`). Per model (or `acp` for raw ACP
   logs): calls/turns, total input tokens (fresh + cached read), output and
   thought tokens, context progression (first, median, last, peak), PNGs

@@ -129,10 +129,10 @@ describe("the no-viewer page", () => {
     act(() => root.unmount());
   });
 
-  test("with no app registered, opens outside Oculus", async () => {
+  test("with no app registered, opens outside Morfius", async () => {
     answer = answering(null);
     const { el, root } = await mount(<NoViewer name="Week 5 slides.key" source={{ kind: "library", path: PATH }} />);
-    expect(buttons(el)).toEqual(["Open outside Oculus", "Show in Finder"]);
+    expect(buttons(el)).toEqual(["Open outside Morfius", "Show in Finder"]);
     act(() => root.unmount());
   });
 
@@ -150,7 +150,7 @@ describe("the no-viewer page", () => {
   });
 
   test("a file Rust will not open says why and has no Open", async () => {
-    const why = "setup.key is marked executable, so Oculus will not open it.";
+    const why = "setup.key is marked executable, so Morfius will not open it.";
     answer = async (command) => {
       if (command === "default_app") throw why;
       return { size: 1024, modified: null, face: { type: "none" } };
@@ -181,7 +181,7 @@ describe("the no-viewer page", () => {
 
   test("says why a file of a kind with a viewer can't be shown", async () => {
     answer = async (command) => (command === "file_view" ? { size: 2048, modified: null, face: { type: "none" } } : null);
-    const reason = "This book is protected by DRM, so Oculus can't read it.";
+    const reason = "This book is protected by DRM, so Morfius can't read it.";
     const { el, root } = await mount(<NoViewer name="reader.epub" source={{ kind: "library", path: "courses/X/reader.epub" }} reason={reason} />);
     expect(el.textContent).toContain(reason);
     expect(el.textContent).toContain("E-book");
@@ -189,8 +189,8 @@ describe("the no-viewer page", () => {
   });
 
   test("the button's words, before and after Rust answers", () => {
-    expect(openOutsideLabel(undefined)).toBe("Open outside Oculus");
-    expect(openOutsideLabel(null)).toBe("Open outside Oculus");
+    expect(openOutsideLabel(undefined)).toBe("Open outside Morfius");
+    expect(openOutsideLabel(null)).toBe("Open outside Morfius");
     expect(openOutsideLabel({ name: "Microsoft PowerPoint" })).toBe("Open in Microsoft PowerPoint");
   });
 });

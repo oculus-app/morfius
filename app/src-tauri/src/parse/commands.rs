@@ -232,7 +232,7 @@ pub async fn parse_probe_local(url: Option<String>) -> Result<LocalProbe, String
             state: "version_mismatch",
             detail: Some(format!(
                 "The server at {base} speaks MinerU's V1 API, which has no file_parse endpoint. \
-                 Oculus needs a MinerU 3.x server."
+                 Morfius needs a MinerU 3.x server."
             )),
             base_url: base,
             backend: None,

@@ -63,13 +63,13 @@ impl<R: Read + Seek> Workspace<R> {
             .map_err(|e| format!("the workspace download is not a zip: {e}"))?;
         if archive.len() > MAX_ENTRIES {
             return Err(format!(
-                "the workspace has {} files; Oculus keeps at most {MAX_ENTRIES}",
+                "the workspace has {} files; Morfius keeps at most {MAX_ENTRIES}",
                 archive.len()
             ));
         }
         let too_big = || {
             format!(
-                "the workspace is over {} MB unpacked; Oculus keeps at most that",
+                "the workspace is over {} MB unpacked; Morfius keeps at most that",
                 MAX_WORKSPACE_BYTES / (1024 * 1024)
             )
         };

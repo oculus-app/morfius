@@ -95,9 +95,9 @@ fn rename(data_dir: &Path, from: &str, to: &str, fake: Option<io::Error>) -> Res
     renamed.map_err(|e| {
         if e.kind() == io::ErrorKind::CrossesDevices {
             format!(
-                "cannot move {from} to {to}: they are on different volumes. Oculus moves the \
+                "cannot move {from} to {to}: they are on different volumes. Morfius moves the \
                  library only by renaming, never by copying, so nothing was copied; keep the \
-                 whole data folder on one volume and open Oculus again"
+                 whole data folder on one volume and open Morfius again"
             )
         } else {
             format!("cannot move {from} to {to}: {e}")

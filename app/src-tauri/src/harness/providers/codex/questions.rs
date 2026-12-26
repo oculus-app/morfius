@@ -114,14 +114,14 @@ impl CodexServer {
             return self.respond_error(
                 id,
                 -32602,
-                "Oculus does not answer questions on this thread",
+                "Morfius does not answer questions on this thread",
             );
         };
         if thread.state.lock().unwrap().one_off {
             return self.respond_error(
                 id,
                 -32602,
-                "Oculus does not answer questions on one-off jobs",
+                "Morfius does not answer questions on one-off jobs",
             );
         }
         if params.questions.iter().any(|q| q.options.is_empty()) {

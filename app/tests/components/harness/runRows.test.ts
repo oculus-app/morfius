@@ -350,7 +350,7 @@ describe("the stream never rebuilds history", () => {
 });
 
 describe("a card's continuation run", () => {
-  test("heads its run with Oculus's line, folds its work and offers no Retry", () => {
+  test("heads its run with Morfius's line, folds its work and offers no Retry", () => {
     const env = (itemId: number | null, event: HarnessEnvelope["event"]): HarnessEnvelope =>
       ({ threadId: THREAD, provider: "codex", itemId, runId: 9, event });
     const apply = useHarnessStore.getState().apply;

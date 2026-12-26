@@ -577,7 +577,7 @@ impl Consumer {
         };
         let lost = refused == store::NOT_CLAIMED;
         if !lost {
-            let error = format!("Oculus could not start a waiting message: {}", refused);
+            let error = format!("Morfius could not start a waiting message: {}", refused);
             elog!("[oculus] harness thread {thread_id}: {error}");
             self.event(
                 thread_id,

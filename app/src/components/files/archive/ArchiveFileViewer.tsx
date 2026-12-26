@@ -42,7 +42,7 @@ export function ArchiveFileViewer({ path, actions }: { path: string; actions?: R
   }, [setMeta, files, size]);
 
   if (!listing) return <LoadingFill />;
-  if ("error" in listing) return <ViewerNotice title="Oculus can't list this archive" reason={listing.error} />;
+  if ("error" in listing) return <ViewerNotice title="Morfius can't list this archive" reason={listing.error} />;
 
   const openEntry = (node: ArchiveNode, newTab: boolean) => {
     if (node.dir) {

@@ -694,7 +694,7 @@ describe("ShareClient", () => {
     expect(a.getState().status).toBe("connected");
   });
 
-  test("an edit outside Oculus pauses saving until the Mac resumes", async () => {
+  test("an edit outside Morfius pauses saving until the Mac resumes", async () => {
     const { client: a } = await connected();
     server.paused = true;
     a.edit(withElements(a.getState().document!, rect("a")));

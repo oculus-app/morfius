@@ -162,8 +162,8 @@ export function InstallAgentDialog({
         : `The command ${run.result.status}. The output is below.`
       : "Running. This usually takes a minute, and the output is live."
     : !offer.runnable
-      ? "Oculus could not find a package manager for these routes. Copy a command and run it in a terminal after installing its package manager."
-      : `Oculus runs the command you pick, exactly as it is written here. Nothing here needs your password.`;
+      ? "Morfius could not find a package manager for these routes. Copy a command and run it in a terminal after installing its package manager."
+      : `Morfius runs the command you pick, exactly as it is written here. Nothing here needs your password.`;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>

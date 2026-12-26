@@ -19,7 +19,7 @@ pub fn is_jupyter(rel: &str) -> bool {
 /// `bytes` (the notebook named `name`) as markdown, or a sentence saying why
 /// not.
 pub fn markdown(name: &str, bytes: &[u8]) -> Result<String, String> {
-    let unreadable = || format!("{name} isn't a Jupyter notebook Oculus can read.");
+    let unreadable = || format!("{name} isn't a Jupyter notebook Morfius can read.");
     let notebook: Value = serde_json::from_slice(bytes).map_err(|_| unreadable())?;
     let version = notebook
         .get("nbformat")

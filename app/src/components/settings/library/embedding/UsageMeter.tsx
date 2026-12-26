@@ -61,7 +61,7 @@ export function AllowanceMeter({
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              No usage API — Oculus&rsquo;s own count of what it sent
+              No usage API — Morfius&rsquo;s own count of what it sent
             </TooltipContent>
           </Tooltip>
         </p>

@@ -52,7 +52,7 @@ pub(super) fn get(url: &Url, limit: u64) -> Result<Option<Response>, ()> {
             .resolver(resolve_public)
             .timeout_connect(remaining)
             .timeout(remaining)
-            .user_agent("Oculus")
+            .user_agent("Morfius")
             .redirects(0)
             .build();
         let response = match agent.get(url.as_str()).call() {

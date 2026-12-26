@@ -192,7 +192,7 @@ describe("the viewer's card", () => {
     const a = await mount(<DocPdfGate path="a.docx">{() => <p>a drawn</p>}</DocPdfGate>);
     const b = await mount(<DocPdfGate path="b.pptx">{() => <p>b drawn</p>}</DocPdfGate>);
     await click(a.el, "Download LibreOffice");
-    expect(buttons(b.el)).toEqual(["Cancel", "Open outside Oculus"]);
+    expect(buttons(b.el)).toEqual(["Cancel", "Open outside Morfius"]);
     await click(b.el, "Cancel");
     expect(calls.filter((c) => c === "libreoffice_download")).toHaveLength(1);
 
@@ -233,7 +233,7 @@ describe("the viewer's card", () => {
     act(() => root.unmount());
   });
 
-  test("where Oculus downloads none, it links out and converts again on request", async () => {
+  test("where Morfius downloads none, it links out and converts again on request", async () => {
     answer = async (command) => {
       if (command === "libreoffice_status") return { ...missing, downloadBytes: null };
       if (command === "default_app") return null;
@@ -242,7 +242,7 @@ describe("the viewer's card", () => {
     };
     const { el, root } = await mount(<DocPdfGate path={DOCX}>{() => null}</DocPdfGate>);
     expect(el.textContent).toContain("Install LibreOffice to show Office documents");
-    expect(buttons(el)).toEqual(["Get LibreOffice", "Convert again", "Open outside Oculus"]);
+    expect(buttons(el)).toEqual(["Get LibreOffice", "Convert again", "Open outside Morfius"]);
     await click(el, "Convert again");
     await flush();
     expect(calls.filter((c) => c === "file_view")).toHaveLength(2);
@@ -287,9 +287,9 @@ describe("Settings → Parsing's Office documents row", () => {
     act(() => root.unmount());
   });
 
-  test("managed by Oculus offers Remove", async () => {
+  test("managed by Morfius offers Remove", async () => {
     const { el, root } = await row(managed);
-    expect(el.textContent).toContain("LibreOffice 26.8.3 · managed by Oculus");
+    expect(el.textContent).toContain("LibreOffice 26.8.3 · managed by Morfius");
     answer = async () => missing;
     await click(el, "Remove");
     await flush();

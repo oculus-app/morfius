@@ -157,8 +157,8 @@ export function OpencodeConnectDialog({
                 "Finish signing in in your browser, then come back to this window."
               : chosen
                 ? chosen.kind === "api"
-                  ? "The key goes straight into opencode's credential store on this machine. Oculus does not keep a copy."
-                  : "Signing in opens your browser. The credential is written by opencode, not by Oculus."
+                  ? "The key goes straight into opencode's credential store on this machine. Morfius does not keep a copy."
+                  : "Signing in opens your browser. The credential is written by opencode, not by Morfius."
                 : `${provider.name} offers more than one way in.`}
           </DialogDescription>
         </DialogHeader>

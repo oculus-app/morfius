@@ -9,7 +9,7 @@
     ],
     "macOS": {
       "files": {
-        "Helpers/Oculus Helper.app": "binaries/Oculus Helper.app"
+        "Helpers/Morfius Helper.app": "binaries/Morfius Helper.app"
       },
       "entitlements": "Entitlements.plist"
     },

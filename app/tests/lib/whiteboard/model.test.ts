@@ -21,7 +21,7 @@ describe('whiteboard document format', () => {
     expect(doc.type).toBe('oculus-whiteboard');
     expect(doc.elements).toEqual([element]);
     expect(JSON.parse(serializeWhiteboardDocument(doc)).type).toBe('oculus-whiteboard');
-    expect(() => parseWhiteboardDocument(JSON.stringify({ ...createWhiteboardDocument(), type: 'oculus-board' }))).toThrow('not an Oculus drawing');
+    expect(() => parseWhiteboardDocument(JSON.stringify({ ...createWhiteboardDocument(), type: 'oculus-board' }))).toThrow('not a Morfius drawing');
   });
   test('refuses unknown versions and element types instead of destroying data', () => {
     expect(() => parseWhiteboardDocument(JSON.stringify({ ...createWhiteboardDocument(), version: 2 }))).toThrow('Unsupported drawing version');

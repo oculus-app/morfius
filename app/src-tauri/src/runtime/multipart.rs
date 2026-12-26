@@ -17,7 +17,10 @@ pub(crate) fn boundary() -> String {
     static SEQUENCE: AtomicU64 = AtomicU64::new(0);
     let nanos = crate::runtime::clock::now_nanos() as u64;
     let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
-    format!("oculus{nanos:016x}{:08x}{sequence:08x}", std::process::id())
+    format!(
+        "morfius{nanos:016x}{:08x}{sequence:08x}",
+        std::process::id()
+    )
 }
 
 /// The request's `Content-Type` for `boundary`.

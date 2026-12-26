@@ -142,8 +142,8 @@ which brings an existing database's schema up before rewriting its paths
 ## keyd lifetime follows the platform
 
 On macOS, `keyd install` registers a LaunchAgent. A keyd whose signed helper
-app is nested in Oculus runs in place; any other has its whole helper app
-copied to `.oculus/bin/Oculus Helper.app` in the data dir and swapped in with one
+app is nested in Morfius runs in place; any other has its whole helper app
+copied to `.oculus/bin/Morfius Helper.app` in the data dir and swapped in with one
 rename. `--from` takes the helper app or the keyd inside it, and refuses a
 keyd outside a helper app. Without `--from` it takes the keyd in the CLI's
 bundle, or in a debug CLI the output of `bun run keyd` in its checkout
@@ -157,7 +157,7 @@ bundle, or in a debug CLI the output of `bun run keyd` in its checkout
 
 On Windows, the GUI starts the bundled resident broker and updates its
 registration and stamp. `keyd install` cannot start it from the CLI: open
-Oculus. `keyd status` only connects to an existing broker and never activates
+Morfius. `keyd status` only connects to an existing broker and never activates
 one. `keyd uninstall` stops the verified broker before removing its
 registration; the vault and DPAPI-protected master key remain. The release
 broker requires the MSIX installation ([windows.md](./windows.md)).
@@ -422,7 +422,7 @@ The JSON error contains `error`, `code: "invalid_existing_memory"`, and
 
 It fills `.oculus/agents/` in the data directory, the workspace every chat
 thread runs in and where a terminal agent starts, so an agent there needs
-no explanation of Oculus. Like every command it runs the launch moves first
+no explanation of Morfius. Like every command it runs the launch moves first
 ([library-move.md](./library-move.md#they-run-before-anything-touches-the-data-dir)). Everything but the CLI reference is written by
 `app/src-tauri/src/agents/`, which every sync also calls ([sync.md](./sync.md)).
 

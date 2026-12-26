@@ -629,7 +629,7 @@ PNG and SVG export cover the whole drawing with padding, excluding editor
 chrome, selection, binding hints and grid. The surface saves an export and
 opens a PDF for import through `useWhiteboardPlatform()`
 (`lib/whiteboard/platform/`), so its own imports never reach Tauri. The default is
-a plain browser's: an export downloads, and Choose PDF says to open Oculus
+a plain browser's: an export downloads, and Choose PDF says to open Morfius
 desktop while image files still import. The desktop root (`main.tsx`) provides
 `tauriWhiteboardPlatform`, whose export command opens a native Save dialog and
 writes only the path selected there. Its library search uses
@@ -751,7 +751,7 @@ other camera. Damaged fields fall back to the defaults one by one.
 ## Images and PDF pages are saved inside the drawing
 
 Add image opens a modal for local PNG, JPEG, WebP or GIF images, or PDFs
-already in the Oculus library. Choose PDF opens an in-app search by filename
+already in the Morfius library. Choose PDF opens an in-app search by filename
 and subject code. The empty search lists library PDFs with current subjects
 and recently opened files first. The database filters to PDFs before limiting
 results; parsing is not required. Selecting a result opens its page thumbnails

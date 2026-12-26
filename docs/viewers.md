@@ -158,7 +158,7 @@ Only a file with a row records file access (`markFileAccessed`).
 ## Pictures, sound and web pages
 
 Three viewers on what the WebView already decodes, with no decoder of
-Oculus's own.
+Morfius's own.
 
 - **A picture fits its pane, then zooms**
   (`app/src/components/files/preview/PictureViewer.tsx`). It reads the
@@ -343,7 +343,7 @@ an archive). Refusals are the guard's codes (`outside-library`,
   toolbar row, the previous and next chapters again at the chapter's end,
   the book's title and author as the header's meta, and `notes` and a
   chapter's `notice` in one muted line. A book with DRM is the no-viewer
-  page with "This book is protected by DRM, so Oculus can't read it." under
+  page with "This book is protected by DRM, so Morfius can't read it." under
   the name (`NoViewer`'s `reason`).
 - **The chapter's frame is the one that takes `allow-same-origin`**
   (`ChapterFrame`), and it never takes `allow-scripts`: nothing in it can
@@ -384,7 +384,7 @@ few parses by path and text, so a remount or a second pane never parses a
 
 - **nbformat 4 only.** An older one is a notice, "This is a version 3
   notebook; open it in Jupyter to upgrade it.", and anything else that
-  isn't a notebook "… isn't a Jupyter notebook Oculus can read.", the
+  isn't a notebook "… isn't a Jupyter notebook Morfius can read.", the
   words `oculus read` uses (`ViewerNotice`).
 - **Cells** sit in one column with `[n]` in a gutter beside each code cell:
   markdown through the note renderer (`MarkdownBody` in `FileMarkdown.tsx`,
@@ -407,7 +407,7 @@ few parses by path and text, so a remount or a second pane never parses a
 
 ## A file with no viewer has its own page
 
-Opening a file Oculus can't show ends on its page, beside the page or in a
+Opening a file Morfius can't show ends on its page, beside the page or in a
 tab like any other file, and nothing leaves the app until a button is
 pressed. `NoViewer` (`app/src/components/files/preview/NoViewer.tsx`) shows
 the kind's icon, the file's name, the kind's label and its size (`file_view`'s
@@ -421,7 +421,7 @@ app's name arrives:
   app Launch Services would use (`NSWorkspace`), or none when nothing is
   registered for the type — and always none on Windows and Linux. With a
   name the button reads "Open in Keynote" (truncated, whole in its title);
-  with none, or while the answer is pending, "Open outside Oculus", and it
+  with none, or while the answer is pending, "Open outside Morfius", and it
   opens either way. The click calls `open_outside`, which checks the path
   as `file_view` does (the library, and the agents' `outputs/` and
   `attachments/`, judged again once links resolve) and hands it to that
@@ -449,7 +449,7 @@ under the name (`reason`).
 
 **Rows say so first.** A file whose kind has no viewer carries a muted ↗
 (`LeavesOculus`, `app/src/components/files/LeavesOculus.tsx`, titled "Opens
-outside Oculus") right after its name in Drive's list and grid
+outside Morfius") right after its name in Drive's list and grid
 (`EntryName`), a thread's Made and Read rows (`InfoRow`'s `mark`), a file
 chip in chat (`components/markdown/FileChip.tsx`, when it opens), a task's
 file chip, and a browser download's row. It is decided from the kind alone
@@ -849,7 +849,7 @@ classes work even when there are no dollar delimiters.
   outline button. A code is never the headline: `not-found` reads "This
   file isn't on disk" (a synced file: the next sync downloads it again,
   since no single-file download exists; an own file: it may have moved
-  outside Oculus), `encrypted` and `invalid` offer Show in Finder,
+  outside Morfius), `encrypted` and `invalid` offer Show in Finder,
   `outside-library` offers nothing, and anything else keeps its sentence
   with Try again, which opens the document afresh (`pdfView` keeps no
   failed open).
@@ -876,7 +876,7 @@ classes work even when there are no dollar delimiters.
   `app/src/lib/office/libreOffice.ts`), and once LibreOffice is found each
   waiting gate asks `file_view` again by itself, so the document converts
   ("Converting to PDF…", queued one at a time in Rust) and draws with no
-  click. Where Oculus downloads no copy (Windows, Linux) the card says
+  click. Where Morfius downloads no copy (Windows, Linux) the card says
   "Install LibreOffice to show Office documents" with **Get LibreOffice**
   (its download page, through `openLink`) and Convert again
   ([parsing.md](./parsing.md#office-documents-and-libreoffice)).
@@ -1828,7 +1828,7 @@ last byte and a choice, whichever comes second (`Downloads`):
   The row's id goes to `useBrowserDownloadsStore`'s `files`, so the list
   acts on the file after a move or rename in Drive. An Office conversion
   failure still leaves the upload saved, with its warning. A folder in a
-  subject Oculus doesn't know has no home, so Save refuses it before choosing
+  subject Morfius doesn't know has no home, so Save refuses it before choosing
   (`landingProblem` in `destination.ts`); a saved download no home holds
   says so once on its row (`unrecorded` in the store) and is not retried,
   while any other failure to record is tried again on the next list.

@@ -72,7 +72,7 @@ pub async fn move_entries_at(
         let to = target.child_rel(shown(rel));
         if target.keeps_name(shown(rel)) {
             return Err(DriveError::invalid_name(format!(
-                "{} is a name Oculus keeps for itself",
+                "{} is a name Morfius keeps for itself",
                 shown(rel)
             )));
         }

@@ -362,7 +362,7 @@ mod tests {
         assert_eq!(
             role_in_bundle(
                 b,
-                Path::new("/Applications/Oculus.app/Contents/Helpers/Oculus Helper.app")
+                Path::new("/Applications/Oculus.app/Contents/Helpers/Morfius Helper.app")
             ),
             Role::Unknown,
             "keyd's own helper app is in the bundle but neither the app nor the CLI"

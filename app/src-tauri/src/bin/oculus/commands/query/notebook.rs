@@ -28,7 +28,7 @@ pub(crate) fn reads_as_pictures(file_type: &str) -> bool {
 fn none_yet(path: &str) -> String {
     format!(
         "{path} has no page pictures yet.\n       \
-         They are drawn while the notebook is open in the Oculus app: open it there, \
+         They are drawn while the notebook is open in the Morfius app: open it there, \
          wait a few seconds, and read it again."
     )
 }

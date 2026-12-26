@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
-  <img src=".github/assets/banner-light.svg" alt="Oculus" width="720">
+  <img src=".github/assets/banner-light.svg" alt="Morfius" width="720">
 </picture>
 
 <p>
@@ -10,7 +10,7 @@
   &nbsp;·&nbsp;
   <a href="docs/index.md"><strong>Docs</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/Tchanwangsa/oculus/issues/new"><strong>Report a bug</strong></a>
+  <a href="https://github.com/oculus-app/morfius/issues/new"><strong>Report a bug</strong></a>
 </p>
 
 <p>
@@ -27,11 +27,11 @@
 
 Your whole degree in one app, at a university that uses Canvas — tested at
 the University of Melbourne and RMIT; elsewhere it usually works, since you
-sign in yourself in a normal window. Oculus
+sign in yourself in a normal window. Morfius
 signs in to Canvas as you, brings in your subjects, Ed threads and lecture
 recordings, and puts an AI assistant right next to all of it.
 
-<img src=".github/assets/overview.svg" alt="Canvas, Ed Discussion and Echo360 flow into Oculus, and your agent — Claude Code, Codex, opencode or Antigravity — works inside it" width="100%">
+<img src=".github/assets/overview.svg" alt="Canvas, Ed Discussion and Echo360 flow into Morfius, and your agent — Claude Code, Codex, opencode or Antigravity — works inside it" width="100%">
 
 ## Your subjects, in one place
 
@@ -39,7 +39,7 @@ Pages, files, modules, assignments, announcements, Ed Discussion threads and
 lecture recordings, all synced per subject and kept up to date. Every PDF is
 turned into Markdown, so you and your agent can actually read it.
 
-<img src=".github/assets/subject.svg" alt="A subject in Oculus with its Ed Discussion threads open" width="100%">
+<img src=".github/assets/subject.svg" alt="A subject in Morfius with its Ed Discussion threads open" width="100%">
 
 ## Chat with your coursework
 
@@ -71,7 +71,7 @@ and due dates on one calendar. Your agent can plan with you there too.
 
 ### Where your data goes
 
-Oculus has no server, no account and no telemetry of its own. Your library is
+Morfius has no server, no account and no telemetry of its own. Your library is
 stored on your computer, and parts of it are sent to the services below when you
 use them: your university on every sync, MinerU cloud and Voyage only once you
 choose or confirm them, your AI agent's provider on each chat, and the rest only
@@ -79,16 +79,16 @@ when you use the feature that needs them. Onboarding asks you to acknowledge
 this list, and Settings → About & Licenses shows it again. Many universities
 forbid uploading course materials to AI services; whether you may is your
 responsibility, so check your university's rules before you sync. You must be 18
-or older to use Oculus.
+or older to use Morfius.
 
 | Service | What it receives | When |
 | --- | --- | --- |
-| Your university's Canvas, Ed Discussion, Echo360 and sign-in pages | Your own session, and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced; requests Oculus makes carry your browser's User-Agent with “Oculus” added, and pages you open in its built-in browser load as in any browser | Each sync, and when you open something |
+| Your university's Canvas, Ed Discussion, Echo360 and sign-in pages | Your own session, and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced; requests Morfius makes carry your browser's User-Agent with “Morfius” added, and pages you open in its built-in browser load as in any browser | Each sync, and when you open something |
 | MinerU cloud, hosted in the PRC (`mineru.net`, `cdn-mineru.openxlab.org.cn`) | Every PDF, and each Office document as a PDF, with its file name. MinerU gives no guarantee that uploads or results are deleted, and no data-processing or retention terms | Only if you choose the cloud parser and add a MinerU token; until you choose a parser nothing is parsed or sent. A MinerU you run yourself keeps PDFs on your computer |
 | Voyage AI (`api.voyageai.com`) | Pictures of your PDFs' pages, and your search questions. Voyage's terms give it a worldwide, perpetual, irrevocable licence to what you send, including to train its models, unless you opt out in your Voyage account (which needs a payment method on file) | Only with a Voyage key and once you confirm you have opted out; until then nothing is sent |
 | Groq (`api.groq.com`) | Lecture audio and dictation recordings to transcribe, and dictated text to tidy | Only with a Groq key, when Groq is the engine you pick |
 | Your AI agent's provider (Anthropic, OpenAI, Google, or opencode's provider) | Whatever the agent reads from your library to answer you. In Ed threads (titles, posts, replies) and Canvas announcements, a classmate's full name that the course lists, or an @mention of them, is replaced with `Student 1`, `Student 2`, … before the file is saved. PDFs, slides, other pages and lecture transcripts are sent as they are, and a first name on its own, or a name the course does not list, can remain | Each chat, under that provider's terms |
-| Calendar links you subscribe to in Settings → Calendars (the host of each `.ics` address) | A request for that calendar, which its address identifies; nothing of yours, and Oculus never writes to it | Only for links you add, on each calendar sync and refresh |
+| Calendar links you subscribe to in Settings → Calendars (the host of each `.ics` address) | A request for that calendar, which its address identifies; nothing of yours, and Morfius never writes to it | Only for links you add, on each calendar sync and refresh |
 | YouTube and Vimeo (oEmbed) | The address of a video embedded in a course page, for its title and thumbnail | When a page with one is shown |
 | GitHub (`codeload.github.com`) | Requests for the repositories of agent skills already installed on this computer | Only when you check for or apply skill updates in Settings |
 | Remote MCP server and plugin hosts | A request for each listed site's favicon; nothing of yours | Only when you open Settings → Skills and MCP with remote servers or plugins configured |
@@ -96,7 +96,7 @@ or older to use Oculus.
 | npm, Homebrew, the agents' own sites, Hugging Face, GitHub, LibreOffice | Requests to download or update agent CLIs, models and LibreOffice; nothing of yours | When you install, update or download one |
 
 Lecture recordings whose Echo360 copyright settings turn download off stay on
-Echo360: Oculus refuses to download them.
+Echo360: Morfius refuses to download them.
 
 ## Platform
 
@@ -121,7 +121,7 @@ bun run tauri dev
 The first build is slow (a few hundred crates); after that it's quick. On
 first launch, enter your university's Canvas address in Settings → Canvas
 (the one you open Canvas at, like `canvas.youruni.edu` or
-`youruni.instructure.com`) and sign in. Oculus works out how your university
+`youruni.instructure.com`) and sign in. Morfius works out how your university
 signs in from it. [docs/development.md](docs/development.md) has the rest.
 
 ## Docs
@@ -130,7 +130,7 @@ signs in from it. [docs/development.md](docs/development.md) has the rest.
 
 ## License
 
-Oculus is licensed under the [Apache License 2.0](LICENSE). Copyright 2026
+Morfius is licensed under the [Apache License 2.0](LICENSE). Copyright 2026
 Tanat Chanwangsa.
 
 The downloads also carry other people's software under their own licences,
@@ -146,11 +146,11 @@ under its permissive notice, which is the header of
 
 ## Use it sensibly
 
-Oculus isn't affiliated with or endorsed by any university, Instructure, Ed or
+Morfius isn't affiliated with or endorsed by any university, Instructure, Ed or
 Echo360. It signs in as you, to material you already have access to, and your session stays
 on your own machine.
 
 Use it at your own risk, and in line with your university's rules on AI use
-and academic integrity. Oculus and its authors take no responsibility for how
+and academic integrity. Morfius and its authors take no responsibility for how
 it's used, or for anything that happens to your university accounts (Canvas,
 Ed, Echo360) along the way — including access being limited or blocked.

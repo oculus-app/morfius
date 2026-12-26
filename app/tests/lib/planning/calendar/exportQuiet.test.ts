@@ -12,7 +12,7 @@ const NOW = Date.parse("2026-10-14T00:00:00Z");
 
 function world() {
   const row: DbExternalCalendar = {
-    id: 1, source: "mac", external_id: "cal-classes", name: "Oculus Classes", account: "iCloud", color: "teal",
+    id: 1, source: "mac", external_id: "cal-classes", name: "Morfius Classes", account: "iCloud", color: "teal",
     role: "export", agent_visible: 0, export_layers: JSON.stringify(["class"]), export_slot: "classes", synced_at: null,
     last_error: null, created_at: "2026-10-01 00:00:00", event_count: 0,
   };

@@ -23,7 +23,7 @@ const base = { name: "Andre", exam: null };
 
 describe("headline", () => {
   test("a first visit is welcomed", () => {
-    expect(headline({ ...base, now: at(10, 15), hours: new Map() })).toBe("Welcome to Oculus, Andre.");
+    expect(headline({ ...base, now: at(10, 15), hours: new Map() })).toBe("Welcome to Morfius, Andre.");
   });
 
   test("the small hours are a late-night session", () => {

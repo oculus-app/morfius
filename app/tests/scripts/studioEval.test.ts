@@ -74,7 +74,7 @@ test("studio commands count runs, not prose that names them", () => {
   expect(studioCommands('tools.exec_command({cmd:"oculus studio strip v"})', {})).toEqual({ strip: 1 });
 });
 
-test("antigravity token reader handles native transcripts and Oculus ACP thread logs", () => {
+test("antigravity token reader handles native transcripts and Morfius ACP thread logs", () => {
   const transcript = [
     JSON.stringify({ step_index: 0, type: "USER_INPUT", created_at: "2026-11-21T03:00:00Z", content: "make a video" }),
     JSON.stringify({
@@ -147,7 +147,7 @@ test("antigravity token reader handles native transcripts and Oculus ACP thread 
   expect(a.commands).toEqual({ render: 1 });
 });
 
-test("an Oculus ACP thread log is found behind its long initialize reply, and other providers' logs are not", () => {
+test("a Morfius ACP thread log is found behind its long initialize reply, and other providers' logs are not", () => {
   const data = mkdtempSync(join(tmpdir(), "studio-eval-"));
   const threads = join(data, "agents", "threads");
   mkdirSync(threads, { recursive: true });

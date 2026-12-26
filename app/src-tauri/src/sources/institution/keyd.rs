@@ -114,10 +114,10 @@ pub(super) fn tell_held(
 
 fn outdated(canvas: &str) -> String {
     format!(
-        "oculus-keyd is too old to be told your university, so Oculus will not \
+        "oculus-keyd is too old to be told your university, so Morfius will not \
          give it your {canvas} session: it would send it to the University of \
          Melbourne. Update oculus-keyd (a release reinstalls it at launch; a dev \
-         build needs `bun run keyd`) and restart Oculus."
+         build needs `bun run keyd`) and restart Morfius."
     )
 }
 
@@ -133,7 +133,7 @@ pub fn bound() -> Result<String, KeydError> {
     let mut told = told();
     if told.moving {
         return Err(KeydError::Site(
-            "Oculus is changing university; try again once Settings → Canvas has saved it."
+            "Morfius is changing university; try again once Settings → Canvas has saved it."
                 .to_string(),
         ));
     }

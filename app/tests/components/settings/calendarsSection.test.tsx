@@ -181,7 +181,7 @@ describe("Sync automatically", () => {
   });
 });
 
-describe("Your calendars in Oculus", () => {
+describe("Your calendars in Morfius", () => {
   type Cal = typeof import("@/lib/planning/calendar");
   let cal: Cal;
   let spies: { mockRestore(): void }[] = [];
@@ -207,22 +207,22 @@ describe("Your calendars in Oculus", () => {
   const sw = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement;
   const row = (id: number) => host.querySelector(`[data-calendar-row="${id}"]`)!;
 
-  test("with nothing connected on macOS it lists Oculus's calendars and offers Add calendar, and no other list", async () => {
+  test("with nothing connected on macOS it lists Morfius's calendars and offers Add calendar, and no other list", async () => {
     await mount(<CalendarsSection />);
     expect(text()).toContain("Add calendar");
-    expect(text()).toContain("Oculus in your calendar");
-    expect(text()).not.toContain("Your calendars in Oculus");
+    expect(text()).toContain("Morfius in your calendar");
+    expect(text()).not.toContain("Your calendars in Morfius");
     expect(text()).not.toContain("Nothing connected yet");
   });
 
-  test("on Windows neither the Mac Calendar menu item, the Mac Calendar group nor Oculus's calendars render", async () => {
+  test("on Windows neither the Mac Calendar menu item, the Mac Calendar group nor Morfius's calendars render", async () => {
     sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, account, color, role, agent_visible) VALUES
       (99, 'mac', 'EK-win', 'Personal', 'iCloud', 'green', 'import', 0)`);
     await onPlatform("Win32", async () => {
       await mount(<CalendarsSection />);
       expect(text()).not.toContain("Mac Calendar");
-      expect(text()).not.toContain("Oculus in your calendar");
-      expect(text()).not.toContain("Your calendars in Oculus");
+      expect(text()).not.toContain("Morfius in your calendar");
+      expect(text()).not.toContain("Your calendars in Morfius");
       expect(text()).toContain("Add calendar"); // the link item; the Mac one is not offered
       expect(text()).toContain("Sync automatically");
     });
@@ -232,7 +232,7 @@ describe("Your calendars in Oculus", () => {
     seed();
     await mount(<CalendarsSection />);
     const t = text();
-    expect(t).toContain("Your calendars in OculusShowAgent sees it");
+    expect(t).toContain("Your calendars in MorfiusShowAgent sees it");
     expect(t.indexOf("Mac Calendar")).toBeLessThan(t.indexOf("Calendar link"));
     expect(row(1).textContent).toBe("University timetable2 events");
     expect(row(2).textContent).toBe("PersonaliCloud");
@@ -366,7 +366,7 @@ describe("Your calendars in Oculus", () => {
   });
 });
 
-describe("Oculus in your calendar", () => {
+describe("Morfius in your calendar", () => {
   type Cal = typeof import("@/lib/planning/calendar");
   let cal: Cal;
   let spies: { mockRestore(): void }[] = [];
@@ -382,8 +382,8 @@ describe("Oculus in your calendar", () => {
     sqlite.exec("DELETE FROM external_events; DELETE FROM external_calendars;");
     sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, account, color, role, export_layers, export_slot, last_error) VALUES
       (2, 'mac', 'EK-1', 'Personal', 'iCloud', 'green', 'import', NULL, NULL, NULL),
-      (10, 'mac', 'EK-own', 'Oculus', NULL, 'indigo', 'export', '["note"]', 'own', NULL),
-      (11, 'mac', 'EK-deadlines', 'Oculus Deadlines', NULL, 'rose', 'export', '["due"]', 'deadlines', NULL)`);
+      (10, 'mac', 'EK-own', 'Morfius', NULL, 'indigo', 'export', '["note"]', 'own', NULL),
+      (11, 'mac', 'EK-deadlines', 'Morfius Deadlines', NULL, 'rose', 'export', '["due"]', 'deadlines', NULL)`);
   });
   afterEach(() => {
     for (const s of spies) s.mockRestore();
@@ -401,20 +401,20 @@ describe("Oculus in your calendar", () => {
     });
   const classesRow = () =>
     sqlite.exec(`INSERT INTO external_calendars (id, source, external_id, name, color, role, export_layers, export_slot) VALUES
-      (12, 'mac', 'EK-classes', 'Oculus Classes', 'teal', 'export', '["class"]', 'classes')`);
+      (12, 'mac', 'EK-classes', 'Morfius Classes', 'teal', 'export', '["class"]', 'classes')`);
 
   test("lists all three in order, one that is off muted with its switch off and its ⋯ disabled", async () => {
     await mount(<CalendarsSection />);
     expect(slotRows().map((r) => r.getAttribute("data-export-slot"))).toEqual(["own", "classes", "deadlines"]);
-    expect(slotRows().map((r) => r.textContent)).toEqual(["Oculus", "Oculus Classes", "Oculus Deadlines"]);
-    expect(slotSwitch("Oculus").getAttribute("aria-checked")).toBe("true");
-    expect(slotSwitch("Oculus Classes").getAttribute("aria-checked")).toBe("false");
-    expect(slotSwitch("Oculus Classes").disabled).toBe(false);
-    expect(menu("Oculus Classes").disabled).toBe(true);
-    expect(menu("Oculus").disabled).toBe(false);
-    expect(slotRows()[1].querySelector(".text-muted-foreground")?.textContent).toBe("Oculus Classes");
+    expect(slotRows().map((r) => r.textContent)).toEqual(["Morfius", "Morfius Classes", "Morfius Deadlines"]);
+    expect(slotSwitch("Morfius").getAttribute("aria-checked")).toBe("true");
+    expect(slotSwitch("Morfius Classes").getAttribute("aria-checked")).toBe("false");
+    expect(slotSwitch("Morfius Classes").disabled).toBe(false);
+    expect(menu("Morfius Classes").disabled).toBe(true);
+    expect(menu("Morfius").disabled).toBe(false);
+    expect(slotRows()[1].querySelector(".text-muted-foreground")?.textContent).toBe("Morfius Classes");
     // Oculus's calendars are not listed again among the Mac's.
-    expect(host.querySelectorAll('[aria-label="Oculus options"]').length).toBe(1);
+    expect(host.querySelectorAll('[aria-label="Morfius options"]').length).toBe(1);
     expect(text()).not.toContain("Export");
     expect(text()).not.toContain("Turn on");
   });
@@ -425,10 +425,10 @@ describe("Oculus in your calendar", () => {
     const refresh = spy("syncMacExport").mockResolvedValue(undefined);
     await mount(<CalendarsSection />);
 
-    await click(menu("Oculus"));
+    await click(menu("Morfius"));
     await settle();
-    expect(layersIn("Oculus")).toEqual(["Notes", "Tasks"]);
-    const boxes = () => [...document.body.querySelectorAll('[aria-label="Layers in Oculus"] button[role="checkbox"]')];
+    expect(layersIn("Morfius")).toEqual(["Notes", "Tasks"]);
+    const boxes = () => [...document.body.querySelectorAll('[aria-label="Layers in Morfius"] button[role="checkbox"]')];
     expect(boxes().map((b) => b.getAttribute("aria-checked"))).toEqual(["true", "false"]);
     expect(button("Turn off")).toBeUndefined();
     await click(boxes()[1]);
@@ -436,18 +436,18 @@ describe("Oculus in your calendar", () => {
     expect(layers).toHaveBeenCalledTimes(1);
     expect(layers.mock.calls[0][0].id).toBe(10);
     expect(layers.mock.calls[0][1]).toEqual(["note", "task"]);
-    await click(menu("Oculus"));
+    await click(menu("Morfius"));
     await settle();
 
-    await click(menu("Oculus Classes"));
+    await click(menu("Morfius Classes"));
     await settle();
-    expect(layersIn("Oculus Classes")).toEqual(["Classes", "Recordings"]);
-    await click(menu("Oculus Classes"));
+    expect(layersIn("Morfius Classes")).toEqual(["Classes", "Recordings"]);
+    await click(menu("Morfius Classes"));
     await settle();
 
-    await click(menu("Oculus Deadlines"));
+    await click(menu("Morfius Deadlines"));
     await settle();
-    expect(document.body.querySelector('[aria-label="Layers in Oculus Deadlines"]')).toBeNull();
+    expect(document.body.querySelector('[aria-label="Layers in Morfius Deadlines"]')).toBeNull();
     expect(button("Turn off")).toBeUndefined();
     await click(button("Refresh now")!);
     await settle();
@@ -460,10 +460,10 @@ describe("Oculus in your calendar", () => {
       () => new Promise<void>((resolve) => (finish = resolve)),
     );
     await mount(<CalendarsSection />);
-    await click(slotSwitch("Oculus Classes"));
+    await click(slotSwitch("Morfius Classes"));
     expect(enable).toHaveBeenCalledWith("classes");
-    expect(slotSwitch("Oculus Classes").getAttribute("aria-checked")).toBe("true");
-    expect(slotSwitch("Oculus Classes").disabled).toBe(true);
+    expect(slotSwitch("Morfius Classes").getAttribute("aria-checked")).toBe("true");
+    expect(slotSwitch("Morfius Classes").disabled).toBe(true);
 
     classesRow();
     await act(async () => {
@@ -471,29 +471,29 @@ describe("Oculus in your calendar", () => {
       finish();
     });
     await settle();
-    expect(slotSwitch("Oculus Classes").getAttribute("aria-checked")).toBe("true");
-    expect(slotSwitch("Oculus Classes").disabled).toBe(false);
-    expect(menu("Oculus Classes").disabled).toBe(false);
+    expect(slotSwitch("Morfius Classes").getAttribute("aria-checked")).toBe("true");
+    expect(slotSwitch("Morfius Classes").disabled).toBe(false);
+    expect(menu("Morfius Classes").disabled).toBe(false);
   });
 
   test("a calendar that can't be made says why, and its switch goes back off", async () => {
     spy("enableMacExport").mockRejectedValue(new Error("Calendar refused the calendar"));
     await mount(<CalendarsSection />);
-    await click(slotSwitch("Oculus Classes"));
+    await click(slotSwitch("Morfius Classes"));
     await settle();
     expect(text()).toContain("Calendar refused the calendar");
-    expect(slotSwitch("Oculus Classes").getAttribute("aria-checked")).toBe("false");
-    expect(slotSwitch("Oculus Classes").disabled).toBe(false);
+    expect(slotSwitch("Morfius Classes").getAttribute("aria-checked")).toBe("false");
+    expect(slotSwitch("Morfius Classes").disabled).toBe(false);
   });
 
   test("a switch turned off deletes that calendar, which stays listed, off", async () => {
     const disable = spy("disableMacExport").mockResolvedValue("removed");
     await mount(<CalendarsSection />);
-    await click(slotSwitch("Oculus Deadlines"));
+    await click(slotSwitch("Morfius Deadlines"));
     await settle();
     expect(disable).toHaveBeenCalledTimes(1);
     expect(disable.mock.calls[0][0].id).toBe(11);
-    expect(slotSwitch("Oculus Deadlines").getAttribute("aria-checked")).toBe("false");
+    expect(slotSwitch("Morfius Deadlines").getAttribute("aria-checked")).toBe("false");
     expect(slotRows().map((r) => r.getAttribute("data-export-slot"))).toEqual(["own", "classes", "deadlines"]);
   });
 
@@ -502,7 +502,7 @@ describe("Oculus in your calendar", () => {
     const ask = spy("requestMacCalendarAccess").mockResolvedValue("full");
     await mount(<CalendarsSection />);
     await status("notDetermined");
-    await click(slotSwitch("Oculus Classes"));
+    await click(slotSwitch("Morfius Classes"));
     await settle();
     expect(ask).toHaveBeenCalledTimes(1);
     expect(enable).toHaveBeenCalledWith("classes");
@@ -513,29 +513,29 @@ describe("Oculus in your calendar", () => {
     spy("requestMacCalendarAccess").mockResolvedValue("denied");
     await mount(<CalendarsSection />);
     await status("notDetermined");
-    await click(slotSwitch("Oculus Classes"));
+    await click(slotSwitch("Morfius Classes"));
     await settle();
     expect(enable).not.toHaveBeenCalled();
-    expect(slotSwitch("Oculus Classes").getAttribute("aria-checked")).toBe("false");
+    expect(slotSwitch("Morfius Classes").getAttribute("aria-checked")).toBe("false");
   });
 
   test("with access denied the section shows the denied notice in place of the switches", async () => {
     await mount(<CalendarsSection />);
     await status("denied");
     await settle();
-    expect(text()).toContain("Oculus in your calendar");
-    expect(text()).toContain("Oculus can't read your calendars");
+    expect(text()).toContain("Morfius in your calendar");
+    expect(text()).toContain("Morfius can't read your calendars");
     expect(text()).toContain("Open Privacy settings");
     expect(slotRows()).toEqual([]);
   });
 
   test("the paused notes show as a warning and any other message as an error, under the name", async () => {
     sqlite.exec(`UPDATE external_calendars SET last_error = '${cal.NOTES_PAUSED_MESSAGE}' WHERE id = 10`);
-    sqlite.exec(`UPDATE external_calendars SET last_error = 'Calendar can''t find "Oculus Deadlines"' WHERE id = 11`);
+    sqlite.exec(`UPDATE external_calendars SET last_error = 'Calendar can''t find "Morfius Deadlines"' WHERE id = 11`);
     await mount(<CalendarsSection />);
     const [own, , deadlines] = slotRows();
     expect(own.querySelector(".text-warning")?.textContent).toBe(cal.NOTES_PAUSED_MESSAGE);
-    expect(deadlines.querySelector(".text-destructive")?.textContent).toBe('Calendar can\'t find "Oculus Deadlines"');
+    expect(deadlines.querySelector(".text-destructive")?.textContent).toBe('Calendar can\'t find "Morfius Deadlines"');
   });
 });
 

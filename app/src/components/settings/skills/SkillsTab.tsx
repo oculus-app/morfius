@@ -134,7 +134,7 @@ export function SkillsTab({
 
   const empty =
     total === 0 ? (
-      <TableEmpty message="No skills yet. Oculus writes its own into your library at the first sync." />
+      <TableEmpty message="No skills yet. Morfius writes its own into your library at the first sync." />
     ) : sections.length + plugins.length > 0 ? null : trimmed ? (
       <TableEmpty message={`No skill matches “${trimmed}”${filtering ? " under these filters" : ""}.`}>
         <Button variant="outline" size="sm" onClick={() => setQuery("")}>

@@ -35,8 +35,19 @@ pub enum ExportSlot {
 }
 
 impl ExportSlot {
-    /// The calendar's title, which adoption matches exactly (`pick_adoptable`).
+    /// The calendar's title when it is made; adoption matches it exactly
+    /// (`pick_adoptable`).
     pub fn title(self) -> &'static str {
+        match self {
+            Self::Own => "Morfius",
+            Self::Classes => "Morfius Classes",
+            Self::Deadlines => "Morfius Deadlines",
+        }
+    }
+
+    /// The title a calendar made before the app was renamed still carries, so
+    /// adoption finds it under a new identifier instead of making a second.
+    pub fn legacy_title(self) -> &'static str {
         match self {
             Self::Own => "Oculus",
             Self::Classes => "Oculus Classes",

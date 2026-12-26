@@ -210,7 +210,7 @@ export class FakeShareServer {
 
   private commit(op: { clientId: string; seq: number; opId: string; epoch: string; transaction: WhiteboardTransaction }): Response {
     if (op.epoch !== this.epoch) return json(410, { code: "session-ended", message: "This whiteboard is no longer shared." });
-    if (this.paused) return json(423, { code: "external-edit", message: "The whiteboard file changed outside Oculus." });
+    if (this.paused) return json(423, { code: "external-edit", message: "The whiteboard file changed outside Morfius." });
     if (this.staleNext) { this.staleNext = false; return json(409, { code: "stale-op", message: "This change is too old to confirm." }); }
     const receipts = this.receipts.get(op.clientId) ?? new Map<number, Receipt>();
     const replay = receipts.get(op.seq);
