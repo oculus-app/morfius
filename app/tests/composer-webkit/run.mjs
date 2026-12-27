@@ -73,6 +73,8 @@ async function bundle(out) {
     logLevel: "error",
     cacheDir: join(out, ".vite"),
     plugins: [editorSwap, noShadow, react(), tailwindcss({ optimize: false })],
+    // `vite.config.ts` sets it for the app; this build doesn't read that file.
+    define: { __INTERNAL_OKTA__: "false" },
     resolve: { alias: { "@": join(app, "src") } },
     build: { outDir: join(out, "site"), emptyOutDir: true, minify: false, cssMinify: false, sourcemap: false, reportCompressedSize: false },
   });

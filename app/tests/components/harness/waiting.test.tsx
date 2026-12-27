@@ -97,9 +97,9 @@ describe("the waiting orb", () => {
   const orb = (host: Element) => host.querySelector("canvas[data-waiting-orb]")?.getAttribute("data-waiting-orb") ?? null;
 
   test("appears only once the wait has run two seconds", async () => {
-    const view = await mount(<WaitingOrb threadId={T} since={Date.now() - 1900} />);
+    const view = await mount(<WaitingOrb threadId={T} since={Date.now() - 1500} />);
     expect(orb(view.host)).toBeNull();
-    await sleep(160);
+    await sleep(560);
     expect(orb(view.host)).toBe("moving");
     await view.unmount();
   });

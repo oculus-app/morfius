@@ -62,7 +62,7 @@ export function withShowMe(options: SendOptions, now: boolean | undefined = sent
  *  `harness/manager/policy.rs`). Every mode starts on an idle chat. Into a
  *  running turn, `auto` (the plain send) steers where the running run's
  *  bridge has `activeSteering` and queues where not, never restarting by
- *  itself; `queue` waits (⌘↩); `steer` falls back to a restart
+ *  itself; `queue` waits; `steer` falls back to a restart
  *  (`steerByRestart`), then to the queue; `restart` stops the turn and
  *  starts again with the message, or, where the bridge cannot restart,
  *  stops it and sends the message first afterwards. A slash command, a
