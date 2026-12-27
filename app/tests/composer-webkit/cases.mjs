@@ -400,7 +400,7 @@ export const cases = [
     },
   },
   {
-    name: "enter (running): Enter steers, ⌘↩ queues, ⌘⇧↩ sends nothing",
+    name: "enter (running): Enter and ⌘↩ steer, ⌘⇧↩ sends nothing",
     setup: { running: true },
     async run(page) {
       await page.keyboard.type("first");
@@ -408,7 +408,7 @@ export const cases = [
       await until(page, sent, [{ text: "first", mode: "steer", skills: [] }], "Enter");
       await page.keyboard.type("second");
       await page.keyboard.press(`${mod}+Enter`);
-      await until(page, (p) => sent(p).then((s) => s[1]), { text: "second", mode: "queue", skills: [] }, "⌘↩");
+      await until(page, (p) => sent(p).then((s) => s[1]), { text: "second", mode: "steer", skills: [] }, "⌘↩");
       await page.keyboard.type("third");
       await page.keyboard.press(`${mod}+Shift+Enter`);
       await settle(page, 150);

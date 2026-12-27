@@ -30,24 +30,31 @@ describe("SendControls", () => {
     expect(html).not.toContain("Stopping");
   });
 
-  test("running with an empty box: Stop to the left of the main button, which stays, disabled", () => {
-    const html = render({ ...idle, running: true, liveRun: { id: 3, stopping: false } });
-    expect(labels(html)).toEqual(["Stop generation", "Queue message"]);
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Queue message"/);
-  });
-
-  test("the main button is the last control before and after a send, so a second click never reaches Stop", () => {
+  test("running with an empty box: Stop alone, filled, where Send was", () => {
     const sent = { ...idle, running: true, liveRun: { id: 3, stopping: false } };
     for (const large of [false, true]) {
-      const before = labels(render({ ...idle, hasDraft: true, ready: true }, large));
-      const after = labels(render(sent, large));
-      expect(before).toEqual(["Send message"]);
-      expect(after.at(-1)).toBe("Queue message");
-      expect(after).not.toEqual(["Stop generation"]);
+      const html = render(sent, large);
+      expect(labels(html)).toEqual(["Stop generation"]);
+      expect(html).toContain('data-variant="default"');
       // Same size as the Send it replaces: the compact bar's 32px row too.
-      const size = large ? "icon-sm" : "icon-xs";
-      expect(render(sent, large).match(new RegExp(`data-size="${size}"`, "g"))).toHaveLength(2);
+      expect(html).toContain(`data-size="${large ? "icon-sm" : "icon-xs"}"`);
     }
+  });
+
+  test("typing brings the main button back, after a plain Stop", () => {
+    const html = render({ ...idle, running: true, liveRun: { id: 3, stopping: false }, hasDraft: true, ready: true });
+    expect(labels(html)).toEqual(["Stop generation", "Queue message"]);
+    expect(html).toMatch(/data-variant="ghost"[^>]*aria-label="Stop generation"/);
+  });
+
+  test("a send the box offers for itself keeps its button beside Stop", () => {
+    const { stop } = runControls({ ...idle, running: true, liveRun: { id: 3, stopping: false } });
+    const html = renderToStaticMarkup(
+      <TooltipProvider>
+        <SendControls stop={stop} send={{ kind: "send", label: "Send answer", disabled: false }} onStop={noop} onSend={noop} onResume={noop} />
+      </TooltipProvider>,
+    );
+    expect(labels(html)).toEqual(["Stop generation", "Send answer"]);
   });
 
   test("stopping with an empty box: the Stopping pill, then the disabled main button", () => {

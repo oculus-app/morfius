@@ -1,9 +1,9 @@
 import { ArrowLineUp, Play, SidebarSimple, SkipForward } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { isSheetFile } from "@/lib/files/fileTypes";
 import { fmtClock } from "@/lib/format/format";
 import { filePagePath } from "@/lib/files/openFile";
+import { STATUS_WORDS } from "@/lib/pipeline/statusWords";
 import { fmtMb, type PipelineItem, type StageState } from "@/stores/sync/pipelineStore";
 import { openItem } from "@/components/sync/pipeline/actions";
 import type { RowActions } from "@/components/sync/pipeline/rowActions";
@@ -62,17 +62,16 @@ function detailSteps(item: PipelineItem, embedStage: boolean): Step[] {
   // While its upload runs, the parse itself has not started.
   const uploadingNow = p === "active" && item.parsePhase !== undefined && item.parsePhase !== "processing";
   const parseState: StageState = uploadingNow ? "pending" : p;
-  const sheet = isSheetFile(item.filename);
   const parseLabel =
     parseState === "done"
-      ? sheet ? "Converted" : "Parsed"
+      ? STATUS_WORDS.ready
       : parseState === "active"
-        ? sheet ? "Converting" : "Parsing"
+        ? STATUS_WORDS.reading
         : parseState === "error"
-          ? sheet ? "Conversion failed" : "Parse failed"
+          ? STATUS_WORDS.unreadable
           : parseState === "skipped"
             ? "Skipped"
-            : sheet ? "Convert" : "Parse";
+            : STATUS_WORDS.notReady;
   const parseValue =
     parseState === "done"
       ? fmtClock(item.parsedAt) || undefined

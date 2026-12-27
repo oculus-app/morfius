@@ -209,7 +209,7 @@ describe("grouping", () => {
 
   test("status groups follow the board and skip empty ones", () => {
     const groups = groupTasks([task({ column_id: "done" }), task({ column_id: "backlog" })], "status", ctx);
-    expect(groups.map((g) => g.label)).toEqual(["Planning", "Done"]);
+    expect(groups.map((g) => g.label)).toEqual(["Planning", "Completed"]);
   });
 
   test("project groups put No project first, then names", () => {

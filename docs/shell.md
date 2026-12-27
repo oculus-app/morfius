@@ -714,6 +714,9 @@ nothing.
   code kept) cut to about 200 characters on word boundaries where the most
   typed words meet, with `ranges` into the cleaned text for highlighting.
 
+When nothing in the library matches typed words, the Search tab says so above
+the web row.
+
 **A misspelt word is offered a correction** ("Did you mean **partial**
 fractions?", `DidYouMean`, [ui.md](./ui.md)) in the Search tab, the
 lecture dock's transcript find and Ed's Discussion and Lessons searches, all

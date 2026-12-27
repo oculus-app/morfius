@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Stack } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { SubjectLoading, SubjectPage, SubjectEmpty } from "@/components/subjects/SubjectPage";
+import { SubjectLoading, SubjectPage, SubjectEmpty, RunSyncButton } from "@/components/subjects/SubjectPage";
 import { useSubjectFiles } from "@/hooks/data/useSubjectFiles";
 import { useModuleTocs } from "@/hooks/data/useModuleTocs";
 import { useSubject } from "@/layouts/SubjectLayout";
@@ -15,7 +14,6 @@ import { ModuleCard } from "./modules/ModuleCard";
  */
 export default function SubjectModulesPage() {
   const subject = useSubject();
-  const navigate = useNavigate();
   const { files, byCategory, loading: filesLoading } = useSubjectFiles(subject.id);
   const modules = useModuleTocs(byCategory.module, filesLoading);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -38,14 +36,8 @@ export default function SubjectModulesPage() {
 
   if (modules.length === 0) {
     return (
-      <SubjectEmpty icon={<Stack size={24} className="text-muted-foreground/40" />} title="No modules scraped yet.">
-        <Button
-          variant="link"
-          className="h-auto p-0 text-xs font-normal"
-          onClick={() => navigate("/sync")}
-        >
-          Run a sync →
-        </Button>
+      <SubjectEmpty icon={<Stack size={24} className="text-muted-foreground/40" />} title="No modules yet. Sync this subject to bring them in.">
+        <RunSyncButton />
       </SubjectEmpty>
     );
   }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowsClockwise, WarningCircle } from "@phosphor-icons/react";
 
-import { DataFlowList } from "@/components/privacy/DataFlowList";
+import { DataFlowTable } from "@/components/privacy/DataFlowTable";
 import { UpdateRow } from "@/components/settings/about/UpdateRow";
 import { Section, StatRow } from "@/components/settings/shared/section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,7 +17,7 @@ import {
   WHEN_USED,
 } from "@/lib/privacy/dataFlows";
 
-/** Settings → About & Licenses: the version and its updates, Oculus's license,
+/** Settings → About & Licenses: the version and its updates, Morfius's license,
  *  where data goes, and the third-party notices bundled beside the app. */
 export default function SettingsAboutPage() {
   const [about, setAbout] = useState<About | null>(null);
@@ -56,7 +56,7 @@ export default function SettingsAboutPage() {
       <Separator className="my-7" />
 
       <Section title="Where your data goes" description={`${NO_OCULUS_SERVER} ${WHEN_USED}`}>
-        <DataFlowList />
+        <DataFlowTable />
         <p className="mt-4 text-xs/relaxed text-muted-foreground">{ACADEMIC_INTEGRITY}</p>
         <p className="mt-2 text-xs/relaxed text-muted-foreground">{COURSE_MATERIALS}</p>
         <p className="mt-2 text-xs/relaxed text-muted-foreground">{AGE_REQUIREMENT}</p>

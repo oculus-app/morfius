@@ -1,3 +1,4 @@
+import { STATUS_WORDS } from "@/lib/pipeline/statusWords";
 import { getFileByRelativePath } from "@/lib/db";
 import { useParseStore } from "@/stores/sync/parseStore";
 import { NO_UPLOAD, runningPatch, usePipelineStore } from "@/stores/sync/pipelineStore";
@@ -90,7 +91,7 @@ export function useParseEvents() {
         touch(path, ev.subject_id, {
           parse: "error",
           parsePhase: undefined,
-          error: ev.error ?? "Parse failed",
+          error: ev.error ?? STATUS_WORDS.unreadable,
           errorKind: ev.kind,
           errorRetryable: ev.retryable,
           errorLatching: ev.latching,

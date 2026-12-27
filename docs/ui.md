@@ -331,8 +331,8 @@ same rows with a hairline border, `ring` on hover, and the picked one with a
 muted line saying how to answer. The composer frame's tray, above any request
 tray, holds one 24px **answer row** (`AnswerPanel`): the pick as a
 `brand-muted` chip with a `ChipRemove`, or a muted hint with two `KeyCap`s; How
-sure as a `Slider` in steps of 5, resting on 50 and coloured by its number as
-a graded card's bar is (`sure.ts`), with its percent in `tabular-nums`; and at
+sure as a `Slider` in steps of 5, resting on 50 and coloured by its number
+(`sure.ts`; a graded card's bar is grey), with its percent in `tabular-nums`; and at
 the right "I don't know" (dashed) or Hint and Show solution as `xs` outline
 buttons. Under it, one muted line says why nothing can be sent, in `warning`
 when an answer came back unmarked. A written question's row starts with an
@@ -703,13 +703,14 @@ themes are opt-in and keep the same structure.
   thread's composer
   ([harness.md](./harness.md#the-subject-overviews-ask-bar-starts-a-thread)).
 - **The composer says a turn's state in words, not only colour**
-  (`SendControls`): Stop is an icon until pressed, then a disabled "Stopping"
-  pill with a brand spinner; a held queue with an empty box turns the send
+  (`SendControls`): with the box empty Stop is the filled round button in the
+  main button's place, with words in the box a plain icon beside it, and once
+  pressed a disabled "Stopping" pill with a brand spinner; a held queue with an empty box turns the send
   arrow into a filled "Resume thread" pill. While a turn runs the main button
   is the action a send takes, said before the press: the arrow for "Steer
-  message", a list-plus for "Queue message", named in its tooltip. With the box empty it stays in its slot,
-  disabled, with Stop to its left, so Stop never moves under a pointer that
-  has just pressed Send. Waiting messages say "Held" or
+  message", a list-plus for "Queue message", named in its tooltip. Stop alone
+  ignores a double click's second press, which lands on it after Send. Waiting
+  messages say "Held" or
   "Waiting" on an always-visible line above the bubble, with Move earlier,
   Move later and a "Send now" pill, so nothing there fades in on hover. A
   steer is the student's bubble inside the run, and a line right under it

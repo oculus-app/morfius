@@ -1,22 +1,46 @@
-import { Component, type ReactNode } from "react";
+import { Component, useState, type ReactNode } from "react";
 import { useNavigate, useRouteError } from "react-router-dom";
+import { CaretRight, Check, Copy } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn, copyText } from "@/lib/utils";
 
 function text(error: unknown): string {
   const e = error as { message?: string } | null;
   return e?.message ?? String(error);
 }
 
-/** What both boundaries render: what broke, and a way out of it. */
-function Fallback({ error, actions }: { error: unknown; actions: ReactNode }) {
+/** What both boundaries render: a way out, then the error under Details. */
+export function Fallback({ error, actions }: { error: unknown; actions: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const message = text(error);
   return (
     <div data-select-scope className="flex h-full w-full items-center justify-center p-8">
-      <div className="max-w-md">
-        <h2 className="text-sm font-medium">Something broke here</h2>
-        <p data-selectable className="mt-1.5 text-[13px] whitespace-pre-wrap text-muted-foreground">
-          {text(error)}
-        </p>
-        <div className="mt-4 flex gap-2">{actions}</div>
+      <div className="w-full max-w-md">
+        <h2 className="text-sm font-medium">This page stopped working.</h2>
+        <div className="mt-4 flex flex-wrap gap-2">{actions}</div>
+        <Collapsible open={open} onOpenChange={setOpen} className="mt-4 border-t border-border-subtle pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <CollapsibleTrigger className="flex cursor-pointer items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground">
+              <CaretRight size={11} className={cn("transition-transform will-change-transform", open && "rotate-90")} aria-hidden />
+              Details
+            </CollapsibleTrigger>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={() => void copyText(message).then(setCopied)}
+            >
+              {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+          </div>
+          <CollapsibleContent className="pt-2">
+            <p data-selectable className="max-h-48 overflow-y-auto rounded-lg bg-surface px-3 py-2 text-xs whitespace-pre-wrap text-muted-foreground">
+              {message}
+            </p>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
     </div>
   );
@@ -39,6 +63,9 @@ export function RouteError() {
           </Button>
           <Button size="sm" variant="outline" onClick={() => navigate(-1)}>
             Back
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
+            Reload
           </Button>
         </>
       }

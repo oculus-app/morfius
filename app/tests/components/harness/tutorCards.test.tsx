@@ -200,19 +200,12 @@ describe("question cards in a thread", () => {
     expect(card.textContent).toContain("The bounds differ.");
   });
 
-  test("the How sure bar is coloured by its number, not by the verdict", async () => {
-    for (const [sure, fill] of [
-      [0, "bg-destructive"],
-      [25, "bg-destructive"],
-      [30, "bg-chart-3"],
-      [50, "bg-chart-3"],
-      [75, "bg-success/55"],
-      [90, "bg-success/55"],
-      [100, "bg-success"],
-    ] as const) {
+  test("the How sure bar is grey, so only right and wrong are coloured", async () => {
+    for (const sure of [0, 50, 100]) {
       await show(graded(result("q1", `pick: 1\nsure: ${sure}\nverdict: incorrect\ncorrect: 3`)), [run(1, 2), run(2, 4)]);
       const bar = row(4).querySelector('[role="meter"]')!.firstElementChild!;
-      expect(bar.getAttribute("class")!.split(" ")).toContain(fill);
+      expect(bar.getAttribute("class")!).toContain("bg-muted-foreground/50");
+      expect(bar.getAttribute("class")!).not.toMatch(/bg-(destructive|success|chart)/);
     }
   });
 

@@ -20,6 +20,12 @@ export const DEFAULT_COLUMNS: readonly ProjectColumn[] = Object.freeze([
   Object.freeze({ id: "canceled", name: "Canceled", kind: "canceled" }),
 ] as ProjectColumn[]);
 
+/** The name a column is drawn with: the default `done` column reads
+ *  "Completed"; a name the user gave is theirs. The stored name is unchanged. */
+export function columnName(column: Pick<ProjectColumn, "id" | "name">): string {
+  return column.id === "done" && column.name === "Done" ? "Completed" : column.name;
+}
+
 /** Whether landing in a column of this kind closes the task and stamps `done_at`. */
 export function isClosedKind(kind: ColumnKind): boolean {
   return kind === "done" || kind === "canceled";

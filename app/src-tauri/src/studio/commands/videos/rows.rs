@@ -28,6 +28,7 @@ pub struct VideoView {
     pub renders: Vec<String>,
     pub modified: Option<u64>,
     pub problem: Option<String>,
+    pub problem_scene: Option<usize>,
     pub thread_id: Option<i64>,
     pub seconds: Option<f64>,
 }
@@ -49,6 +50,7 @@ impl VideoView {
             renders: row.renders,
             modified: row.modified,
             problem: row.problem,
+            problem_scene: row.problem_scene,
         }
     }
 }

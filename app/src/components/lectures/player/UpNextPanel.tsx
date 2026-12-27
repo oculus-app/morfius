@@ -16,6 +16,8 @@ interface UpNextPanelProps {
   elsewhere: boolean;
   /** The control bar is showing, so the card lifts clear of it. */
   controlsVisible: boolean;
+  /** Out of the way while a menu is open over the same corner. */
+  hidden?: boolean;
 }
 
 /** The Up Next card once the playhead passes the lecture's end. */
@@ -26,6 +28,7 @@ export function UpNextPanel({
   duration,
   elsewhere,
   controlsVisible,
+  hidden = false,
 }: UpNextPanelProps) {
   const navigate = useNavigate();
   const next = useNextLecture(lecture);
@@ -58,7 +61,7 @@ export function UpNextPanel({
     }
   };
 
-  if (!showUpNext || !next) return null;
+  if (hidden || !showUpNext || !next) return null;
   return (
     <UpNextCard
       key={next.id}

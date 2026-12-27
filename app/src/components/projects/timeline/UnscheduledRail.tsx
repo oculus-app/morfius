@@ -13,7 +13,9 @@ export function UnscheduledRail({
   tasks: DbProjectTask[];
 }) {
   return (
-    <div className="shrink-0 border-t border-border-subtle px-5 py-2">
+    // The room on the right is the floating ask button's (`DockPill`), so it
+    // never covers a task.
+    <div className="min-h-[4.5rem] shrink-0 border-t border-border-subtle py-2 pl-5 pr-60 @max-[46rem]/dockpane:pr-[4.5rem]">
       <div className="flex items-baseline gap-2">
         <span className="text-[11px] font-medium text-muted-foreground">Unscheduled</span>
         <span className="text-[11px] tabular-nums text-muted-foreground/60">{tasks.length}</span>

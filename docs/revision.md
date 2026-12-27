@@ -227,7 +227,8 @@ a CHECK and the Rust writer refuse anything else) and the runtime snapshot,
 including slider values and component progress. The Artifacts page draws each
 with its format's runtime (`ArtifactBody`: the lazy OpenUI block, or
 `LiveWidget`), supports expansion, rename and deletion, and saves state
-changes after a short debounce, flushing on unmount.
+changes after a short debounce, flushing on unmount. There the card is the one
+box, and nothing inside offers to save again (`HideSave`).
 
 Ask about this appends the artifact in its own fence (` ```openui ` or
 ` ```widget `) to a new-chat draft and opens Chat. The student sends it. An

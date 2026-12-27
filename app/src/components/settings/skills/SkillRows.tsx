@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CircleNotch, Trash } from "@phosphor-icons/react";
 
+import { builtInSkill } from "@/lib/harness/skills";
 import { ignoresHint, installedLine, type ExtraSkill, type SkillUpdate } from "@/lib/harness/extras";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export function SkillRow({
       setRemoveError(String(e));
     });
   };
+  const builtIn = skill.group === "oculus" ? builtInSkill(skill.name, skill.description) : null;
   const ignores = on ? null : ignoresHint(skill.ignoresSwitch);
   const hints: ReactNode[] = [];
   if (skill.usedBy) hints.push(<RowHint key="used">{skill.usedBy}</RowHint>);
@@ -84,14 +86,15 @@ export function SkillRow({
                 on && onOpen ? "font-medium text-foreground" : "text-muted-foreground",
               )}
             >
-              {skill.name}
+              {builtIn?.title ?? skill.name}
             </span>
+            {builtIn && <span className="shrink-0 text-[11px] text-muted-foreground">/{skill.name}</span>}
             {hints}
           </div>
           {skill.installed ? (
             <div className="truncate text-[11px] text-muted-foreground tabular-nums">{installedLine(skill.installed)}</div>
           ) : (
-            <Summary text={skill.description} />
+            <Summary text={builtIn?.description ?? skill.description} />
           )}
           {update && (update.status === "gone" || update.status === "failed") && update.reason && (
             <div className="line-clamp-2 text-[11px] text-muted-foreground">{update.reason}</div>

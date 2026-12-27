@@ -22,7 +22,6 @@ import {
   Terminal,
   UsersThree,
   VideoCamera,
-  Warning,
   Wrench,
   Cards,
   Exam,
@@ -42,6 +41,7 @@ import { useDataDir } from "@/hooks/backend/useDataDir";
 import { readPicturePath } from "./readPicture";
 import { unwrapShell } from "@/lib/harness/cliArgs";
 import {
+  AGENT_STATE,
   awaitedToolVerb,
   describeOculusCli,
   latestThought,
@@ -463,14 +463,13 @@ export function LiveThinkingRow({ text }: { text: string }) {
 }
 
 /** A turn that failed for lack of credentials: a fixable state, so `brand` and
- *  a Sign in button rather than a destructive error row. */
-const SignedOutCard = memo(function SignedOutCard({
+ *  a Sign in button rather than a failure. The CLI's own words are left out:
+ *  they name a terminal command. */
+export const SignedOutCard = memo(function SignedOutCard({
   provider,
-  message,
   onSignIn,
 }: {
   provider: Provider;
-  message: string;
   onSignIn?: (provider: Provider) => void;
 }) {
   return (
@@ -478,36 +477,13 @@ const SignedOutCard = memo(function SignedOutCard({
       <SignIn size={14} className="mt-0.5 shrink-0 text-brand" />
       <div className="min-w-0 flex-1">
         <div className="text-xs text-foreground">{providerLabel(provider)} is signed out</div>
-        <p className="mt-0.5 break-words text-[11.5px] leading-relaxed text-muted-foreground">
-          {message}
-        </p>
+        <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted-foreground">{AGENT_STATE.signedOut.line}.</p>
       </div>
       {onSignIn && (
         <Button size="xs" className="shrink-0" onClick={() => onSignIn(provider)}>
-          Sign in
+          {AGENT_STATE.signedOut.action}
         </Button>
       )}
     </div>
-  );
-});
-
-export const ErrorRow = memo(function ErrorRow({
-  text,
-  auth,
-  onSignIn,
-}: {
-  text: string;
-  /** The provider reporting missing credentials (`parseErrorMeta`, or the event's `auth`). */
-  auth?: Provider;
-  onSignIn?: (provider: Provider) => void;
-}) {
-  const [first, ...rest] = text.split("\n");
-  if (auth) return <SignedOutCard provider={auth} message={text} onSignIn={onSignIn} />;
-  return (
-    <RowShell icon={Warning} title={first} tone="error" expandable={rest.length > 0} defaultOpen={false}>
-      <CodeText className="rounded-lg border border-destructive/30 bg-card px-3 py-2 text-destructive">
-        {rest.join("\n")}
-      </CodeText>
-    </RowShell>
   );
 });

@@ -38,10 +38,7 @@ export interface ProviderInfo {
    *  loopback server (Codex). `null`: nothing to drive here — opencode signs
    *  in per provider in Settings → opencode. */
   signIn: "code" | "callback" | null;
-  /** What the picker says when an installed CLI's list is empty because of a
-   *  step the student can take. */
-  emptyNote?: string;
-  /** The Settings page the empty or dormant note's button opens. */
+  /** The Settings page the empty list's or dormant note's button opens. */
   emptyNotePage?: SettingsPageId;
 }
 
@@ -79,7 +76,6 @@ export const PROVIDERS: ProviderInfo[] = [
     dormantNote: "opencode isn't running. Open its Settings page to start it and load its models.",
     runningEvent: OPENCODE_RUNNING_EVENT,
     signIn: null,
-    emptyNote: "Sign in to a provider in Settings → opencode to get models here.",
     emptyNotePage: "opencode",
   },
   {
@@ -89,7 +85,6 @@ export const PROVIDERS: ProviderInfo[] = [
     // `agy models` lists the account's own entitlements, so no filter.
     fetchModels: () => harnessAntigravityModels().then(antigravityAsModels),
     signIn: "code",
-    emptyNote: "Sign in to Antigravity in Settings → Agents to get models here.",
     emptyNotePage: "agents",
   },
 ];

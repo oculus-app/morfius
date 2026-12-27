@@ -2,7 +2,7 @@ import { Books, GraduationCap, TerminalWindow, type Icon } from "@phosphor-icons
 import type { StepId } from "@/lib/onboarding/steps";
 
 /** The steps between Welcome and Done, in order — the ones the progress
- *  rail, Welcome's preview and Done's summary show. */
+ *  rail, Welcome's list and Done's summary show. */
 export const SETUP_STEPS = ["canvas", "library", "agent"] as const satisfies readonly StepId[];
 
 export type SetupStepId = (typeof SETUP_STEPS)[number];

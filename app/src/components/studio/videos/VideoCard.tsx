@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CircleNotch, FilmSlate } from "@phosphor-icons/react";
+import { CircleNotch, FilmSlate, Warning } from "@phosphor-icons/react";
 
 import { FactLine, LengthBadge, SubjectFact } from "@/components/studio/videos/VideoFacts";
 import { MediaTile } from "@/components/ui/layout/MediaGrid";
@@ -9,6 +9,22 @@ import { fmtAgo } from "@/lib/format/format";
 import { videoHref } from "@/lib/studio/routes";
 import { studioThumbnail, type VideoRow } from "@/lib/studio/videos";
 import { useRenderStore } from "@/stores/studio/renderStore";
+
+/** What a card says of a video.json that does not load; the video page has
+ *  the technical line. The whole card opens it, so "Open video" is not a
+ *  button of its own. */
+function VideoProblem({ scene }: { scene: number | null }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 whitespace-normal">
+      <span className="flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 font-medium text-warning">
+        <Warning size={11} aria-hidden />
+        Can't render
+      </span>
+      <span className="text-foreground">{scene != null ? `Scene ${scene}` : "This video"} has a problem</span>
+      <span className="text-brand underline underline-offset-2">Open video</span>
+    </span>
+  );
+}
 
 /** A video in the grid, opening its detail: its thumbnail (a still from
  *  scene 0) with its length, title and facts; while it renders, a badge and a
@@ -39,9 +55,7 @@ export function VideoCard({ video, part }: { video: VideoRow; part?: number }) {
       }
       meta={
         video.problem ? (
-          <span className="text-destructive" title={video.problem}>
-            {video.problem}
-          </span>
+          <VideoProblem scene={video.problemScene} />
         ) : (
           <FactLine
             facts={[

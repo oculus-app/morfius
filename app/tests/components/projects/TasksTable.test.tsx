@@ -85,7 +85,7 @@ test("bands carry + only when a task can be added with their value", () => {
 test("Done starts folded; empty groups show only when asked", () => {
   const finished = task({ id: 903, title: "Finished", column_id: "done", done_at: "2026-10-01 00:00:00" });
   const html = render([finished], [finished]);
-  expect(html).toMatch(/aria-expanded="false"[^>]*>(?:(?!<\/button>).)*Done/);
+  expect(html).toMatch(/aria-expanded="false"[^>]*>(?:(?!<\/button>).)*Completed/);
   expect(html).not.toContain('aria-label="Planning"');
   expect(render([finished], [finished], { showEmptyGroups: true })).toContain('aria-label="Planning"');
 });

@@ -1,4 +1,5 @@
 use crate::harness::providers::capabilities::{self, Rewind};
+use crate::harness::store::Question;
 use crate::harness::{Provider, SendOptions};
 
 use super::super::command::Command;
@@ -61,6 +62,11 @@ pub(super) fn decide(
             }
         }
     };
+    let options = match &resend {
+        Some(resend) if resend.options.again => Some(again(question, resend.options)?),
+        Some(resend) => Some(resend.options.clone()),
+        None => None,
+    };
     let mut plan = Plan {
         changes: vec![Change::Truncate {
             item_id,
@@ -73,13 +79,13 @@ pub(super) fn decide(
     match resend {
         Some(resend) => {
             let provider = resend.provider.unwrap_or(row.provider);
-            let options = resend.options;
+            let options = options.unwrap_or_default();
             let (model, effort) = (options.model.as_ref(), options.reasoning_effort.as_ref());
             plan.changes
                 .extend(select::change(row, provider, model, effort));
             plan.changes.push(Change::Begin {
                 text: resend.text.clone(),
-                options: options.clone(),
+                options,
                 receipt: command.id.clone(),
                 queued: None,
             });
@@ -87,6 +93,26 @@ pub(super) fn decide(
         None => plan.text = Some(question.text.clone()),
     }
     Ok(Decision::Commit(plan))
+}
+
+/// Try again: what the composer names now, over everything the question was
+/// about when first sent. A lecture question whose moment was not kept is
+/// refused rather than asked without it.
+fn again(question: &Question, now: &SendOptions) -> Result<SendOptions, String> {
+    let sent = &question.sent;
+    if question.at.is_some() && sent.context.is_none() {
+        return Err("the lecture moment this was asked at wasn't kept".into());
+    }
+    Ok(SendOptions {
+        again: false,
+        context: sent.context.clone(),
+        at: question.at,
+        skills: sent.skills.clone(),
+        lecture_id: sent.lecture_id.clone(),
+        studio_style: sent.studio_style.clone(),
+        library_change: sent.library_change,
+        ..now.clone()
+    })
 }
 
 /// A native rewind resumes the question's own session under the model and
@@ -113,7 +139,7 @@ mod tests {
     use super::*;
     use crate::harness::core::Kind;
     use crate::harness::store::bindings::Holder;
-    use crate::harness::store::{Question, ThreadRow};
+    use crate::harness::store::ThreadRow;
     use crate::harness::Provider;
 
     fn state(busy: bool, anchor: Option<&str>, session: Option<&str>) -> State {
@@ -134,6 +160,8 @@ mod tests {
             question: Some(Question {
                 text: "the question".into(),
                 anchor: anchor.map(String::from),
+                at: None,
+                sent: SendOptions::default(),
             }),
             newest_anchor: Some("newest".into()),
             holder: Some(Holder {
@@ -320,5 +348,39 @@ mod tests {
             .err()
             .unwrap()
             .contains("Start a new chat to switch"));
+    }
+
+    #[test]
+    fn try_again_carries_what_the_question_was_first_sent_with() {
+        let mut state = state(true, Some("a"), Some("s"));
+        let question = state.question.as_mut().unwrap();
+        question.at = Some(42);
+        question.sent = SendOptions {
+            context: Some("the moment".into()),
+            skills: vec!["revise".into()],
+            model: Some("old".into()),
+            ..SendOptions::default()
+        };
+        let text = "the question".to_string();
+        let options = SendOptions {
+            again: true,
+            model: Some("new".into()),
+            ..SendOptions::default()
+        };
+        let answer = Some(Answer::Rewound { context: true });
+        let decide_again =
+            |state: &State| decide(state, &command(), 12, Some(resend(&text, &options)), answer);
+        let Ok(Decision::Commit(plan)) = decide_again(&state) else {
+            panic!("the answer is in");
+        };
+        let Some(Change::Begin { options: sent, .. }) = plan.changes.last() else {
+            panic!("it sends");
+        };
+        assert_eq!(sent.context.as_deref(), Some("the moment"));
+        assert_eq!((sent.at, sent.skills.len()), (Some(42), 1));
+        assert_eq!(sent.model.as_deref(), Some("new"));
+
+        state.question.as_mut().unwrap().sent = SendOptions::default();
+        assert!(decide_again(&state).err().unwrap().contains("wasn't kept"));
     }
 }

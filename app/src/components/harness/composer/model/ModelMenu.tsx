@@ -5,6 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ProviderMark } from "@/components/icons/ProviderMark";
 import {
+  AGENT_STATE,
   providerLabel,
   reasoningLabel,
   SWITCH_LOCKED,
@@ -284,7 +285,8 @@ export function ModelMenu({
           </div>
         ) : missing ? (
           <NotInstalled
-            label={active?.label ?? ""}
+            // "Install" only where the Agents page can do it.
+            action={availability.install ? AGENT_STATE.missing.action : "Open Agents"}
             onSettings={() => {
               onClose();
               navigateActive("/settings/agents");
@@ -301,21 +303,17 @@ export function ModelMenu({
                 <div className="px-2 py-1.5 text-xs text-muted-foreground">
                   No models match your search
                 </div>
-              ) : active?.emptyNote ? (
-                // Empty for a reason fixable in Settings — for opencode, its
-                // catalogue filters (`app/src/lib/harness/opencodeCatalogue.ts`).
+              ) : (
+                // For opencode, an empty list can be its catalogue filters
+                // (`app/src/lib/harness/opencodeCatalogue.ts`).
                 <EmptyNote
-                  note={active.emptyNote}
-                  page={active.emptyNotePage ?? "agents"}
+                  note={active?.emptyNote}
+                  page={active?.emptyNotePage ?? "agents"}
                   onSettings={(page) => {
                     onClose();
                     navigateActive(`/settings/${page}`);
                   }}
                 />
-              ) : (
-                <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                  No models available
-                </div>
               )
             ) : (
               filtered.map((m) => (

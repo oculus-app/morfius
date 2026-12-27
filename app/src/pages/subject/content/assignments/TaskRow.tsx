@@ -1,11 +1,12 @@
 import { PencilLine, Rocket } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { filePageHref, openFileSmart } from "@/lib/files/openFile";
-import { FileRecency } from "@/components/files/FileRecency";
+import { FileRecency, fileRecency } from "@/components/files/FileRecency";
 import { fmtDue } from "@/lib/format/format";
-import type { TaskDoc } from "./grouping";
+import type { Group, TaskDoc } from "./grouping";
 
-export function TaskRow({ task: t, muted }: { task: TaskDoc; muted: boolean }) {
+export function TaskRow({ task: t, group }: { task: TaskDoc; group: Group }) {
+  const muted = group === "closed" || group === "done";
   const Icon = t.kind === "quiz" ? Rocket : PencilLine;
   return (
     <button
@@ -22,11 +23,14 @@ export function TaskRow({ task: t, muted }: { task: TaskDoc; muted: boolean }) {
           {t.title}
         </span>
         <span className="block text-[11px] text-muted-foreground truncate">
-          {t.due ? `Due ${fmtDue(t.due)}` : "No due date"}
+          <span className={cn(group === "overdue" && "text-warning")}>
+            {t.due ? `Due ${fmtDue(t.due)}` : "No due date"}
+          </span>
           {t.points != null && ` · ${t.points} pts`}
         </span>
       </span>
-      <FileRecency file={t.file} />
+      {/* Handed-in work is finished, so it never asks to be read as new. */}
+      {group === "done" && fileRecency(t.file) ? null : <FileRecency file={t.file} />}
     </button>
   );
 }

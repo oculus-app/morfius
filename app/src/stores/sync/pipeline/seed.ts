@@ -1,3 +1,4 @@
+import { STATUS_WORDS } from "@/lib/pipeline/statusWords";
 import { newItem, inFlight, settleError, FRESH_MS, type PipelineItem } from "./item";
 import { hasFailed, isComplete } from "./status";
 
@@ -31,7 +32,7 @@ export function seededItem(r: SeedRow): PipelineItem {
     it.parse = "skipped";
   } else if (p.startsWith("error")) {
     it.parse = "error";
-    it.error = /^error:\s*(\S[\s\S]*)$/.exec(p)?.[1] ?? "Parse failed";
+    it.error = /^error:\s*(\S[\s\S]*)$/.exec(p)?.[1] ?? STATUS_WORDS.unreadable;
   }
   // Coverage, not the status column: a retired model's vectors share
   // the table and would otherwise read as done.

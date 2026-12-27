@@ -1,3 +1,4 @@
+use crate::harness::SendOptions;
 use sqlx::{Row, SqliteConnection, SqlitePool};
 
 pub(super) async fn insert_item(
@@ -49,6 +50,10 @@ pub(super) async fn set_status(
 pub struct Question {
     pub text: String,
     pub anchor: Option<String>,
+    /// The playhead second it was asked at, for a lecture question.
+    pub at: Option<i64>,
+    /// What its run was sent with; none kept reads as the default.
+    pub sent: SendOptions,
 }
 
 pub async fn user_item(
@@ -57,7 +62,10 @@ pub async fn user_item(
     item_id: i64,
 ) -> Result<Question, String> {
     let row = sqlx::query(
-        "SELECT kind, content, anchor FROM harness_items WHERE id = ?1 AND thread_id = ?2",
+        "SELECT i.kind, i.content, i.anchor, json_extract(i.meta, '$.at') AS at, r.queued_options
+           FROM harness_items i
+           LEFT JOIN harness_runs r ON r.initiating_item_id = i.id AND r.thread_id = i.thread_id
+          WHERE i.id = ?1 AND i.thread_id = ?2",
     )
     .bind(item_id)
     .bind(thread_id)
@@ -72,6 +80,8 @@ pub async fn user_item(
     Ok(Question {
         text: row.get::<Option<String>, _>("content").unwrap_or_default(),
         anchor: row.get::<Option<String>, _>("anchor"),
+        at: row.get::<Option<i64>, _>("at"),
+        sent: super::queue::restored(row.get("queued_options")),
     })
 }
 

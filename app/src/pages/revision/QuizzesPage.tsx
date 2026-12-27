@@ -171,7 +171,6 @@ export default function QuizzesPage() {
               )}
               <Button
                 size="sm"
-                variant="outline"
                 onClick={() =>
                   run(async () => {
                     const rows = (await getSetItems(set.id)).filter(
@@ -244,6 +243,7 @@ export default function QuizzesPage() {
           />
           <Button
             size="sm"
+            variant="outline"
             disabled={!title.trim() || subjectId == null}
             onClick={() => run(make)}
           >

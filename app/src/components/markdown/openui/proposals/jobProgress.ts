@@ -50,7 +50,7 @@ export function jobProgress(kind: string, state: Row, sources: JobProgressSource
     const active = files.find((file) => sources.parses.jobs[file]);
     const started = typeof job.started_at === "string" ? Date.parse(job.started_at) : Infinity;
     const failure = files.map((file) => sources.parses.failures[file]).find((failure) => failure && failure.at >= started);
-    return { label: active ? `Parsing ${active.split("/").pop()}` : done === files.length ? "Embedding parsed files…" : "Waiting for parsing…", done, total: files.length, percent: percent(done, files.length), error: failure?.message };
+    return { label: active ? `Reading ${active.split("/").pop()}` : done === files.length ? "Embedding files…" : "Waiting to read…", done, total: files.length, percent: percent(done, files.length), error: failure?.message };
   }
   const p = event?.payload ?? {};
   if (kind === "Transcribe") {

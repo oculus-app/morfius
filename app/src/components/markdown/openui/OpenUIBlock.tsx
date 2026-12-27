@@ -9,7 +9,7 @@ import { QueryStatus } from "./query/QueryStatus";
 import { isFenceFailure } from "./query/errors";
 import { OpenUISkeleton, StreamingPending } from "./Streaming";
 import { parseProgram, streamVerdict } from "./parse";
-import { useWidgetRow, WidgetFence, WidgetRow } from "./state";
+import { HideSave, useWidgetRow, WidgetFence, WidgetRow } from "./state";
 import { useWidgetStore, widgetKey } from "@/stores/chat/widgetStore";
 
 /** The runtime stays mounted across deltas. Strict validation and durable
@@ -56,6 +56,7 @@ export default function OpenUIBlock({ source, fallback, blockIndex, savedState, 
   return (
     <Boundary fallback={isStreaming ? <OpenUISkeleton /> : fallback}>
       <div data-md={`\`\`\`openui\n${source}\n\`\`\``} className="openui-block group/openui" data-openui-streaming={isStreaming} aria-busy={isStreaming}>
+        <HideSave.Provider value={hideSave}>
         <WidgetRow.Provider value={isStreaming ? null : row}>
         <WidgetFence.Provider value={blockIndex}>
         <StreamingPending.Provider value={stream?.pending ?? false}>
@@ -70,6 +71,7 @@ export default function OpenUIBlock({ source, fallback, blockIndex, savedState, 
         </StreamingPending.Provider>
         </WidgetFence.Provider>
         </WidgetRow.Provider>
+        </HideSave.Provider>
         {isStreaming && !hideSave && !stream?.card && <div aria-hidden="true" className="h-6" />}
         {!isStreaming && !hideSave && verdict?.ok && !verdict.card && <div className="opacity-0 transition-opacity will-change-[opacity] group-hover/openui:opacity-100 focus-within:opacity-100"><SaveArtifact source={source} state={() => latest.current} /></div>}
       </div>

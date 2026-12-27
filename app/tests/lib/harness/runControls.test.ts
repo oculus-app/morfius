@@ -18,12 +18,12 @@ describe("runControls: Stop", () => {
 
   test("running: Stop generation, naming the run on screen", () => {
     const { stop } = runControls({ ...idle, running: true, liveRun: { id: 7, stopping: false } });
-    expect(stop).toEqual({ label: "Stop generation", stopping: false, runId: 7 });
+    expect(stop).toEqual({ label: "Stop generation", stopping: false, runId: 7, alone: true });
   });
 
   test("a run marked stopping reads Stopping and takes no click", () => {
     const { stop } = runControls({ ...idle, running: true, liveRun: { id: 7, stopping: true } });
-    expect(stop).toEqual({ label: "Stopping", stopping: true, runId: 7 });
+    expect(stop).toEqual({ label: "Stopping", stopping: true, runId: 7, alone: false });
   });
 
   test("a stop on its way reads Stopping before Rust marks the run", () => {
@@ -34,9 +34,17 @@ describe("runControls: Stop", () => {
 
   test("a turn the CLI started itself: Stop names no run", () => {
     const { stop } = runControls({ ...idle, running: true });
-    expect(stop).toEqual({ label: "Stop generation", stopping: false, runId: null });
+    expect(stop).toEqual({ label: "Stop generation", stopping: false, runId: null, alone: true });
     const sent = runControls({ ...idle, running: true, stopSent: true }).stop;
-    expect(sent).toEqual({ label: "Stopping", stopping: true, runId: null });
+    expect(sent).toEqual({ label: "Stopping", stopping: true, runId: null, alone: false });
+  });
+});
+
+describe("runControls: Stop alone", () => {
+  const running = { ...idle, running: true, liveRun: { id: 7, stopping: false } };
+  test("only while the box is empty", () => {
+    expect(runControls(running).stop?.alone).toBe(true);
+    expect(runControls({ ...running, hasDraft: true, ready: true }).stop?.alone).toBe(false);
   });
 });
 

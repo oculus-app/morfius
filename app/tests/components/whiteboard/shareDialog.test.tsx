@@ -29,9 +29,11 @@ describe("share dialog", () => {
     const html = render(view());
     expect(text(html)).toContain("Not shared");
     expect(text(html)).toContain("Start sharing");
-    expect(text(html)).toContain("guest Wi‑Fi");
-    expect(text(html)).toContain("unencrypted HTTP and WebSocket");
-    expect(html).not.toContain("<svg");
+    // Who can edit and that it is not encrypted stay in view; the rest folds.
+    expect(text(html)).toContain("Anyone with the link can edit this whiteboard until you stop sharing.");
+    expect(text(html)).toContain("Not encrypted: others on the same network could see the whiteboard and its link.");
+    expect(html).toMatch(/aria-expanded="false"[^>]*>[^]*?Network details/);
+    expect(html).not.toContain("QR code of the share link");
     expect(html).not.toContain(KEY);
   });
 
@@ -107,7 +109,8 @@ describe("Settings → Device sharing", () => {
     const html = text(renderToStaticMarkup(<SharingSettingsView {...props} shares={[]} />));
     expect(html).toContain("Nothing is shared.");
     expect(html).toContain("off whenever Morfius starts");
-    expect(html).toContain("anyone with it can edit");
+    expect(html).toContain("Anyone with the link can edit");
+    expect(html).toContain("Not encrypted");
     expect(html).not.toContain("Stop all");
   });
 

@@ -443,6 +443,7 @@ export default function ChatPage() {
       onStop={onStop}
       onResume={onResume}
       onForceStop={onForceStop}
+      onRetry={questions.retry}
       autoFocus
       dropRef={columnRef}
       onDropping={setDropping}

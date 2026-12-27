@@ -17,7 +17,7 @@ use std::time::UNIX_EPOCH;
 
 use serde::Serialize;
 use serde_json::json;
-use studio_core::{valid_subject, valid_theme_name, Video};
+use studio_core::{valid_subject, valid_theme_name, SceneSpec, Video};
 
 use crate::library::paths::{data_dir, studio_dir};
 
@@ -283,6 +283,9 @@ pub struct VideoRow {
     /// seconds.
     pub modified: Option<u64>,
     pub problem: Option<String>,
+    /// The first scene video.json fails on, counted from 1; `None` when the
+    /// fault is not one scene's.
+    pub problem_scene: Option<usize>,
 }
 
 impl VideoRow {
@@ -354,6 +357,7 @@ pub(super) fn folder_row(dir: &Path) -> VideoRow {
             serde_json::from_str::<Video>(&text).map_err(|e| format!("{}: {e}", path.display()))
         });
     let title = video_title(video.as_ref().ok(), &slug);
+    let problem_scene = video.is_err().then(|| broken_scene(&path)).flatten();
     let (subject, series, scenes, problem) = match video {
         Ok(v) => (v.subject, v.series, Some(v.scenes.len()), None),
         Err(e) => (None, None, None, Some(e)),
@@ -379,7 +383,19 @@ pub(super) fn folder_row(dir: &Path) -> VideoRow {
         renders,
         modified: modified(dir),
         problem,
+        problem_scene,
     }
+}
+
+/// Which scene of an unreadable video.json is at fault, if it is one scene.
+fn broken_scene(path: &Path) -> Option<usize> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let video: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let scenes = video.get("scenes")?.as_array()?;
+    let at = scenes
+        .iter()
+        .position(|scene| serde_json::from_value::<SceneSpec>(scene.clone()).is_err())?;
+    Some(at + 1)
 }
 
 fn modified(dir: &Path) -> Option<u64> {

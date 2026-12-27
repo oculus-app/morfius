@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { WindowControls } from "@/components/tabs/WindowControls";
 import { useWindowFullscreen } from "@/hooks/shell/useWindowFullscreen";
 import { isWindows } from "@/lib/platform";
+import { cn } from "@/lib/utils";
 import { STEP_IDS, type StepId } from "@/lib/onboarding/steps";
 import { finishOnboarding } from "@/stores/shell/onboardingStore";
 import { AgentStep } from "./AgentStep";
@@ -62,11 +63,11 @@ export function Onboarding() {
         >
           {isWindows && !fullscreen && <WindowControls />}
         </div>
-        <div className="relative flex flex-1 overflow-y-auto px-8 pb-10">
-          <div className="m-auto w-full max-w-2xl flex-none">
-            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-panel">
+        <div className="relative flex min-h-0 flex-1 px-8 pb-10">
+          <div className={cn("m-auto flex max-h-full w-full flex-col", id === "welcome" ? "max-w-[44rem]" : "max-w-2xl")}>
+            <div className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-panel">
               {isSetupStep(id) && (
-                <div className="border-b border-border-subtle px-8 py-4">
+                <div className="shrink-0 border-b border-border-subtle px-8 py-4">
                   <StepRail current={id} skipped={skipped} />
                 </div>
               )}
@@ -78,7 +79,7 @@ export function Onboarding() {
                     at a fractional page zoom (docs/ui.md). */}
                 <div
                   key={id}
-                  className="animate-in duration-300 ease-out fade-in-0 slide-in-from-bottom-1 will-change-[opacity,transform] motion-reduce:animate-none"
+                  className="flex min-h-0 flex-col animate-in duration-300 ease-out fade-in-0 slide-in-from-bottom-1 will-change-[opacity,transform] motion-reduce:animate-none"
                 >
                   <Step onNext={() => advance(false)} onSkip={() => advance(true)} />
                 </div>

@@ -11,7 +11,6 @@ import { OptionContent, type OptionMark } from "./OptionContent";
 import { QUESTION_KIND } from "./kinds";
 import { AskButton, useHasSide } from "./side/AskButton";
 import { useCardPick } from "./useCardPick";
-import { sureFill } from "./sure";
 import { WrittenAnswer } from "./WrittenAnswer";
 
 type Tone = "good" | "bad" | "caution" | "plain";
@@ -189,7 +188,8 @@ function PartMarks({ parts }: { parts: Marks["parts"] }) {
   );
 }
 
-/** How sure they said they were. */
+/** How sure they said they were, in grey: on a marked card colour means
+ *  right or wrong. */
 function Sure({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -202,7 +202,7 @@ function Sure({ value }: { value: number }) {
         aria-valuenow={value}
         className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-raised"
       >
-        <div className={cn("h-full rounded-full", sureFill(value))} style={{ width: `${value}%` }} />
+        <div className="h-full rounded-full bg-muted-foreground/50" style={{ width: `${value}%` }} />
       </div>
       <span className="shrink-0 tabular-nums">{value}%</span>
     </div>

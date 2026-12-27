@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Megaphone } from "@phosphor-icons/react";
-import { SubjectLoading, SubjectPage, SubjectEmpty } from "@/components/subjects/SubjectPage";
+import { SubjectLoading, SubjectPage, SubjectEmpty, RunSyncButton } from "@/components/subjects/SubjectPage";
 import { useSubjectFiles } from "@/hooks/data/useSubjectFiles";
 import { useSubject } from "@/layouts/SubjectLayout";
 import { filePageHref, openFileSmart } from "@/lib/files/openFile";
@@ -28,7 +28,9 @@ export default function SubjectAnnouncementsPage() {
 
   if (announcements.length === 0) {
     return (
-      <SubjectEmpty icon={<Megaphone size={24} className="text-muted-foreground/40" />} title="No announcements yet." />
+      <SubjectEmpty icon={<Megaphone size={24} className="text-muted-foreground/40" />} title="No announcements yet. Sync this subject to bring them in.">
+        <RunSyncButton />
+      </SubjectEmpty>
     );
   }
 

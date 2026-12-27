@@ -120,7 +120,7 @@ describe("the Filter menu", () => {
     proto.focus = function (this: unknown) { focused = this; };
     await click(option("Status"));
     proto.focus = focus;
-    expect(options()).toEqual(["Planning", "Todo", "In progress", "Done", "Canceled"]);
+    expect(options()).toEqual(["Planning", "Todo", "In progress", "Completed", "Canceled"]);
     expect(focused).toBe(field());
     await click(option("Todo"));
     expect(current.status).toEqual(["todo"]);

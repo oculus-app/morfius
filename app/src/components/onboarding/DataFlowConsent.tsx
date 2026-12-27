@@ -15,30 +15,24 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Welcome's acknowledgment (docs/onboarding.md): where the library's data
- * goes, every service by name with the detail one click away, the
- * academic-integrity rules, the warning about course materials, the age
- * requirement and the licence terms. Ticking it is what lets setup start.
+ * Welcome's data summary (docs/onboarding.md): where the library's data goes,
+ * every service by name with the detail one click away, the academic-integrity
+ * rules, the warning about course materials, the age requirement and the
+ * licence terms.
  */
-export function DataFlowConsent({
-  checked,
-  onCheckedChange,
-}: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}) {
+export function DataFlowSummary() {
   const [open, setOpen] = useState(false);
-  const boxId = useId();
+  const titleId = useId();
   const listId = useId();
   return (
     <section
-      aria-labelledby={`${boxId}-title`}
+      aria-labelledby={titleId}
       className="rounded-xl border border-border-subtle bg-surface/60 p-4"
     >
       <div className="flex items-start gap-3">
         <ShieldCheck size={20} weight="duotone" className="mt-0.5 shrink-0 text-brand" />
         <div className="min-w-0 flex-1">
-          <h2 id={`${boxId}-title`} className="text-[13px] font-semibold text-foreground">
+          <h2 id={titleId} className="text-[13px] font-semibold text-foreground">
             Your data, and your university's rules
           </h2>
           <p className="mt-1 text-xs/relaxed text-muted-foreground">
@@ -66,19 +60,33 @@ export function DataFlowConsent({
           <p className="mt-2 text-xs/relaxed text-muted-foreground">{TERMS}</p>
         </div>
       </div>
-      <div className="mt-3 flex items-start gap-2.5 border-t border-border-subtle pt-3">
-        <Checkbox
-          id={`${boxId}-ack`}
-          checked={checked}
-          onCheckedChange={(value) => onCheckedChange(value === true)}
-          className="mt-0.5"
-        />
-        <label htmlFor={`${boxId}-ack`} className="text-xs/relaxed text-foreground">
-          I am 18 or older. I understand where my data goes, I accept Morfius's terms, and I'll use
-          it within my university's IT and academic-integrity rules, including any rule on
-          uploading course materials to AI services.
-        </label>
-      </div>
     </section>
+  );
+}
+
+/** The acknowledgment that sits beside Get started. Ticking it is what lets
+ *  setup start, and it starts unticked. */
+export function DataFlowAcknowledgment({
+  checked,
+  onCheckedChange,
+}: {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 flex-1 items-start gap-2.5">
+      <Checkbox
+        id={id}
+        checked={checked}
+        onCheckedChange={(value) => onCheckedChange(value === true)}
+        className="mt-0.5"
+      />
+      <label htmlFor={id} className="text-xs/relaxed text-foreground">
+        I am 18 or older. I understand where my data goes, I accept Morfius's terms, and I'll use
+        it within my university's IT and academic-integrity rules, including any rule on
+        uploading course materials to AI services.
+      </label>
+    </div>
   );
 }

@@ -8,7 +8,13 @@ import { chooseParser } from "@/components/settings/library/parser/chooseParser"
 import { useLocalProbe } from "@/components/settings/library/parser/useLocalProbe";
 import { useParseSettings } from "@/components/settings/library/parser/useParseSettings";
 import { useMineruKey } from "@/hooks/keys/useMineruKey";
-import { CLOUD_PARSER_WARNING, LOCAL_PARSER_NOTE } from "@/lib/privacy/parserCopy";
+import { FullNote } from "@/components/privacy/FullNote";
+import {
+  CLOUD_PARSER_LINE,
+  CLOUD_PARSER_WARNING,
+  LOCAL_PARSER_LINE,
+  LOCAL_PARSER_NOTE,
+} from "@/lib/privacy/parserCopy";
 import { OptionCard } from "../OptionCard";
 import { KeyField } from "./KeyField";
 
@@ -71,10 +77,11 @@ export function ParserChoice() {
             ) : undefined
           }
         >
-          <p data-selectable className="text-xs/relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">Where your PDFs go: </span>
-            {CLOUD_PARSER_WARNING}
-          </p>
+          <FullNote line={CLOUD_PARSER_LINE}>
+            <p data-selectable className="text-xs/relaxed text-muted-foreground">
+              {CLOUD_PARSER_WARNING}
+            </p>
+          </FullNote>
           {cloud && (
             <div className="mt-3" onClick={(event) => event.stopPropagation()}>
               <KeyField
@@ -104,10 +111,11 @@ export function ParserChoice() {
           onSelect={() => void choose("local")}
           detail="One-time setup in a terminal. No token and no upload."
         >
-          <p data-selectable className="text-xs/relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">Where your PDFs go: </span>
-            {LOCAL_PARSER_NOTE}
-          </p>
+          <FullNote line={LOCAL_PARSER_LINE}>
+            <p data-selectable className="text-xs/relaxed text-muted-foreground">
+              {LOCAL_PARSER_NOTE}
+            </p>
+          </FullNote>
           {local && (
             <div className="mt-3 space-y-2" onClick={(event) => event.stopPropagation()}>
               <p className="text-xs/relaxed text-muted-foreground">

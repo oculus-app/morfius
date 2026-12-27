@@ -49,13 +49,13 @@ describe("spreadsheets", () => {
   test("a sheet's row is done at its conversion, even with the embed stage on", () => {
     const sheet = row("marks.xlsx", {});
     expect(isComplete(sheet, true)).toBe(true);
-    expect(statusOf(sheet, true).label).toBe("Converted to text");
+    expect(statusOf(sheet, true).label).toBe("Ready for chat");
     // An old embed failure on a sheet is not drawn.
     expect(hasFailed(row("marks.xlsx", { embed: "error" }), true)).toBe(false);
 
     const pdf = row("w1.pdf", {});
     expect(isComplete(pdf, true)).toBe(false);
-    expect(statusOf(pdf, false).label).toBe("Parsed");
+    expect(statusOf(pdf, false).label).toBe("Ready for chat");
   });
 });
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Fold } from "@/components/ui/Fold";
 import { cn } from "@/lib/utils";
 import { CaretRight, ChalkboardTeacher } from "@phosphor-icons/react";
-import { SubjectLoading, SubjectPage, SubjectEmpty } from "@/components/subjects/SubjectPage";
+import { SubjectLoading, SubjectPage, SubjectEmpty, RunSyncButton } from "@/components/subjects/SubjectPage";
 import { useSubjectFiles } from "@/hooks/data/useSubjectFiles";
 import { useCourseFileData } from "@/hooks/data/useCourseFileData";
 import { useCollapsedGroups } from "@/hooks/shell/useCollapsedGroups";
@@ -52,11 +52,9 @@ export default function SubjectLessonsPage() {
 
   if (files.length === 0 || !groups) {
     return (
-      <SubjectEmpty icon={<ChalkboardTeacher size={24} className="text-muted-foreground/40" />} title="No Ed lessons scraped.">
-        <p className="text-xs text-muted-foreground/70 max-w-sm text-center">
-          Run a sync — lessons come through the same Ed connection as Discussion,
-          when the subject's Ed course has any.
-        </p>
+      <SubjectEmpty icon={<ChalkboardTeacher size={24} className="text-muted-foreground/40" />} title="No Ed lessons yet. Sync this subject to bring them in.">
+        <p className="text-xs text-muted-foreground/70">Only if the subject's Ed course has any.</p>
+        <RunSyncButton />
       </SubjectEmpty>
     );
   }

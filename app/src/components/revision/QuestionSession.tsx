@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useVisibleAnimation } from "@/hooks/ui/useVisibleAnimation";
 import { invoke } from "@tauri-apps/api/core";
 import type { Grade } from "ts-fsrs";
 import { CompactMd } from "@/components/markdown/MdComponents";
@@ -19,6 +20,15 @@ interface Mark {
   omission?: string;
   points?: { awarded: number; why: string }[];
   judge_model?: string;
+}
+/** The wait's words, with the app's working shimmer, paused out of sight. */
+function Marking() {
+  const shimmer = useVisibleAnimation<HTMLSpanElement>(true);
+  return (
+    <span ref={shimmer} role="status" className="text-shimmer">
+      Marking your answer…
+    </span>
+  );
 }
 export function QuestionSession({
   item,
@@ -152,9 +162,12 @@ export function QuestionSession({
         ) : (
           <Button
             disabled={busy || !answer.trim()}
+            variant={busy ? "secondary" : "default"}
+            // The wait is not a disabled control: its words stay readable.
+            className={busy ? "disabled:opacity-100" : undefined}
             onClick={() => void submit()}
           >
-            {busy ? "Marking…" : "Submit answer"}
+            {busy ? <Marking /> : "Submit answer"}
           </Button>
         ))}
       {revealed && (

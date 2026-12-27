@@ -1,3 +1,4 @@
+import { STATUS_WORDS } from "@/lib/pipeline/statusWords";
 import { create } from "zustand";
 import { rekeyByPath, type FollowedPath } from "@/lib/shell/pathFollow";
 
@@ -103,7 +104,7 @@ export const useParseStore = create<ParseState>((set) => ({
       let latch = state.latch;
       if (ev.status === "error") {
         failures[ev.relative_path] = {
-          message: ev.error ?? "Parse failed",
+          message: ev.error ?? STATUS_WORDS.unreadable,
           kind: ev.kind,
           retryable: ev.retryable,
           latching: ev.latching,

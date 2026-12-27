@@ -18,6 +18,7 @@ export function ComposerFrame({
   dropping,
   tray,
   stacked = false,
+  overlay,
   onClick,
   children,
 }: {
@@ -29,6 +30,8 @@ export function ComposerFrame({
   tray?: React.ReactNode;
   /** More requests wait behind the tray: two card edges peek above the frame. */
   stacked?: boolean;
+  /** Drawn over the frame, outside its layout (`ComposerBeam`). */
+  overlay?: React.ReactNode;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   children: React.ReactNode;
 }) {
@@ -44,6 +47,7 @@ export function ComposerFrame({
       <div className={className} onClick={onClick}>
         {children}
       </div>
+      {overlay}
     </div>
   );
 }

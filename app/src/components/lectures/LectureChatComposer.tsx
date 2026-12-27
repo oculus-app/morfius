@@ -21,6 +21,7 @@ import { InsertMenu } from "@/components/harness/composer/insert/InsertMenu";
 import { UsageMeter } from "@/components/harness/composer/UsageMeter";
 import { ThreadBanners } from "@/components/harness/composer/ThreadBanners";
 import { ComposerFrame } from "@/components/harness/composer/ComposerFrame";
+import { ComposerBeam } from "@/components/harness/composer/ComposerBeam";
 import { RequestTray } from "@/components/harness/composer/requestTray/RequestTray";
 import { useRequestTray } from "@/components/harness/composer/requestTray/useRequestTray";
 import { QuestionPanel } from "@/components/harness/composer/QuestionPanel";
@@ -140,6 +141,7 @@ export function LectureChatComposer({
   onStop,
   onResume,
   onForceStop,
+  onRetry,
   dropRef,
   onDropping,
   threadId = null,
@@ -180,6 +182,8 @@ export function LectureChatComposer({
   onResume?: () => Promise<void>;
   /** Kill what answers a run that ignored Stop (`stop_unresponsive`). */
   onForceStop?: (runId: number) => Promise<void>;
+  /** Ask a turn's question again, for a usage limit with no reset time. */
+  onRetry?: (itemId: number, text: string) => Promise<void>;
   /** A wider drop target than the box (the panel around it), which then
    *  draws its own overlay from `onDropping`. */
   dropRef?: RefObject<HTMLElement | null>;
@@ -288,6 +292,7 @@ export function LectureChatComposer({
         rateLimits={rateLimits}
         onResume={onResume}
         onForceStop={onForceStop}
+        onRetry={onRetry}
       />
       {stash.menu.entries.length > 0 && (
         <div className="flex justify-end px-0.5">
@@ -303,6 +308,7 @@ export function LectureChatComposer({
         dropping={att.dropping && !dropRef}
         tray={question ? <QuestionPanel flow={question} onOther={focusAnswer} /> : tray ? <RequestTray tray={tray} /> : null}
         stacked={!question && (tray?.count ?? 0) > 1}
+        overlay={<ComposerBeam threadId={threadId} radius={12} />}
       >
         {question ? (
           <QuestionEditor flow={question} inputRef={answerRef} onLanguage={setLanguage} />

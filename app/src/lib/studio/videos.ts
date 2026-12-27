@@ -26,6 +26,9 @@ export interface VideoRow {
   /** Seconds since the epoch. */
   modified: number | null;
   problem: string | null;
+  /** The first scene video.json fails on, from 1; null when the fault is not
+   *  one scene's. */
+  problemScene: number | null;
   /** The harness thread that made it, if any. */
   threadId: number | null;
   /** Length once every scene has valid timing, including silent holds. */

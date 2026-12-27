@@ -112,7 +112,7 @@ export function useProviderModels(
           models: p.staticModels ?? fetched[p.id] ?? [],
           loading: !p.staticModels && state !== "missing" && fetched[p.id] === undefined,
           health: state,
-          emptyNote: dormant.has(p.id) ? p.dormantNote : p.emptyNote,
+          emptyNote: dormant.has(p.id) ? p.dormantNote : undefined,
           emptyNotePage: p.emptyNotePage,
         };
       }),

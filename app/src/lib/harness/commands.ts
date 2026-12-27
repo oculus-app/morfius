@@ -28,6 +28,8 @@ export interface SendOptions {
   /** Studio's Ask for a change: the scratch videos its thread makes are
    *  never linked to it (user-row `meta.libraryChange`). */
   libraryChange?: boolean;
+  /** Try again: Rust resends the question with what its first send carried. */
+  again?: boolean;
   /** Video choices saved as user-row meta.studio and carried through queued sends. */
   studioStyle?: import("@/components/studio/style/style").StudioStyle;
   /** Only read on creation: the permission mode the new chat starts with,
@@ -60,7 +62,7 @@ export function withShowMe(options: SendOptions, now: boolean | undefined = sent
  *  `harness/manager/policy.rs`). Every mode starts on an idle chat. Into a
  *  running turn, `auto` (the plain send) steers where the running run's
  *  bridge has `activeSteering` and queues where not, never restarting by
- *  itself; `queue` waits (⌘↩); `steer` falls back to a restart
+ *  itself; `queue` waits; `steer` falls back to a restart
  *  (`steerByRestart`), then to the queue; `restart` stops the turn and
  *  starts again with the message, or, where the bridge cannot restart,
  *  stops it and sends the message first afterwards. A slash command, a

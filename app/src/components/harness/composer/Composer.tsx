@@ -27,6 +27,7 @@ import { InsertMenu } from "@/components/harness/composer/insert/InsertMenu";
 import { UsageMeter } from "@/components/harness/composer/UsageMeter";
 import { ThreadBanners } from "@/components/harness/composer/ThreadBanners";
 import { ComposerFrame } from "@/components/harness/composer/ComposerFrame";
+import { ComposerBeam } from "@/components/harness/composer/ComposerBeam";
 import { RequestTray } from "@/components/harness/composer/requestTray/RequestTray";
 import { useRequestTray } from "@/components/harness/composer/requestTray/useRequestTray";
 import { QuestionPanel } from "@/components/harness/composer/QuestionPanel";
@@ -44,13 +45,14 @@ import { useRunControls } from "@/components/harness/composer/useRunControls";
 import { useSendMode } from "@/components/harness/composer/useSendMode";
 import { type Subject } from "@/lib/db";
 import {
+  AGENT_STATE,
   awaitsApproval,
   busyPlaceholder,
   defaultSelection,
   enterKey,
   parseAnswer,
   type DeliveryMode,
-  providerLabel,
+  signInCardShown,
   type Provider,
   type RateWindow,
   type ThreadUsage,
@@ -160,6 +162,7 @@ export function Composer({
   onStop,
   onResume,
   onForceStop,
+  onRetry,
   autoFocus,
   dropRef,
   onDropping,
@@ -218,6 +221,9 @@ export function Composer({
   onResume?: () => Promise<void>;
   /** Kill what answers a run that ignored Stop (`stop_unresponsive`). */
   onForceStop?: (runId: number) => Promise<void>;
+  /** Ask a turn's question again (`QuestionActions.retry`); a usage limit
+   *  with no reset time offers it. */
+  onRetry?: (itemId: number, text: string) => Promise<void>;
   autoFocus?: boolean;
   /** A wider drop target than the box (the page around it), which then draws
    *  its own overlay from `onDropping`. */
@@ -379,6 +385,7 @@ export function Composer({
   const { statuses, recheck } = useSignInStatus();
   const signedOut = signInState(statuses, provider) === "out";
   const [signInOpen, setSignInOpen] = useState(false);
+  const cardShown = useHarnessStore((s) => threadId != null && signInCardShown(s.items[threadId] ?? [], provider));
   const signIn = useSignIn(recheck);
 
   // A turn always names an explicit model + level: fill an empty selection as
@@ -644,6 +651,8 @@ export function Composer({
     dropping: att.dropping && !dropRef,
     tray: trayNode,
     stacked: !question && (tray?.count ?? 0) > 1,
+    // The radius of the frame below, in px.
+    overlay: <ComposerBeam threadId={threadId} radius={compact ? 22 : 16} />,
   };
 
   // A restored stash goes into the plain box, so not while an answer has it.
@@ -704,15 +713,15 @@ export function Composer({
         <div role="alert" className="px-0.5 text-[11px] text-destructive">{refused}</div>
       )}
 
-      {signedOut && (
+      {signedOut && !cardShown && (
         <div className="flex items-center gap-1.5 px-0.5 text-[11px] text-muted-foreground">
-          <span>{providerLabel(provider)} is signed out.</span>
+          <span>{AGENT_STATE.signedOut.line}.</span>
           <button
             type="button"
             onClick={() => setSignInOpen(true)}
             className="cursor-pointer text-brand underline-offset-2 hover:underline"
           >
-            Sign in
+            {AGENT_STATE.signedOut.action}
           </button>
         </div>
       )}
@@ -737,6 +746,7 @@ export function Composer({
         rateLimits={rateLimits}
         onResume={onResume}
         onForceStop={onForceStop}
+        onRetry={onRetry}
       />
 
       {compact && !question && strip}

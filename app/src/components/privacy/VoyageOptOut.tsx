@@ -1,9 +1,11 @@
 import { useId } from "react";
+import { FullNote } from "@/components/privacy/FullNote";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   VOYAGE_OPT_OUT_LABEL,
   VOYAGE_OPT_OUT_REQUIRED,
   VOYAGE_TRAINING_DISCLOSURE,
+  VOYAGE_TRAINING_LINE,
 } from "@/lib/privacy/voyageCopy";
 
 /**
@@ -16,7 +18,10 @@ export function VoyageOptOut({
   busy,
   error,
   onChange,
+  folded = false,
 }: {
+  /** Show one line, with the whole disclosure a click away. */
+  folded?: boolean;
   /** Null until the saved value is known. */
   confirmed: boolean | null;
   busy: boolean;
@@ -24,11 +29,18 @@ export function VoyageOptOut({
   onChange: (confirmed: boolean) => void;
 }) {
   const id = useId();
+  const disclosure = (
+    <p data-selectable className="text-xs/relaxed text-muted-foreground">
+      {VOYAGE_TRAINING_DISCLOSURE}
+    </p>
+  );
   return (
     <div className="space-y-2">
-      <p data-selectable className="text-xs/relaxed text-muted-foreground">
-        {VOYAGE_TRAINING_DISCLOSURE}
-      </p>
+      {folded ? (
+        <FullNote line={VOYAGE_TRAINING_LINE}>{disclosure}</FullNote>
+      ) : (
+        disclosure
+      )}
       <div className="flex items-start gap-2.5">
         <Checkbox
           id={id}

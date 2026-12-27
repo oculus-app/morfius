@@ -1,4 +1,5 @@
-import { isPdfBacked, isSheetFile } from "@/lib/files/fileTypes";
+import { isPdfBacked } from "@/lib/files/fileTypes";
+import { STATUS_WORDS, withReason } from "@/lib/pipeline/statusWords";
 import type { PipelineItem } from "./item";
 
 /** Whether this row has an embed stage: the app's `embedStage`, and only for
@@ -27,7 +28,7 @@ export type PipelinePhase = "active" | "waiting" | "paused" | "failed" | "skippe
 
 export interface StatusView {
   phase: PipelinePhase;
-  /** The progress caption, e.g. "Parsing — 12/37 pages". */
+  /** The progress caption, e.g. "Reading text… · 12/37 pages". */
   label: string;
   /** 0–100 for the current stage; null without page counts. */
   percent: number | null;
@@ -51,7 +52,6 @@ export function fmtResume(until: number, now: number): string {
 /** The row's single progress bar, which tracks one stage at a time. `now`
  *  only words a rate-limit countdown; it never changes the phase. */
 export function statusOf(it: PipelineItem, embedStage = false, now = Date.now()): StatusView {
-  const sheet = isSheetFile(it.filename);
   if (hasFailed(it, embedStage)) {
     return { phase: "failed", label: it.error || "Failed", percent: null };
   }
@@ -59,7 +59,7 @@ export function statusOf(it: PipelineItem, embedStage = false, now = Date.now())
     return { phase: "active", label: "Downloading", percent: null };
   }
   if (it.parse === "skipped") {
-    return { phase: "skipped", label: "Not parsed until you ask", percent: null };
+    return { phase: "skipped", label: withReason(STATUS_WORDS.notReady, "skipped"), percent: null };
   }
   if (it.parse === "active" && it.parsePhase === "converting") {
     return { phase: "active", label: "Converting to PDF", percent: null };
@@ -80,7 +80,8 @@ export function statusOf(it: PipelineItem, embedStage = false, now = Date.now())
   }
   if (it.parse === "active") {
     const pct = it.totalPages > 0 ? (it.pagesDone / it.totalPages) * 100 : null;
-    const label = it.totalPages > 0 ? `Parsing — ${it.pagesDone}/${it.totalPages} pages` : "Parsing";
+    const pages = it.totalPages > 0 && `${it.pagesDone}/${it.totalPages} pages`;
+    const label = withReason(STATUS_WORDS.reading, pages);
     return { phase: "active", label, percent: pct };
   }
   // An embed can run for an hour; its page counter is the proof it is alive.
@@ -105,38 +106,33 @@ export function statusOf(it: PipelineItem, embedStage = false, now = Date.now())
     return { phase: "active", label, percent: pct };
   }
   if (isComplete(it, embedStage)) {
-    // Searchable once embedded; without the embed stage, parsed is the end.
-    const label = sheet
-      ? "Converted to text"
-      : embedStage && it.embed === "done" ? "Indexed" : "Parsed";
-    return { phase: "done", label, percent: 100 };
+    return { phase: "done", label: STATUS_WORDS.ready, percent: 100 };
   }
+  // A parsed file can be chatted about; what is left is its search index.
   if (it.embed === "queued") {
-    const label = it.prioritisedAt ? "Queued to embed — prioritised" : "Queued to embed";
-    return { phase: "waiting", label, percent: null };
+    const reason = it.prioritisedAt ? "queued to embed, prioritised" : "queued to embed";
+    return { phase: "waiting", label: withReason(STATUS_WORDS.ready, reason), percent: null };
   }
   if (it.paused) {
-    const stage = it.parse === "done" ? "embed" : sheet ? "conversion" : "parse";
-    return { phase: "paused", label: `Paused — ${stage} pending`, percent: null };
+    const label = it.parse === "done"
+      ? withReason(STATUS_WORDS.ready, "embed paused")
+      : withReason(STATUS_WORDS.notReady, "paused");
+    return { phase: "paused", label, percent: null };
   }
   if (it.parse === "queued") {
-    const label = it.prioritisedAt
-      ? "Queued to parse — prioritised"
+    const place = it.prioritisedAt
+      ? "prioritised"
       : it.parseQueuePos
-      ? it.parseQueuePos === 1
-        ? "Queued to parse — next up"
-        : `Queued to parse — #${it.parseQueuePos} in line`
-      : "Queued to parse";
-    return { phase: "waiting", label, percent: null };
+        ? it.parseQueuePos === 1 ? "next up" : `#${it.parseQueuePos} in line`
+        : "queued";
+    return { phase: "waiting", label: withReason(STATUS_WORDS.notReady, place), percent: null };
   }
   // Backlog: nothing is queued; the next sync or the sweep picks these up.
   if (it.parse === "done") {
-    return { phase: "waiting", label: "Waiting to embed", percent: null };
+    return { phase: "waiting", label: withReason(STATUS_WORDS.ready, "waiting to embed"), percent: null };
   }
-  if (it.download === "done") {
-    return { phase: "waiting", label: sheet ? "Waiting to convert" : "Waiting to parse", percent: null };
-  }
-  return { phase: "waiting", label: "Waiting to download", percent: null };
+  const reason = it.download !== "done" && "waiting to download";
+  return { phase: "waiting", label: withReason(STATUS_WORDS.notReady, reason), percent: null };
 }
 
 /** Megabytes to one decimal, the unit an upload's caption counts in. */

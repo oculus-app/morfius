@@ -61,10 +61,10 @@ describe("nesting inside a group", () => {
 describe("groups", () => {
   test("status groups run furthest along first, Done last; empty groups appear only when asked", () => {
     const groups = groupTasks([task({ column_id: "done" }), task({ column_id: "backlog" })], "status", ctx);
-    expect(groups.map((g) => g.label)).toEqual(["Planning", "Done"]);
+    expect(groups.map((g) => g.label)).toEqual(["Planning", "Completed"]);
     expect(groups.map((g) => g.preset)).toEqual([{ columnId: "backlog" }, { columnId: "done" }]);
     const all = groupTasks([task({ column_id: "done" })], "status", { ...ctx, showEmpty: true });
-    expect(all.map((g) => [g.label, g.tasks.length])).toEqual([["In progress", 0], ["Todo", 0], ["Planning", 0], ["Done", 1], ["Canceled", 0]]);
+    expect(all.map((g) => [g.label, g.tasks.length])).toEqual([["In progress", 0], ["Todo", 0], ["Planning", 0], ["Completed", 1], ["Canceled", 0]]);
   });
 
   test("a project's own list keeps no empty band for No project or for subjects", () => {

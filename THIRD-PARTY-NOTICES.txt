@@ -85,6 +85,7 @@ MIT License (section 4.2)
     contributors (app/src/styles/katex/).
   katex-rs, ported in app/math-core — Copyright (c) 2025 katex-rs.
   Devicon marks — Copyright (c) 2015 konpa.
+  border-beam and thinking-orbs — Copyright (c) 2026 Jakub Antalik.
   React, React DOM, React Router, radix-ui, CodeMirror and Lezer, three.js
     and @react-three/fiber, mermaid, Mafs, Phosphor Icons, Zustand, zod,
     ts-fsrs, Tailwind CSS, unified/remark/rehype and react-markdown,

@@ -4,11 +4,10 @@ import {
   CircleDashed,
   CircleNotch,
   Clock,
-  Info,
   PauseCircle,
   Prohibit,
   SkipForwardCircle,
-  WarningCircle,
+  Warning,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -16,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PARSE_TONE_CLASS, parseStateOf, type ParseState } from "@/lib/pipeline/parseState";
+import { STATUS_WORDS } from "@/lib/pipeline/statusWords";
 import { isPdfBacked } from "@/lib/files/fileTypes";
 import { navigateActive } from "@/lib/shell/tabRouters";
 import { openFileParseDetails } from "@/lib/files/openFile";
@@ -49,7 +49,7 @@ const STATE_ICON: Record<ParseState["kind"], PhosphorIcon> = {
   queued: Clock,
   skipped: SkipForwardCircle,
   unparsed: CircleDashed,
-  failed: WarningCircle,
+  failed: Warning,
   permanent: Prohibit,
   blocked: PauseCircle,
 };
@@ -67,7 +67,7 @@ function rowActionOf(
 ): ParseAction | null {
   if (!state.fixInSettings && (state.kind === "failed" || state.kind === "permanent")) {
     return {
-      hint: state.kind === "failed" ? "Click to see why and retry" : "Click to see why",
+      hint: state.kind === "failed" ? "Click to see why and try again" : "Click to see why",
       run: () => openFileParseDetails(file),
     };
   }
@@ -87,7 +87,7 @@ function parseActionOf(
   }
   if (!latched && (state.kind === "failed" || state.kind === "unparsed" || state.kind === "skipped")) {
     return {
-      hint: state.kind === "failed" ? "Click to retry" : "Click to parse now",
+      hint: state.kind === "failed" ? "Click to try again" : "Click to parse now",
       run: () => reparse(file, state.kind === "skipped"),
     };
   }
@@ -162,7 +162,7 @@ export function ParseStateBadge({
 
 const MISSING_ARTIFACT: ParseState = {
   kind: "failed",
-  label: "failed",
+  label: STATUS_WORDS.notReady,
   title: "Markdown missing",
   detail: "Recorded as parsed, but the markdown isn't on disk.",
   summary: "",
@@ -195,8 +195,12 @@ export function MarkdownUnavailable({
     !live || live.kind === "parsed" ? MISSING_ARTIFACT : live;
 
   const action = parseActionOf(state, file, latched);
-  const moving = state.kind === "queued" || state.kind === "running";
-  const Icon = moving ? CircleNotch : state.tone === "quiet" ? Info : WarningCircle;
+  const running = state.kind === "running";
+  // A file that would not read says so in the warning colour; anything still
+  // to come is calm.
+  const failed = state !== MISSING_ARTIFACT && (state.kind === "failed" || state.kind === "permanent");
+  const Icon = running ? CircleNotch : failed ? Warning : STATE_ICON[state.kind];
+  const word = failed ? STATUS_WORDS.unreadable : running ? STATUS_WORDS.reading : STATUS_WORDS.notReady;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -208,15 +212,19 @@ export function MarkdownUnavailable({
           data-tab-skip
           className={cn(
             "shrink-0 text-[11px] font-normal",
-            moving ? "text-brand" : "text-muted-foreground",
+            failed
+              ? "bg-warning/10 text-warning hover:bg-warning/15 hover:text-warning"
+              : running ? "text-brand" : "text-muted-foreground",
           )}
         >
-          <Icon size={11} className={moving ? "animate-spin" : undefined} />
-          {moving ? "Parsing…" : "No Markdown"}
+          <Icon size={11} className={running ? "animate-spin" : undefined} />
+          {word}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-3.5">
-        <p className="text-[13px] font-medium text-foreground">{state.title}</p>
+        <p className={cn("text-[13px] font-medium", failed ? "text-warning" : "text-foreground")}>
+          {state.title}
+        </p>
         {state.detail ? (
           <p data-selectable className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {state.detail}
@@ -228,7 +236,7 @@ export function MarkdownUnavailable({
         )}
         {action && (
           <Button
-            variant="secondary"
+            variant={state.kind === "failed" ? "default" : "secondary"}
             size="xs"
             className="mt-3"
             data-tab-href={state.fixInSettings ? "/settings/parsing" : undefined}
@@ -237,7 +245,7 @@ export function MarkdownUnavailable({
               action.run();
             }}
           >
-            {state.fixInSettings ? "Open Parsing settings" : state.kind === "failed" ? "Retry" : "Parse now"}
+            {state.fixInSettings ? "Open Parsing settings" : state.kind === "failed" ? "Try again" : "Parse now"}
           </Button>
         )}
       </PopoverContent>

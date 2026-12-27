@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { copyAsMarkdown, dragAsMarkdown } from "@/lib/markdown/selection";
 import { waitingQuestions, waitingRequests, type HarnessItem, type Provider } from "@/lib/harness";
+import { useBannerDismissals } from "@/stores/chat/bannerDismissals";
 import { useSignInStatus } from "@/hooks/agents/useSignInStatus";
 import { ANCHOR_ROW } from "@/hooks/ui/useStickToBottom";
 import { EXPANDABLE } from "@/lib/ui/expandable";
@@ -105,9 +106,10 @@ export const Timeline = memo(function Timeline({
     () => (threadId != null && send ? { id: threadId, items, running, send } : null),
     [threadId, items, running, send],
   );
+  const noticed = useBannerDismissals((s) => (threadId == null ? undefined : s.showing[threadId]));
   const rows = useMemo(
-    () => buildRows(items, running, { runs, streaming, thinking, tutor, ...(videoSlug !== undefined && { video: { slug: videoSlug } }) }),
-    [items, running, runs, streaming, thinking, videoSlug, tutor],
+    () => buildRows(items, running, { runs, streaming, thinking, tutor, noticed, ...(videoSlug !== undefined && { video: { slug: videoSlug } }) }),
+    [items, running, runs, streaming, thinking, videoSlug, tutor, noticed],
   );
   // No run has worked on the video yet (a series part's new chat): the card leads.
   const leadingCard = videoSlug !== undefined && threadId != null && !rows.some((r) => r.kind === "video");

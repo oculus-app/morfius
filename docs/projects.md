@@ -385,6 +385,10 @@ whose parent is missing rather than dropping it.
   `/subjects/:subjectId/tasks` redirect there outside `SubjectLayout`.
 - **Rename has two doors** — `ProjectMenu`'s dialog (a list row is a `Link`)
   and the Overview title's in-place edit — both through `useProjectActions`.
+- **With nothing dated the timeline says only "No dated tasks yet."**, or "Only
+  Planning tasks have dates." when that column, which it leaves out, holds the
+  only ones. The
+  Unscheduled rail leaves the right of its row to the floating ask button.
 - **The timeline** packs overlapping bars with `packLanes`
   (`app/src/lib/planning/lanes.ts`), generic over how a span is measured. Range and axis geometry follow the calendar day rather than each
   minute; row lane layouts are cached by their placed items, while the current
@@ -522,7 +526,8 @@ independent layers, all predicates and orderings over one `getAllTasks`.
   same hook with a project id (`getTasks`), so each pane owns its task list
   and a response for an earlier scope cannot replace the current one.
 - **Its columns are `DEFAULT_COLUMNS`** (Planning / Todo / In progress / Done / Canceled),
-  aliased as `UNIVERSAL_COLUMNS`. Both `done` and `canceled` columns stamp
+  aliased as `UNIVERSAL_COLUMNS`. A `done` column still named Done is drawn
+  as "Completed" (`columnName`); the stored name and the CLI keep Done. Both `done` and `canceled` columns stamp
   `done_at` (`isClosedKind` / `is_closed_kind`), so finished and canceled tasks
   leave the calendar and follow Show completed.
   - `universalColumnOf` places a card **id first, kind second**: its own

@@ -87,10 +87,9 @@ export function SpeedControl({
         side="top"
         align="end"
         className={cn(
-          // Dark glass: it floats over the frame like the bar that opened it.
-          "w-60 p-2.5 border-white/15 bg-black/55 text-white shadow-black/50",
-          "backdrop-blur-xl backdrop-saturate-150",
-          // The Slider's themed track is a bright bar on glass; match the scrub bar.
+          // Dark like the bar that opened it, and solid: nothing shows through.
+          "w-60 p-2.5 border-white/15 bg-neutral-900 text-white shadow-black/50",
+          // The Slider's themed track is a bright bar on dark; match the scrub bar.
           "[&_[data-slot=slider-track]]:bg-white/25",
         )}
       >
