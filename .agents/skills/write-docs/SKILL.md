@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Update the Oculus docs under docs/ after changing code. Use whenever you add, move, rename, replace or delete a feature, module, page, store, endpoint or workflow in app/, when a doc contradicts the code, or when asked to document how something works.
+description: Update the Morfius docs under docs/ after changing code. Use whenever you add, move, rename, replace or delete a feature, module, page, store, endpoint or workflow in app/, when a doc contradicts the code, or when asked to document how something works.
 ---
 
 # Keep the docs true

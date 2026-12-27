@@ -178,10 +178,10 @@ fn plan(data_dir: &Path) -> Vec<Move> {
 fn refusal(data_dir: &Path) -> String {
     format!(
         "This library's own files (the database, the sign-in vault, the agents' folder) are \
-         still at the top of {}, and this build keeps them in {}. Only the installed Oculus \
+         still at the top of {}, and this build keeps them in {}. Only the installed Morfius \
          app moves them on its own; any other build, a development build or a CLI built from \
          a checkout, moves them only when {ALLOW_ENV}=1 is set, because every checkout shares \
-         this folder: quit Oculus everywhere, back the folder up, and open the installed app \
+         this folder: quit Morfius everywhere, back the folder up, and open the installed app \
          or start the main checkout's `bun run tauri dev`, which sets it. Nothing was changed",
         data_dir.display(),
         crate::library::paths::state_dir(data_dir).display()
@@ -192,7 +192,7 @@ fn refusal(data_dir: &Path) -> String {
 /// record is, and no build opens a fresh database over it.
 fn part_moved(data_dir: &Path, error: String) -> String {
     format!(
-        "{error}. The move is recorded in {} and resumes the next time Oculus opens",
+        "{error}. The move is recorded in {} and resumes the next time Morfius opens",
         journal::path(data_dir).display()
     )
 }
@@ -252,7 +252,7 @@ async fn run_async(data_dir: &Path, env: &Env<'_>) -> Result<Outcome, String> {
         }
         Some(other) => {
             return Err(format!(
-                "{} says `{other}`: a newer version of Oculus arranged this library, and this \
+                "{} says `{other}`: a newer version of Morfius arranged this library, and this \
                  one cannot open it",
                 super::journal::dir(data_dir).join("done").display()
             ));

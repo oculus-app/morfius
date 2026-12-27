@@ -54,7 +54,7 @@ pub fn create_export_calendar_in_store(
             .position(|s| unsafe { s.sourceIdentifier() }.to_string() == id)
     });
     let chosen = pick_export_source(&candidates, default_index)
-        .ok_or("Calendar has no account Oculus can add a calendar to")?;
+        .ok_or("Calendar has no account Morfius can add a calendar to")?;
 
     let calendar =
         unsafe { EKCalendar::calendarForEntityType_eventStore(EKEntityType::Event, store) };
@@ -73,11 +73,11 @@ pub fn create_export_calendar_in_store(
 }
 
 /// The calendar to adopt when an export row's identifier finds none
-/// (`pick_adoptable`): a writable one titled `title`, preferring the one
+/// (`pick_adoptable`): a writable one titled any of `titles`, preferring the one
 /// holding the most `known` events, and holding at least one when any are known.
 pub fn find_export_calendar_in_store(
     store: &EKEventStore,
-    title: &str,
+    titles: &[&str],
     known: &[MacExportKnownRef],
 ) -> Option<MacCalendarInfo> {
     let calendars: Vec<Retained<EKCalendar>> =
@@ -89,7 +89,7 @@ pub fn find_export_calendar_in_store(
         .map(|cal| {
             let cal_title = unsafe { cal.title() }.to_string();
             let writable = unsafe { cal.allowsContentModifications() };
-            let mapped_events = if writable && cal_title.trim() == title {
+            let mapped_events = if writable && titles.contains(&cal_title.trim()) {
                 let id = unsafe { cal.calendarIdentifier() }.to_string();
                 known
                     .iter()
@@ -107,7 +107,7 @@ pub fn find_export_calendar_in_store(
             }
         })
         .collect();
-    pick_adoptable(&candidates, title, known.len()).map(|i| read_calendar(&calendars[i]))
+    pick_adoptable(&candidates, titles, known.len()).map(|i| read_calendar(&calendars[i]))
 }
 
 /// Turns one export calendar off in Calendar: reads every event in it over
@@ -171,7 +171,7 @@ pub fn turn_off_export_calendar_in_store(
             }
             let removed = ours.iter().try_for_each(|&i| {
                 unsafe { store.removeEvent_span_commit_error(&events[i], EKSpan::ThisEvent, false) }
-                    .map_err(|e| format!("Couldn't remove Oculus's events: {}", describe(e)))
+                    .map_err(|e| format!("Couldn't remove Morfius's events: {}", describe(e)))
             });
             if let Err(e) = removed.and_then(|()| {
                 unsafe { store.commit() }
@@ -290,7 +290,7 @@ fn stage_batch(
     let calendar = (!calendar_identifier.is_empty())
         .then(|| unsafe { store.calendarWithIdentifier(&NSString::from_str(calendar_identifier)) })
         .flatten()
-        .ok_or("Oculus's calendar is not in Calendar")?;
+        .ok_or("Morfius's calendar is not in Calendar")?;
     let mut staged = Vec::new();
     let mut deleted = Vec::new();
     let save = |ev: &EKEvent, id: &str| {

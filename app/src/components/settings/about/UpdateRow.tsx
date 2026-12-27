@@ -68,11 +68,11 @@ export function UpdateRow() {
 function describe(status: UpdateStatus): string {
   switch (status.kind) {
     case "idle":
-      return "Oculus looks for a newer version when it opens.";
+      return "Morfius looks for a newer version when it opens.";
     case "checking":
       return "Checking…";
     case "upToDate":
-      return "Oculus is up to date.";
+      return "Morfius is up to date.";
     case "unconfigured":
       return "This build has no update key, so it can't update itself.";
     case "managed":
@@ -86,7 +86,7 @@ function describe(status: UpdateStatus): string {
       return `Downloading version ${status.update.version}${percent === null ? "…" : `… ${percent}%`}`;
     }
     case "installing":
-      return `Installing version ${status.update.version}. Oculus restarts when it's done.`;
+      return `Installing version ${status.update.version}. Morfius restarts when it's done.`;
     case "failed":
       return status.update ? `Couldn't install version ${status.update.version}.` : "Couldn't check for updates.";
   }
@@ -111,7 +111,7 @@ function ReleaseNotes({ version, notes }: { version: string; notes: string | nul
         </>
       ) : null}
       <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-        Installing restarts Oculus. Chats and syncs that are running stop; your library stays as it is.
+        Installing restarts Morfius. Chats and syncs that are running stop; your library stays as it is.
       </p>
     </div>
   );

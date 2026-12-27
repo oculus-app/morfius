@@ -110,17 +110,17 @@ describe("planMacCalendarSync", () => {
     expect(plan.toImport.map((c) => c.id)).toEqual([2]);
   });
 
-  test("never offers or removes any of Oculus's three calendars", () => {
+  test("never offers or removes any of Morfius's three calendars", () => {
     const existing: DbExternalCalendar[] = [
-      makeRow({ id: 10, external_id: "EK-oculus", name: "Oculus", role: "export", export_slot: "own" }),
-      makeRow({ id: 12, external_id: "EK-classes", name: "Oculus Classes", role: "export", export_slot: "classes" }),
-      makeRow({ id: 13, external_id: "EK-deadlines", name: "Oculus Deadlines", role: "export", export_slot: "deadlines" }),
+      makeRow({ id: 10, external_id: "EK-oculus", name: "Morfius", role: "export", export_slot: "own" }),
+      makeRow({ id: 12, external_id: "EK-classes", name: "Morfius Classes", role: "export", export_slot: "classes" }),
+      makeRow({ id: 13, external_id: "EK-deadlines", name: "Morfius Deadlines", role: "export", export_slot: "deadlines" }),
       makeRow({ id: 11, external_id: "EK-personal", name: "Personal", role: "import" }),
     ];
     const remote: MacCalendarInfo[] = [
-      makeRemote({ identifier: "EK-oculus", title: "Oculus", color: "#5e6ad2" }),
-      makeRemote({ identifier: "EK-classes", title: "Oculus Classes", color: "#2f9a9a" }),
-      makeRemote({ identifier: "EK-deadlines", title: "Oculus Deadlines", color: "#d0586f" }),
+      makeRemote({ identifier: "EK-oculus", title: "Morfius", color: "#5e6ad2" }),
+      makeRemote({ identifier: "EK-classes", title: "Morfius Classes", color: "#2f9a9a" }),
+      makeRemote({ identifier: "EK-deadlines", title: "Morfius Deadlines", color: "#d0586f" }),
       makeRemote({ identifier: "EK-personal", title: "Personal", color: "#3f9b6e" }),
     ];
 
@@ -134,7 +134,7 @@ describe("planMacCalendarSync", () => {
     expect(planWhenExportGone.toRemove).toEqual([]);
   });
 
-  test("Oculus's calendars alone are not a connection for import", () => {
+  test("Morfius's calendars alone are not a connection for import", () => {
     const three = (["own", "classes", "deadlines"] as const).map((slot, i) =>
       makeRow({ id: 30 + i, external_id: `EK-${slot}`, role: "export", export_slot: slot }),
     );

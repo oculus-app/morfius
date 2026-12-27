@@ -112,12 +112,12 @@ fn unicode_names_are_ordinary_names() {
 #[test]
 fn nothing_at_the_top_level_is_hidden_by_its_name() {
     for name in [
-        "agents", "studio", "models", "lectures", "bin", "Oculus", "tmp",
+        "agents", "studio", "models", "lectures", "bin", "Morfius", "tmp",
     ] {
         assert_eq!(zone_of(name), Zone::Own, "{name}");
         assert_eq!(zone_of(&format!("{name}/x")), Zone::Own, "{name}");
     }
-    for name in ["models", "bin", "Oculus", "tmp", "agents2", "my studio"] {
+    for name in ["models", "bin", "Morfius", "tmp", "agents2", "my studio"] {
         assert!(!reserved_top_name(name), "{name}");
     }
     for name in ["courses", "Courses", "COURSES"] {

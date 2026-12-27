@@ -21,7 +21,7 @@ export function isMacOS(): boolean {
 export const MAC_PRIVACY_CALENDARS_URL =
   "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars";
 
-export const MAC_DENIED_MESSAGE = "Oculus can't read your calendars";
+export const MAC_DENIED_MESSAGE = "Morfius can't read your calendars";
 
 /** Fired when `connectMacCalendar` or a status check observes a new EventKit status. */
 export const MAC_CALENDAR_STATUS_EVENT = "oculus:mac-calendar-status";

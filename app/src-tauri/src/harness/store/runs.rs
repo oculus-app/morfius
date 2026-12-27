@@ -360,11 +360,11 @@ pub struct Settlement {
 }
 
 const PROTECTED_WRITE_REFUSED: &str =
-    "The agent stopped after Oculus refused a write to a protected folder.";
+    "The agent stopped after Morfius refused a write to a protected folder.";
 const REQUEST_DECLINED: &str = "The agent stopped after its request was declined.";
-pub const NO_ANSWER: &str = "The agent finished, but its answer did not reach Oculus.";
+pub const NO_ANSWER: &str = "The agent finished, but its answer did not reach Morfius.";
 pub const PART_MISSING: &str =
-    "Some earlier reply text did not reach Oculus. This reply may be incomplete.";
+    "Some earlier reply text did not reach Morfius. This reply may be incomplete.";
 
 /// Close the attempt and run on their `TurnFinished`, once: a repeat returns
 /// `None` and changes nothing. In the same transaction, set the thread's
@@ -624,7 +624,7 @@ pub async fn set_draft(
     Ok(Some((thread_id, revision)))
 }
 
-pub const APP_CLOSED: &str = "Oculus closed before this reply finished. What arrived is kept.";
+pub const APP_CLOSED: &str = "Morfius closed before this reply finished. What arrived is kept.";
 
 /// Startup, inside `reconcile`'s transaction: every run a dead process left
 /// open keeps its streamed text as a partial answer, gets one notice row, and

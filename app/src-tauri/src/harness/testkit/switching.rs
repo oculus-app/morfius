@@ -315,7 +315,7 @@ fn split(prompt: &str) -> (&str, &str) {
     let (block, message) = prompt
         .split_once("</earlier-conversation>\n\nThe student's new message:\n")
         .unwrap_or_else(|| panic!("no handoff block in: {prompt}"));
-    assert!(block.starts_with("<earlier-conversation from=\"Oculus\">\n"));
+    assert!(block.starts_with("<earlier-conversation from=\"Morfius\">\n"));
     (block, message)
 }
 
@@ -402,7 +402,7 @@ fn a_switch_hands_over_the_chat_and_a_switch_back_only_what_was_missed() {
     let prompts = rig.prompts();
     let (block, message) = split(&prompts[1]);
     assert_eq!(message, "Back to Claude.");
-    assert!(block.contains("Oculus passes on what you missed"));
+    assert!(block.contains("Morfius passes on what you missed"));
     assert!(block.contains("[Student]\nAnd what does Codex see?"));
     assert!(block.contains(&format!("[Agent (Codex)]\n{CODEX_SAID}")));
     assert!(!block.contains(CLAUDE_SAID), "Claude said that itself");

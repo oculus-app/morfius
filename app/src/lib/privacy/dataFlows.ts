@@ -21,7 +21,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Your university",
     hosts: "Its Canvas, Ed Discussion, Echo360 and sign-in pages",
-    what: "Your own session and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced. Requests Morfius makes itself carry your browser's name with “Oculus” added; pages you open in its built-in browser load as they would in any browser.",
+    what: "Your own session and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced. Requests Morfius makes itself carry your browser's name with “Morfius” added; pages you open in its built-in browser load as they would in any browser.",
     when: "Each sync, and when you open something from them. This is the setup itself, not an extra you turn on.",
   },
   {
@@ -51,7 +51,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Calendar links you subscribe to",
     hosts: "The host of each .ics address you add (Google Calendar, Outlook, iCloud, …)",
-    what: "A request for that calendar, which the address itself identifies. Nothing of yours is sent; Oculus only reads it.",
+    what: "A request for that calendar, which the address itself identifies. Nothing of yours is sent; Morfius only reads it.",
     when: "Only for links you add in Settings → Calendars, on each calendar sync and refresh.",
   },
   {
@@ -73,7 +73,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
     when: "Only when you open Settings → Skills and MCP with remote servers or plugins configured.",
   },
   {
-    service: "Oculus updates",
+    service: "Morfius updates",
     hosts: "github.com, and the GitHub hosts that serve release files",
     what: "A request for the latest release's update list. Nothing of yours is sent. An update itself is downloaded, and its signature checked, only when you press Install.",
     when: "At launch, and when you press Check for updates in Settings → About.",

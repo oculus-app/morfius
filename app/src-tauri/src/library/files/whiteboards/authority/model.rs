@@ -123,10 +123,10 @@ pub(in crate::library::files::whiteboards) fn normalize_type(value: &mut Value) 
 /// A whole document, as `parseWhiteboardDocument` accepts it.
 pub fn validate(value: &Value) -> Result<(), String> {
     let Some(doc) = value.as_object() else {
-        return Err("This file is not an Oculus drawing.".into());
+        return Err("This file is not a Morfius drawing.".into());
     };
     if !drawing_type(value) {
-        return Err("This file is not an Oculus drawing.".into());
+        return Err("This file is not a Morfius drawing.".into());
     }
     if finite(doc.get("version")) != Some(1.0) {
         return Err("Unsupported drawing version.".into());

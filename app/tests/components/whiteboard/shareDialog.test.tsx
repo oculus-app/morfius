@@ -106,7 +106,7 @@ describe("Settings → Device sharing", () => {
   test("an empty state, and what sharing is and is not", () => {
     const html = text(renderToStaticMarkup(<SharingSettingsView {...props} shares={[]} />));
     expect(html).toContain("Nothing is shared.");
-    expect(html).toContain("off whenever Oculus starts");
+    expect(html).toContain("off whenever Morfius starts");
     expect(html).toContain("anyone with it can edit");
     expect(html).not.toContain("Stop all");
   });

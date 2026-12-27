@@ -30,7 +30,7 @@ fn initialize() -> Expected {
         json!({
             "protocolVersion":1,
             "clientCapabilities":{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"elicitation":{"form":{}}},
-            "clientInfo":{"name":"oculus","title":"Oculus","version":env!("CARGO_PKG_VERSION")},
+            "clientInfo":{"name":"morfius","title":"Morfius","version":env!("CARGO_PKG_VERSION")},
         }),
         json!({"agentInfo":{"version":"1.5.9"}}),
         false,

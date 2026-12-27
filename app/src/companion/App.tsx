@@ -51,7 +51,7 @@ function SharedWhiteboard({ credentials }: { credentials: ShareCredentials }) {
   const { client, state } = useShareClient(credentials);
   const focus = useWhiteboardFocus();
   const noun = state ? sharedNoun(state) : "drawing";
-  useEffect(() => { document.title = `Oculus · Shared ${noun}`; }, [noun]);
+  useEffect(() => { document.title = `Morfius · Shared ${noun}`; }, [noun]);
   if (!client || !state) return null;
   const blocked = state.status === "conflict" || state.status === "ended";
   return <div ref={focus.root} data-whiteboard-focus={focus.focused} className={cn('companion-shell flex h-dvh flex-col bg-frame', focus.focused ? 'companion-focused' : 'gap-2 pt-[max(10px,env(safe-area-inset-top))] pr-[max(12px,env(safe-area-inset-right))] pb-[max(10px,env(safe-area-inset-bottom))] pl-[max(12px,env(safe-area-inset-left))]')}>

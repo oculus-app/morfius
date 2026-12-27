@@ -6,7 +6,7 @@ import type { MacExportEvent } from "./bridge";
 import { exportTimes, remoteFingerprint, stripExportTitle, toDesired, type DesiredEvent } from "./desired";
 import { mappingFor, matchMappings, needsRefresh, ownEvents } from "./match";
 
-export const NOTES_PAUSED_MESSAGE = "Oculus paused syncing notes: many disappeared from Calendar";
+export const NOTES_PAUSED_MESSAGE = "Morfius paused syncing notes: many disappeared from Calendar";
 
 /** A `local_events` row that syncs both ways: a note, as the calendar reads it. */
 export function isTwoWayRow(row: DbLocalEvent): boolean {

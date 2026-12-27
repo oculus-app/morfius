@@ -1222,7 +1222,7 @@ async fn export_mapping_writes_land_together_or_not_at_all() {
     let pool = migrated_pool().await;
     sqlx::query(
         "INSERT INTO external_calendars (id, source, external_id, name, color, role)
-         VALUES (1, 'mac', 'cal', 'Oculus', 'indigo', 'export')",
+         VALUES (1, 'mac', 'cal', 'Morfius', 'indigo', 'export')",
     )
     .execute(&pool)
     .await

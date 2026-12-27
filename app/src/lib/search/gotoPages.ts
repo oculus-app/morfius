@@ -222,7 +222,7 @@ const SETTINGS_INFO: Record<SettingsPageId, { description: string; words: readon
     words: ["version", "license", "licence", "copyright", "open source", "credits", "privacy", "data", "attribution", "notices", "about"],
   },
   agents: {
-    description: "The command-line agents Oculus can call",
+    description: "The command-line agents Morfius can call",
     words: ["ai", "cli", "claude code", "codex", "antigravity", "install", "update", "upgrade", "version", "permissions", "approvals", "coding agent"],
   },
   instructions: {

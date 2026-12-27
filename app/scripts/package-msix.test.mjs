@@ -64,7 +64,7 @@ function payload() {
   return { content, release, binaries, distributionDir, assetsDir, template, identity: readMsixIdentity(configured).identity };
 }
 
-test("payload stages all four executables together with Oculus LICENSE and distribution notices", () => {
+test("payload stages all four executables together with Morfius LICENSE and distribution notices", () => {
   const input = payload();
   writeFileSync(join(input.content, "stale"), "old build");
   stageMsix(input);
@@ -140,9 +140,9 @@ test("release validation requires an actual NSIS executable in addition to paylo
   expect(() => validateWindowsRelease(input.release, input.binaries)).toThrow("Missing Windows NSIS installer");
   const nsis = join(input.release, "bundle", "nsis");
   mkdirSync(nsis, { recursive: true });
-  writeFileSync(join(nsis, "Oculus_1.2.3_x64-setup.exe"), "MZinstaller");
-  expect(validateWindowsRelease(input.release, input.binaries)).toEqual(["Oculus_1.2.3_x64-setup.exe"]);
-  writeFileSync(join(nsis, "Oculus_1.2.3_x64-setup.exe"), "bad installer");
+  writeFileSync(join(nsis, "Morfius_1.2.3_x64-setup.exe"), "MZinstaller");
+  expect(validateWindowsRelease(input.release, input.binaries)).toEqual(["Morfius_1.2.3_x64-setup.exe"]);
+  writeFileSync(join(nsis, "Morfius_1.2.3_x64-setup.exe"), "bad installer");
   expect(() => validateWindowsRelease(input.release, input.binaries)).toThrow("Windows executable");
 });
 

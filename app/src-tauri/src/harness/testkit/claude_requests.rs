@@ -15,7 +15,7 @@ use super::scenario::Scenario;
 
 /// What Oculus tells the agent when it declines unseen
 /// (`providers/claude/approvals.rs`).
-const UNSEEN: &str = "Oculus declined this without asking the student. Do not retry it or try another way to do the same thing.";
+const UNSEEN: &str = "Morfius declined this without asking the student. Do not retry it or try another way to do the same thing.";
 
 /// A recording's name, the answers its prompts get in the order they are
 /// written (by the prompt's place in the recording), and whether the

@@ -158,7 +158,7 @@ async fn forget_antigravity_rules() {
             .await;
     match cleaned {
         Ok(crate::harness::antigravity::cleanup::Cleaned::Removed(n)) => {
-            elog!("[oculus] antigravity: took {n} rule(s) Oculus wrote out of agy's settings");
+            elog!("[oculus] antigravity: took {n} rule(s) Morfius wrote out of agy's settings");
         }
         Ok(_) => {}
         Err(e) => elog!("[oculus] antigravity: its old rules stay for now: {e}"),

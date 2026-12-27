@@ -301,7 +301,7 @@ describe("calendar links", () => {
 
   test("formatLinkDialogError uses the inline copy prefix", () => {
     expect(formatLinkDialogError(new Error("the server answered HTTP 404"))).toBe(
-      "Oculus couldn't read that calendar: the server answered HTTP 404",
+      "Morfius couldn't read that calendar: the server answered HTTP 404",
     );
   });
 });

@@ -32,7 +32,7 @@ macOS, a Share icon that opens the system share sheet. The sheet's destination
 picker and dismissal are managed by AppKit; the share dialog remains open
 behind it.
 
-The shared page's **Expand whiteboard** (or **Expand notebook**) button hides the Oculus header, outer
+The shared page's **Expand whiteboard** (or **Expand notebook**) button hides the Morfius header, outer
 padding and rounded frame. On iPad and iPhone it uses a fixed viewport-sized
 focus view: [WebKit's native fullscreen dismissal gesture](https://bugs.webkit.org/show_bug.cgi?id=227387)
 competes with drawing and panning. The policy recognises iPadOS's desktop Mac
@@ -338,7 +338,7 @@ runs. `app/src/lib/sharing/` is desktop-only (it calls Tauri), and
   the destination in macOS; opening or cancelling the sheet sends nothing.
   The action opens on mouse-down (or keyboard activation), as AppKit requires.
   One interaction stays active until it ends; further presses cannot stack
-  pickers over an AirDrop sheet. The retained delegate supplies the Oculus
+  pickers over an AirDrop sheet. The retained delegate supplies the Morfius
   source window. AirDrop reports its result while its sheet is still up, and
   the sheet's Done button needs the picker, service and delegate alive, so they
   stay retained until the window's sheet ends (`NSWindowDidEndSheetNotification`).

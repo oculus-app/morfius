@@ -434,14 +434,14 @@ async fn inspection_reports_parent_children_and_effective_tags() {
     assert_eq!(data[&tag.to_string()]["task_count"], 1);
 }
 
-#[tokio::test]
-async fn concurrent_connections_apply_exactly_once_with_foreign_keys_enabled() {
-    let root = Scratch::new("proposal-concurrent");
+/// A database file several connections share, in the app's journal mode.
+async fn shared(root: &Scratch) -> SqlitePool {
     let options = sqlx::sqlite::SqliteConnectOptions::new()
         .filename(root.join("test.db"))
         .create_if_missing(true)
         .foreign_keys(true)
-        .busy_timeout(std::time::Duration::from_secs(5));
+        .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
+        .busy_timeout(std::time::Duration::from_secs(15));
     let pool = sqlx::sqlite::SqlitePoolOptions::new()
         .max_connections(3)
         .connect_with(options)
@@ -455,6 +455,35 @@ async fn concurrent_connections_apply_exactly_once_with_foreign_keys_enabled() {
             .unwrap();
     }
     drop(migrating);
+    pool
+}
+
+#[tokio::test]
+async fn undo_waits_for_another_connections_write() {
+    let root = Scratch::new("proposal-undo-busy");
+    let pool = shared(&root).await;
+    let t = create_thread(&pool, None).await;
+    let i = reply(&pool, t).await;
+    let v = json!({"project":null,"items":[{"title":"Undone"}]});
+    let p = card(&pool, t, i, "NewTasks", &v).await;
+    apply(&pool, &p.id, &v).await.unwrap();
+
+    let mut other = pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    crate::db::store::set_setting(&mut *other, "elsewhere", "1")
+        .await
+        .unwrap();
+    let (undone, ()) = tokio::join!(undo(&pool, &p.id), async {
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        other.commit().await.unwrap();
+    });
+    assert_eq!(undone.unwrap().status, "undone");
+    assert_eq!(count(&pool, "project_tasks").await, 0);
+}
+
+#[tokio::test]
+async fn concurrent_connections_apply_exactly_once_with_foreign_keys_enabled() {
+    let root = Scratch::new("proposal-concurrent");
+    let pool = shared(&root).await;
     let t = create_thread(&pool, None).await;
     let i = reply(&pool, t).await;
     let v = json!({"project":null,"items":[{"title":"Exactly once"}]});

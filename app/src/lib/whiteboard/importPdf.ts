@@ -27,6 +27,6 @@ function importPdf(opened: OpenedPdf): WhiteboardImportPdf {
   };
 }
 export async function openWhiteboardLibraryPdf(relativePath: string): Promise<WhiteboardImportPdf> {
-  if (!isTauri()) throw new Error("Open Oculus desktop to import PDF pages");
+  if (!isTauri()) throw new Error("Open Morfius desktop to import PDF pages");
   return importPdf(await invoke<OpenedPdf>("whiteboard_open_library_pdf", { relativePath }));
 }

@@ -107,7 +107,7 @@ describe("a notebook's cells and outputs", () => {
   });
 });
 
-describe("a notebook Oculus can't read", () => {
+describe("a notebook Morfius can't read", () => {
   test("a version 3 notebook is refused plainly", () => {
     expect(() => parseNotebook("old.ipynb", JSON.stringify({ nbformat: 3, worksheets: [] }))).toThrow(
       "This is a version 3 notebook; open it in Jupyter to upgrade it.",
@@ -116,7 +116,7 @@ describe("a notebook Oculus can't read", () => {
 
   test("anything else that isn't one says so", () => {
     for (const broken of ["not json", "{}", '{"nbformat": 4}', "[]"]) {
-      expect(() => parseNotebook("x.ipynb", broken)).toThrow("x.ipynb isn't a Jupyter notebook Oculus can read.");
+      expect(() => parseNotebook("x.ipynb", broken)).toThrow("x.ipynb isn't a Jupyter notebook Morfius can read.");
     }
   });
 });

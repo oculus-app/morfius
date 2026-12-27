@@ -32,7 +32,7 @@ export interface WhiteboardPlatform {
   exportPdf?(title: string, pages: { width: number; height: number; png: Blob }[]): Promise<void>;
 }
 
-export const PDF_NEEDS_DESKTOP = "Open Oculus desktop to import PDF pages. You can add image files here.";
+export const PDF_NEEDS_DESKTOP = "Open Morfius desktop to import PDF pages. You can add image files here.";
 
 /** Downloads through an anchor, as any page can. */
 export function downloadBlob(blob: Blob, name: string): void {

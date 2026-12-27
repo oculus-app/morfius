@@ -158,7 +158,7 @@ export const useChatSaves = create<ChatSaveStore>((set, get) => ({
       });
       if (!outcome.file) throw new Error(outcome.error ?? "It was not saved.");
       const home = homeOf(pick.targetDir, subjects);
-      if (!home) throw new Error("That folder belongs to no subject Oculus knows.");
+      if (!home) throw new Error("That folder belongs to no subject Morfius knows.");
       await recordUploads(home, [outcome]);
       const row = await getFileByRelativePath(outcome.file.relative_path);
       if (!row) throw new Error("The copy has no row.");

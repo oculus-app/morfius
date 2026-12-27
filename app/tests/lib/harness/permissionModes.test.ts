@@ -22,7 +22,7 @@ describe("the mode control's lines per bridge", () => {
   test("Antigravity names native Auto and explains its access to the library", () => {
     const { note, choices } = modeChoices({ provider: "antigravity", approvals: true, autoReview: true });
     expect(choices[1].line).toBe("Antigravity's own Auto decides");
-    expect(note).toBe("In Auto, Antigravity approves its own edits and commands. Course folders stay read-only. Oculus cannot keep it out of the database or other files on this Mac.");
+    expect(note).toBe("In Auto, Antigravity approves its own edits and commands. Course folders stay read-only. Morfius cannot keep it out of the database or other files on this Mac.");
   });
 
   test("Antigravity asks on platforms without the folder guard", () => {

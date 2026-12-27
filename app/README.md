@@ -1,4 +1,4 @@
-# Oculus — desktop app
+# Morfius — desktop app
 
 Tauri 2 + React 19 + Vite + Tailwind v4.
 

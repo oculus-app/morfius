@@ -48,7 +48,7 @@ test("calendars are added, listed with their event counts, edited field by field
     color: "amber", role: "import", agentVisible: true,
   });
   const out = await store.insertExternalCalendar({
-    source: "mac", externalId: "EK-2", name: "Oculus Deadlines", color: "rose", role: "export", exportLayers: ["due"], exportSlot: "deadlines",
+    source: "mac", externalId: "EK-2", name: "Morfius Deadlines", color: "rose", role: "export", exportLayers: ["due"], exportSlot: "deadlines",
   });
   sqlite.exec(`INSERT INTO external_events (id, calendar_id, title, start_at) VALUES
     ('ext_${mac}_a', ${mac}, 'Shift', '2026-10-14T07:00:00Z'), ('ext_${mac}_b', ${mac}, 'Shift', '2026-10-15T07:00:00Z'),
@@ -59,13 +59,13 @@ test("calendars are added, listed with their event counts, edited field by field
   expect(listed.map((c) => [c.source, c.name, c.event_count])).toEqual([
     ["link", "University timetable", 1],
     ["mac", "Work shifts", 2],
-    ["mac", "Oculus Deadlines", 0],
+    ["mac", "Morfius Deadlines", 0],
   ]);
   expect(listed[1]).toMatchObject({ external_id: "EK-1", account: "Google · sam@example.com", agent_visible: 1 });
   expect(listed[2]).toMatchObject({ export_layers: '["due"]', export_slot: "deadlines" });
   expect(listed[1].export_slot).toBeNull();
   await expect(
-    store.insertExternalCalendar({ source: "mac", externalId: "EK-3", name: "Oculus Deadlines", color: "rose", role: "export", exportSlot: "deadlines" }),
+    store.insertExternalCalendar({ source: "mac", externalId: "EK-3", name: "Morfius Deadlines", color: "rose", role: "export", exportSlot: "deadlines" }),
   ).rejects.toThrow();
 
   await store.updateExternalCalendar(mac, { name: "Shifts", color: "rose" });
@@ -74,8 +74,8 @@ test("calendars are added, listed with their event counts, edited field by field
   expect(row(mac)).toMatchObject({ name: "Shifts", role: "off", agent_visible: 0 });
   await store.updateExternalCalendar(mac, {});
 
-  await store.setExternalCalendarError(link, "Oculus couldn't read that calendar");
-  expect(row(link).last_error).toBe("Oculus couldn't read that calendar");
+  await store.setExternalCalendarError(link, "Morfius couldn't read that calendar");
+  expect(row(link).last_error).toBe("Morfius couldn't read that calendar");
   expect(sqlite.query("SELECT COUNT(*) AS n FROM external_events WHERE calendar_id = ?").get(link)).toEqual({ n: 1 });
 
   await store.deleteExternalCalendar(out);
@@ -126,10 +126,10 @@ test("a pulled write lands only while the note is as it was read", async () => {
   const title = () => (sqlite.query("SELECT title FROM local_events WHERE id = ?").get(id) as { title: string } | null)?.title;
 
   const seen = await read();
-  await updateLocalEvent(id, { ...input, title: "Edited in Oculus" });
+  await updateLocalEvent(id, { ...input, title: "Edited in Morfius" });
   expect(await updateLocalEventIfUnchanged(id, { ...input, title: "From Calendar" }, seen)).toBe(false);
   expect(await deleteLocalEventIfUnchanged(id, seen)).toBe(false);
-  expect(title()).toBe("Edited in Oculus");
+  expect(title()).toBe("Edited in Morfius");
 
   const fresh = await read();
   expect(await updateLocalEventIfUnchanged(id, { ...input, title: "From Calendar" }, fresh)).toBe(true);

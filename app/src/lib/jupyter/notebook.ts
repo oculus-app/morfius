@@ -167,7 +167,7 @@ function language(metadata: unknown): string {
 /** The notebook in `text` (named `name`), or an Error whose message says why
  *  not, in the words `oculus read` uses. */
 export function parseNotebook(name: string, text: string): Notebook {
-  const unreadable = () => new Error(`${name} isn't a Jupyter notebook Oculus can read.`);
+  const unreadable = () => new Error(`${name} isn't a Jupyter notebook Morfius can read.`);
   let json: unknown;
   try {
     json = JSON.parse(text);

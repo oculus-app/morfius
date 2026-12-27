@@ -10,7 +10,7 @@ export interface Recording {
 export async function recordVoice(): Promise<Recording> {
   if (owner) throw new Error("Another composer is using the microphone.");
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-    throw new Error("Microphone recording is unavailable in this app. Update Oculus and try again.");
+    throw new Error("Microphone recording is unavailable in this app. Update Morfius and try again.");
   }
   const token = Symbol();
   owner = token;
@@ -68,7 +68,7 @@ export async function recordVoice(): Promise<Recording> {
   } catch (cause) {
     release();
     if (cause instanceof DOMException && (cause.name === "NotAllowedError" || cause.name === "SecurityError")) {
-      throw new Error("Microphone access is blocked. Allow Oculus to use your microphone in system privacy settings, then try again.");
+      throw new Error("Microphone access is blocked. Allow Morfius to use your microphone in system privacy settings, then try again.");
     }
     if (cause instanceof DOMException && cause.name === "NotFoundError") {
       throw new Error("No microphone was found. Connect one and try again.");

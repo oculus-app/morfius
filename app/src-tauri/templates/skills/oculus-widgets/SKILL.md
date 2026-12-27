@@ -1,12 +1,12 @@
 ---
 name: oculus-widgets
-description: Writes interactive illustrations for an Oculus chat reply as ```widget fences — a small TSX program on the Oculus kit (sliders, typed formulas, steppers on pages, 2D planes, 3D scenes, mathjs) that the student plays with inside the reply — and checks each one with `oculus widget check`. Use when a concept is easier to play with than to read, such as "how does X work", "explain X", "what happens when", "show me", "walk me through", a mechanism, a cycle, an algorithm's steps or a function to explore; when an Ask to fix message says a widget failed; and when saving a widget to Revision with `oculus artifact save --format widget`.
+description: Writes interactive illustrations for a Morfius chat reply as ```widget fences — a small TSX program on the Morfius kit (sliders, typed formulas, steppers on pages, 2D planes, 3D scenes, mathjs) that the student plays with inside the reply — and checks each one with `oculus widget check`. Use when a concept is easier to play with than to read, such as "how does X work", "explain X", "what happens when", "show me", "walk me through", a mechanism, a cycle, an algorithm's steps or a function to explore; when an Ask to fix message says a widget failed; and when saving a widget to Revision with `oculus artifact save --format widget`.
 ---
 
 # Widgets
 
-A ` ```widget ` fence in your reply is one TSX module that Oculus runs in a
-sandboxed frame inside the reply, built from the Oculus kit so it looks
+A ` ```widget ` fence in your reply is one TSX module that Morfius runs in a
+sandboxed frame inside the reply, built from the Morfius kit so it looks
 like the app, follows its light and dark themes, and keeps its state. The
 student drags, types and steps through it where they are reading.
 
@@ -28,7 +28,7 @@ directory:
 - **`bloch-sphere.tsx`**, **`derivative-steps.tsx`**, **`bubble-sort.tsx`**,
   **`vector-field.tsx`**: the gallery, each a complete fence (below).
 
-The Oculus chat instructions own output choice and fence placement. Use
+The Morfius chat instructions own output choice and fence placement. Use
 this skill once the answer calls for an interactive illustration; the kit,
 visual design and validation below are specific to widgets.
 

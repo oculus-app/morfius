@@ -66,7 +66,7 @@ pub(super) fn data_id() -> String {
     hasher.write_u64(sequence);
     hasher.write_u32(std::process::id());
     format!(
-        "oculus-{:016x}{:016x}",
+        "morfius-{:016x}{:016x}",
         nanos ^ (sequence << 40),
         hasher.finish()
     )

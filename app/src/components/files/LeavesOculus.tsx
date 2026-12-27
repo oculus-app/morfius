@@ -3,7 +3,7 @@ import { leavesOculus } from "@/lib/files/kinds";
 import { cn } from "@/lib/utils";
 
 /** What the marker means, as its title and its accessible name. */
-export const LEAVES_OCULUS = "Opens outside Oculus";
+export const LEAVES_OCULUS = "Opens outside Morfius";
 
 /**
  * The ↗ after a file's name in a list, a card or a chip: opening it ends on

@@ -32,7 +32,7 @@ export function HomeAsk({ suggestions }: { suggestions: Suggestion[] }) {
       >
         <Sparkle size={16} className="shrink-0 text-muted-foreground" aria-hidden />
         <label htmlFor={id} className="sr-only">
-          Ask Oculus
+          Ask Morfius
         </label>
         <input
           id={id}

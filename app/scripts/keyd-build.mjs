@@ -103,7 +103,7 @@ function buildForMacos(variant, signedDir) {
   execFileSync("cargo", cargoArgs(variant, rustflags), { cwd: crate, stdio: "inherit" });
   if (!existsSync(built)) throw new Error(`cargo reported success but ${built} is not there`);
 
-  // keyd runs as a helper app so macOS names it "Oculus Helper", with the
+  // keyd runs as a helper app so macOS names it "Morfius Helper", with the
   // app's icon. Lay out and sign a fresh copy, then rename it into place:
   // re-signing a file that has already run leaves the kernel's cached
   // signature stale. Signing the bundle binds its Info.plist and seals the
@@ -199,7 +199,7 @@ export function installFromMainCheckout(helper) {
     const debugDir = join(app, "src-tauri", "target", "debug");
     mkdirSync(debugDir, { recursive: true });
     copyFileSync(helperProgram(helper), join(debugDir, "oculus-keyd.exe"));
-    log("staged dev keyd beside the app; Oculus starts it");
+    log("staged dev keyd beside the app; Morfius starts it");
     return;
   }
   if (!isMainCheckout()) {

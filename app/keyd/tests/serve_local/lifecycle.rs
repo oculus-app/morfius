@@ -88,7 +88,7 @@ fn a_vault_still_at_the_top_is_refused_until_it_moves() {
         assert_eq!(reply["error"], "vault", "{reply}");
         let detail = reply["detail"].as_str().unwrap();
         assert!(
-            detail.contains("open Oculus to finish the update"),
+            detail.contains("open Morfius to finish the update"),
             "{detail}"
         );
     }

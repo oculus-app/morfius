@@ -71,7 +71,7 @@ describe("splitting an install that exports to one calendar", () => {
     });
   }
 
-  test("a calendar that can't be made leaves its layers going to Oculus, and the next run finishes the split", async () => {
+  test("a calendar that can't be made leaves its layers going to Morfius, and the next run finishes the split", async () => {
     for (const failing of ["classes", "deadlines"] as const) {
       const { w } = await legacy(["class", "due", "note", "task"]);
       const before = w.noteState();
@@ -100,7 +100,7 @@ describe("splitting an install that exports to one calendar", () => {
     }
   });
 
-  test("a quit between making the new row and cutting Oculus's layers never sends a layer twice", async () => {
+  test("a quit between making the new row and cutting Morfius's layers never sends a layer twice", async () => {
     const { w } = await legacy(["class", "note", "task"]);
     const update = w.io.updateCalendar;
     w.io.updateCalendar = async (id, patch) => {
@@ -154,7 +154,7 @@ describe("a split whose second layer cut fails", () => {
   });
 });
 
-describe("a stray one-way copy in Oculus", () => {
+describe("a stray one-way copy in Morfius", () => {
   /** Unmapped copies of a class, a deadline and a recording sitting in Oculus. */
   const strays = (w: World) => {
     for (const e of [w.events.cls, w.events.due, w.events.lecture]) {

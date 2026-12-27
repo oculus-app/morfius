@@ -75,7 +75,7 @@ test("a subject lists its own folders and never Course", () => {
   expect(pickerFolders(inside, subjects).current).toEqual([{ rel: `${root}/Labs`, label: "Labs" }]);
 });
 
-test("Subjects lists the subjects Oculus knows by code, the past ones apart", () => {
+test("Subjects lists the subjects Morfius knows by code, the past ones apart", () => {
   const all = listing("courses", false, [
     folder("courses/COMP30026_2026_SM2"), folder("courses/MAST20009_2025_SM1"), folder("courses/Stray"),
   ]);

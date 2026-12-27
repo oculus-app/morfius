@@ -1,6 +1,6 @@
 ---
 name: oculus-library
-description: Finds and reads coursework in an Oculus course library — searches slides and readings by meaning or by pattern, lists what a subject has, prints a page, and knows where each kind of file sits on disk (a parsed PDF's markdown beside it, the read-only Course folder, the student's own files). Use for "find where it says X", "which slide covers Y", "read page 12", "open the assignment brief", "what files are in this subject", or any question answered from a PDF, a Canvas page, an announcement or an Ed thread.
+description: Finds and reads coursework in a Morfius course library — searches slides and readings by meaning or by pattern, lists what a subject has, prints a page, and knows where each kind of file sits on disk (a parsed PDF's markdown beside it, the read-only Course folder, the student's own files). Use for "find where it says X", "which slide covers Y", "read page 12", "open the assignment brief", "what files are in this subject", or any question answered from a PDF, a Canvas page, an announcement or an Ed thread.
 ---
 
 # Finding and reading
@@ -29,7 +29,7 @@ Two consequences worth holding on to:
 
 From the chat's working directory a subject is `../../courses/<CODE>/`:
 
-- `Course/` is what Oculus syncs, and it is read-only: `Files/` (slide decks
+- `Course/` is what Morfius syncs, and it is read-only: `Files/` (slide decks
   and downloads), `Pages/`, `Announcements/`, `Assignments/`, `Quizzes/`,
   `Modules/`, `Discussion/` (Ed threads), `Lessons/` (Ed Lessons), `Media/`
   (module videos), `Recordings/` (lectures, the `oculus-lectures` skill),
@@ -180,7 +180,7 @@ longer fragment or `-s`; do not pick for it.
 
 ## A notebook — the student's handwritten working
 
-The student writes assignments and derivations by hand in an Oculus
+The student writes assignments and derivations by hand in a Morfius
 **notebook**: a `.notebook` file among their own files, one or more pages,
 sometimes laid over a copy of the assignment. It is not text, so `oculus read` prints
 its **page pictures** instead:

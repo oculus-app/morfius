@@ -316,7 +316,7 @@ export function DriveBrowser({ root, folder, folderHref, rootLabel, leading }: D
       {synced && (
         <div className="mt-2 mb-1 flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-[12px] text-muted-foreground">
           <LockSimple size={13} weight="fill" className="shrink-0" aria-hidden />
-          Synced by Oculus, so it's read-only here. Copy a file to your own folders to change it.
+          Synced by Morfius, so it's read-only here. Copy a file to your own folders to change it.
         </div>
       )}
     </>

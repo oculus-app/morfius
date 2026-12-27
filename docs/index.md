@@ -1,6 +1,6 @@
-# Oculus docs
+# Morfius docs
 
-Oculus is a Tauri 2 desktop app that scrapes a student's coursework from any
+Morfius is a Tauri 2 desktop app that scrapes a student's coursework from any
 university's Canvas — pages and files, and Ed Discussion threads, Ed Lessons and
 Echo360 lecture recordings where the university uses them — into a local
 library, parses every PDF to markdown, embeds each page as an
@@ -8,6 +8,12 @@ image, and retrieves the right pages for a question. Chat is a coding agent the
 student already has (Claude Code, Codex, opencode or Antigravity), run inside
 the library with the `oculus` CLI as its tool surface. These pages are the map;
 the root `CLAUDE.md` holds only the rules.
+
+The product is **Morfius**; the repository, the `oculus` CLI, the
+`com.tchan.oculus` bundle identifier, the data folder and `oculus.db` keep the
+old name so an install's data and sessions stay where they are. What a user
+sees or a server receives says Morfius; code, paths and command names say
+`oculus` ([architecture.md](./architecture.md#what-keeps-the-name-oculus)).
 
 ## Reading order
 
@@ -22,7 +28,7 @@ the root `CLAUDE.md` holds only the rules.
 | [harness-replay.md](./harness-replay.md) | Offline provider-frame replay, fixture manifests, scratch isolation and executable turn-model release gates |
 | [widgets.md](./widgets.md) | ` ```widget ` fences: agent-written TSX in a sandboxed frame, the `oculus/*` kit, its CSP and messages, sizing without scroll, state and Ask to fix, `oculus/ask` (a model call or a chat message the student allows, the Widget questions job, the schema subset), and the `oculus-widgets` skill, its gallery and `oculus widget check` |
 | [generative-ui.md](./generative-ui.md) | ` ```ui ` fences: streamed sanitised HTML and inline SVG drawn in place via repair, allow-list sanitisation and DOM morphing, static vocabulary on semantic tokens, maths, tables, folded replies, copy and find |
-| [calendar.md](./calendar.md) | Class times, deadlines, recordings and the student's other calendars on one grid; Oculus written into the Mac's Calendar, notes both ways; Settings → Calendars |
+| [calendar.md](./calendar.md) | Class times, deadlines, recordings and the student's other calendars on one grid; Morfius written into the Mac's Calendar, notes both ways; Settings → Calendars |
 | [revision.md](./revision.md) | Cheat sheet rows, draft questions, FSRS reviews, practice quizzes, written-answer marking and saved widgets |
 | [projects.md](./projects.md) | Projects and tasks: the Overview, board, table, timeline and the universal Tasks view |
 | [chapters.md](./chapters.md) | Lecture chapters and where a lecture ends: the detector and the two model jobs |

@@ -250,7 +250,7 @@ mod tests {
             "/lib/oculus/.oculus/agents",
             "/lib/oculus/.oculus/agents/skills/a/SKILL.md",
             "/lib/oculus/.oculus/agents/.claude/settings.json",
-            "/lib/oculus/.oculus/bin/Oculus Helper.app/Contents/MacOS/oculus-keyd",
+            "/lib/oculus/.oculus/bin/Morfius Helper.app/Contents/MacOS/oculus-keyd",
             "/lib/oculus/.library-move/done",
             "/lib/oculus/.library-move",
             "/lib/oculus/.Library-Move/journal.json",

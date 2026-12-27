@@ -62,7 +62,7 @@ impl QuestionPayload {
             })
         {
             return Err(
-                "Oculus cannot show this question payload (empty, duplicate or secret question)."
+                "Morfius cannot show this question payload (empty, duplicate or secret question)."
                     .into(),
             );
         }

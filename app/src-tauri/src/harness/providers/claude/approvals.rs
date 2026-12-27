@@ -53,7 +53,7 @@ pub(super) const DISMISSED: &str = "The student dismissed the question without a
 /// What the agent is told when Oculus declines without asking: the chat is
 /// set to Don't ask, no turn is open, the call names a protected path, Oculus
 /// does not ask about this kind of call, or its session has ended.
-pub(super) const DECLINED_UNSEEN: &str = "Oculus declined this without asking the student. Do not retry it or try another way to do the same thing.";
+pub(super) const DECLINED_UNSEEN: &str = "Morfius declined this without asking the student. Do not retry it or try another way to do the same thing.";
 
 /// A subagent the CLI started, from its `task_started`. Its requests carry
 /// the task's id as `agent_id`, not the Agent call's id.
@@ -331,7 +331,7 @@ impl ClaudeSession {
                 "response": {
                     "subtype": "error",
                     "request_id": wire_id,
-                    "error": "Oculus does not answer this control request",
+                    "error": "Morfius does not answer this control request",
                 },
             });
             if let Err(e) = self.proc.write_line(&refused) {

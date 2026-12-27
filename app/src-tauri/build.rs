@@ -3,5 +3,5 @@ fn main() {
         tauri_build::WindowsAttributes::new()
             .app_manifest(include_str!("windows-app-manifest.xml")),
     );
-    tauri_build::try_build(attributes).expect("building Oculus resources failed");
+    tauri_build::try_build(attributes).expect("building Morfius resources failed");
 }

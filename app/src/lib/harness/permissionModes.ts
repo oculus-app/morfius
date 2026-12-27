@@ -37,7 +37,7 @@ export function modeChoices(caps: Pick<Capabilities, "provider" | "approvals" | 
   const who = providerLabel(caps.provider);
   let note = null;
   if (caps.provider === "antigravity" && caps.autoReview) {
-    note = "In Auto, Antigravity approves its own edits and commands. Course folders stay read-only. Oculus cannot keep it out of the database or other files on this Mac.";
+    note = "In Auto, Antigravity approves its own edits and commands. Course folders stay read-only. Morfius cannot keep it out of the database or other files on this Mac.";
   } else if (!caps.approvals) {
     note = `${who} cannot ask yet: anything its sandbox blocks is declined, whichever you choose.`;
   }

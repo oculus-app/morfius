@@ -61,7 +61,7 @@ user transcripts; the input frames themselves are unchanged.
 
 Every writable path is guarded before opening, including SQLite's own
 `PRAGMA database_list` paths. The guard resolves symlinks and nonexistent tails,
-rejects the live Oculus data directory and main checkout, and requires scratch
+rejects the live Morfius data directory and main checkout, and requires scratch
 containment. Tests exercise direct, escaped and symlinked forbidden paths
 without opening their target files. Scratch pools, Bun processes and temporary
 directories are closed or removed before the runner returns.
@@ -210,7 +210,7 @@ outbound, so a reply on the wrong id or with the wrong body fails the replay.
 `testkit/claude_requests.rs` does the same for Claude 2.1.325
 (`fixtures/harness/claude-approval-*`, `claude-auto-*`: the stage 2 probe
 recordings' stdout frames, temp-folder suffixes replaced by `XXXXXX`, and
-the Oculus bridge's writes as the expected outbound): an escape approved
+the Morfius bridge's writes as the expected outbound): an escape approved
 and declined, a Write outside approved and declined, a WebFetch asked as a
 tool call and declined (`claude-approval-tool-decline`, derived from the
 write recording: no read, web or MCP prompt has been recorded), a new host, two
@@ -223,12 +223,12 @@ the library's top, in a folder made mid-chat or loose, is allowed unseen
 though the CLI suggests granting the library, a pipe dying mid-reply, a restart with one
 pending, a mode change restarting the session, and, as a mutation, a prompt
 inside a turn the CLI started itself. A test that declines unseen rewrites
-the manifest's expected deny to Oculus's unseen message.
+the manifest's expected deny to Morfius's unseen message.
 `testkit/agy_requests.rs` replays Antigravity over ACP (`agy` 1.5.9,
 `fixtures/harness/antigravity-acp-*`: the stage 5 probe's agent frames from
 the prompt on, the probe's workspace as `$LIBRARY/agents`, which the
 bridge's replay reads as the scratch library's workspace
-(`agents::agents_dir`), and the Oculus bridge's
+(`agents::agents_dir`), and the Morfius bridge's
 writes as the expected outbound). A recorded session starts open, its requests other than `session/prompt` are answered from the
 manifest as they are written, and its ids continue from the manifest's.
 `antigravity-acp-ls` (an `ls` Rust allows unseen, then the answer) was
@@ -359,7 +359,7 @@ conversation in the same native session; the replay inserts source runs
 between those turns and checks that only the delta is sent. Both check
 recall, omission of the planted `PINEAPPLE` standing order, completed runs
 and inline delivery. These recordings use direct CLI spawns in dummy
-scratch folders with normal sign-in; they do not drive the live Oculus
+scratch folders with normal sign-in; they do not drive the live Morfius
 runtime. Their manifests include launch settings and every stdout frame.
 Codex replay restores the spawn model from the next expected turn because
 it substitutes for `thread/start`.
@@ -423,7 +423,7 @@ runs all nine.
 `recorded.rs` replays the steering probes through the real `Send`, effect
 and bridge write: each manifest's `settings.steers` names the frame a steer
 was written before (`gate`) and its text, and the replay puts the client id
-Oculus minted into the recorded echo frames in place of the probe's (the
+Morfius minted into the recorded echo frames in place of the probe's (the
 manifest's expected write says `"Replay client"`, which matches any id; a
 `"rpc_error"` response comes back as the server's JSON-RPC error). The
 generator `fixtures/harness/scripts/steering.mjs` wraps the probe assets.

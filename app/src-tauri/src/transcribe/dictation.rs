@@ -25,7 +25,7 @@ pub async fn dictation_status(app: AppHandle) -> Result<(), String> {
     let resource_dir = app.path().resource_dir().ok();
     crate::runtime::blocking::run(move || {
         let ffmpeg = crate::sources::echo360::find_ffmpeg(resource_dir.clone())
-            .ok_or("Audio conversion is unavailable — install ffmpeg for Oculus.")?;
+            .ok_or("Audio conversion is unavailable — install ffmpeg for Morfius.")?;
         settings::engines(resource_dir, &ffmpeg, None).map(|_| ())
     })
     .await
@@ -38,7 +38,7 @@ pub async fn dictation_transcribe(app: AppHandle, audio: Vec<u8>) -> Result<Dict
     let resource_dir = app.path().resource_dir().ok();
     crate::runtime::blocking::run(move || {
         let ffmpeg = crate::sources::echo360::find_ffmpeg(resource_dir.clone())
-            .ok_or("Audio conversion is unavailable — install ffmpeg for Oculus.")?;
+            .ok_or("Audio conversion is unavailable — install ffmpeg for Morfius.")?;
         let engines = settings::engines(resource_dir, &ffmpeg, None)?;
         let scratch = pipeline::Scratch::new()?;
         let clip = scratch.file("microphone.audio");

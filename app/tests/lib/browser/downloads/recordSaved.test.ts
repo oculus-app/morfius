@@ -81,7 +81,7 @@ describe("recording downloads saved to Drive", () => {
     const warnings = warned.mock.calls.length;
     warned.mockRestore();
     expect(written).toEqual([]);
-    expect(unrecorded[1]).toContain("no subject Oculus knows");
+    expect(unrecorded[1]).toContain("no subject Morfius knows");
     expect(warnings).toBe(1);
   });
 

@@ -1,10 +1,10 @@
-# What Oculus is
+# What Morfius is
 
 > **Stub.** Written once by `oculus docs` and never overwritten — fill it in
 > and it stays. Until then, treat it as empty rather than as a claim that
-> Oculus has no more to it than the outline below.
+> Morfius has no more to it than the outline below.
 
-Oculus is a desktop app that turns a student's university coursework into a
+Morfius is a desktop app that turns a student's university coursework into a
 searchable local library. It syncs Canvas, and Ed Discussion and Echo360 where
 the university uses them, into
 `courses/<code>/`, parses every PDF page, and embeds the page *images* so
@@ -19,5 +19,5 @@ Still to write here:
 - The three processes and where the database sits.
 - What the CLI can and cannot do without the app running.
 
-The repo's `docs/` covers all of this for someone working on Oculus itself;
+The repo's `docs/` covers all of this for someone working on Morfius itself;
 this file is the version a coursework agent needs.

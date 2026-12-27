@@ -62,7 +62,7 @@ pub async fn native_share_link(
     anchor: ShareAnchor,
 ) -> Result<(), String> {
     if webview.label() != super::browser::MAIN {
-        return Err("Sharing is only available from Oculus.".into());
+        return Err("Sharing is only available from Morfius.".into());
     }
     validate_link(&link)?;
     anchor.validate()?;
@@ -80,7 +80,7 @@ pub async fn native_share_link(
 #[tauri::command]
 pub async fn native_share_close(webview: tauri::Webview) -> Result<(), String> {
     if webview.label() != super::browser::MAIN {
-        return Err("Sharing is only available from Oculus.".into());
+        return Err("Sharing is only available from Morfius.".into());
     }
     #[cfg(target_os = "macos")]
     {

@@ -208,7 +208,7 @@ pub async fn open(data_dir: &Path) -> Result<SqlitePool, String> {
     let path = crate::library::paths::db_path(data_dir);
     if !path.exists() {
         return Err(format!(
-            "no database at {} — open the Oculus app once to create it",
+            "no database at {} — open the Morfius app once to create it",
             path.display()
         ));
     }

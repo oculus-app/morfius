@@ -472,7 +472,7 @@ fn authenticate_server(stream: &Stream) -> io::Result<()> {
     {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            "the pipe server is not the current Oculus MSIX credential broker",
+            "the pipe server is not the current Morfius MSIX credential broker",
         ));
     }
     let mut still_pid = 0;
@@ -599,7 +599,7 @@ mod tests {
             io::ErrorKind::TimedOut
         );
         match connect_inner(&path, true) {
-            Err(ConnectError::Broken(message)) => assert!(message.contains("current Oculus MSIX")),
+            Err(ConnectError::Broken(message)) => assert!(message.contains("current Morfius MSIX")),
             Err(ConnectError::Absent(message)) => {
                 panic!("identity failure became a fallback: {message}")
             }
@@ -632,7 +632,7 @@ mod tests {
         assert_eq!(&bytes, b"fixture");
         drop(registration);
         match connect_inner(&path, true) {
-            Err(ConnectError::Broken(message)) => assert!(message.contains("current Oculus MSIX")),
+            Err(ConnectError::Broken(message)) => assert!(message.contains("current Morfius MSIX")),
             _ => panic!("an expired registration bypassed MSIX verification"),
         }
     }

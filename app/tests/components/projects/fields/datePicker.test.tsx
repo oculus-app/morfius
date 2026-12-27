@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { parseHTML } from "linkedom";
 import { act, useRef, useState } from "react";
 import type { Root } from "react-dom/client";
@@ -153,6 +153,21 @@ describe("the date picker", () => {
     await press("Enter");
     expect(commits).toEqual([]);
     expect(field()).not.toBeNull();
+  });
+
+  test("typing on a Sunday, when Today is also the end of the week, leaves no old rows behind", async () => {
+    setSystemTime(new Date(2026, 11, 27, 12));
+    try {
+      await open();
+      const picks = options();
+      expect(picks).toHaveLength(5);
+      await type("whenever");
+      expect(options().slice(1)).toEqual(picks);
+      await type("");
+      expect(options()).toEqual(picks);
+    } finally {
+      setSystemTime();
+    }
   });
 
   test("Remove clears a set date", async () => {

@@ -115,7 +115,7 @@ fn antigravity_sets_the_childs_model_and_level_before_its_first_prompt() {
             "terminal": false,
             "elicitation": {"form": {}}
         },
-        "clientInfo": {"name": "oculus", "title": "Oculus", "version": env!("CARGO_PKG_VERSION")}
+        "clientInfo": {"name": "morfius", "title": "Morfius", "version": env!("CARGO_PKG_VERSION")}
     });
     expected.splice(
         ..0,

@@ -54,8 +54,8 @@ fn exists(path: &Path) -> bool {
 
 fn clash(data_dir: &Path, from: &str, to: &str) -> String {
     format!(
-        "cannot move {} to {}: something is already there. Oculus never merges or overwrites; \
-         move one of the two aside and open Oculus again",
+        "cannot move {} to {}: something is already there. Morfius never merges or overwrites; \
+         move one of the two aside and open Morfius again",
         data_dir.join(from).display(),
         data_dir.join(to).display()
     )
@@ -103,9 +103,9 @@ fn rename(data_dir: &Path, from: &str, to: &str, fake: Option<io::Error>) -> Res
         let (source, target) = (source.display(), target.display());
         if e.kind() == io::ErrorKind::CrossesDevices {
             format!(
-                "cannot move {source} to {target}: they are on different volumes. Oculus moves \
+                "cannot move {source} to {target}: they are on different volumes. Morfius moves \
                  its files only by renaming, never by copying, so nothing was copied; keep the \
-                 whole data folder on one volume and open Oculus again"
+                 whole data folder on one volume and open Morfius again"
             )
         } else {
             format!("cannot move {source} to {target}: {e}")

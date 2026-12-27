@@ -19,7 +19,7 @@ export function DoneStep({ onNext }: StepProps) {
         </HeroHalo>
       }
       onNext={onNext}
-      nextLabel="Open Oculus"
+      nextLabel="Open Morfius"
     >
       <SetupOverview skipped={skipped} />
     </StepFrame>

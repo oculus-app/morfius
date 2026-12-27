@@ -273,7 +273,7 @@ impl AcpSession {
             json!({
                 "protocolVersion": 1,
                 "clientCapabilities": capabilities,
-                "clientInfo": { "name": "oculus", "title": "Oculus", "version": env!("CARGO_PKG_VERSION") },
+                "clientInfo": { "name": "morfius", "title": "Morfius", "version": env!("CARGO_PKG_VERSION") },
             }),
         )?;
         let version = init["agentInfo"]["version"].as_str().unwrap_or("");
@@ -399,7 +399,7 @@ impl AcpSession {
             let text = if self.guarded {
                 "Antigravity's Auto is not available on this sign-in, so it asks."
             } else {
-                "Antigravity's Auto needs Oculus's folder guard, which is not available here, so it asks."
+                "Antigravity's Auto needs Morfius's folder guard, which is not available here, so it asks."
             };
             elog!("[oculus] agy: {text}");
             (self.sink)(HarnessEvent::SessionNotice { text: text.into() });
@@ -526,7 +526,7 @@ impl AcpSession {
             ("elicitation/create", Some(id)) => self.question(id, &v["params"]),
             (method, Some(id)) => {
                 elog!("[oculus] agy: refused its {method} request");
-                let message = format!("Oculus does not answer {method}");
+                let message = format!("Morfius does not answer {method}");
                 if let Err(e) = self.rpc.refuse(id, -32601, &message) {
                     elog!("[oculus] agy: refusing {method}: {e}");
                 }

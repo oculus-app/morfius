@@ -33,7 +33,7 @@ const ENTRIES: [TypeId, SearchType["group"], string | null, SearchType["empty"]]
   ["announcement", "courses", null, { title: "No announcements yet.", hint: "Sync adds your announcements from Canvas." }],
   ["quiz", "courses", null, { title: "No quizzes yet.", hint: "Sync adds your quizzes from Canvas." }],
   ["page", "courses", null, { title: "No pages yet.", hint: "Sync adds your Canvas pages." }],
-  ["note", "yours", null, { title: "No notes yet.", hint: "A note you write in Oculus is listed here." }],
+  ["note", "yours", null, { title: "No notes yet.", hint: "A note you write in Morfius is listed here." }],
   ["upload", "yours", null, { title: "No uploads yet.", hint: "A file you add to a subject is listed here." }],
   ["whiteboard", "yours", null, { title: "No whiteboards yet.", hint: "A whiteboard you draw is listed here." }],
   ["notebook", "yours", null, { title: "No notebooks yet.", hint: "A notebook you create is listed here." }],

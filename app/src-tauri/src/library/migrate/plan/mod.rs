@@ -51,9 +51,9 @@ pub fn refuse(data_dir: &Path) -> Result<(), String> {
                 .map(|t| t.display().to_string())
                 .unwrap_or_else(|_| "somewhere else".into());
             Err(format!(
-                "the recordings folder {} is a link to {target}. Oculus moves the library \
+                "the recordings folder {} is a link to {target}. Morfius moves the library \
                  only by renaming inside the data folder, so put that folder back at {} \
-                 (not a link) and open Oculus again",
+                 (not a link) and open Morfius again",
                 path.display(),
                 path.display()
             ))

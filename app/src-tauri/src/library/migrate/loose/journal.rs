@@ -81,7 +81,7 @@ pub fn load(data_dir: &Path) -> Result<Option<Plan>, String> {
         serde_json::from_slice(&raw).map_err(|e| format!("read {}: {e}", path.display()))?;
     if plan.format != FORMAT {
         return Err(format!(
-            "{} is from another version of Oculus (format {})",
+            "{} is from another version of Morfius (format {})",
             path.display(),
             plan.format
         ));

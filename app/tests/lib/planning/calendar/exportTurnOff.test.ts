@@ -12,7 +12,7 @@ function added(w: World, identifier: string, itemId: string, title: string) {
 const turnOff = (w: World, slot: "own" | "classes" | "deadlines") => turnOffRow(w.io, w.row(slot)!.id, NOW);
 
 describe("turning a calendar off", () => {
-  test("Oculus first pulls an event added in Calendar into a note, then leaves Calendar whole", async () => {
+  test("Morfius first pulls an event added in Calendar into a note, then leaves Calendar whole", async () => {
     const w = world();
     w.addNote("Revise", "2026-10-16T01:00:00Z");
     await w.run();
@@ -28,7 +28,7 @@ describe("turning a calendar off", () => {
     expect(w.titles("cal-classes")).toEqual(["MULT20015 · Tutorial"]);
   });
 
-  test("Oculus Classes keeps the student's own event and loses only Oculus's", async () => {
+  test("Morfius Classes keeps the student's own event and loses only Morfius's", async () => {
     const w = world();
     await w.run();
     added(w, "cal-classes", "mine", "Study group");
@@ -61,7 +61,7 @@ describe("turning a calendar off", () => {
     expect(paused.titles("cal-oculus")).toEqual(["Shift"]);
   });
 
-  test("Oculus whose calendar is gone pulls nothing and makes nothing", async () => {
+  test("Morfius whose calendar is gone pulls nothing and makes nothing", async () => {
     const w = world();
     w.addNote("Revise", "2026-10-16T01:00:00Z");
     await w.run();

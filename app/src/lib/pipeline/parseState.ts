@@ -37,7 +37,7 @@ export interface ParseState {
 
 /** Only shown where `useQualitySweep` will actually retry: not under a latch,
  *  not for a non-retryable failure. */
-export const PARSE_SWEEP_NOTE = "Oculus retries outstanding files in the background.";
+export const PARSE_SWEEP_NOTE = "Morfius retries outstanding files in the background.";
 
 /**
  * Is this latching cause a token fixable in Settings → Parsing? (A spent quota

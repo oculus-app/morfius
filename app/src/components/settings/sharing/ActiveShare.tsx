@@ -14,7 +14,7 @@ export function ActiveShare({ share, title, endpoints, stopping, onStop }: {
   onStop: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const state = share.phase === "paused" ? "Paused · the file changed outside Oculus" : share.clients ? `${devices(share.clients)} connected` : "No device connected";
+  const state = share.phase === "paused" ? "Paused · the file changed outside Morfius" : share.clients ? `${devices(share.clients)} connected` : "No device connected";
   return (
     <div className="border-b border-border-subtle py-2.5 last:border-b-0">
       <div className="settings-row flex items-center justify-between gap-4">

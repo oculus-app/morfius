@@ -33,7 +33,7 @@ function readView(stored: string | null): View {
  *  switches the view instead of scrolling. */
 const JUMPS: Record<string, { view: View; scope?: SkillScope }> = {
   Skills: { view: "skills", scope: "all" },
-  "Oculus skills": { view: "skills", scope: "oculus" },
+  "Morfius skills": { view: "skills", scope: "oculus" },
   "Personal skills": { view: "skills", scope: "personal" },
   Plugins: { view: "plugins" },
   "MCP servers": { view: "mcp" },
@@ -117,7 +117,7 @@ export function SkillsAndMcpView({
       <div className="shrink-0 px-5 pt-6">
         <h2 className="text-[15px] font-semibold text-foreground">Skills and MCP</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          What your agents load in an Oculus chat, read from their own folders and config.
+          What your agents load in a Morfius chat, read from their own folders and config.
         </p>
       </div>
 

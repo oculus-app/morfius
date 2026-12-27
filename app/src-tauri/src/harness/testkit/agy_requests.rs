@@ -396,7 +396,7 @@ fn a_write_naming_a_protected_path_or_the_database_never_reaches_the_student() {
             assert_eq!(review["status"], "denied");
             assert_eq!(
                 rows(&rig, "delivery_notice")[0].1,
-                "The agent stopped after Oculus refused a write to a protected folder."
+                "The agent stopped after Morfius refused a write to a protected folder."
             );
         } else {
             assert!(review.is_null());

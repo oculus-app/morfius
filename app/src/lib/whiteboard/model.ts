@@ -112,7 +112,7 @@ const fixedSegment = (v: unknown) => record(v) && Object.keys(v).length === 1 &&
 const LEGACY_TYPE = 'oculus-canvas';
 
 function validate(value: unknown): asserts value is WhiteboardDocument {
-  if (!record(value) || value.type !== 'oculus-whiteboard') throw new Error('This file is not an Oculus drawing.');
+  if (!record(value) || value.type !== 'oculus-whiteboard') throw new Error('This file is not a Morfius drawing.');
   if (value.version !== 1) throw new Error(`Unsupported drawing version: ${String(value.version)}.`);
   if (!Array.isArray(value.elements)) throw new Error('Drawing elements must be an array.');
   if (!record(value.viewport) || !finite(value.viewport.x) || !finite(value.viewport.y) || !finite(value.viewport.zoom) || value.viewport.zoom <= 0) {

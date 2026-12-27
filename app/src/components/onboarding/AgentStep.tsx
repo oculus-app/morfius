@@ -72,7 +72,7 @@ export function AgentStep({ onNext, onSkip }: StepProps) {
   return (
     <StepFrame
       title="Choose an agent"
-      description="Oculus works with the coding agent you already use. Pick one or more."
+      description="Morfius works with the coding agent you already use. Pick one or more."
       icon={STEP_META.agent.icon}
       onNext={onNext}
       nextDisabled={!anyReady}

@@ -48,5 +48,5 @@ impl Format {
 /// The refusal for a file that is none of the formats.
 pub(super) fn not_an_archive(rel: &str) -> String {
     let name = rel.rsplit('/').next().unwrap_or(rel);
-    format!("{name} is not an archive Oculus opens (zip, tar, tar.gz, tgz or gz).")
+    format!("{name} is not an archive Morfius opens (zip, tar, tar.gz, tgz or gz).")
 }

@@ -64,7 +64,7 @@ async fn known_home(data_dir: &Path, pool: &SqlitePool, target_dir: &str) -> Res
     let target = drive_target(data_dir, target_dir)?;
     match home_id(pool, target.home()).await.map_err(|e| e.message)? {
         Some(_) => Ok(()),
-        None => Err("That folder belongs to no subject Oculus knows.".to_string()),
+        None => Err("That folder belongs to no subject Morfius knows.".to_string()),
     }
 }
 

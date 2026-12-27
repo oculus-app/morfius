@@ -184,7 +184,7 @@ describe("pull", () => {
     expect(plan.updates[0].mapping.fingerprint).toBe(remoteFingerprint(r, true));
   });
 
-  test("changed only in Oculus: the pull leaves it for the push", () => {
+  test("changed only in Morfius: the pull leaves it for the push", () => {
     const before = note(1);
     const after = note(1, { title: "Edited here", updated_at: "2026-10-05 00:00:00" });
     expect(pull([after], [mapped(before)], [pushed(before)]).updates).toEqual([]);
@@ -193,23 +193,23 @@ describe("pull", () => {
   test("changed on both sides: the later edit wins", () => {
     const before = note(1);
     const remote = pushed(before, { title: "Calendar's", lastModifiedAt: "2026-10-06T00:00:00Z" });
-    const olderHere = note(1, { title: "Oculus's", updated_at: "2026-10-05 00:00:00" });
-    const newerHere = note(1, { title: "Oculus's", updated_at: "2026-10-07 00:00:00" });
+    const olderHere = note(1, { title: "Morfius's", updated_at: "2026-10-05 00:00:00" });
+    const newerHere = note(1, { title: "Morfius's", updated_at: "2026-10-07 00:00:00" });
     expect(pull([olderHere], [mapped(before)], [remote]).updates[0].input.title).toBe("Calendar's");
     expect(pull([newerHere], [mapped(before)], [remote]).updates).toEqual([]);
   });
 
-  test("changed on both sides at the same second: Oculus wins the tie", () => {
+  test("changed on both sides at the same second: Morfius wins the tie", () => {
     const before = note(1);
     const remote = pushed(before, { title: "Calendar's", lastModifiedAt: "2026-10-06T00:00:00Z" });
-    const tied = note(1, { title: "Oculus's", updated_at: "2026-10-06 00:00:00" });
+    const tied = note(1, { title: "Morfius's", updated_at: "2026-10-06 00:00:00" });
     expect(pull([tied], [mapped(before)], [remote]).updates).toEqual([]);
   });
 
-  test("changed on both sides with no Calendar time: Oculus wins", () => {
+  test("changed on both sides with no Calendar time: Morfius wins", () => {
     const before = note(1);
     const remote = pushed(before, { title: "Calendar's", lastModifiedAt: null });
-    const here = note(1, { title: "Oculus's", updated_at: null });
+    const here = note(1, { title: "Morfius's", updated_at: null });
     expect(pull([here], [mapped(before)], [remote]).updates).toEqual([]);
   });
 
@@ -225,7 +225,7 @@ describe("pull", () => {
     expect(pull([row], [mapped(row)], []).deletes).toEqual([{ localId: 1, oculusId: "local_1" }]);
   });
 
-  test("an unmapped event in the Oculus calendar becomes a note", () => {
+  test("an unmapped event in the Morfius calendar becomes a note", () => {
     const r: MacExportEvent = { ...pushed(note(9)), itemId: "item-new", externalId: "uid-new", title: "Dentist", description: "  " };
     const plan = pull([], [], [r]);
     expect(plan.creates).toHaveLength(1);
@@ -344,7 +344,7 @@ describe("push", () => {
     expect(push().batch).toEqual({ creates: [], updates: [], deletes: [] });
   });
 
-  test("a change in Oculus is written again", () => {
+  test("a change in Morfius is written again", () => {
     const moved = toDesired(cls({ location: "Room 2" }));
     expect(push([moved]).batch.updates).toEqual([{ target: { itemId: "item-c", externalId: "uid-c" }, event: expect.objectContaining({ location: "Room 2" }) }]);
   });

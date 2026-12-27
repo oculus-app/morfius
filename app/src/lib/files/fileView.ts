@@ -37,7 +37,7 @@ export function fileView(relativePath: string, onConverting?: () => void): Promi
 export function fileViewProblem(error: string): string {
   switch (error) {
     case "not-found": return "It isn't on disk any more.";
-    case "outside-library": return "Oculus only opens files inside its library folder.";
+    case "outside-library": return "Morfius only opens files inside its library folder.";
     case "sheet-unreadable": return "Its sheets couldn't be read.";
     default: return error;
   }

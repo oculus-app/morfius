@@ -72,7 +72,7 @@ pub fn verify(workspace: &Path, reader: Reader) -> Result<(), String> {
         .join(", ");
     Err(format!(
         "Not starting {}: {list} would be loaded as its configuration or instructions, and \
-         Oculus did not write it (an agent that ran in this folder may have). Delete it and try again.",
+         Morfius did not write it (an agent that ran in this folder may have). Delete it and try again.",
         reader.name()
     ))
 }

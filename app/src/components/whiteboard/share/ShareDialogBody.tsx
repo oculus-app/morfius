@@ -55,7 +55,7 @@ export function ShareDialogBody({ view, authority, confirmingStop, kind, ...acti
       {share ? (
         <>
           {authority === "paused" || share.phase === "paused" ? (
-            <p className="text-xs text-muted-foreground">The file changed outside Oculus. Devices can look but not save until you choose a version in the {noun}.</p>
+            <p className="text-xs text-muted-foreground">The file changed outside Morfius. Devices can look but not save until you choose a version in the {noun}.</p>
           ) : null}
           <div className="flex min-w-0 flex-wrap items-start gap-4">
             {endpoint?.url ? <ShareQr link={endpoint.url} /> : null}

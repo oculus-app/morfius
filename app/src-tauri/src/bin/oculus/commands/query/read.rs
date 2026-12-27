@@ -42,7 +42,7 @@ impl Ctx {
         if stored.is_none() && app_lib::library::paths::doc_pdf_rel(&file.relative_path).is_some() {
             return Err(format!(
                 "{} has not been parsed, so there is no text to read.\n       \
-                 Run `oculus index {}` with the Oculus app open.",
+                 Run `oculus index {}` with the Morfius app open.",
                 file.relative_path, file.code
             ));
         }
@@ -81,7 +81,7 @@ impl Ctx {
                 let text = std::fs::read_to_string(&md).map_err(|_| {
                     format!(
                         "{} has not been converted to text yet.\n       \
-                         Open the Oculus app, or run `oculus run -s {}`, to convert it.",
+                         Open the Morfius app, or run `oculus run -s {}`, to convert it.",
                         file.relative_path, file.code
                     )
                 })?;

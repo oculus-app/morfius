@@ -5,7 +5,7 @@
 
 use url::Url;
 
-pub const UNSUPPORTED: &str = "This video uses a packaging Oculus doesn't support yet";
+pub const UNSUPPORTED: &str = "This video uses a packaging Morfius doesn't support yet";
 
 /// The highest-`BANDWIDTH` variant URI of a master playlist, as written (often
 /// relative). `None` when the text is already a media playlist.

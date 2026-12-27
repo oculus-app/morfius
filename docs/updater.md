@@ -1,6 +1,6 @@
 # Updates
 
-An installed Oculus asks GitHub for the latest release's `latest.json` when it
+An installed Morfius asks GitHub for the latest release's `latest.json` when it
 opens, and again whenever the student presses **Check for updates** in
 Settings → About & Licenses. A newer, signed build installs on their say-so and
 the app restarts into it. This is how a terms change or a takedown reaches
@@ -59,7 +59,7 @@ that needs care in Rust: stopping what the app started before the process ends.
   `install`.
 - **Nothing in Settings makes a billed call**: this is a request to GitHub for
   a small JSON file. It is listed in Settings → About's data flows (and the
-  README) as "Oculus updates": nothing of the student's is sent, and the
+  README) as "Morfius updates": nothing of the student's is sent, and the
   download starts only on Install.
 
 ## A release is signed twice, by two keys
@@ -67,7 +67,7 @@ that needs care in Rust: stopping what the app started before the process ends.
 Apple's Developer ID signs and notarises the bundle for Gatekeeper
 ([development.md](./development.md#macos-releases-are-developer-id-signed-and-notarised)).
 The updater has its own minisign key pair, which only proves an update came
-from the Oculus release pipeline: the app checks the downloaded file's
+from the Morfius release pipeline: the app checks the downloaded file's
 signature against `plugins.updater.pubkey` before it installs anything, and
 refuses it otherwise.
 
@@ -83,10 +83,10 @@ refuses it otherwise.
 2. **The build asks for updater artifacts** with
    `--config src-tauri/tauri.updater.conf.json`
    (`bundle.createUpdaterArtifacts`). The base config never does, so a local
-   `tauri build` needs no key. macOS gets `Oculus.app.tar.gz` and its `.sig`
-   (attached as `Oculus_<version>_aarch64.app.tar.gz` and `….sig`, in place of
+   `tauri build` needs no key. macOS gets `Morfius.app.tar.gz` and its `.sig`
+   (attached as `Morfius_<version>_aarch64.app.tar.gz` and `….sig`, in place of
    the plain tarball the job used to make); Windows gets the NSIS installer and
-   `Oculus_<version>_x64-setup.exe.sig`.
+   `Morfius_<version>_x64-setup.exe.sig`.
 3. **The draft release holds the files.** The macOS job attaches its files to
    the draft prerelease as before; the Windows installer and its signature
    attach only once `OCULUS_WINDOWS_DISTRIBUTION_APPROVED` allows it

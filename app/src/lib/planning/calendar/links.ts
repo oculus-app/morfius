@@ -171,5 +171,5 @@ export async function refreshLinkCalendars(
 
 /** Formats a link fetch/parse failure for the Add and Change address dialogs. */
 export function formatLinkDialogError(err: unknown): string {
-  return `Oculus couldn't read that calendar: ${errorReason(err)}`;
+  return `Morfius couldn't read that calendar: ${errorReason(err)}`;
 }

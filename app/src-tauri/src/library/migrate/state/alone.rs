@@ -10,9 +10,9 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteLockingMode};
 use sqlx::{ConnectOptions, Connection};
 
 /// What the student reads when something else has the library open.
-pub const NOT_ALONE: &str = "Oculus or an `oculus` command is still using the library, so its \
-     files were not moved. Quit Oculus, wait for any `oculus` command to finish, and open \
-     Oculus again";
+pub const NOT_ALONE: &str = "Morfius or an `oculus` command is still using the library, so its \
+     files were not moved. Quit Morfius, wait for any `oculus` command to finish, and open \
+     Morfius again";
 
 /// Opens `database` alone, folds its write-ahead log into it and closes it,
 /// so one file moves. `Err(NOT_ALONE…)` when another connection holds it.

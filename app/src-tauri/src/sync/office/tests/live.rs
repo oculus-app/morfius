@@ -27,7 +27,7 @@ fn docx() -> Vec<u8> {
         ),
         (
             "word/document.xml",
-            r#"<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Converted by the LibreOffice Oculus manages.</w:t></w:r></w:p></w:body></w:document>"#,
+            r#"<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Converted by the LibreOffice Morfius manages.</w:t></w:r></w:p></w:body></w:document>"#,
         ),
     ] {
         zip.start_file(name, options).unwrap();
@@ -56,7 +56,7 @@ fn the_managed_copy_downloads_installs_and_converts() {
         std::env::var_os("OCULUS_LIBREOFFICE_SCRATCH").expect("OCULUS_LIBREOFFICE_SCRATCH"),
     );
     assert!(!data.starts_with(crate::library::paths::data_dir()));
-    let release = RELEASE.expect("a platform Oculus downloads for");
+    let release = RELEASE.expect("a platform Morfius downloads for");
     let started = Instant::now();
     let installing = Cell::new(None);
     managed::download(
