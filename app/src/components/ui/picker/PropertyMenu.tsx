@@ -5,7 +5,7 @@ import { useScrollFade } from "@/hooks/ui/useScrollFade";
 import { KeyCap } from "../KeyCap";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../popover";
 import { PickerRow, type RowCheck } from "./PickerRow";
-import { landable, pickerKey, usePickerList, type PickerItem } from "./usePickerList";
+import { landable, pickerKey, usePickerList, type PickerItem, type PickerRow as Row } from "./usePickerList";
 
 type Common = {
   /** Opens the menu on click; usually a {@link PropertyButton}. Optional with `open`. */
@@ -142,6 +142,12 @@ export function PropertyMenu(props: PropertyMenuProps) {
   );
 }
 
+/** The label is in an item's key because items can share an id: on a Sunday, Today and End of this week are one date. */
+function rowKey(row: Row): string {
+  if (row.kind === "item") return row.parsed ? `parsed:${row.item.id}` : `item:${row.item.id}:${row.item.label}`;
+  return `${row.kind}:${row.kind === "create" ? "" : row.section}`;
+}
+
 function PickerBody(props: PropertyMenuProps & { escape: RefObject<((e: globalThis.KeyboardEvent) => void) | null>; close: () => void }) {
   const { items, numbered, parse, filter, foldable, onCreate, placeholder, shortcut, fieldIcon, footer, view, onBack, escapeTo, close } = props;
   const multi = Array.isArray(props.value);
@@ -270,7 +276,7 @@ function PickerBody(props: PropertyMenuProps & { escape: RefObject<((e: globalTh
       >
         {rows.map((row, index) => (
           <PickerRow
-            key={row.kind === "item" ? `${row.parsed ? "parsed" : "item"}:${row.item.id}` : `${row.kind}:${row.kind === "create" ? "" : row.section}`}
+            key={rowKey(row)}
             row={row}
             id={`${listId}-${index}`}
             index={index}
