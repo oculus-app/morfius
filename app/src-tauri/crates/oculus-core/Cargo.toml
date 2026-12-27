@@ -66,6 +66,7 @@ hayro.workspace = true
 image.workspace = true
 lopdf.workspace = true
 calamine.workspace = true
+calamine_zip.workspace = true
 futures-util.workspace = true
 ort.workspace = true
 hound.workspace = true

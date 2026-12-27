@@ -4,6 +4,7 @@ use std::io::{Cursor, Read, Seek};
 
 use calamine::{CellType, Data, DataRef, Dimensions, Range, Reader, SheetType, Sheets, XlsxError};
 
+use super::archive;
 use super::csv::{cell, escape};
 use super::formulas::{formula_body, formula_list};
 
@@ -15,6 +16,7 @@ pub const MAX_SHEET_CELLS: u64 = 2_000_000;
 /// One `## sheet` section per worksheet, in workbook order. Chart, dialog and
 /// macro sheets hold no cells and are left out.
 pub fn sections(bytes: &[u8]) -> Result<Vec<String>, String> {
+    archive::check(bytes)?;
     let mut book =
         calamine::open_workbook_auto_from_rs(Cursor::new(bytes)).map_err(|e| e.to_string())?;
     let names: Vec<String> = book

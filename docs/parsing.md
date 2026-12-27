@@ -732,6 +732,12 @@ It has no formulas or merges, so it is only the table.
 - **A merged block repeats its value** in every cell it covers, so each row
   reads on its own (a rubric's section label, a grouped header). xlsx and xls
   record merges; calamine reads none from ods, whose blocks stay top-left only.
+- **A workbook may unpack to 256 MB** (`pages/sheets/archive.rs`): before
+  calamine opens a zipped one (xlsx, xlsm, xlsb, ods), every entry is inflated
+  into a sink and counted, whatever its headers declare. Past 256 MB in all,
+  past 10,000 entries, or with an entry over 16 MB that inflated to more than
+  200 times its packed size, it is `SHEET_UNREADABLE` and the detail on stderr
+  says which. An xls is no zip and passes.
 - **A sheet may span 2,000,000 cells**, empty ones between included
   (`MAX_SHEET_CELLS` in `pages/sheets/workbook.rs`): calamine allocates the
   whole rectangle from the first to the last used cell, so two cells at `A1`
