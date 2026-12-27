@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { X } from "@phosphor-icons/react";
+import { CaretRight, X } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -69,7 +69,10 @@ function Banner({ item }: { item: BannerItem }) {
         )}
         {item.details && (
           <details className="mt-0.5 text-[11.5px] text-muted-foreground">
-            <summary className="cursor-pointer hover:text-foreground">Details</summary>
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-1 transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+              <CaretRight size={11} className="transition-transform will-change-transform [details[open]>summary>&]:rotate-90" aria-hidden />
+              Details
+            </summary>
             <p data-selectable className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words">{item.details}</p>
           </details>
         )}

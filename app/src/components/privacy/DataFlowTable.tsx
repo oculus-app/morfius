@@ -14,8 +14,8 @@ const COLS =
 export function DataFlowTable() {
   return (
     <div className="@container">
-      <div aria-hidden className={cn(COLS, "hidden border-b border-border-subtle pb-2 pl-5 text-xs text-muted-foreground @lg:grid")}>
-        <span>Service</span>
+      <div aria-hidden className={cn(COLS, "hidden border-b border-border-subtle pb-2 text-xs text-muted-foreground @lg:grid")}>
+        <span className="pl-[17px]">Service</span>
         <span>What is sent</span>
         <span>When</span>
       </div>

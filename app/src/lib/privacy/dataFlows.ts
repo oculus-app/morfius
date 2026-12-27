@@ -83,7 +83,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
     hosts: "The host of each remote MCP server or plugin listed in Settings",
     what: "A request for that site's favicon. Nothing of yours is uploaded.",
     when: "Only when you open Settings → Skills and MCP with remote servers or plugins configured.",
-    brief: { service: "MCP and plugin icons", what: "A favicon request", when: "Skills and MCP page", need: "Optional" },
+    brief: { service: "MCP and plugin icons", what: "A favicon request", when: "When you open Skills and MCP", need: "Automatic" },
   },
   {
     service: "Morfius updates",
