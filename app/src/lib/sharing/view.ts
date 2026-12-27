@@ -29,7 +29,7 @@ export function shareStatusLine(view: ShareView, authority: WhiteboardAuthorityP
     case "ended": return { text: "Sharing ended", tone: "warning" };
     case "off": return { text: "Not shared", tone: "muted" };
     case "sharing": {
-      if (view.share?.phase === "paused" || authority === "paused") return { text: "Paused · the file changed outside Oculus", tone: "warning" };
+      if (view.share?.phase === "paused" || authority === "paused") return { text: "Paused · the file changed outside Morfius", tone: "warning" };
       const clients = view.share?.clients ?? 0;
       return { text: clients ? `Sharing · ${devices(clients)} connected` : "Sharing · no device connected", tone: "live" };
     }

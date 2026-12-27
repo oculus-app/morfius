@@ -150,7 +150,7 @@ fn any_identifier(ids: &[&str]) -> String {
 /// signature, bundle membership and the seal) carry the decision.
 const AD_HOC: &str = "always";
 
-/// What the outer app keyd is nested in must satisfy: Oculus.app signed by
+/// What the outer app keyd is nested in must satisfy: Morfius.app signed by
 /// keyd's own team, or anything when keyd itself is ad-hoc.
 #[cfg_attr(not(feature = "server"), allow(dead_code))]
 pub(super) fn bundle_requirement(team: Option<&str>) -> Result<String, String> {

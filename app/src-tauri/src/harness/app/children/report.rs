@@ -23,7 +23,7 @@ pub struct Report {
 
 const DELETED: &str = "The subagent's chat was deleted.";
 const REWOUND: &str = "The subagent's chat was taken back past its brief.";
-const NOT_STARTED: &str = "Oculus closed before the subagent started.";
+const NOT_STARTED: &str = "Morfius closed before the subagent started.";
 const REMOVED: &str = "The subagent's brief was taken out of its queue before it started.";
 const STOPPED: &str = "The subagent was stopped before it finished.";
 const FAILED: &str = "The subagent stopped with an error.";

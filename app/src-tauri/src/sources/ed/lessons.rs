@@ -114,7 +114,7 @@ impl Ed {
     /// The workspace server for this install's Ed region.
     pub fn workspace_host(&self) -> Result<String, String> {
         self.region().map(|r| workspace_host(&r)).ok_or_else(|| {
-            "Ed's region is not known yet; it is learned when Oculus next signs in to Ed".into()
+            "Ed's region is not known yet; it is learned when Morfius next signs in to Ed".into()
         })
     }
 

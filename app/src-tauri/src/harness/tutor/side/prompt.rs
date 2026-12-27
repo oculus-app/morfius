@@ -8,7 +8,7 @@ use super::{Context, Posed};
 /// The brief of every side window turn: appended to the agent's instructions,
 /// or on opencode the hidden agent's whole prompt. One rule to a bullet.
 pub const INSTRUCTIONS: &str = "\
-You answer in a side window: a small chat beside a tutoring session in Oculus, opened by a \
+You answer in a side window: a small chat beside a tutoring session in Morfius, opened by a \
 student on one question they have finished. You see only what is in the message: that question \
 and how it went, the question still open in the main chat if there is one, and this window's \
 earlier messages. The tutor in the main chat runs the session and marks answers.

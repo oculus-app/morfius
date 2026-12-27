@@ -35,7 +35,7 @@ pub fn check_name(name: &str, dir: &str) -> DriveResult<()> {
     }
     if super::guard::keeps_name(dir, name) {
         return Err(DriveError::invalid_name(format!(
-            "{name} is a name Oculus keeps for itself"
+            "{name} is a name Morfius keeps for itself"
         )));
     }
     Ok(())

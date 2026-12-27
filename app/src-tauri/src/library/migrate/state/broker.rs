@@ -24,8 +24,8 @@ impl Broker for Registered {
             .map(|_| ())
             .map_err(|e| {
                 format!(
-                    "could not stop Oculus's credential helper before moving its vault: {e}. \
-                     Open Oculus to finish the update"
+                    "could not stop Morfius's credential helper before moving its vault: {e}. \
+                     Open Morfius to finish the update"
                 )
             })
     }
@@ -52,7 +52,7 @@ pub(super) fn unregistered(exe: &Path, debug_build: bool) -> Option<String> {
     }
     Some(
         "keyd is not registered at its new paths: this binary ships none. The next launch \
-         of the installed Oculus app registers it; in development, the main checkout's \
+         of the installed Morfius app registers it; in development, the main checkout's \
          `bun run tauri dev` (its `oculus keyd install`)"
             .to_string(),
     )

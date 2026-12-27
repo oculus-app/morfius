@@ -1,6 +1,6 @@
 ---
 name: read-docs
-description: Orient in the Oculus repo using the docs under docs/. Use at the start of any task touching app/ — before exploring the codebase manually — and when asked where a feature lives or how the pieces connect.
+description: Orient in the Morfius repo using the docs under docs/. Use at the start of any task touching app/ — before exploring the codebase manually — and when asked where a feature lives or how the pieces connect.
 ---
 
 # Read the docs first

@@ -471,7 +471,7 @@ mod tests {
         assert!(headers[0][1]
             .as_str()
             .unwrap()
-            .starts_with("multipart/form-data; boundary=oculus"));
+            .starts_with("multipart/form-data; boundary=morfius"));
         assert!(
             !header.to_string().to_lowercase().contains("authorization"),
             "{header}"

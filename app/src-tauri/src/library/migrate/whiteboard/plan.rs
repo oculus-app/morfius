@@ -39,7 +39,7 @@ pub fn build(data_dir: &Path, rows: &Rows) -> Plan {
             }
             if legacy::read(&data_dir.join(&rel)) != Contents::Drawing {
                 plan.left
-                    .push(format!("{rel}: not an Oculus drawing, so kept as it is"));
+                    .push(format!("{rel}: not a Morfius drawing, so kept as it is"));
                 continue;
             }
             let to = names.renamed(&rel);

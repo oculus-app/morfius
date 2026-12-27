@@ -326,7 +326,7 @@ async fn only_a_settled_card_with_a_follow_up_continues() {
         None
     );
     let prompt = continuation::prompt(&pool, &discarded).await.unwrap();
-    assert!(prompt.starts_with("(From Oculus, not typed by the student.)"));
+    assert!(prompt.starts_with("(From Morfius, not typed by the student.)"));
     assert!(prompt.contains("was discarded by the student") && prompt.ends_with(THEN));
     for (id, outcome) in [
         (&stopped, "card {} was stopped;"),

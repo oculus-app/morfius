@@ -27,7 +27,7 @@ pub async fn mac_calendar_connect() -> Result<MacCalendarStatus, String> {
 pub async fn mac_calendar_list() -> Result<Vec<MacCalendarInfo>, String> {
     crate::runtime::blocking::run(|| {
         if authorization_status() != MacCalendarStatus::Full {
-            return Err("Oculus does not have access to Mac Calendar".into());
+            return Err("Morfius does not have access to Mac Calendar".into());
         }
         Ok(with_store(list_calendars_in_store))
     })
@@ -41,7 +41,7 @@ pub async fn mac_calendar_list() -> Result<Vec<MacCalendarInfo>, String> {
 pub async fn mac_calendar_events(identifiers: Vec<String>) -> Result<MacCalendarEvents, String> {
     crate::runtime::blocking::run(move || {
         if authorization_status() != MacCalendarStatus::Full {
-            return Err("Oculus does not have access to Mac Calendar".into());
+            return Err("Morfius does not have access to Mac Calendar".into());
         }
         if identifiers.is_empty() {
             return Ok(MacCalendarEvents::default());

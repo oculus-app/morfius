@@ -1,7 +1,7 @@
 // Build the bundled oculus-keyd and stage its helper app for the bundle: the
 // release policy (no `dev` feature), signed as keyd-build.mjs does (with
 // APPLE_SIGNING_IDENTITY's Developer ID when it names one), written to
-// `binaries/Oculus Helper.app`. `bundle.macOS.files` in tauri.macos.conf.json
+// `binaries/Morfius Helper.app`. `bundle.macOS.files` in tauri.macos.conf.json
 // copies it to `Contents/Helpers/`, and Tauri seals it into the app without
 // re-signing it. `--out <dir>` stages somewhere else instead.
 import { execFileSync } from "node:child_process";

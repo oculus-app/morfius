@@ -267,7 +267,7 @@ fn a_vault_still_at_the_top_is_refused_until_it_moves() {
     ] {
         let err = call(&state, op, req).unwrap_err();
         assert_eq!(err.kind, "vault", "{op}");
-        assert!(err.detail.contains("open Oculus to finish the update"));
+        assert!(err.detail.contains("open Morfius to finish the update"));
     }
     assert!(!moved.exists(), "no second vault was started");
 

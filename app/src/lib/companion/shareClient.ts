@@ -60,7 +60,7 @@ const ENDED = `Sharing was stopped on the Mac. ${KEPT}`;
 const endedBecause = (reason: string, noun: string): string => ({
   stopped: ENDED,
   ended: `The ${noun} was closed on the Mac. ${KEPT}`,
-  shutdown: `Oculus quit on the Mac. ${KEPT}`,
+  shutdown: `Morfius quit on the Mac. ${KEPT}`,
 } as Record<string, string>)[reason] ?? ENDED;
 /** A snapshot that does not parse, named by the kind it came with. */
 const unreadable = (snapshot: ShareSnapshot, error: unknown) => `The Mac sent a ${snapshot.kind} this page cannot read: ${(error as Error).message}`;

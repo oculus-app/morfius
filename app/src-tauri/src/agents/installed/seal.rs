@@ -96,7 +96,7 @@ pub fn verify(data_dir: &Path) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "Not starting: the installed skill {} is not as Oculus left it (an agent that ran in \
+        "Not starting: the installed skill {} is not as Morfius left it (an agent that ran in \
          this folder may have changed it), and every agent would follow it. Remove it in \
          Settings → Skills and MCP, and install it again if you want it.",
         changed.join(", ")

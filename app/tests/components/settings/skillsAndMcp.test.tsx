@@ -379,7 +379,7 @@ describe("row glyphs", () => {
     expect(glyphFor("Vercel_Assistant", Lightning)).not.toBe(Lightning);
   });
 
-  test("Oculus's own group wears the app's owl, drawn in the text colour", () => {
+  test("Morfius's own group wears the app's owl, drawn in the text colour", () => {
     expect(SKILL_GROUP_ICON.oculus).toBe(OculusIcon);
     expect(render("skills")).not.toContain("oculus-mark.svg");
   });

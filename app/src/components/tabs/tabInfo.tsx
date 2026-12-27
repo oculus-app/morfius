@@ -211,7 +211,7 @@ export function tabInfo(
   }
   if (pathname.startsWith("/subjects"))
     return { title: "Subjects", icon: <BookOpen size={size} /> };
-  return { title: "Oculus", icon: null };
+  return { title: "Morfius", icon: null };
 }
 
 /** A file page's title and icon, from its `?path=`: a file is titled by its

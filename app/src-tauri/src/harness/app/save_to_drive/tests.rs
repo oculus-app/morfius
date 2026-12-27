@@ -129,7 +129,7 @@ async fn a_folder_of_no_subject_oculus_knows_is_refused_before_anything_is_writt
     let error = known_home(&root, &pool, "courses/GONE10001/Notes")
         .await
         .unwrap_err();
-    assert!(error.contains("no subject Oculus knows"), "{error}");
+    assert!(error.contains("no subject Morfius knows"), "{error}");
     assert_eq!(
         std::fs::read_dir(root.join("courses/GONE10001/Notes"))
             .unwrap()

@@ -1,6 +1,6 @@
 ---
 name: oculus-studio
-description: Makes a short explainer video in an Oculus library in the style of 3Blue1Brown, one question answered in 60 to 120 seconds over 2 to 4 scenes, by writing a spoken script and TSX scenes, then narrating, linting, checking a strip and rendering a draft mp4 with `oculus studio`. A request too big for one video becomes a series outline with part 1 made. Use for "make a video of lecture X", "an explainer of Y", "animate this proof", "make part 3", or any request whose result is a video.
+description: Makes a short explainer video in a Morfius library in the style of 3Blue1Brown, one question answered in 60 to 120 seconds over 2 to 4 scenes, by writing a spoken script and TSX scenes, then narrating, linting, checking a strip and rendering a draft mp4 with `oculus studio`. A request too big for one video becomes a series outline with part 1 made. Use for "make a video of lecture X", "an explainer of Y", "animate this proof", "make part 3", or any request whose result is a video.
 ---
 
 # Videos
@@ -157,7 +157,7 @@ From your working directory (`.oculus/agents/`):
 Every `oculus studio` command takes the video's **slug** where its usage
 says `DIR`. File tools need the folder: `oculus studio new` prints it.
 For machine-readable output, add `--json`; `lint --json` prints `[]` when
-clean. The Oculus chat instructions own shell restrictions.
+clean. The Morfius chat instructions own shell restrictions.
 
 ## Making a video
 

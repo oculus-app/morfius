@@ -2,7 +2,7 @@
 
 An optional local receiver keeps timestamped browser traces on the Mac so a
 reported freeze can be matched to input, drawing and save activity. It runs
-independently of Oculus and needs no desktop restart. Everything here is in a
+independently of Morfius and needs no desktop restart. Everything here is in a
 diagnostics build of the companion only, served by a debug build of the app.
 
 ## Where

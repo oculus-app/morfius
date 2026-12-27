@@ -241,7 +241,7 @@ fn neither_build_can_have_the_others_key() {
 fn an_unknown_or_missing_application_is_a_bad_request() {
     let dir = Scratch::new("webcrypto-request");
     let state = state_over(&dir, no_items());
-    for app in ["", "App", "Oculus", "com.tchan.oculus.keyd", "safari"] {
+    for app in ["", "App", "Morfius", "com.tchan.oculus.keyd", "safari"] {
         let err = ask(&state, &app_named(app), app).unwrap_err();
         assert_eq!(err.kind, "request", "{app:?}");
     }

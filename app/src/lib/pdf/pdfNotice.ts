@@ -23,7 +23,7 @@ export const ACTION_LABELS: Record<PdfNoticeAction, string> = {
  *  (no single-file download exists); the student's own may have moved. */
 function missing(path: string): PdfNoticeCopy {
   return isOwnPath(path)
-    ? { title: "This file isn't on disk", reason: "It may have been moved or deleted outside Oculus." }
+    ? { title: "This file isn't on disk", reason: "It may have been moved or deleted outside Morfius." }
     : { title: "This file isn't on disk", reason: "The next sync of this subject downloads it again." };
 }
 
@@ -49,7 +49,7 @@ export function pdfNotice(error: string, path: string, office: boolean, converti
     case "encrypted":
       return {
         title: "This PDF is password-protected",
-        reason: "Oculus can't open a PDF that needs a password.",
+        reason: "Morfius can't open a PDF that needs a password.",
         action: "reveal",
       };
     case "invalid":
@@ -59,7 +59,7 @@ export function pdfNotice(error: string, path: string, office: boolean, converti
         action: "reveal",
       };
     case "outside-library":
-      return { title: "This file is outside the library", reason: "Oculus only opens files inside its library folder." };
+      return { title: "This file is outside the library", reason: "Morfius only opens files inside its library folder." };
     default:
       return {
         title: converting ? "This file couldn't be converted to PDF" : "This PDF couldn't be opened",

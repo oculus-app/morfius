@@ -147,17 +147,17 @@ impl Ctx {
 
         let mut watch = app_lib::auth::SignInWatch::begin(&self.data_dir)?;
 
-        println!("opening Oculus for Canvas sign-in…");
+        println!("opening Morfius for Canvas sign-in…");
         #[cfg(target_os = "macos")]
         let launched = std::process::Command::new("open")
-            .args(["-a", "Oculus"])
+            .args(["-a", "Morfius"])
             .status()
             .is_ok_and(|s| s.success());
         #[cfg(not(target_os = "macos"))]
         let launched = false;
 
         if !launched {
-            println!("could not launch the app — start Oculus yourself and sign in.");
+            println!("could not launch the app — start Morfius yourself and sign in.");
         }
         println!("waiting for the session (Ctrl-C to give up)…");
 

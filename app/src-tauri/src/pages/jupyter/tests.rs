@@ -140,7 +140,7 @@ fn an_older_or_broken_notebook_is_refused_plainly() {
     for broken in [&b"not json"[..], b"{}", b"{\"nbformat\": 4}"] {
         assert_eq!(
             markdown("x.ipynb", broken),
-            Err("x.ipynb isn't a Jupyter notebook Oculus can read.".into())
+            Err("x.ipynb isn't a Jupyter notebook Morfius can read.".into())
         );
     }
 }

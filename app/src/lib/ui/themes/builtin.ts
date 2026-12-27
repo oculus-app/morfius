@@ -4,7 +4,7 @@ import type { ThemeSpec } from "./types";
  *  step with the stylesheet so a preview draws what the app shows. */
 export const OCULUS_LIGHT: ThemeSpec = {
   id: "oculus-light",
-  name: "Oculus Light",
+  name: "Morfius Light",
   mode: "light",
   builtin: true,
   palette: {
@@ -35,7 +35,7 @@ export const OCULUS_LIGHT: ThemeSpec = {
 /** `dark.css` as a spec, on the same terms as `OCULUS_LIGHT`. */
 export const OCULUS_DARK: ThemeSpec = {
   id: "oculus-dark",
-  name: "Oculus Dark",
+  name: "Morfius Dark",
   mode: "dark",
   builtin: true,
   palette: {

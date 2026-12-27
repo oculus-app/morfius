@@ -20,7 +20,7 @@ describe("a PDF that can't be shown", () => {
   test("a missing synced file waits for the sync; a missing own file offers nothing", () => {
     expect(pdfNotice("not-found", SYNCED, false).reason).toContain("next sync");
     expect(pdfNotice("not-found", SYNCED, false).action).toBeUndefined();
-    expect(pdfNotice("not-found", OWN, true, true).reason).toContain("outside Oculus");
+    expect(pdfNotice("not-found", OWN, true, true).reason).toContain("outside Morfius");
     expect(pdfNotice("not-found", OWN, true, true).action).toBeUndefined();
   });
 

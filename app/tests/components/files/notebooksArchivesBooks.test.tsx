@@ -75,7 +75,7 @@ async function mount(node: React.ReactNode): Promise<{ el: HTMLElement; root: Ro
 }
 
 describe("each extension resolves to its viewer", () => {
-  test("notebooks, archives and e-books open in Oculus; 7z, rar and jar don't", () => {
+  test("notebooks, archives and e-books open in Morfius; 7z, rar and jar don't", () => {
     const cases: [string, string][] = [
       ["lab4.ipynb", "jupyter"],
       ["lab2-starter.zip", "archive"],
@@ -171,7 +171,7 @@ describe("an e-book's chapter frame", () => {
     const { EbookFileViewer } = await import("@/components/files/ebook/EbookFileViewer");
     const { el, root } = await mount(<EbookFileViewer path="courses/X/locked.epub" name="locked.epub" />);
     expect(el.querySelector("iframe")).toBeNull();
-    expect(el.textContent).toContain("This book is protected by DRM, so Oculus can't read it.");
+    expect(el.textContent).toContain("This book is protected by DRM, so Morfius can't read it.");
     act(() => root.unmount());
   });
 });

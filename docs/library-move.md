@@ -83,14 +83,14 @@ without that doc is the student's and stays. Otherwise, in order:
      there;
    - a target that already exists under `.oculus/`: an error naming both
      paths. Nothing is ever merged or overwritten;
-   - another Oculus running (`others.rs`): any process but this one whose
-     executable is the app (an `Oculus.app` bundle's, the installed
+   - another Morfius running (`others.rs`): any process but this one whose
+     executable is the app (an `Morfius.app` bundle's, the installed
      `Oculus.exe`, or `target/<profile>/app`) or an `oculus` command, from
      the platform's process list, this process's own parent included. An app
      left idle past its pools' ten-minute timeout holds no database
-     connection, so the probe below alone would miss it; and an Oculus that
+     connection, so the probe below alone would miss it; and a Morfius that
      ran the launch check before spawning this one would have moved the
-     library already, so an Oculus parent here is one that does not know the
+     library already, so a Morfius parent here is one that does not know the
      move (an older app still running);
    - another process with the database open. `alone.rs` opens it with
      SQLite's exclusive locking mode, which fails while any other connection
@@ -106,14 +106,14 @@ without that doc is the student's and stays. Otherwise, in order:
    when it is not `drive`, loads `journal.json` and refuses a format it does
    not know, before it plans, opens a database or shows a window. So from
    here an older build exits with "journal.json is from another version of
-   Oculus (format 2)" instead of opening a fresh database over a library it
+   Morfius (format 2)" instead of opening a fresh database over a library it
    cannot see. Neither file is ever removed; a new install gets them too.
 4. **Stop the broker** (`broker.rs`): keyd reads the vault by path on every
    request and takes a missing file for an empty vault, and launchd's
    registration names the old socket, so the registration is removed (on
    Windows the resident broker is stopped) before the vault moves. A process
    that cannot do that (an agent's sandboxed CLI) stops here with "Open
-   Oculus to finish the update".
+   Morfius to finish the update".
 5. **Rename** (`apply.rs`), `std::fs::rename` only, the database and the
    vault first: they cannot be rebuilt, so a later failure finds them in
    place. The journal is saved as each step lands. A source that is gone has
@@ -141,7 +141,7 @@ from the journal. A debug build stops after N renames when
 top and none is in the state folder, it refuses every op that needs the
 vault ([architecture.md](./architecture.md#oculus-keyd-is-the-only-process-meant-to-read-its-key)).
 keyd's paths are part of its source, so its ad-hoc signature changes with
-them and macOS asks once for the "Oculus keys" keychain item.
+them and macOS asks once for the "Morfius keys" keychain item.
 
 ### Each subject keeps its memories link and loses its root `AGENTS.md`
 

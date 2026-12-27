@@ -1,4 +1,4 @@
-//! `oculus` — the Oculus command line.
+//! `oculus` — the Morfius command line.
 //!
 //! Same engine the app runs, without the window: it reaches Canvas through
 //! oculus-keyd and reads the database the app already maintains, so a CLI

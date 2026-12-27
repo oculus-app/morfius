@@ -121,7 +121,7 @@ impl Visitor for Unpacker<'_> {
         };
         match item.kind {
             Kind::File => {}
-            Kind::Link => return self.skip(item, "It is a link, which Oculus doesn't follow."),
+            Kind::Link => return self.skip(item, "It is a link, which Morfius doesn't follow."),
             Kind::Other => return self.skip(item, "It isn't a file."),
             Kind::Dir => {
                 if let Some(dir) = self.single.is_none().then(|| self.target(&path)).flatten() {

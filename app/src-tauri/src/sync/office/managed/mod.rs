@@ -100,7 +100,7 @@ use unpack::unpack;
 
 #[cfg(not(target_os = "macos"))]
 fn unpack(_: &Path, _: &Path, _: &dyn Fn() -> bool) -> Result<(), String> {
-    Err("Oculus downloads LibreOffice on macOS only".into())
+    Err("Morfius downloads LibreOffice on macOS only".into())
 }
 
 /// The install itself, into `dir`: nothing is in place until it has started

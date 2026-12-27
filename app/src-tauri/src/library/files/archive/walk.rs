@@ -14,9 +14,9 @@ use super::format::Format;
 use super::names::{normalise, Name};
 
 pub(super) const PASSWORD: &str =
-    "This archive is password-protected, so Oculus can't open what's inside.";
+    "This archive is password-protected, so Morfius can't open what's inside.";
 pub(super) const COMPRESSION: &str =
-    "This archive is compressed in a way Oculus can't read (only zip's stored and deflated entries are).";
+    "This archive is compressed in a way Morfius can't read (only zip's stored and deflated entries are).";
 /// A 0-byte file, such as a download that never finished.
 pub(super) const EMPTY: &str = "The file is empty (0 bytes), so there's nothing inside it.";
 /// A zip with no readable central directory: cut short, damaged, or not a zip.

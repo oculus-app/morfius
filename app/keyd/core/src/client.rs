@@ -899,7 +899,7 @@ mod tests {
 
         let (broker, _) = fake_keyd(|_, _| {
             (
-                json!({"error": "caller", "detail": "this op is for the Oculus app only"}),
+                json!({"error": "caller", "detail": "this op is for the Morfius app only"}),
                 vec![],
             )
         });

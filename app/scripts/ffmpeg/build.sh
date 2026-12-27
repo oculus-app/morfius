@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Oculus's LGPL v3 ffmpeg from pinned upstream release tarballs:
+# Builds Morfius's LGPL v3 ffmpeg from pinned upstream release tarballs:
 # libopus and dav1d as static libraries, then FFmpeg configured with
 # configure-flags.txt. Every tarball must match its pinned SHA-256, and
 # FFmpeg's must carry a good signature from its release key.

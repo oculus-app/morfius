@@ -29,9 +29,9 @@ export const SLOT_DEFAULT_LAYERS: Readonly<Record<ExportSlot, readonly ExportLay
 
 /** The title Rust gives each calendar (`ExportSlot::title`). */
 export const SLOT_TITLE: Readonly<Record<ExportSlot, string>> = {
-  own: "Oculus",
-  classes: "Oculus Classes",
-  deadlines: "Oculus Deadlines",
+  own: "Morfius",
+  classes: "Morfius Classes",
+  deadlines: "Morfius Deadlines",
 };
 
 /** Each row's tag palette colour, the one Rust paints its calendar with. */

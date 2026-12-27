@@ -183,7 +183,7 @@ mod tests {
             ".oculus/agents/skills/a/SKILL.md",
             ".oculus/agents/.claude/x",
             ".oculus/agents/.agents",
-            ".oculus/bin/Oculus Helper.app",
+            ".oculus/bin/Morfius Helper.app",
             ".library-move",
             ".library-move/done",
             ".Library-Move/journal.json",

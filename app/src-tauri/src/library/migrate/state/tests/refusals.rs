@@ -164,7 +164,10 @@ fn a_move_with_no_keyd_to_register_says_who_will() {
     let dir = Scratch::new("state-move-keyd-note");
     let release = dir.join("target/release/oculus");
     let line = unregistered(&release, false).expect("a build tree's binary ships none");
-    assert!(line.contains("installed Oculus app registers it"), "{line}");
+    assert!(
+        line.contains("installed Morfius app registers it"),
+        "{line}"
+    );
 
     let exe = dir.join("Oculus.app/Contents/MacOS/oculus");
     let helper = keyd_core::paths::bundled_program(&exe).unwrap();
@@ -224,7 +227,7 @@ fn the_app_and_the_cli_are_oculus_and_only_this_process_is_passed_over() {
         assert!(is_oculus(std::path::Path::new(exe)), "{exe}");
     }
     for exe in [
-        "/Applications/Oculus.app/Contents/Helpers/Oculus Helper.app/Contents/MacOS/Oculus Helper",
+        "/Applications/Oculus.app/Contents/Helpers/Morfius Helper.app/Contents/MacOS/Morfius Helper",
         "/Applications/Safari.app/Contents/MacOS/Safari",
         "/usr/local/bin/app",
         "/src/other/target/debug/oculus-keyd",

@@ -294,7 +294,9 @@ fn a_long_document_becomes_server_side_page_ranges() {
     assert!(tasks
         .iter()
         .all(|task| task.api_entry()["is_ocr"] == json!(false)));
-    assert!(tasks.iter().all(|task| task.data_id.starts_with("oculus-")));
+    assert!(tasks
+        .iter()
+        .all(|task| task.data_id.starts_with("morfius-")));
 
     // A document that fits in one task carries no range at all.
     let short = scratch.join("short.pdf");

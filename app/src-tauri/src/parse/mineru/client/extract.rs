@@ -39,7 +39,7 @@ impl MinerUCloud {
                 data_id: data_id(),
                 // Unique per task, because `file_name` is the fallback key
                 // when MinerU echoes a result without its `data_id`.
-                upload_name: format!("{stem}__oculus_{}_{end}{suffix}", start + 1),
+                upload_name: format!("{stem}__morfius_{}_{end}{suffix}", start + 1),
                 source: path.clone(),
                 page_offset: start,
                 page_count: end - start,

@@ -101,7 +101,7 @@ fn a_program_is_never_opened_in_the_library_or_the_outputs() {
         write_creating(dir.join(rel), "echo hi");
         let refused = target(&dir, rel).unwrap_err();
         assert!(
-            refused.contains("Oculus will not open it"),
+            refused.contains("Morfius will not open it"),
             "{rel}: {refused}"
         );
         assert_eq!(default_app_in(&dir, rel), Err(refused), "{rel}");

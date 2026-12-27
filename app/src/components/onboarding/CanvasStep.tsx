@@ -14,7 +14,7 @@ export function CanvasStep({ onNext, onSkip }: StepProps) {
   return (
     <StepFrame
       title="Connect Canvas"
-      description="Enter your university's Canvas address and sign in once so Oculus can sync your subjects."
+      description="Enter your university's Canvas address and sign in once so Morfius can sync your subjects."
       icon={STEP_META.canvas.icon}
       onNext={onNext}
       nextDisabled={state !== "connected"}

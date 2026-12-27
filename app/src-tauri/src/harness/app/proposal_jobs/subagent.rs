@@ -179,7 +179,7 @@ fn capped(answer: &str) -> String {
     }
     let kept: String = answer.chars().take(REPORT_CAP).collect();
     format!(
-        "{kept}\n\n[Oculus cut this report at {REPORT_CAP} of its {total} characters. The whole report is in the subagent's chat.]"
+        "{kept}\n\n[Morfius cut this report at {REPORT_CAP} of its {total} characters. The whole report is in the subagent's chat.]"
     )
 }
 
@@ -276,7 +276,7 @@ mod tests {
         let cut = outcome(done(&long)).unwrap();
         assert!(cut.starts_with(&"é".repeat(REPORT_CAP)));
         assert!(cut.ends_with(&format!(
-            "[Oculus cut this report at {REPORT_CAP} of its {} characters. The whole report is in the subagent's chat.]",
+            "[Morfius cut this report at {REPORT_CAP} of its {} characters. The whole report is in the subagent's chat.]",
             REPORT_CAP + 5
         )));
         let failed = Report {

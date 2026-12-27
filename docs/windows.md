@@ -1,6 +1,6 @@
 # Windows
 
-Oculus targets Windows 10/11 x64 with WebView2. The Windows configuration,
+Morfius targets Windows 10/11 x64 with WebView2. The Windows configuration,
 credential broker, agent processes and Store packaging have explicit platform
 boundaries; native Windows acceptance testing is required before release.
 
@@ -61,7 +61,7 @@ broker is `oculus-keyd.exe`. Separate names are required on a case-insensitive
 filesystem and let the broker assign the app and CLI distinct roles.
 
 Only the GUI starts the resident broker, detached and outside its Job Object.
-The CLI connects to an existing broker and tells the user to open Oculus when
+The CLI connects to an existing broker and tells the user to open Morfius when
 activation is needed. There is no logon startup task; open the GUI once after
 Windows starts. The broker has no idle exit on Windows. Its registration
 verifies the running broker before replacing or stopping it. An unchanged
@@ -185,7 +185,7 @@ installation, WebView2 behavior, broker identity or Store certification.
 The `render_memory` example reports peak working-set bytes with
 `GetProcessMemoryInfo` on Windows and peak RSS with `getrusage` on Unix.
 Windows CI runs native builds and tests when build inputs change. The manual
-Release workflow creates the NSIS installer (carrying Oculus's root `LICENSE`
+Release workflow creates the NSIS installer (carrying Morfius's root `LICENSE`
 and the ffmpeg notices) and the MSIX package (`app/scripts/package-msix.mjs`
 stages `LICENSE`, the ffmpeg notices, and `THIRD-PARTY-NOTICES.txt` when
 present); [development.md](./development.md) explains artifact packaging and

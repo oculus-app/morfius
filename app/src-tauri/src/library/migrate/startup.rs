@@ -11,11 +11,11 @@ pub fn refuse_to_start(app: &tauri::App, error: &str) {
     }
     app.dialog()
         .message(format!(
-            "Oculus could not finish moving your library into its new folder layout, \
+            "Morfius could not finish moving your library into its new folder layout, \
              so it will not start. Nothing was copied, and the move starts or \
-             resumes the next time Oculus opens.\n\n{error}"
+             resumes the next time Morfius opens.\n\n{error}"
         ))
-        .title("Oculus could not move your library")
+        .title("Morfius could not move your library")
         .kind(MessageDialogKind::Error)
         .blocking_show();
     app.handle().exit(1);

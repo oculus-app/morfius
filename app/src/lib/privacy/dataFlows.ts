@@ -25,7 +25,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     service: "Your university",
     hosts: "Its Canvas, Ed Discussion, Echo360 and sign-in pages",
-    what: "Your own session and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced. Requests Morfius makes itself carry your browser's name with “Oculus” added; pages you open in its built-in browser load as they would in any browser.",
+    what: "Your own session and requests for your subjects' pages, files, threads and recordings. Canvas and Ed requests are paced. Requests Morfius makes itself carry your browser's name with “Morfius” added; pages you open in its built-in browser load as they would in any browser.",
     when: "Each sync, and when you open something from them. This is the setup itself, not an extra you turn on.",
     brief: { what: "Your sign-in session and requests for your subjects", when: "Every sync, and when you open something", need: "Required" },
   },

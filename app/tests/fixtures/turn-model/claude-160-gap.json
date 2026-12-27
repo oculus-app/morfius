@@ -338,7 +338,7 @@
       "revision": 13,
       "event": {
         "type": "delivery_notice",
-        "text": "Some earlier reply text did not reach Oculus. This reply may be incomplete."
+        "text": "Some earlier reply text did not reach Morfius. This reply may be incomplete."
       }
     },
     {
@@ -458,7 +458,7 @@
       "thread_id": 1,
       "kind": "delivery_notice",
       "ref_id": null,
-      "content": "Some earlier reply text did not reach Oculus. This reply may be incomplete.",
+      "content": "Some earlier reply text did not reach Morfius. This reply may be incomplete.",
       "meta": null,
       "created_at": "2026-11-15 04:49:34",
       "anchor": null,

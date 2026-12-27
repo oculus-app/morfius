@@ -131,7 +131,7 @@ export function RhythmCard({ now }: { now: Date }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[860px]">
           <DialogTitle>Activity</DialogTitle>
-          <DialogDescription>Time spent in Oculus over the last 30 days.</DialogDescription>
+          <DialogDescription>Time spent in Morfius over the last 30 days.</DialogDescription>
           <ActivityCard now={now} />
         </DialogContent>
       </Dialog>

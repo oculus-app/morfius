@@ -151,7 +151,7 @@ pub fn install(app: &AppHandle, store: &WKWebsiteDataStore, mtm: MainThreadMarke
     let _: () = unsafe { msg_send![store, set_delegate: &*delegate] };
     let id = unsafe { store.identifier() }.map(|id| id.UUIDString().to_string());
     elog!(
-        "[oculus] webcrypto: store {} asks Oculus for the master key",
+        "[oculus] webcrypto: store {} asks Morfius for the master key",
         id.as_deref().unwrap_or("default")
     );
 }

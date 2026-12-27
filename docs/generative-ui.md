@@ -237,7 +237,7 @@ draws it with the same chart components used by ` ```openui ` fences
 `app/src/components/markdown/openui/components/charts/`), so hover readouts,
 accessible `sr-only` data tables and chart token colours (`chart-1`–`chart-5`
 and `chart-other`, in order, never chosen by the agent) match every other chart
-in Oculus.
+in Morfius.
 
 `Figure.tsx` reads streaming state from `ChartStreaming` rather than OpenUI's
 hook: OpenUI's `defineComponent` wrappers feed `ChartStreaming` through

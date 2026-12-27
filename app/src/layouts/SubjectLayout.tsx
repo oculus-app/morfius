@@ -64,9 +64,9 @@ export default function SubjectLayout() {
   }, [resolvedId]);
 
   useEffect(() => {
-    if (subject) document.title = `${subject.code} · Oculus`;
+    if (subject) document.title = `${subject.code} · Morfius`;
     return () => {
-      document.title = "Oculus";
+      document.title = "Morfius";
     };
   }, [subject]);
 

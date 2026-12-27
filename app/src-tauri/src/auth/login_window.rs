@@ -49,7 +49,7 @@ pub fn open_canvas_window(app: AppHandle) -> Result<(), String> {
     let confirmation_load = Arc::clone(&confirmation);
 
     let builder = WebviewWindowBuilder::new(&app, "canvas-auth", WebviewUrl::External(url))
-        .title("Sign in to Canvas — Oculus")
+        .title("Sign in to Canvas — Morfius")
         .inner_size(900.0, 700.0)
         .center()
         .visible(true)

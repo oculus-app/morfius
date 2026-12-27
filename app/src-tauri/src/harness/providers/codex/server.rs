@@ -173,7 +173,7 @@ impl CodexServer {
         self.request(
             "initialize",
             json!({
-                "clientInfo": { "name": "oculus", "title": "Oculus", "version": env!("CARGO_PKG_VERSION") },
+                "clientInfo": { "name": "morfius", "title": "Morfius", "version": env!("CARGO_PKG_VERSION") },
                 "capabilities": { "experimentalApi": true },
             }),
         )?;

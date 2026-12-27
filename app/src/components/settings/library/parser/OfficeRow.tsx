@@ -39,7 +39,7 @@ export function OfficeRow() {
     side = (
       <>
         <span className="text-xs text-muted-foreground">
-          <span className="text-success">{versionText(status.version)}</span> · managed by Oculus
+          <span className="text-success">{versionText(status.version)}</span> · managed by Morfius
         </span>
         <Button variant="outline" size="xs" disabled={removing} onClick={() => void remove()}>
           {removing ? "Removing…" : "Remove"}

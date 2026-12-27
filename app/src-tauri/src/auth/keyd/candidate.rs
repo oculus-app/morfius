@@ -65,8 +65,8 @@ pub(super) fn missing_bundled(exe: &Path, debug_build: bool) -> Option<String> {
         return None;
     }
     Some(format!(
-        "the bundled {BINARY} is missing ({}) — this Oculus install is broken, \
-         and credentials fall back to the keychain; reinstall Oculus",
+        "the bundled {BINARY} is missing ({}) — this Morfius install is broken, \
+         and credentials fall back to the keychain; reinstall Morfius",
         bundled.display()
     ))
 }
